@@ -1,0 +1,379 @@
+<!DOCTYPE html>
+<html lang="pt-BR"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Hub de Ano Novo</title>
+<meta name="robots" content="noindex,nofollow">
+<meta name="theme-color" content="#0c1630">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Ano Novo">
+<link rel="apple-touch-icon" href="icone-180.png">
+<link rel="icon" type="image/png" href="icone-180.png">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Jersey+15&family=Rubik:wght@400;600;700&display=swap">
+<style>
+/* VOICE: a turma na casa da serra escolhendo o próximo jogo. IDEA: um endereço só; a estante de jogos embaixo do fio de luzinhas.
+   COLOUR: azul da noite, dourado de espumante. TYPE: Jersey 15 + Rubik. LAYOUT: estante por tipo de jogo; o jogo abre por cima, com uma barra fina para voltar. */
+:root{color-scheme:dark;--noite:#0c1630;--noite2:#13224b;--morro:#0a2a26;--surface:#172755;--sunk:#091026;--line:#2c3d72;
+  --ink:#f7f0e1;--muted:#a9b5d6;--ouro:#f3c655;--ouro-ink:#2a1d02;--fogo:#ff5a6e;--verde:#3fd0a4;--azul:#4ea1ff;
+  --display:"Jersey 15","Courier New",monospace;--body:"Rubik",system-ui,-apple-system,"Segoe UI",sans-serif;--r:10px;--barra:44px}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0;height:100%;background:var(--noite);color:var(--ink);font:16px/1.45 var(--body)}
+body{overflow:hidden}
+h1,h2,h3{font-family:var(--display);font-weight:400;margin:0;line-height:1;letter-spacing:.02em;text-wrap:balance}
+p{margin:0}
+button{font:inherit;color:inherit;cursor:pointer;touch-action:manipulation}
+:focus-visible{outline:3px solid var(--ouro);outline-offset:2px}
+.hidden{display:none!important}
+
+/* ---------- a estante ---------- */
+#casa{position:fixed;inset:0;overflow:auto;-webkit-overflow-scrolling:touch;
+  padding:calc(env(safe-area-inset-top,0px) + 0px) 0 calc(env(safe-area-inset-bottom,0px) + 40px);
+  background:
+    radial-gradient(1px 1px at 12% 60px,#fff 50%,transparent 51%),radial-gradient(1px 1px at 31% 30px,#fff 50%,transparent 51%),
+    radial-gradient(2px 2px at 54% 90px,#ffe9a8 50%,transparent 51%),radial-gradient(1px 1px at 73% 40px,#fff 50%,transparent 51%),
+    radial-gradient(1px 1px at 88% 120px,#fff 50%,transparent 51%),radial-gradient(2px 2px at 21% 170px,#cfe0ff 50%,transparent 51%),
+    radial-gradient(1px 1px at 64% 200px,#fff 50%,transparent 51%),radial-gradient(1px 1px at 94% 240px,#fff 50%,transparent 51%),
+    linear-gradient(180deg,var(--noite) 0,var(--noite2) 520px,var(--noite2) 100%)}
+.luzinhas{height:16px;background:
+  radial-gradient(circle at 50% 70%,var(--ouro) 0 3px,transparent 4px) 0 0/44px 16px repeat-x,
+  linear-gradient(var(--line),var(--line)) 0 3px/100% 2px no-repeat}
+.in{max-width:1040px;margin:0 auto;padding:18px max(16px,env(safe-area-inset-left,0px)) 0 max(16px,env(safe-area-inset-right,0px));display:grid;gap:22px}
+.topo{display:grid;gap:14px;grid-template-columns:1fr;align-items:end}
+.topo h1{font-size:clamp(46px,12vw,84px);color:var(--ouro);text-shadow:0 3px 0 #7a5a10}
+.topo .sub{color:var(--muted);max-width:52ch}
+.conta{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;max-width:420px}
+.conta div{background:var(--surface);border:2px solid var(--line);border-radius:var(--r);padding:8px 4px;text-align:center}
+.conta b{display:block;font:400 clamp(32px,9vw,48px)/1 var(--display);font-variant-numeric:tabular-nums}
+.conta span{font-size:11px;color:var(--muted);text-transform:uppercase;letter-spacing:.08em}
+#c-txt{color:var(--muted);font-size:14px}
+#turma{display:block;width:374px;max-width:100%;height:auto;image-rendering:pixelated}
+@media (min-width:820px){.topo{grid-template-columns:1fr auto}.topo .lado{display:grid;gap:8px;justify-items:end}}
+
+#voltar-jogo{display:flex;align-items:center;gap:12px;background:var(--ouro);color:var(--ouro-ink);border:2px solid #fff1bf;border-radius:var(--r);
+  padding:10px 14px;text-decoration:none;font-weight:700;box-shadow:0 4px 0 #8a6614}
+#voltar-jogo span{font:400 26px/1 var(--display)}
+#voltar-jogo small{font-weight:600;display:block}
+
+.filtros{display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;margin:0 -16px;padding:2px 16px}
+.filtros::-webkit-scrollbar{display:none}
+.filtros button{flex:none;border:2px solid var(--line);background:var(--sunk);border-radius:999px;padding:8px 16px;min-height:44px;font-weight:600;color:var(--muted)}
+.filtros button[aria-pressed=true]{background:var(--ouro);color:var(--ouro-ink);border-color:#fff1bf}
+
+section.est{display:grid;gap:10px}
+section.est>header{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 12px}
+section.est h2{font-size:32px;color:var(--ouro)}
+section.est>header p{color:var(--muted);font-size:14px}
+.grade{display:grid;gap:10px;grid-template-columns:repeat(auto-fill,minmax(270px,1fr))}
+a.jogo{display:grid;grid-template-columns:52px 1fr;gap:4px 12px;align-items:start;background:color-mix(in srgb,var(--surface) 94%,transparent);
+  border:2px solid var(--line);border-radius:var(--r);padding:12px;color:var(--ink);text-decoration:none;min-height:96px}
+a.jogo:hover{border-color:var(--ouro)}
+a.jogo:active{transform:translateY(1px)}
+a.jogo .ico{grid-row:span 3;width:52px;height:52px;border-radius:8px;background:var(--sunk);border:2px solid var(--line);display:grid;place-items:center;font-size:28px;line-height:1}
+a.jogo h3{font-size:27px;color:var(--ink)}
+a.jogo p{color:var(--muted);font-size:14px;line-height:1.35}
+.tags{display:flex;flex-wrap:wrap;gap:6px;margin-top:4px}
+.tags span{font-size:12px;font-weight:600;border:1.5px solid var(--line);border-radius:999px;padding:1px 9px;color:var(--muted);white-space:nowrap}
+.tags .rede{border-color:var(--verde);color:var(--verde)}
+.tags .robo{border-color:var(--azul);color:var(--azul)}
+.tags .fora{border-color:var(--ouro);color:var(--ouro)}
+.tags .tranca{border-color:var(--fogo);color:var(--fogo)}
+.dica{background:var(--sunk);border:2px dashed var(--line);border-radius:var(--r);padding:12px 14px;color:var(--muted);font-size:14px;display:grid;gap:6px}
+.dica b{color:var(--ink)}
+
+/* ---------- o jogo aberto ---------- */
+#mesa{position:fixed;inset:0;display:flex;flex-direction:column;background:var(--sunk);
+  padding:env(safe-area-inset-top,0px) 0 0}
+#barra{flex:none;height:var(--barra);display:flex;align-items:center;gap:8px;padding:0 max(8px,env(safe-area-inset-right,0px)) 0 max(8px,env(safe-area-inset-left,0px));
+  border-bottom:2px solid var(--line);background:var(--sunk)}
+#barra a,#barra button{flex:none;height:36px;display:inline-flex;align-items:center;gap:6px;border:2px solid var(--line);background:var(--surface);border-radius:8px;
+  padding:0 12px;font-weight:700;font-size:14px;color:var(--ink);text-decoration:none}
+#barra a{background:var(--ouro);color:var(--ouro-ink);border-color:#fff1bf}
+#barra strong{flex:1;font:400 24px/1 var(--display);letter-spacing:.02em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:var(--muted)}
+#palco{flex:1;position:relative}
+#palco iframe{position:absolute;inset:0;width:100%;height:100%;border:0;background:var(--noite)}
+@media (max-height:480px){:root{--barra:34px}#barra a,#barra button{height:28px;font-size:13px}#barra strong{font-size:20px}}
+@media (prefers-reduced-motion:reduce){*{animation-duration:.01ms!important;transition-duration:.01ms!important}}
+</style></head><body>
+
+<div id="casa">
+  <div class="luzinhas" aria-hidden="true"></div>
+  <div class="in">
+    <header class="topo">
+      <div style="display:grid;gap:10px">
+        <h1>Hub de Ano Novo</h1>
+        <p class="sub">Todos os jogos da turma num endereço só. Toque num jogo para abrir e no botão Jogos para voltar para cá.</p>
+      </div>
+      <div class="lado">
+        <div class="conta" aria-label="Contagem até a meia-noite de 1º de janeiro de 2027">
+          <div><b id="c-d">0</b><span>dias</span></div><div><b id="c-h">0</b><span>horas</span></div><div><b id="c-m">0</b><span>min</span></div><div><b id="c-s">0</b><span>seg</span></div>
+        </div>
+        <p id="c-txt">até a meia-noite de 1º de janeiro de 2027</p>
+      </div>
+    </header>
+    <canvas id="turma" width="374" height="78" aria-hidden="true"></canvas>
+    <a id="voltar-jogo" class="hidden" href="#"><span>▶</span><div><small>Jogo aberto</small><b id="vj-nome"></b></div></a>
+    <div class="filtros" id="filtros" role="group" aria-label="Filtrar jogos">
+      <button data-k="" aria-pressed="true">Todos</button>
+      <button data-k="rede" aria-pressed="false">Cada um no seu celular</button>
+      <button data-k="mesa" aria-pressed="false">Um aparelho para a mesa</button>
+      <button data-k="solo" aria-pressed="false">Dá para jogar sozinho</button>
+      <button data-k="bola" aria-pressed="false">Futebol</button>
+    </div>
+    <div id="estante" style="display:grid;gap:26px"></div>
+    <div class="dica">
+      <p><b>Para virar aplicativo no iPhone:</b> abra este endereço no Safari, toque em Compartilhar e em "Adicionar à Tela de Início".</p>
+      <p><b>Jogos em que cada um usa o seu celular:</b> um cria a sala e manda o link ou o código de 4 letras; os outros entram por ele. Precisa de internet em todos os aparelhos.</p>
+    </div>
+  </div>
+</div>
+
+<div id="mesa" class="hidden">
+  <div id="barra">
+    <a href="#" id="b-voltar" aria-label="Voltar para a lista de jogos">‹ Jogos</a>
+    <strong id="b-nome"></strong>
+    <button id="b-recomecar" type="button" aria-label="Recarregar este jogo">↻</button>
+  </div>
+  <div id="palco"></div>
+</div>
+
+<script>
+/*
+Turma do Réveillon: personagens comuns aos Jogos da Virada, desenhados em pixel por código (sem foto).
+Uso:
+  Turma.P[chave]                       -> ficha do personagem (nome, curto, cor, ...)
+  Turma.principais / Turma.extras      -> listas de chaves
+  Turma.nome(chave) / Turma.curto(chave)
+  Turma.boneco(ctx, chave, x, y, s, o) -> desenha o boneco de corpo inteiro; (x,y) = pés, s = tamanho do pixel
+                                          o = {frame:0..3 (andar), vira:true (olha p/ esquerda), caido:true, alfa:0..1}
+  Turma.retrato(chave, lado)           -> <canvas> quadrado com rosto e ombros (para fichas, peões, placar)
+  Turma.retratoURL(chave, lado)        -> o mesmo, como data URL (para <img>)
+*/
+const Turma = (() => {
+  const P = {   // aparência igual à do jogo Réveillon na Serra: cor = camisa
+    alto:     { nome: 'Alto', cor: '#3b6fd8', pele: '#e2ae8a', cabelo: '#2a1d16', corte: 'curto', bigode: true, roupa: '#3b6fd8', calca: '#26324d', alt: 3 },
+    querol:   { nome: 'Querol', cor: '#ff5d9e', pele: '#e8b490', cabelo: '#4a2a1a', corte: 'longo', roupa: '#ff5d9e', calca: '#f7f1f4', alt: 0 },
+    cardapio: { nome: 'Cardápio', cor: '#ff8c42', pele: '#f1c6a5', cabelo: '#c2512a', corte: 'curto', sardas: true, roupa: '#ff8c42', calca: '#3a3f4b', alt: 0 },
+    sorvetao: { nome: 'Sorvetão', cor: '#22b8a5', pele: '#dba37c', cabelo: '#1e140f', corte: 'curto', barba: true, roupa: '#22b8a5', calca: '#2c3e50', alt: 1 },
+    suzy:     { nome: 'Suzy Sclaide', curto: 'Suzy', cor: '#9b5de5', pele: '#e9b995', cabelo: '#2b1810', corte: 'longo', roupa: '#9b5de5', calca: '#1f1b2e', alt: -1 },
+    pret:     { nome: 'Pretendente Misteriosa', curto: 'Pretendente', cor: '#d62839', pele: '#e6b08c', cabelo: '#1f1a24', corte: 'longo', oculos: true, roupa: '#d62839', calca: '#d62839', alt: 0 },
+    zelia:    { nome: 'Dona Zélia', curto: 'D. Zélia', cor: '#7b9e3e', pele: '#8d5a3b', cabelo: '#222222', corte: 'lenco', lenco: '#e84a5f', avental: true, roupa: '#7b9e3e', calca: '#4d5b2a', alt: 0 },
+    jorge:    { nome: 'Seu Jorge', curto: 'S. Jorge', cor: '#c9a15a', pele: '#b57a52', cabelo: '#dddddd', corte: 'chapeu', bigode: true, roupa: '#f4f4f4', calca: '#333333', alt: 1 },
+    estag:    { nome: 'A Estagiária', curto: 'Estagiária', cor: '#4cc9f0', pele: '#f0c7a0', cabelo: '#e8c46a', corte: 'coque', oculosClaro: true, roupa: '#4cc9f0', calca: '#22223b', alt: -1 },
+    elisa:    { nome: 'Elisa, a Virgem de Areal', curto: 'Elisa', cor: '#dfe6f5', pele: '#2a2a33', olho: '#ffe9a8', cabelo: '#f6f6f6', corte: 'veu', roupa: '#f6f6f6', calca: '#f6f6f6', alt: 0 },
+    mordomo:  { nome: 'O Mordomo', curto: 'Mordomo', cor: '#9aa3b5', pele: '#d8d2c4', cabelo: '#0e0e12', corte: 'curto', bigode: true, roupa: '#17171d', calca: '#17171d', gravata: true, alt: 3 }
+  };
+  const principais = ['alto', 'querol', 'cardapio', 'sorvetao', 'suzy'];
+  const extras = ['pret', 'zelia', 'jorge', 'estag', 'elisa', 'mordomo'];
+  const nome = k => (P[k] || {}).nome || k;
+  const curto = k => (P[k] || {}).curto || nome(k);
+
+  function escurece(hex, f) {
+    const n = parseInt(hex.slice(1), 16), r = n >> 16, g = (n >> 8) & 255, b = n & 255;
+    const m = v => Math.max(0, Math.min(255, Math.round(v * f)));
+    return '#' + [m(r), m(g), m(b)].map(v => v.toString(16).padStart(2, '0')).join('');
+  }
+
+  // Desenha na grade de pixels: origem nos pés, x para a direita, y para cima.
+  function boneco(ctx, k, x, y, s, o = {}) {
+    const p = P[k] || P.alto, fr = o.frame || 0;
+    ctx.save();
+    ctx.translate(Math.round(x), Math.round(y));
+    if (o.alfa != null) ctx.globalAlpha = o.alfa;
+    if (o.caido) { ctx.rotate(Math.PI / 2); ctx.translate(-s * 2, s * 4); }
+    if (o.vira) ctx.scale(-1, 1);
+    const r = (px, py, w, h, c) => { ctx.fillStyle = c; ctx.fillRect(px * s, -(py + h) * s, w * s, h * s); };
+    const perna = 4 + Math.max(-1, Math.min(2, Math.round(p.alt / 2)));  // altura da perna
+    const tronco = 6 + (p.alt >= 3 ? 1 : 0);
+    const a = fr === 1 ? 1 : 0, b = fr === 3 ? 1 : 0;                     // passo
+    const vestido = k === 'pret' || k === 'elisa';
+    // sombra
+    if (!o.semSombra) { ctx.fillStyle = 'rgba(0,0,0,.28)'; ctx.fillRect(-4 * s, -1 * s, 8 * s, 2 * s); }
+    // pernas e pés
+    if (vestido) {
+      r(-4, 1, 8, perna - 1, p.calca); r(-3, 0, 2, 1 + a, p.pele); r(1, 0, 2, 1 + b, p.pele);
+    } else {
+      r(-3, a, 2, perna - a, p.calca); r(1, b, 2, perna - b, p.calca);
+      r(-3, a, 2, 1, '#1b1b22'); r(1, b, 2, 1, '#1b1b22');
+    }
+    // tronco e braços
+    const yt = perna;
+    r(-4, yt, 8, tronco, p.roupa);
+    r(-4, yt, 8, 1, escurece(p.roupa, .86));
+    if (p.estampa) { r(-2, yt + 2, 1, 1, p.estampa); r(1, yt + 3, 1, 1, p.estampa); r(-1, yt + 4, 1, 1, p.estampa); r(2, yt + 1, 1, 1, p.estampa); }
+    if (p.avental) r(-3, yt, 6, tronco - 1, '#ffffff');
+    if (p.gravata) { r(-1, yt + 2, 2, tronco - 2, '#f4f1e8'); r(-1, yt + tronco - 2, 2, 1, '#a3162a'); }
+    r(-5, yt + 1 + b, 1, tronco - 1 - b, p.roupa); r(4, yt + 1 + a, 1, tronco - 1 - a, p.roupa);
+    r(-5, yt + b, 1, 1, p.pele); r(4, yt + a, 1, 1, p.pele);
+    // cabeça
+    const yc = yt + tronco;
+    r(-4, yc, 8, 7, p.pele);
+    r(-4, yc, 8, 1, escurece(p.pele, .88));
+    if (p.barba) { r(-4, yc, 8, 2, escurece(p.cabelo, 1.25)); r(-1, yc + 1, 2, 1, p.pele); }
+    if (p.bigode) r(-2, yc + 2, 4, 1, p.cabelo);
+    // olhos
+    if (p.oculos) { r(-4, yc + 3, 8, 2, '#0c0c12'); r(-3, yc + 4, 1, 1, '#5a5f7a'); r(1, yc + 4, 1, 1, '#5a5f7a'); }
+    else { r(-3, yc + 3, 1, 2, p.olho || '#1c1a22'); r(2, yc + 3, 1, 2, p.olho || '#1c1a22'); }
+    if (p.oculosClaro) { r(-4, yc + 5, 3, 1, '#222'); r(1, yc + 5, 3, 1, '#222'); r(-4, yc + 2, 3, 1, '#222'); r(1, yc + 2, 3, 1, '#222'); r(-1, yc + 4, 2, 1, '#222'); }
+    if (p.sardas) { r(-2, yc + 2, 1, 1, '#c8774e'); r(1, yc + 2, 1, 1, '#c8774e'); r(-4, yc + 2, 1, 1, '#c8774e'); r(3, yc + 2, 1, 1, '#c8774e'); }
+    // cabelo
+    const c = p.cabelo, cs = escurece(c, .8);
+    switch (p.corte) {
+      case 'curto': r(-4, yc + 5, 8, 2, c); r(-4, yc + 4, 1, 1, c); r(3, yc + 4, 1, 1, c); r(-4, yc + 7, 8, 1, c); break;
+      case 'topete': r(-4, yc + 5, 8, 2, c); r(-4, yc + 7, 8, 1, c); r(0, yc + 8, 4, 1, c); r(-4, yc + 4, 1, 1, c); break;
+      case 'cacheado': r(-5, yc + 5, 10, 3, c); r(-4, yc + 8, 8, 1, c); r(-5, yc + 4, 1, 1, c); r(4, yc + 4, 1, 1, c); r(-3, yc + 9, 2, 1, c); r(1, yc + 9, 2, 1, c); break;
+      case 'longo': r(-5, yc + 5, 10, 2, c); r(-4, yc + 7, 8, 1, c); r(-5, yc - 3, 1, 8, c); r(4, yc - 3, 1, 8, c); r(-5, yc - 3, 1, 1, cs); r(4, yc - 3, 1, 1, cs); break;
+      case 'coque': r(-4, yc + 5, 8, 2, c); r(-4, yc + 7, 8, 1, c); r(-2, yc + 8, 4, 2, c); break;
+      case 'rabo': r(-4, yc + 5, 8, 2, c); r(-4, yc + 7, 8, 1, c); r(4, yc + 2, 2, 5, c); r(5, yc, 1, 2, c); break;
+      case 'bone': r(-4, yc + 5, 8, 2, p.cor); r(-4, yc + 7, 8, 1, p.cor); r(-6, yc + 5, 3, 1, escurece(p.cor, .7)); r(-4, yc + 4, 1, 1, c); r(3, yc + 4, 1, 1, c); break;
+      case 'lenco': r(-4, yc + 5, 8, 2, p.lenco); r(-4, yc + 7, 8, 1, p.lenco); r(-5, yc + 3, 1, 4, p.lenco); r(4, yc + 3, 1, 4, p.lenco); r(-2, yc + 6, 1, 1, '#fff'); r(1, yc + 7, 1, 1, '#fff'); break;
+      case 'chapeu': r(-4, yc + 4, 1, 2, c); r(3, yc + 4, 1, 2, c); r(-4, yc + 6, 8, 5, '#ffffff'); r(-5, yc + 6, 10, 1, '#cfcfcf'); r(-2, yc + 7, 1, 4, '#cfcfcf'); r(1, yc + 7, 1, 4, '#cfcfcf'); break;
+      case 'veu': r(-5, yc + 5, 10, 3, c); r(-5, yc - 5, 1, 10, c); r(4, yc - 5, 1, 10, c); r(-6, yc - 6, 1, 8, '#e6ebf7'); r(5, yc - 6, 1, 8, '#e6ebf7'); r(-4, yc + 5, 8, 1, '#e9d58a'); break;
+    }
+    ctx.restore();
+  }
+
+  function retrato(k, lado = 64, fundo) {
+    const p = P[k] || P.alto, cv = document.createElement('canvas');
+    cv.width = cv.height = lado;
+    const ctx = cv.getContext('2d'), s = lado / 14;
+    ctx.imageSmoothingEnabled = false;
+    ctx.fillStyle = fundo || escurece(p.cor, .55); ctx.fillRect(0, 0, lado, lado);
+    const perna = 4 + Math.max(-1, Math.min(2, Math.round(p.alt / 2))), tronco = 6 + (p.alt >= 3 ? 1 : 0);
+    // enquadra da metade do tronco para cima
+    boneco(ctx, k, lado / 2, lado + (perna + tronco - 3) * s, s, { semSombra: true });
+    return cv;
+  }
+  const cache = {};
+  function retratoURL(k, lado = 64, fundo) {
+    const id = k + '|' + lado + '|' + (fundo || '');
+    return cache[id] || (cache[id] = retrato(k, lado, fundo).toDataURL());
+  }
+  return { P, principais, extras, todos: principais.concat(extras), nome, curto, boneco, retrato, retratoURL, escurece };
+})();
+
+</script>
+<script>
+{
+// s: seção · k: filtros (rede, mesa, solo, bola) · g: quanta gente · t: selos extras
+const SECOES = [
+  ['rede', 'Cada um no seu celular', 'Um cria a sala, os outros entram pelo link. Lugar vazio vira robô.'],
+  ['festa', 'Um aparelho para a mesa toda', 'O celular (ou a TV) passa de mão em mão. Quanto mais gente, melhor.'],
+  ['tabuleiro', 'Tabuleiro e estratégia', 'Partidas mais longas, num aparelho só, com robôs para completar a mesa.'],
+  ['bola', 'Craques: os de futebol', 'Cartinhas de craque no gramado à noite. Todos num aparelho só.'],
+  ['claude', 'Os outros jogos da turma', 'Estes moram no Claude e abrem em outra aba.']
+];
+const PEDRA = '<svg viewBox="0 0 28 28" width="30" height="30"><rect x="7" y="1" width="14" height="26" rx="3" fill="#f7f0e1"/><rect x="9" y="13.4" width="10" height="1.2" fill="#2a1d02"/><g fill="#2a1d02"><circle cx="11" cy="5" r="1.4"/><circle cx="17" cy="11" r="1.4"/><circle cx="14" cy="8" r="1.4"/><circle cx="11" cy="18" r="1.4"/><circle cx="17" cy="18" r="1.4"/><circle cx="11" cy="24" r="1.4"/><circle cx="17" cy="24" r="1.4"/></g></svg>';
+const JOGOS = [
+  { id: 'truco', f: 'v/truco.html', s: 'rede', e: '🃏', n: 'Truco da Virada', d: 'Paulista ou mineiro, em duplas. A mão só aparece na sua tela e dá para mandar sinal escondido para o parceiro.', g: '2 ou 4', k: ['rede', 'solo'], t: [['rede', 'em rede'], ['robo', 'tem robô']] },
+  { id: 'buraco', f: 'v/buraco.html', s: 'rede', e: '♠️', n: 'Buraco da Casavô', d: 'Dois baralhos, canastras e morto. Aberto ou fechado, em duplas ou mano a mano.', g: '2 ou 4', k: ['rede', 'solo'], t: [['rede', 'em rede'], ['robo', 'tem robô']] },
+
+  { id: 'chapeu', f: 'v/chapeu.html', s: 'festa', e: '🎩', n: 'Chapéu da Virada', d: 'O jogo dos papeizinhos (ou África): as mesmas palavras explicando, com uma palavra só e na mímica.', g: '4 ou mais', k: ['mesa'] },
+  { id: 'rabisco', f: 'v/rabisco.html', s: 'festa', e: '✏️', n: 'Rabisco & Mímica', d: 'Um desenha ou faz mímica, o resto adivinha antes de o tempo estourar.', g: '3 ou mais', k: ['mesa'] },
+  { id: 'sintonia', f: 'v/sintonia.html', s: 'festa', e: '📻', n: 'Sintonia da Serra', d: 'Uma pista para a mesa achar o ponto secreto entre dois opostos no dial do rádio.', g: '3 a 10', k: ['mesa'] },
+  { id: 'pista', f: 'v/pista.html', s: 'festa', e: '🔎', n: 'Pista Quente', d: 'Abra um número, leia a pista e arrisque. Pessoa, lugar, coisa, ano, filme, música e cartas da turma.', g: '2 ou mais', k: ['mesa'] },
+  { id: 'cidade', f: 'v/cidade.html', s: 'festa', e: '🌙', n: 'Cidade Dorme da Casavô', d: 'Alguém veio melar a virada. O aparelho passa de mão em mão e o Mordomo narra a noite.', g: '5 a 11', k: ['mesa'] },
+
+  { id: 'conquista', f: 'v/conquista.html', s: 'tabuleiro', e: '🗺️', n: 'Conquista da Serra', d: 'Territórios e dados, no mapa da serra ou no mapa do mundo. Tem modo relâmpago e objetivos secretos.', g: '2 a 6', k: ['mesa', 'solo'], t: [['robo', 'tem robô']] },
+  { id: 'sitios', f: 'v/sitios.html', s: 'tabuleiro', e: '⛰️', n: 'Sítios da Serra', d: 'Hexágonos que rendem lenha, barro, queijo, café e pedra. Troque, construa e chegue primeiro à meta.', g: '2 a 5', k: ['mesa', 'solo'], t: [['robo', 'tem robô']] },
+  { id: 'ludo', f: 'v/ludo.html', s: 'tabuleiro', e: '🎲', n: 'Ludo da Virada', d: 'O ludo de sempre, com mesa redonda para cinco ou seis e casas especiais sorteadas.', g: '2 a 6', k: ['mesa', 'solo'], t: [['robo', 'tem robô']] },
+  { id: 'domino', f: 'v/domino.html', s: 'tabuleiro', e: PEDRA, n: 'Dominó da Varanda', d: 'Pedra batendo na mesa de madeira. Em duplas ou cada um por si, cinco variantes.', g: '2 a 4', k: ['mesa', 'solo'], t: [['robo', 'tem robô']] },
+  { id: 'sumico', f: 'v/sumico.html', s: 'tabuleiro', e: '🍾', n: 'O Sumiço do Espumante', d: 'Quem sumiu com o espumante, em que cômodo e com o quê? Dedução por cartas.', g: '2 a 6', k: ['mesa', 'solo'], t: [['robo', 'tem robô']] },
+  { id: 'estraga', f: 'v/estraga.html', s: 'tabuleiro', e: '🕵️', n: 'Estraga-Virada', d: 'Faça as tarefas da festa, descubra quem está sabotando a noite e vote. Você contra os robôs.', g: '1 jogador', k: ['solo'], t: [['robo', 'contra robôs']] },
+
+  { id: 'titular', f: 'c/titular.html', s: 'bola', e: '⚽', n: 'Titular, Reserva ou Vende', d: 'Três craques de um tema: quem joga, quem fica no banco e quem vai embora. No fim sai quem foi do contra.', g: '2 ou mais', k: ['mesa', 'bola'] },
+  { id: 'draft', f: 'c/draft.html', s: 'bola', e: '📋', n: 'Draft Cara a Cara', d: 'Três opções por posição e cada técnico escolhe uma. Notas reveladas no fim e partida simulada.', g: '2 a 4', k: ['mesa', 'bola'] },
+  { id: 'leilao', f: 'c/leilao.html', s: 'bola', e: '🔨', n: 'Leilão ao Vivo', d: 'Um craque por vez, lance aberto e martelo em contagem regressiva. No fim, a pechincha e o mico.', g: '2 ou mais', k: ['mesa', 'bola'] },
+  { id: 'mata-mata', f: 'c/mata-mata.html', s: 'bola', e: '🏆', n: 'Mata-Mata de Craques', d: '8, 16 ou 32 craques em duelos. A mesa vota em quem passa até sair o campeão da noite.', g: '1 ou mais', k: ['mesa', 'bola', 'solo'] },
+  { id: 'relampago', f: 'c/relampago.html', s: 'bola', e: '⚡', n: 'Escalação Relâmpago', d: '60 segundos de cartas passando: escala ou descarta esperando coisa melhor. Depois, torneio simulado.', g: '1 ou mais', k: ['mesa', 'bola', 'solo'] },
+  { id: 'mercado', f: 'c/mercado.html', s: 'bola', e: '💰', n: 'Mercado da Bola', d: 'Comece com um time fraco, compre e venda nas janelas e dispute a liga até o fim da temporada.', g: '2 ou mais', k: ['mesa', 'bola'] },
+
+  { u: 'https://claude.ai/artifact/5bcmej2RjdsD93qzSDK5UK', s: 'claude', e: '🏡', n: 'Réveillon na Serra', d: 'A Pretendente Misteriosa tem cinco dias para conquistar a casa.', g: '1 jogador', k: ['solo'], t: [['fora', 'abre no Claude']] },
+  { u: 'https://claude.ai/artifact/W6ZMJAdw7id81jYLr4Ad35', s: 'claude', e: '🥅', n: 'Metralhas CUP', d: 'Disputa de pênaltis.', k: ['bola'], t: [['fora', 'abre no Claude']] },
+  { u: 'https://claude.ai/artifact/EZQgzws2odY1JSd7YpxMfH', s: 'claude', e: '🥅', n: 'Vargemzeiros CUP', d: 'Disputa de pênaltis.', k: ['bola'], t: [['fora', 'abre no Claude']] },
+  { u: 'https://claude.ai/artifact/QumJjzneewkkyytwiZWer7', s: 'claude', e: '🖼️', n: 'Operação Palavra e Fábula', d: 'Pistas em dois times e o jogo das cartas ilustradas.', k: ['mesa'], t: [['tranca', 'só na conta do dono']] },
+  { u: 'https://claude.ai/artifact/MJLTAwrt1PJ8mutwSFFrGb', s: 'claude', e: '🕯️', n: 'A Noite na Mansão do Mordomo', d: 'A noite guiada do Halloween.', k: ['mesa'], t: [['tranca', 'só na conta do dono']] },
+  { u: 'https://claude.ai/artifact/FBYhBfHrM3vxTaoB1K57Z7', s: 'claude', e: '🔨', n: 'Leilão de Craques', d: 'O leilão original, que deu origem aos jogos de craques.', k: ['bola'], t: [['tranca', 'só na conta do dono']] },
+  { u: 'https://claude.ai/artifact/VRWLf7xFNL4VBdG3UpXVcw', s: 'claude', e: '🧾', n: 'Comandas da Casa', d: 'As comandas da turma.', k: ['mesa'], t: [['tranca', 'só na conta do dono']] }
+];
+
+const $ = id => document.getElementById(id), esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+
+// ---------- estante ----------
+$('estante').innerHTML = SECOES.map(([s, titulo, sub]) => {
+  const js = JOGOS.filter(j => j.s === s);
+  return `<section class="est" data-s="${s}"><header><h2>${esc(titulo)}</h2><p>${esc(sub)}</p></header><div class="grade">` + js.map(j => {
+    const tags = (j.g ? `<span>${esc(j.g)}</span>` : '') + (j.t || []).map(([c, r]) => `<span class="${c}">${esc(r)}</span>`).join('');
+    const href = j.f ? `href="#${j.id}"` : `href="${j.u}" target="_blank" rel="noopener"`;
+    return `<a class="jogo" ${href} data-k="${(j.k || []).join(' ')}"><span class="ico" aria-hidden="true">${j.e}</span><h3>${esc(j.n)}</h3><p>${esc(j.d)}</p><div class="tags">${tags}</div></a>`;
+  }).join('') + '</div></section>';
+}).join('');
+
+const filtros = [...document.querySelectorAll('#filtros button')];
+function filtrar(k) {
+  filtros.forEach(b => b.setAttribute('aria-pressed', String(b.dataset.k === k)));
+  document.querySelectorAll('section.est').forEach(sec => {
+    let algum = false;
+    sec.querySelectorAll('a.jogo').forEach(a => { const v = !k || a.dataset.k.split(' ').includes(k); a.classList.toggle('hidden', !v); algum = algum || v; });
+    sec.classList.toggle('hidden', !algum);
+  });
+  try { sessionStorage.setItem('hub-filtro', k); } catch (e) { }
+}
+filtros.forEach(b => b.onclick = () => filtrar(b.dataset.k));
+let f0 = ''; try { f0 = sessionStorage.getItem('hub-filtro') || ''; } catch (e) { }
+filtrar(filtros.some(b => b.dataset.k === f0) ? f0 : '');
+
+// ---------- abrir e fechar jogo ----------
+// Endereço: #truco abre o jogo; #truco:ABCD abre já na sala ABCD (link que um jogador manda para o outro).
+let aberto = null, quadro = null;
+function rota() {
+  const h = decodeURIComponent(location.hash.slice(1)), i = h.indexOf(':'), id = i < 0 ? h : h.slice(0, i), sala = i < 0 ? '' : h.slice(i + 1).replace(/[^A-Za-z0-9-]/g, '');
+  const j = JOGOS.find(x => x.f && x.id === id);
+  if (!j) { $('mesa').classList.add('hidden'); $('casa').classList.remove('hidden'); document.title = 'Hub de Ano Novo'; pintaVoltar(); return; }
+  let salaAtual = ''; try { salaAtual = quadro ? quadro.contentWindow.location.hash.slice(1) : ''; } catch (e) { }
+  if (aberto !== j || (sala && sala.toUpperCase() !== salaAtual.toUpperCase())) {
+    if (quadro) quadro.remove();
+    quadro = document.createElement('iframe');
+    quadro.title = j.n; quadro.setAttribute('allow', 'web-share; clipboard-write; fullscreen; autoplay');
+    quadro.src = j.f + (sala ? '#' + sala : '');
+    $('palco').append(quadro); aberto = j;
+  }
+  $('b-nome').textContent = j.n; document.title = j.n + ' · Hub de Ano Novo';
+  $('casa').classList.add('hidden'); $('mesa').classList.remove('hidden');
+  try { quadro.focus(); } catch (e) { }
+}
+function pintaVoltar() {
+  const v = $('voltar-jogo'); v.classList.toggle('hidden', !aberto);
+  if (aberto) { v.href = '#' + aberto.id; $('vj-nome').textContent = 'Voltar para ' + aberto.n; }
+}
+addEventListener('hashchange', rota);
+$('b-recomecar').onclick = () => { try { quadro.contentWindow.location.reload(); } catch (e) { quadro.src = quadro.src; } };
+// A sala em rede guarda o código no endereço do jogo; copia para o endereço do hub, para o link e o recarregar funcionarem.
+setInterval(() => {
+  if (!aberto || $('mesa').classList.contains('hidden')) return;
+  try {
+    const sala = quadro.contentWindow.location.hash.slice(1), quer = '#' + aberto.id + (sala ? ':' + sala : '');
+    if (location.hash !== quer) history.replaceState(null, '', quer);
+  } catch (e) { }
+}, 700);
+rota();
+
+// ---------- contagem ----------
+const alvo = new Date(2027, 0, 1, 0, 0, 0).getTime();
+function conta() {
+  const s = Math.max(0, Math.floor((alvo - Date.now()) / 1000));
+  $('c-d').textContent = Math.floor(s / 86400); $('c-h').textContent = Math.floor(s % 86400 / 3600); $('c-m').textContent = Math.floor(s % 3600 / 60); $('c-s').textContent = s % 60;
+  if (!s) $('c-txt').textContent = 'Feliz 2027!';
+}
+conta(); setInterval(conta, 1000);
+
+// ---------- a turma embaixo das luzinhas ----------
+if (typeof Turma !== 'undefined') {
+  const cv = $('turma'), ctx = cv.getContext('2d'); ctx.imageSmoothingEnabled = false;
+  Turma.todos.forEach((k, i) => Turma.boneco(ctx, k, 17 + i * 34, 76, 3, { vira: i % 2 === 1 }));
+}
+}
+</script>
+</body></html>

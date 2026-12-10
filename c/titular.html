@@ -1,0 +1,763 @@
+<!DOCTYPE html>
+<html lang="pt-BR"><head><meta name="robots" content="noindex,nofollow"><script>if(top===self&&!location.search)location.replace("../#titular"+(location.hash.length>1?":"+location.hash.slice(1):""))</script><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Titular, Reserva ou Vende</title>
+<meta name="claude:search" content="Jogo de futebol para a turma: aparecem três craques famosos de um mesmo tema e cada um decide quem é titular, quem fica no banco e quem é vendido. Dá para jogar junto numa tela ou cada um escolher escondido e revelar quem foi do contra. Cartas douradas sobre um gramado à noite, no estilo cartinha de craque.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600;700&family=Saira+Condensed:wght@600;700;800&display=swap">
+<style>
+/*
+VOICE: mesa de bar com a turma, narração de vestiário, decisão rápida e polêmica.
+IDEA: gramado de estádio à noite com cartas de craque (mesma família do Leilão de Craques).
+PICTURE: as três cartas no centro, grandes, sobre o gramado listrado.
+COLOUR and TYPE: verde-gramado profundo, cartas douradas (lendas) e azul-gelo (modernos), acento vermelho de cartão; Saira Condensed + Barlow.
+LAYOUT: barra do placar em cima, palco das cartas, ações embaixo; tudo empilha abaixo de 600px.
+*/
+:root{color-scheme:dark;
+  --bg:#0b2a1e;--bg2:#0f3626;--stripe:#11402c;--surface:#123b2a;--sunk:#0a2418;--line:#21573f;
+  --ink:#eef6f0;--muted:#a8c4b4;--accent:#f2c94c;--accent-ink:#231a02;--red:#e5484d;--blue:#4ea1ff;
+  --gold-1:#f6e09a;--gold-2:#c99a2e;--gold-ink:#2b1f05;--mod-1:#dbe9f7;--mod-2:#86a6cf;--mod-ink:#0f2140;
+  --tit:#2fbf71;--res:#f2c94c;--ven:#e5484d;
+  --display:"Saira Condensed","Arial Narrow",sans-serif;--body:"Barlow",system-ui,sans-serif;--r:12px}
+*{box-sizing:border-box;min-width:0}
+html{padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+body{margin:0;min-height:100vh;color:var(--ink);font:16px/1.5 var(--body);overflow-x:clip;
+  background:repeating-linear-gradient(90deg,var(--bg) 0 80px,var(--bg2) 80px 160px)}
+h1,h2,h3{font-family:var(--display);margin:0;line-height:1.05;text-wrap:balance}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+.wrap{max-width:1100px;margin:0 auto;padding:18px max(16px,env(safe-area-inset-left,0px)) 56px max(16px,env(safe-area-inset-right,0px));display:grid;gap:18px}
+.muted{color:var(--muted)}
+.num{font-variant-numeric:tabular-nums}
+.top{display:flex;flex-wrap:wrap;gap:12px;align-items:end;justify-content:space-between}
+.top h1{font-size:clamp(34px,6vw,52px);font-weight:800;text-transform:uppercase;letter-spacing:.01em}
+.top h1 em{font-style:normal;color:var(--accent)}
+.top p{margin:2px 0 0;color:var(--muted)}
+.panel{background:color-mix(in srgb,var(--surface) 92%,transparent);border:1px solid var(--line);border-radius:var(--r);padding:18px}
+.btn{border:1px solid var(--line);background:var(--sunk);border-radius:10px;padding:10px 16px;font-weight:600;min-height:44px}
+.btn:hover{border-color:var(--muted)}
+.btn.primary{background:var(--accent);color:var(--accent-ink);border-color:var(--accent);font-family:var(--display);font-weight:800;font-size:20px;text-transform:uppercase;padding:10px 26px}
+.btn.primary:hover{filter:brightness(1.07)}
+.btn:disabled{opacity:.4;cursor:not-allowed}
+.btn.small{min-height:36px;padding:6px 12px;font-size:14px}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.seg{display:inline-flex;flex-wrap:wrap;border:1px solid var(--line);border-radius:10px;overflow:hidden}
+.seg button{border:0;background:var(--sunk);padding:9px 14px;min-height:44px;font-weight:600}
+.seg button[aria-pressed=true]{background:var(--accent);color:var(--accent-ink)}
+label.f{display:grid;gap:6px;font-weight:600;font-size:14px;color:var(--muted)}
+input[type=text],textarea{background:var(--sunk);border:1px solid var(--line);border-radius:10px;padding:10px 12px;font-size:16px;width:100%}
+textarea{min-height:96px;resize:vertical}
+
+/* carta de craque */
+.card{width:100%;max-width:220px;margin-inline:auto;aspect-ratio:22/30;border-radius:16px 16px 22px 22px;position:relative;overflow:hidden;padding:12px 12px 10px;display:flex;flex-direction:column;
+  background:linear-gradient(160deg,var(--mod-1),var(--mod-2));color:var(--mod-ink);box-shadow:0 14px 30px -12px rgba(0,0,0,.6);text-align:center}
+.card.lenda{background:linear-gradient(160deg,var(--gold-1),var(--gold-2));color:var(--gold-ink)}
+.card::after{content:"";position:absolute;inset:0;background:radial-gradient(120% 60% at 20% 0%,rgba(255,255,255,.45),transparent 55%);pointer-events:none}
+.card .hd{display:flex;justify-content:space-between;align-items:start;font-family:var(--display);font-weight:700;font-size:17px;letter-spacing:.04em;position:relative;z-index:1}
+.card .ovr{font-size:34px;font-weight:800;line-height:.9;display:block;text-align:left}
+.card .ini{margin:10px auto 0;width:96px;height:96px;border-radius:50%;display:grid;place-items:center;font-family:var(--display);font-weight:800;font-size:40px;background:rgba(255,255,255,.32);box-shadow:inset 0 -6px 0 rgba(0,0,0,.08)}
+.card h3{margin-top:auto;font-size:22px;font-weight:800;text-transform:uppercase;overflow-wrap:anywhere;position:relative;z-index:1}
+.card .sub{font-size:13px;font-weight:600;opacity:.8;border-top:1px solid currentColor;margin-top:6px;padding-top:5px;position:relative;z-index:1}
+.card.pop{animation:pop .35s ease-out}
+@keyframes pop{0%{transform:translateY(14px) scale(.94);opacity:0}100%{transform:none;opacity:1}}
+@media (prefers-reduced-motion:reduce){.card.pop{animation:none}}
+.cards{display:grid;grid-template-columns:repeat(3,minmax(0,220px));gap:clamp(10px,3vw,28px);justify-content:center}
+@media (max-width:600px){.cards{grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+  .card{padding:8px 7px;border-radius:12px 12px 16px 16px}.card .ini{width:56px;height:56px;font-size:24px}.card h3{font-size:15px}.card .sub{font-size:11px}.card .hd{font-size:13px}.card .ovr{font-size:24px}}
+.overlay{position:fixed;inset:0;background:rgba(4,16,10,.88);display:grid;place-items:center;z-index:20;padding:20px}
+.overlay .panel{max-width:440px;text-align:center;display:grid;gap:14px}
+.hidden{display:none!important}
+
+/* peças comuns: campinho, placar, tabela */
+.pitch{border-radius:var(--r);padding:12px 8px;display:grid;gap:10px;border:2px solid rgba(255,255,255,.18);
+  background:linear-gradient(rgba(255,255,255,.12),rgba(255,255,255,.12)) center/100% 2px no-repeat,repeating-linear-gradient(0deg,#16603f 0 34px,#135637 34px 68px)}
+.pitch.on{border-color:var(--accent);box-shadow:0 0 0 3px color-mix(in srgb,var(--accent) 35%,transparent)}
+.pitch h3{font-size:22px;font-weight:800;text-transform:uppercase;text-align:center}
+.pitch .forca{text-align:center;font-family:var(--display);font-weight:700;color:var(--accent);min-height:1.2em}
+.pitches{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,170px),1fr));gap:10px;align-items:start}
+.line{display:flex;justify-content:center;gap:4px}
+.chip{flex:1 1 0;max-width:90px;background:rgba(5,25,15,.72);border:1px solid rgba(255,255,255,.16);border-radius:8px;padding:4px 3px;text-align:center;font-size:12px;line-height:1.15;min-height:44px;display:grid;align-content:center;color:var(--ink)}
+button.chip{cursor:pointer}
+.chip small{font-family:var(--display);font-weight:700;color:var(--muted);font-size:11px;letter-spacing:.04em}
+.chip b{font-weight:700;font-size:11.5px;letter-spacing:-.01em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.chip.cur{border-color:var(--accent);background:color-mix(in srgb,var(--accent) 30%,#05190f)}
+.chip.alvo{border:2px solid var(--accent);animation:pisca 1s infinite}
+@keyframes pisca{50%{background:color-mix(in srgb,var(--accent) 35%,#05190f)}}
+@media (prefers-reduced-motion:reduce){.chip.alvo{animation:none}}
+.chip .nt{font-family:var(--display);font-weight:800;color:var(--accent)}
+.chip .vl{font-size:10.5px;color:var(--muted)}
+@media (max-width:600px){.line:has(>:nth-child(5)) .chip b{font-size:10px}.line:has(>:nth-child(5)){gap:2px}.pitch{padding:10px 5px}}
+.acts{display:flex;justify-content:center;gap:10px;flex-wrap:wrap}
+.score{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:12px;text-align:center}
+.score h2{font-size:clamp(20px,4vw,32px);font-weight:800;text-transform:uppercase;overflow-wrap:anywhere}
+.score .pl{font-family:var(--display);font-size:clamp(52px,11vw,90px);font-weight:800;line-height:1}
+.min{font-family:var(--display);font-size:22px;color:var(--accent);text-align:center}
+.events{list-style:none;margin:0;padding:0;display:grid;gap:6px;max-height:260px;overflow:auto}
+.events li{background:var(--sunk);border-radius:8px;padding:8px 12px}
+.events li.g{border-left:4px solid var(--accent)}
+.tab{width:100%;border-collapse:collapse}
+.tab th,.tab td{padding:7px 4px;border-top:1px solid var(--line);text-align:center}
+.tab th:first-child,.tab td:first-child{text-align:left}
+.tab th{font-size:13px;color:var(--muted);font-weight:600;border-top:0}
+.tab tr.lider td{font-weight:700;color:var(--accent)}
+.lbl{font-size:13px;font-weight:600;color:var(--muted)}
+.vez{text-align:center;display:grid;gap:4px}
+.vez h2{font-size:clamp(28px,4.5vw,42px);font-weight:800;text-transform:uppercase}
+.vez h2 em{font-style:normal;color:var(--accent)}
+.notes{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr));gap:12px}
+.note{background:var(--sunk);border-radius:10px;padding:14px}
+.note h3{font-size:22px;font-weight:800}
+.note p{margin:4px 0 0}
+.toast{position:fixed;left:50%;bottom:calc(20px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);background:var(--accent);color:var(--accent-ink);font-weight:700;padding:10px 18px;border-radius:10px;z-index:30;box-shadow:0 10px 30px rgba(0,0,0,.4);max-width:92vw;text-align:center}
+
+</style>
+<style>
+.slot{display:grid;grid-template-columns:minmax(0,1fr);gap:8px;width:100%}
+.roles{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px;width:100%;max-width:220px;margin-inline:auto}
+.roles button{border:2px solid var(--line);background:var(--sunk);border-radius:8px;min-height:44px;font-family:var(--display);font-weight:800;font-size:15px;text-transform:uppercase;padding:4px 2px}
+.roles button[data-r=T][aria-pressed=true]{background:var(--tit);border-color:var(--tit);color:#04220f}
+.roles button[data-r=R][aria-pressed=true]{background:var(--res);border-color:var(--res);color:#231a02}
+.roles button[data-r=V][aria-pressed=true]{background:var(--ven);border-color:var(--ven);color:#fff}
+.card .stamp{position:absolute;z-index:2;left:50%;top:42%;transform:translate(-50%,-50%) rotate(-9deg);font-family:var(--display);font-weight:800;font-size:22px;text-transform:uppercase;padding:2px 12px;border:3px solid;border-radius:6px;background:rgba(255,255,255,.85)}
+.stamp.T{color:#0b7a42}.stamp.R{color:#8a6500}.stamp.V{color:#b4232f}
+@media (max-width:600px){.roles{grid-template-columns:minmax(0,1fr)}.roles button{font-size:14px;min-height:40px}.card .stamp{font-size:14px;padding:1px 6px}}
+.tema{text-align:center;display:grid;gap:4px}
+.tema h2{font-size:clamp(30px,5vw,44px);font-weight:800;text-transform:uppercase}
+.bar{display:flex;flex-wrap:wrap;justify-content:space-between;gap:10px;align-items:center;font-weight:600;color:var(--muted)}
+.bar b{color:var(--ink)}
+.clock{font-family:var(--display);font-size:26px;font-weight:800;color:var(--accent)}
+.clock.low{color:var(--red)}
+.foot{display:flex;justify-content:center}
+table{width:100%;border-collapse:collapse}
+th,td{padding:8px 10px;border-bottom:1px solid var(--line);text-align:left}
+th{font-size:13px;color:var(--muted);font-weight:600}
+.b{display:inline-block;border-radius:6px;padding:1px 8px;font-family:var(--display);font-weight:800;font-size:14px;text-transform:uppercase}
+.b.T{background:var(--tit);color:#04220f}.b.R{background:var(--res);color:#231a02}.b.V{background:var(--ven);color:#fff}
+.b i{font-style:normal}.b .sm{display:none}
+@media (max-width:600px){.b .lg{display:none}.b .sm{display:inline}th,td{padding:8px 5px}}
+.b.x{outline:2px dashed var(--ink);outline-offset:1px}
+.awards{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr));gap:12px}
+.award{background:var(--sunk);border-radius:10px;padding:14px}
+.award h3{font-size:22px;font-weight:800}
+.award p{margin:4px 0 0}
+.people{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:12px}
+.person{background:var(--sunk);border-radius:10px;padding:14px;display:grid;gap:6px}
+.person h3{font-size:24px;font-weight:800;text-transform:uppercase}
+.person ul{margin:0;padding-left:18px}
+.lbl{font-size:13px;font-weight:600;color:var(--muted)}
+</style></head><body>
+<div class="wrap">
+  <header class="top"><div><h1>Titular, <em>reserva</em> ou vende</h1><p>Três craques, um tema, três destinos. Ninguém fica em cima do muro.</p></div><span class="muted" id="cont"></span></header>
+
+  <section class="panel" id="setup">
+    <div style="display:grid;gap:16px">
+      <label class="f">Quem está jogando (um por linha)
+        <textarea id="nomes" placeholder="Maia&#10;Pedro&#10;Cardassi"></textarea></label>
+      <div class="row"><span class="lbl" style="width:7em">Como jogar</span>
+        <div class="seg" data-k="modo"><button data-v="cada" aria-pressed="true">Cada um escolhe escondido</button><button data-v="juntos">A mesa decide junto</button></div></div>
+      <div class="row"><span class="lbl" style="width:7em">Rodadas</span>
+        <div class="seg" data-k="total"><button data-v="5">5</button><button data-v="8" aria-pressed="true">8</button><button data-v="12">12</button><button data-v="20">20</button></div></div>
+      <div class="row"><span class="lbl" style="width:7em">Tempo</span>
+        <div class="seg" data-k="tempo"><button data-v="0" aria-pressed="true">Sem relógio</button><button data-v="15">15 s</button><button data-v="30">30 s</button></div></div>
+      <p class="muted" style="margin:0">No modo escondido, o celular passa de mão em mão e no fim da rodada aparece quem foi do contra. Se o tempo acabar, quem ficou sem destino é sorteado.</p>
+      <div><button class="btn primary" id="comecar">Começar</button></div>
+    </div>
+  </section>
+
+  <section id="jogo" class="hidden" style="display:grid;gap:18px">
+    <div class="bar"><span id="info"></span><span class="clock num" id="clock"></span></div>
+    <div class="tema"><h2 id="t-tit"></h2><span class="muted" id="t-sub"></span></div>
+    <div class="cards" id="cards"></div>
+    <div class="foot"><button class="btn primary" id="confirmar" disabled>Fechar escolha</button></div>
+  </section>
+
+  <section class="panel hidden" id="revela" style="display:grid;gap:14px"></section>
+  <section class="hidden" id="fim" style="display:grid;gap:18px"></section>
+</div>
+
+<div class="overlay hidden" id="passa"><div class="panel"><span class="lbl">Passe o celular para</span><h2 id="passa-nome" style="font-size:44px;text-transform:uppercase"></h2><p class="muted" style="margin:0">Ninguém olha a escolha dos outros.</p><button class="btn primary" id="passa-ok">Sou eu, mostrar</button></div></div>
+
+<script>
+/* Base de craques dos jogos de futebol do Ano Novo.
+   Formato de cada jogador: "Nome|PAÍS|década do auge|nota no auge"
+   Década: 30, 50, 60, 70, 80, 90, 00, 10, 20. Nota de 78 a 99 (opinião, não estatística).
+   Para acrescentar alguém, cole uma linha na posição certa. Nomes não podem repetir. */
+const BASE = {
+  GOL: `Taffarel|BRA|90|86
+Dida|BRA|00|87
+Júlio César|BRA|00|89
+Alisson|BRA|10|91
+Ederson|BRA|10|88
+Rogério Ceni|BRA|00|86
+Marcos|BRA|00|86
+Gilmar|BRA|50|87
+Leão|BRA|70|84
+Cássio|BRA|10|82
+Weverton|BRA|20|81
+Buffon|ITA|00|95
+Casillas|ESP|00|93
+Neuer|ALE|10|94
+Oliver Kahn|ALE|00|91
+Courtois|BEL|10|91
+Oblak|ESL|10|90
+Ter Stegen|ALE|10|89
+Van der Sar|HOL|00|89
+Schmeichel|DIN|90|91
+Yashin|URS|60|95
+Gordon Banks|ING|60|90
+Zoff|ITA|70|90
+Sepp Maier|ALE|70|89
+Keylor Navas|CRC|10|87
+Dibu Martínez|ARG|20|88
+Petr Čech|CZE|00|90
+Chilavert|PAR|90|85
+Higuita|COL|90|80
+Donnarumma|ITA|20|89
+Ochoa|MEX|10|82`,
+  LD: `Cafu|BRA|00|93
+Daniel Alves|BRA|10|91
+Carlos Alberto Torres|BRA|70|92
+Djalma Santos|BRA|50|90
+Leandro|BRA|80|87
+Jorginho|BRA|90|84
+Maicon|BRA|00|89
+Belletti|BRA|00|81
+Mazinho|BRA|90|82
+Josimar|BRA|80|80
+Rafinha|BRA|10|82
+Danilo|BRA|10|80
+Lahm|ALE|10|92
+Zanetti|ARG|00|90
+Carvajal|ESP|10|87
+Alexander-Arnold|ING|20|88
+Kyle Walker|ING|10|86
+Hakimi|MAR|20|88
+Gary Neville|ING|00|84
+Míchel Salgado|ESP|00|83
+João Cancelo|POR|20|86
+Reece James|ING|20|84
+Berti Vogts|ALE|70|86
+Cuadrado|COL|10|82`,
+  LE: `Roberto Carlos|BRA|00|92
+Marcelo|BRA|10|90
+Nílton Santos|BRA|50|91
+Júnior|BRA|80|89
+Branco|BRA|90|84
+Leonardo|BRA|90|84
+Zé Roberto|BRA|00|85
+Filipe Luís|BRA|10|85
+Alex Sandro|BRA|10|82
+Sylvinho|BRA|00|80
+Everaldo|BRA|70|82
+Maldini|ITA|90|95
+Ashley Cole|ING|00|88
+Lizarazu|FRA|90|87
+Jordi Alba|ESP|10|87
+Alphonso Davies|CAN|20|86
+Robertson|ESC|20|87
+Theo Hernández|FRA|20|86
+Evra|FRA|00|86
+Brehme|ALE|90|88
+Facchetti|ITA|60|90
+Alaba|AUT|10|87
+Grimaldo|ESP|20|84
+Nuno Mendes|POR|20|86`,
+  ZAG: `Beckenbauer|ALE|70|96
+Baresi|ITA|80|94
+Cannavaro|ITA|00|93
+Nesta|ITA|00|93
+Sergio Ramos|ESP|10|93
+Van Dijk|HOL|10|93
+Puyol|ESP|00|90
+Piqué|ESP|10|89
+Thiago Silva|BRA|10|91
+Lúcio|BRA|00|89
+Aldair|BRA|90|87
+Juan|BRA|00|84
+Marquinhos|BRA|20|88
+Éder Militão|BRA|20|86
+David Luiz|BRA|10|84
+Gabriel Magalhães|BRA|20|86
+Ricardo Gomes|BRA|80|84
+Bellini|BRA|50|86
+Mozer|BRA|80|85
+Mauro Galvão|BRA|80|84
+Luisão|BRA|00|83
+Miranda|BRA|10|83
+Domingos da Guia|BRA|30|88
+Piazza|BRA|70|85
+Márcio Santos|BRA|90|82
+Edinho|BRA|80|83
+Rúben Dias|POR|20|89
+Pepe|POR|10|87
+Vidić|SRB|00|89
+Rio Ferdinand|ING|00|89
+John Terry|ING|00|89
+Hummels|ALE|10|88
+Chiellini|ITA|10|89
+Bonucci|ITA|10|87
+Koulibaly|SEN|10|86
+Lilian Thuram|FRA|90|90
+Desailly|FRA|90|89
+Varane|FRA|10|88
+Saliba|FRA|20|87
+Bobby Moore|ING|60|92
+Passarella|ARG|70|90
+Figueroa|CHI|70|90
+Hierro|ESP|90|89
+Jaap Stam|HOL|90|89
+Ronald Koeman|HOL|80|88
+Walter Samuel|ARG|00|86
+Kompany|BEL|10|88`,
+  VOL: `Dunga|BRA|90|86
+Mauro Silva|BRA|90|86
+Gilberto Silva|BRA|00|86
+Casemiro|BRA|10|89
+Fernandinho|BRA|10|86
+Falcão|BRA|80|92
+Clodoaldo|BRA|70|86
+Toninho Cerezo|BRA|80|86
+Emerson|BRA|90|84
+Felipe Melo|BRA|10|80
+Paulinho|BRA|10|81
+Bruno Guimarães|BRA|20|86
+Kléberson|BRA|00|79
+Zito|BRA|50|87
+Rodri|ESP|20|92
+Busquets|ESP|10|91
+Xabi Alonso|ESP|00|89
+Makélélé|FRA|00|89
+Kanté|FRA|10|90
+Vieira|FRA|00|90
+Gattuso|ITA|00|87
+Matthäus|ALE|90|93
+Rijkaard|HOL|80|91
+Davids|HOL|90|87
+Mascherano|ARG|10|87
+Redondo|ARG|90|89
+Roy Keane|IRL|00|89
+Simeone|ARG|90|84
+Essien|GAN|00|86
+Yaya Touré|CIV|10|89
+Declan Rice|ING|20|87
+Schweinsteiger|ALE|10|89`,
+  MEI: `Zico|BRA|80|96
+Sócrates|BRA|80|93
+Rivellino|BRA|70|92
+Gérson|BRA|70|91
+Didi|BRA|50|91
+Kaká|BRA|00|93
+Juninho Pernambucano|BRA|00|87
+Alex|BRA|00|85
+Raí|BRA|90|87
+Ademir da Guia|BRA|70|88
+Oscar|BRA|10|83
+Philippe Coutinho|BRA|10|87
+Lucas Paquetá|BRA|20|84
+Paulo Henrique Ganso|BRA|10|82
+Marcelinho Carioca|BRA|90|83
+Djalminha|BRA|90|85
+Zidane|FRA|00|97
+Platini|FRA|80|95
+Maradona|ARG|80|98
+Riquelme|ARG|00|89
+Xavi|ESP|10|94
+Iniesta|ESP|10|94
+Pirlo|ITA|00|91
+Totti|ITA|00|91
+Roberto Baggio|ITA|90|93
+Modrić|CRO|10|93
+Kroos|ALE|10|92
+De Bruyne|BEL|20|93
+Lampard|ING|00|89
+Gerrard|ING|00|90
+Scholes|ING|00|88
+Seedorf|HOL|00|88
+Gullit|HOL|80|93
+Sneijder|HOL|10|88
+Michael Laudrup|DIN|90|90
+Hagi|ROM|90|89
+Özil|ALE|10|88
+David Silva|ESP|10|89
+Bellingham|ING|20|90
+Pedri|ESP|20|88
+Bruno Fernandes|POR|20|87
+Rui Costa|POR|00|88
+Deco|POR|00|88
+Valderrama|COL|90|86
+James Rodríguez|COL|10|86
+Arrascaeta|URU|20|84
+Ødegaard|NOR|20|88
+Musiala|ALE|20|89
+Petković|SRB|00|82`,
+  PD: `Garrincha|BRA|60|96
+Jairzinho|BRA|70|92
+Julinho Botelho|BRA|50|86
+Renato Gaúcho|BRA|80|85
+Douglas Costa|BRA|10|84
+Raphinha|BRA|20|87
+Rodrygo|BRA|20|85
+Willian|BRA|10|83
+Lucas Moura|BRA|10|82
+Hulk|BRA|10|83
+Antony|BRA|20|78
+Messi|ARG|10|99
+Robben|HOL|10|91
+Salah|EGI|20|92
+Figo|POR|00|92
+Beckham|ING|00|88
+Bale|GAL|10|89
+Lamine Yamal|ESP|20|90
+Saka|ING|20|88
+Di María|ARG|10|88
+Bernardo Silva|POR|20|87
+Stanley Matthews|ING|50|90
+Dembélé|FRA|20|89
+Johan Neeskens|HOL|70|88`,
+  PE: `Cristiano Ronaldo|POR|10|98
+Ronaldinho|BRA|00|96
+Neymar|BRA|10|93
+Rivaldo|BRA|90|93
+Vinícius Jr|BRA|20|92
+Zagallo|BRA|50|84
+Pepe (Santos)|BRA|60|85
+Éder Aleixo|BRA|80|85
+Denílson|BRA|90|82
+Robinho|BRA|00|85
+Gabriel Martinelli|BRA|20|84
+Ribéry|FRA|10|90
+Hazard|BEL|10|90
+Mané|SEN|10|89
+Mbappé|FRA|20|95
+Kvaratskhelia|GEO|20|87
+Gento|ESP|60|90
+Ryan Giggs|GAL|00|88
+Nedvěd|CZE|00|91
+Overmars|HOL|90|86
+Rafael Leão|POR|20|86
+Son Heung-min|COR|20|88
+Luis Díaz|COL|20|86
+Rob Rensenbrink|HOL|70|88`,
+  CA: `Pelé|BRA|60|99
+Ronaldo Fenômeno|BRA|90|98
+Romário|BRA|90|95
+Adriano Imperador|BRA|00|89
+Careca|BRA|80|88
+Bebeto|BRA|90|88
+Tostão|BRA|70|90
+Vavá|BRA|50|87
+Ademir de Menezes|BRA|50|88
+Leônidas da Silva|BRA|30|89
+Reinaldo|BRA|70|87
+Edmundo|BRA|90|86
+Luís Fabiano|BRA|00|85
+Fred|BRA|10|80
+Firmino|BRA|10|86
+Gabriel Jesus|BRA|10|84
+Gabigol|BRA|20|82
+Richarlison|BRA|20|82
+Edílson|BRA|00|80
+Eusébio|POR|60|95
+Di Stéfano|ARG|50|97
+Puskás|HUN|50|96
+Cruyff|HOL|70|97
+Van Basten|HOL|80|95
+Gerd Müller|ALE|70|95
+Rummenigge|ALE|80|92
+Batistuta|ARG|90|91
+Shevchenko|UCR|00|91
+Thierry Henry|FRA|00|94
+Lewandowski|POL|20|93
+Haaland|NOR|20|93
+Benzema|FRA|20|92
+Luis Suárez|URU|10|92
+Ibrahimović|SUE|10|91
+Drogba|CIV|00|90
+Eto'o|CMR|00|90
+George Weah|LBR|90|90
+Harry Kane|ING|20|91
+Agüero|ARG|10|90
+Van Nistelrooy|HOL|00|89
+Raúl|ESP|00|90
+Bergkamp|HOL|90|91
+Klose|ALE|00|87
+Forlán|URU|10|87
+Cavani|URU|10|88
+Lautaro Martínez|ARG|20|89
+Osimhen|NIG|20|87
+Hugo Sánchez|MEX|80|88
+Zamorano|CHI|90|84
+Shearer|ING|90|90
+Kempes|ARG|70|89
+Higuaín|ARG|10|85
+Inzaghi|ITA|00|87
+Vieri|ITA|00|88
+Paolo Rossi|ITA|80|88
+Del Piero|ITA|00|91
+Fernando Torres|ESP|00|88
+Michael Owen|ING|00|88
+Lineker|ING|80|87
+Rooney|ING|00|89
+Griezmann|FRA|10|90
+Van Persie|HOL|10|88
+Loco Abreu|URU|00|80`
+};
+
+const POS_NOME = { GOL: 'Goleiro', LD: 'Lateral-direito', LE: 'Lateral-esquerdo', ZAG: 'Zagueiro', VOL: 'Volante', MEI: 'Meia', PD: 'Ponta-direita', PE: 'Ponta-esquerda', CA: 'Centroavante' };
+const PAIS = { BRA:'Brasil', ITA:'Itália', ESP:'Espanha', ALE:'Alemanha', BEL:'Bélgica', ESL:'Eslovênia', HOL:'Holanda', DIN:'Dinamarca', URS:'União Soviética', ING:'Inglaterra', CRC:'Costa Rica', ARG:'Argentina', CZE:'Rep. Tcheca', PAR:'Paraguai', COL:'Colômbia', MEX:'México', MAR:'Marrocos', POR:'Portugal', FRA:'França', CAN:'Canadá', ESC:'Escócia', AUT:'Áustria', SRB:'Sérvia', SEN:'Senegal', CHI:'Chile', GAN:'Gana', CIV:'Costa do Marfim', IRL:'Irlanda', CRO:'Croácia', ROM:'Romênia', URU:'Uruguai', NOR:'Noruega', EGI:'Egito', GAL:'País de Gales', GEO:'Geórgia', COR:'Coreia do Sul', HUN:'Hungria', UCR:'Ucrânia', POL:'Polônia', SUE:'Suécia', CMR:'Camarões', LBR:'Libéria', NIG:'Nigéria' };
+const DEC = { '30':'anos 30','50':'anos 50','60':'anos 60','70':'anos 70','80':'anos 80','90':'anos 90','00':'anos 2000','10':'anos 2010','20':'anos 2020' };
+
+const JOGADORES = [];
+for (const pos in BASE) for (const ln of BASE[pos].trim().split('\n')) {
+  const [n, p, d, r] = ln.split('|').map(s => s.trim());
+  JOGADORES.push({ n, pos, pais: p, dec: d, r: +r, lenda: ['30','50','60','70','80','90'].includes(d) });
+}
+const POR_NOME = Object.fromEntries(JOGADORES.map(j => [j.n, j]));
+
+/* Listas do Titular, Reserva ou Vende: título, subtítulo e três nomes da BASE.
+   Quem não estiver na BASE entra como "Nome|POS|PAÍS". */
+const LISTAS = [
+  ['Os Ronaldos (e o Gaúcho)', 'Três jeitos de ser Ronaldo', 'Ronaldo Fenômeno', 'Cristiano Ronaldo', 'Ronaldinho'],
+  ['Trio MSN', 'O ataque do Barça de 2015', 'Messi', 'Luis Suárez', 'Neymar'],
+  ['Trio BBC', 'O ataque do Real das Champions', 'Bale', 'Benzema', 'Cristiano Ronaldo'],
+  ['Os três R do Penta', 'Copa de 2002', 'Ronaldo Fenômeno', 'Rivaldo', 'Ronaldinho'],
+  ['Camisa 10 da Seleção', 'Gerações diferentes, mesma camisa', 'Zico', 'Rivaldo', 'Neymar'],
+  ['Tetra de 94', 'Os pilares de Parreira', 'Romário', 'Bebeto', 'Dunga'],
+  ['O meio do Barça de Guardiola', 'Tiki-taka puro', 'Xavi', 'Iniesta', 'Busquets'],
+  ['Galácticos', 'Real Madrid dos anos 2000', 'Zidane', 'Figo', 'Beckham'],
+  ['Goleiros da Seleção', 'De Copas diferentes', 'Taffarel', 'Dida', 'Alisson'],
+  ['Rei, Fenômeno e Baixinho', 'Os maiores 9 do Brasil', 'Pelé', 'Ronaldo Fenômeno', 'Romário'],
+  ['Deuses argentinos', 'Escolha difícil em Buenos Aires', 'Maradona', 'Messi', 'Di Stéfano'],
+  ['Holanda laranja mecânica', 'Três Bolas de Ouro', 'Cruyff', 'Van Basten', 'Gullit'],
+  ['Milan dos anos 90', 'A defesa e o goleador', 'Maldini', 'Baresi', 'Van Basten'],
+  ['Nova geração', 'Quem manda na próxima década', 'Mbappé', 'Haaland', 'Lamine Yamal'],
+  ['Zagueiros da Seleção', 'Três capitães de área', 'Lúcio', 'Thiago Silva', 'Marquinhos'],
+  ['Bad boys do Rio', 'Talento e polêmica', 'Adriano Imperador', 'Edmundo', 'Romário'],
+  ['Ídolos do Flamengo', 'Gávea em três tempos', 'Zico', 'Júnior', 'Gabigol'],
+  ['Ídolos do Corinthians', 'Fiel, escolhe aí', 'Sócrates', 'Rivellino', 'Cássio'],
+  ['Ídolos do São Paulo', 'Morumbi em três tempos', 'Rogério Ceni', 'Raí', 'Kaká'],
+  ['Ídolos do Palmeiras', 'Do Divino ao Santo', 'Marcos', 'Ademir da Guia', 'Djalminha'],
+  ['Ídolos do Vasco', 'Colina em três tempos', 'Romário', 'Edmundo', 'Juninho Pernambucano'],
+  ['Ídolos do Fluminense', 'Laranjeiras', 'Fred', 'Rivellino', 'Thiago Silva'],
+  ['Ídolos do Santos', 'Vila Belmiro', 'Pelé', 'Neymar', 'Robinho'],
+  ['Ídolos do Botafogo', 'A Estrela Solitária', 'Garrincha', 'Nílton Santos', 'Jairzinho'],
+  ['Futebol mineiro', 'Cruzeiro e Galo', 'Tostão', 'Reinaldo', 'Alex'],
+  ['Gaúchos de respeito', 'Grêmio e Inter', 'Ronaldinho', 'Falcão', 'Renato Gaúcho'],
+  ['Nunca ganharam Copa', 'Gênios sem a taça', 'Cruyff', 'Zico', 'Roberto Baggio'],
+  ['Canhotos geniais', 'Só a perna esquerda', 'Maradona', 'Messi', 'Rivaldo'],
+  ['Ingleses', 'Premier League raiz', 'Beckham', 'Gerrard', 'Harry Kane'],
+  ['Itália campeã de 2006', 'Tetra azzurro', 'Buffon', 'Cannavaro', 'Pirlo'],
+  ['Espanha campeã de 2010', 'A Fúria que ganhou tudo', 'Casillas', 'Sergio Ramos', 'Iniesta'],
+  ['Alemanha de 2014', 'Sim, aquela', 'Neuer', 'Lahm', 'Kroos'],
+  ['Brasil de 2014', 'Sim, aquele também', 'Júlio César', 'David Luiz', 'Fred'],
+  ['França campeã de 98', 'A primeira estrela', 'Zidane', 'Lilian Thuram', 'Thierry Henry'],
+  ['França campeã de 2018', 'A segunda estrela', 'Mbappé', 'Kanté', 'Griezmann'],
+  ['Argentina campeã de 2022', 'Muchachos', 'Messi', 'Di María', 'Dibu Martínez'],
+  ['Reis da Champions', 'Artilheiros da história', 'Cristiano Ronaldo', 'Messi', 'Lewandowski'],
+  ['Liverpool de Klopp', 'Heavy metal', 'Salah', 'Van Dijk', 'Alisson'],
+  ['United de Ferguson', 'Teatro dos Sonhos', 'Cristiano Ronaldo', 'Rooney', 'Scholes'],
+  ['Volantes da Seleção', 'Quem protege a zaga', 'Dunga', 'Mauro Silva', 'Casemiro'],
+  ['Pontas dribladores', 'Atravessando gerações', 'Garrincha', 'Neymar', 'Robben'],
+  ['Os coadjuvantes do Penta', 'Também levantaram a taça', 'Kléberson', 'Edílson', 'Gilberto Silva'],
+  ['Brasileiros do Real Madrid', 'Merengues verde-amarelos', 'Vinícius Jr', 'Marcelo', 'Roberto Carlos'],
+  ['Brasileiros do Barça', 'Camp Nou verde-amarelo', 'Romário', 'Rivaldo', 'Ronaldinho'],
+  ['Brasileiros do Milan', 'San Siro rossonero', 'Kaká', 'Cafu', 'Dida'],
+  ['Inter da Tríplice Coroa', 'Mourinho em 2010', 'Júlio César', 'Maicon', 'Lúcio'],
+  ['Holandeses de 2010', 'Vices da África do Sul', 'Robben', 'Van Persie', 'Sneijder'],
+  ['Muralhas', 'Três goleiros de outro planeta', 'Buffon', 'Casillas', 'Neuer'],
+  ['Calcio dos anos 90 e 2000', 'Os 10 da Itália', 'Totti', 'Del Piero', 'Roberto Baggio'],
+  ['Os maiores de todos', 'A discussão eterna', 'Pelé', 'Maradona', 'Messi'],
+  ['Africanos lendários', 'Bola de Ouro e Champions', 'Drogba', "Eto'o", 'George Weah'],
+  ['Uruguaios', 'Garra charrua', 'Luis Suárez', 'Cavani', 'Forlán'],
+  ['Gringos do Brasileirão', 'Vieram e ficaram na memória', 'Arrascaeta', 'Seedorf', 'Petković'],
+  ['Cobradores de falta', 'Bola parada é gol', 'Juninho Pernambucano', 'Roberto Carlos', 'Marcelinho Carioca'],
+  ['Goleiros artilheiros', 'Saíam do gol pra bater', 'Rogério Ceni', 'Chilavert', 'Higuita'],
+  ['Bolas de Ouro do Brasil', 'Os melhores do mundo', 'Rivaldo', 'Kaká', 'Ronaldinho'],
+  ['Laterais do Brasil', 'Corredor dos sonhos', 'Cafu', 'Roberto Carlos', 'Daniel Alves'],
+  ['Centroavantes de hoje', 'Quem é o 9 do momento', 'Haaland', 'Harry Kane', 'Lautaro Martínez'],
+  ['Meias da nova geração', 'O meio do futuro', 'Bellingham', 'Pedri', 'Musiala'],
+  ['Zagueiros de hoje', 'Defesa moderna', 'Van Dijk', 'Rúben Dias', 'Saliba'],
+  ['Pontas de hoje', 'Velocidade pura', 'Lamine Yamal', 'Vinícius Jr', 'Salah'],
+  ['Os volantes do mundo', 'O motor do time', 'Rodri', 'Kanté', 'Casemiro'],
+  ['Copa de 70', 'O tri no México', 'Pelé', 'Jairzinho', 'Tostão'],
+  ['Brasil de 82', 'Perdeu, mas encantou', 'Zico', 'Sócrates', 'Falcão'],
+  ['Brasileiros na Premier', 'Ilha verde-amarela', 'Firmino', 'Gabriel Magalhães', 'Bruno Guimarães'],
+  ['Atacantes da Seleção pós-2014', 'O 9 que a gente teve', 'Gabriel Jesus', 'Richarlison', 'Firmino'],
+  ['Meias brasileiros dos anos 2010', 'Promessas e realidades', 'Philippe Coutinho', 'Oscar', 'Paulo Henrique Ganso'],
+  ['Pontas brasileiros na Europa', 'Contratações milionárias', 'Raphinha', 'Rodrygo', 'Antony'],
+  ['Zagueiros italianos', 'Catenaccio', 'Cannavaro', 'Nesta', 'Chiellini'],
+  ['Laterais modernos', 'Quase pontas', 'Alexander-Arnold', 'Hakimi', 'Alphonso Davies'],
+  ['Portugal', 'Além do CR7', 'Figo', 'Rui Costa', 'Bruno Fernandes'],
+  ['Brasil de 2002 na defesa', 'Quem segurou o Penta', 'Marcos', 'Lúcio', 'Cafu'],
+  ['Matadores da Premier', 'Gol de todo jeito', 'Thierry Henry', 'Shearer', 'Agüero'],
+  ['Camisas 9 da Europa nos anos 2000', 'Área era deles', 'Shevchenko', 'Van Nistelrooy', 'Raúl']
+];
+
+</script>
+<script>
+{
+const $ = s => document.querySelector(s);
+const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const RN = { T: 'Titular', R: 'Reserva', V: 'Vende' };
+const store = { get(k, d) { try { const v = localStorage.getItem(k); return v ? JSON.parse(v) : d; } catch { return d; } }, set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch {} } };
+const opts = { modo: 'cada', total: 8, tempo: 0 };
+let S = null, timer = null;
+
+document.querySelectorAll('.seg').forEach(g => g.addEventListener('click', e => {
+  const b = e.target.closest('button'); if (!b) return;
+  g.querySelectorAll('button').forEach(x => x.setAttribute('aria-pressed', x === b));
+  opts[g.dataset.k] = g.dataset.k === 'modo' ? b.dataset.v : +b.dataset.v;
+}));
+$('#nomes').value = store.get('trv-nomes', ['Maia', 'Pedro', 'Cardassi']).join('\n');
+
+function jogador(n) {
+  if (n.includes('|')) { const [nome, pos, pais] = n.split('|'); return { n: nome, pos, pais, dec: '', lenda: false }; }
+  return POR_NOME[n];
+}
+function iniciais(n) { const p = n.replace(/\(.*\)/, '').trim().split(/\s+/); return (p.length > 1 ? p[0][0] + p[p.length - 1][0] : p[0].slice(0, 2)).toUpperCase(); }
+function carta(j, role) {
+  return `<div class="card pop ${j.lenda ? 'lenda' : ''}"><div class="hd"><span>${esc(j.pos)}</span><span>${esc(j.pais)}</span></div>
+    <div class="ini">${esc(iniciais(j.n))}</div>${role ? `<span class="stamp ${role}">${RN[role]}</span>` : ''}
+    <h3>${esc(j.n)}</h3><div class="sub">${esc(POS_NOME[j.pos] || '')}${j.dec ? ' · ' + DEC[j.dec] : ''}</div></div>`;
+}
+function sortearListas(n) {
+  let usadas = store.get('trv-usadas', []);
+  let livres = LISTAS.map((_, i) => i).filter(i => !usadas.includes(i));
+  if (livres.length < n) { usadas = []; livres = LISTAS.map((_, i) => i); }
+  for (let i = livres.length - 1; i > 0; i--) { const k = Math.floor(Math.random() * (i + 1)); [livres[i], livres[k]] = [livres[k], livres[i]]; }
+  const pick = livres.slice(0, n); store.set('trv-usadas', usadas.concat(pick)); return pick;
+}
+
+$('#comecar').onclick = () => {
+  let nomes = $('#nomes').value.split(/[\n,]/).map(s => s.trim()).filter(Boolean).slice(0, 12);
+  if (!nomes.length) nomes = ['Mesa'];
+  store.set('trv-nomes', nomes);
+  const modo = nomes.length === 1 ? 'juntos' : opts.modo;
+  S = { nomes, modo, ordem: sortearListas(opts.total), r: 0, hist: [] };
+  $('#setup').classList.add('hidden');
+  novaRodada();
+};
+
+function novaRodada() {
+  const L = LISTAS[S.ordem[S.r]];
+  S.cur = { L, js: L.slice(2).map(jogador), picks: {}, quem: 0 };
+  $('#revela').classList.add('hidden');
+  vez();
+}
+function vez() {
+  const c = S.cur; c.sel = {};
+  const nome = S.modo === 'juntos' ? 'a mesa' : S.nomes[c.quem];
+  $('#info').innerHTML = `Rodada <b>${S.r + 1}</b> de ${S.ordem.length} · decide <b>${esc(nome)}</b>`;
+  $('#t-tit').textContent = c.L[0]; $('#t-sub').textContent = c.L[1];
+  desenhar();
+  $('#jogo').classList.remove('hidden');
+  if (S.modo === 'cada') { $('#passa-nome').textContent = nome; $('#passa').classList.remove('hidden'); $('#cards').style.visibility = 'hidden'; }
+  else relogio();
+}
+$('#passa-ok').onclick = () => { $('#passa').classList.add('hidden'); $('#cards').style.visibility = ''; desenhar(); relogio(); };
+
+function desenhar() {
+  const c = S.cur;
+  $('#cards').innerHTML = c.js.map((j, i) => `<div class="slot">${carta(j, c.sel[i])}<div class="roles">${'TRV'.split('').map(r => `<button data-i="${i}" data-r="${r}" aria-pressed="${c.sel[i] === r}">${RN[r]}</button>`).join('')}</div></div>`).join('');
+  $('#confirmar').disabled = Object.keys(c.sel).length < 3;
+}
+$('#cards').addEventListener('click', e => {
+  const b = e.target.closest('.roles button'); if (!b) return;
+  const c = S.cur, i = +b.dataset.i, r = b.dataset.r, antes = c.sel[i];
+  for (const k in c.sel) if (+k !== i && c.sel[k] === r) { if (antes) c.sel[k] = antes; else delete c.sel[k]; }
+  c.sel[i] = r;
+  const feitos = Object.keys(c.sel);
+  if (feitos.length === 2) { const falta = [0, 1, 2].find(k => !(k in c.sel)); c.sel[falta] = 'TRV'.split('').find(x => !Object.values(c.sel).includes(x)); }
+  desenhar();
+  $('#cards').querySelectorAll('.card').forEach(x => x.classList.remove('pop'));
+});
+
+function relogio() {
+  clearInterval(timer); $('#clock').textContent = '';
+  if (!opts.tempo) return;
+  let t = opts.tempo; const show = () => { $('#clock').textContent = t + ' s'; $('#clock').classList.toggle('low', t <= 5); };
+  show();
+  timer = setInterval(() => { t--; show(); if (t <= 0) { clearInterval(timer); completar(); fechar(); } }, 1000);
+}
+function completar() {
+  const c = S.cur, livres = 'TRV'.split('').filter(r => !Object.values(c.sel).includes(r)).sort(() => Math.random() - .5);
+  [0, 1, 2].forEach(i => { if (!c.sel[i]) c.sel[i] = livres.pop(); });
+}
+$('#confirmar').onclick = fechar;
+function fechar() {
+  clearInterval(timer); $('#clock').textContent = '';
+  const c = S.cur;
+  c.picks[S.modo === 'juntos' ? 'Mesa' : S.nomes[c.quem]] = { ...c.sel };
+  if (S.modo === 'cada' && c.quem < S.nomes.length - 1) { c.quem++; vez(); return; }
+  S.hist.push({ L: c.L, js: c.js, picks: c.picks });
+  revelar();
+}
+
+function maioria(picks, i) {
+  const cont = { T: 0, R: 0, V: 0 }; Object.values(picks).forEach(p => cont[p[i]]++);
+  const max = Math.max(...Object.values(cont)); const top = Object.keys(cont).filter(k => cont[k] === max);
+  return { cont, role: top.length === 1 ? top[0] : null };
+}
+function revelar() {
+  $('#jogo').classList.add('hidden');
+  const h = S.hist[S.hist.length - 1], quem = Object.keys(h.picks), ult = S.r + 1 >= S.ordem.length;
+  let html = `<div class="bar"><span>Rodada <b>${S.r + 1}</b> de ${S.ordem.length}</span></div><div class="tema"><h2>${esc(h.L[0])}</h2></div>`;
+  if (S.modo === 'juntos') {
+    html += `<div class="cards">${h.js.map((j, i) => `<div class="slot">${carta(j, h.picks.Mesa[i])}</div>`).join('')}</div>`;
+  } else {
+    const maj = h.js.map((_, i) => maioria(h.picks, i));
+    html += `<div style="overflow-x:auto"><table><thead><tr><th>Craque</th>${quem.map(n => `<th>${esc(n)}</th>`).join('')}</tr></thead><tbody>${h.js.map((j, i) =>
+      `<tr><td><b>${esc(j.n)}</b></td>${quem.map(n => { const r = h.picks[n][i]; const x = maj[i].role && r !== maj[i].role; return `<td><span class="b ${r} ${x ? 'x' : ''}" title="${RN[r]}"><i class="lg">${RN[r]}</i><i class="sm">${r}</i></span></td>`; }).join('')}</tr>`).join('')}</tbody></table></div>`;
+    const frases = h.js.map((j, i) => {
+      const m = maj[i], n = quem.length;
+      if (m.cont.T === n) return `${j.n} é titular unânime.`;
+      if (m.cont.V === n) return `${j.n} foi vendido por todo mundo.`;
+      if (m.cont.V && m.cont.T) { const v = quem.filter(q => h.picks[q][i] === 'V'); if (v.length <= Math.ceil(n / 3)) return `${v.join(' e ')} ${v.length > 1 ? 'venderam' : 'vendeu'} ${j.n}, que a maioria pôs de titular. Explica aí.`; }
+      return '';
+    }).filter(Boolean);
+    html += `<p style="margin:0">${esc(frases[0] || 'Nenhuma unanimidade nessa. Bom debate.')}</p><p class="muted" style="margin:0">Tracejado = quem foi contra a maioria. T = titular, R = reserva, V = vende.</p>`;
+  }
+  html += `<div class="foot"><button class="btn primary" id="seguir">${ult ? 'Ver o resultado' : 'Próxima rodada'}</button></div>`;
+  const R = $('#revela'); R.innerHTML = html; R.classList.remove('hidden');
+  $('#seguir').onclick = () => { if (ult) final(); else { S.r++; novaRodada(); } };
+}
+
+function final() {
+  $('#revela').classList.add('hidden');
+  const F = $('#fim'); let html = '';
+  if (S.modo === 'juntos') {
+    const por = r => S.hist.flatMap(h => h.js.filter((_, i) => h.picks.Mesa[i] === r).map(j => j.n));
+    html = `<div class="panel" style="display:grid;gap:14px"><h2 style="font-size:40px;text-transform:uppercase">O elenco da mesa</h2>
+      <div class="people"><div class="person"><h3 style="color:var(--tit)">Titulares</h3><ul>${por('T').map(n => `<li>${esc(n)}</li>`).join('')}</ul></div>
+      <div class="person"><h3 style="color:var(--res)">Banco</h3><ul>${por('R').map(n => `<li>${esc(n)}</li>`).join('')}</ul></div>
+      <div class="person"><h3 style="color:var(--ven)">Vendidos</h3><ul>${por('V').map(n => `<li>${esc(n)}</li>`).join('')}</ul></div></div></div>`;
+  } else {
+    const contra = Object.fromEntries(S.nomes.map(n => [n, 0]));
+    let polem = null, polemN = -1;
+    S.hist.forEach(h => h.js.forEach((j, i) => {
+      const m = maioria(h.picks, i);
+      S.nomes.forEach(n => { if (m.role && h.picks[n][i] !== m.role) contra[n]++; });
+      const div = Object.values(m.cont).filter(Boolean).length;
+      if (div > polemN || (div === polemN && m.cont.V && m.cont.T)) { polemN = div; polem = { j, m }; }
+    }));
+    const ord = [...S.nomes].sort((a, b) => contra[b] - contra[a]);
+    const vendidoMais = (() => { const c = {}; S.hist.forEach(h => h.js.forEach((j, i) => { const v = Object.values(h.picks).filter(p => p[i] === 'V').length; c[j.n] = v / S.nomes.length; })); const best = Object.entries(c).filter(([n]) => POR_NOME[n] && POR_NOME[n].r >= 92).sort((a, b) => b[1] - a[1])[0]; return best && best[1] > 0 ? best[0] : null; })();
+    html = `<div class="panel" style="display:grid;gap:14px"><h2 style="font-size:40px;text-transform:uppercase">Resultado da noite</h2><div class="awards">
+      <div class="award"><span class="lbl">Do contra da noite</span><h3>${esc(ord[0])}</h3><p>${contra[ord[0]]} escolhas contra a maioria.</p></div>
+      <div class="award"><span class="lbl">Vai com a galera</span><h3>${esc(ord[ord.length - 1])}</h3><p>Só ${contra[ord[ord.length - 1]]} contra a maioria.</p></div>
+      ${polem ? `<div class="award"><span class="lbl">Craque que mais dividiu</span><h3>${esc(polem.j.n)}</h3><p>${polem.m.cont.T} titular, ${polem.m.cont.R} reserva, ${polem.m.cont.V} vende.</p></div>` : ''}
+      ${vendidoMais ? `<div class="award"><span class="lbl">Lenda vendida sem dó</span><h3>${esc(vendidoMais)}</h3><p>Alguém aqui vendeu esse cara.</p></div>` : ''}
+      </div></div>
+      <div class="people">${S.nomes.map(n => { const tit = S.hist.flatMap(h => h.js.filter((_, i) => h.picks[n][i] === 'T').map(j => j.n)); const ven = S.hist.flatMap(h => h.js.filter((_, i) => h.picks[n][i] === 'V').map(j => j.n));
+        return `<div class="person"><h3>${esc(n)}</h3><span class="lbl">Titulares</span><div>${esc(tit.join(', '))}</div><span class="lbl">Vendeu</span><div>${esc(ven.join(', '))}</div><span class="lbl">${contra[n]} vez(es) do contra</span></div>`; }).join('')}</div>`;
+  }
+  html += `<div class="foot" style="gap:10px;display:flex;flex-wrap:wrap"><button class="btn primary" id="denovo">Jogar de novo</button><button class="btn" id="config">Mudar jogadores</button></div>`;
+  F.innerHTML = html; F.classList.remove('hidden');
+  $('#denovo').onclick = () => { F.classList.add('hidden'); S = { ...S, ordem: sortearListas(S.ordem.length), r: 0, hist: [] }; novaRodada(); };
+  $('#config').onclick = () => { F.classList.add('hidden'); $('#setup').classList.remove('hidden'); };
+}
+$('#cont').textContent = LISTAS.length + ' listas';
+}
+</script>
+</body></html>

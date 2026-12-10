@@ -1,0 +1,786 @@
+<!DOCTYPE html>
+<html lang="pt-BR"><head><meta name="robots" content="noindex,nofollow"><script>if(top===self&&!location.search)location.replace("../#cidade"+(location.hash.length>1?":"+location.hash.slice(1):""))</script><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Cidade Dorme da Casavô</title>
+<meta name="claude:search" content="Jogo de dedução social para 5 a 11 pessoas na mesma sala, com um só aparelho passando de mão em mão e um mordomo como narrador. Cada um recebe um papel secreto; à noite todos fazem uma ação escondida, de dia a casa discute e vota em quem vai trancado no quarto. Tem treze papéis, eventos de noite e narração por voz, com visual de noite na serra em pixel art. Também conhecido como cidade dorme, máfia ou lobisomem.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Jersey+15&family=Rubik:wght@400;600;700&display=swap">
+<style>
+/*
+JOGOS DA VIRADA: base visual comum.
+VOICE: grupo de amigos na casa da serra esperando a meia-noite; zoação de grupo de WhatsApp.
+IDEA: noite na serra de Araras: céu azul-petróleo, morro escuro, luzinhas penduradas, tudo em pixel.
+COLOUR: azul da noite, branco de réveillon, dourado de espumante; coral dos fogos só para o que é perigo ou destaque.
+TYPE: Jersey 15 (pixel) nos títulos e números, Rubik no texto.
+LAYOUT: uma tela só por jogo; barra em cima, palco no meio, ações embaixo ao alcance do polegar.
+*/
+:root{color-scheme:dark;
+  --noite:#0c1630;--noite2:#13224b;--morro:#0a2a26;--surface:#172755;--sunk:#091026;--line:#2c3d72;
+  --ink:#f7f0e1;--muted:#a9b5d6;--ouro:#f3c655;--ouro-ink:#2a1d02;--fogo:#ff5a6e;--verde:#3fd0a4;--azul:#4ea1ff;
+  --display:"Jersey 15","Courier New",monospace;--body:"Rubik",system-ui,-apple-system,"Segoe UI",sans-serif;--r:10px}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+html{padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);background:var(--noite)}
+body{margin:0;color:var(--ink);font:16px/1.45 var(--body);overflow-x:clip;
+  background:
+    radial-gradient(1px 1px at 12% 18%,#fff 50%,transparent 51%),radial-gradient(1px 1px at 31% 9%,#fff 50%,transparent 51%),
+    radial-gradient(2px 2px at 54% 14%,#ffe9a8 50%,transparent 51%),radial-gradient(1px 1px at 73% 7%,#fff 50%,transparent 51%),
+    radial-gradient(1px 1px at 88% 21%,#fff 50%,transparent 51%),radial-gradient(2px 2px at 21% 31%,#cfe0ff 50%,transparent 51%),
+    radial-gradient(1px 1px at 64% 28%,#fff 50%,transparent 51%),radial-gradient(1px 1px at 94% 36%,#fff 50%,transparent 51%),
+    linear-gradient(180deg,var(--noite) 0%,var(--noite2) 62%,var(--morro) 100%) fixed}
+h1,h2,h3{font-family:var(--display);font-weight:400;margin:0;line-height:1;text-wrap:balance;letter-spacing:.02em}
+p{margin:0}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer;touch-action:manipulation}
+:focus-visible{outline:3px solid var(--ouro);outline-offset:2px}
+canvas,img.px{image-rendering:pixelated}
+.hidden{display:none!important}
+.muted{color:var(--muted)}
+.num{font-family:var(--display);font-variant-numeric:tabular-nums}
+.wrap{max-width:980px;margin:0 auto;padding:16px max(16px,env(safe-area-inset-left,0px)) 40px max(16px,env(safe-area-inset-right,0px));display:grid;gap:16px}
+.topo{display:flex;flex-wrap:wrap;gap:10px;align-items:end;justify-content:space-between}
+.topo h1{font-size:clamp(40px,9vw,64px);color:var(--ouro);text-shadow:0 3px 0 #7a5a10}
+.topo p{color:var(--muted);max-width:60ch}
+.painel{background:color-mix(in srgb,var(--surface) 94%,transparent);border:2px solid var(--line);border-radius:var(--r);padding:16px;display:grid;gap:12px}
+.painel h2{font-size:28px;color:var(--ouro)}
+.linha{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.btn{border:2px solid var(--line);background:var(--sunk);border-radius:var(--r);padding:9px 16px;font-weight:600;min-height:44px}
+.btn:hover{border-color:var(--muted)}
+.btn.primary{background:var(--ouro);color:var(--ouro-ink);border-color:#fff1bf;font-family:var(--display);font-size:26px;line-height:1;padding:10px 26px;box-shadow:0 4px 0 #8a6614}
+.btn.primary:active{transform:translateY(2px);box-shadow:0 2px 0 #8a6614}
+.btn.perigo{background:var(--fogo);border-color:#ffc0c8;color:#2a0509}
+.btn:disabled{opacity:.4;cursor:not-allowed}
+.btn.small{min-height:36px;padding:5px 12px;font-size:14px}
+.seg{display:inline-flex;flex-wrap:wrap;border:2px solid var(--line);border-radius:var(--r);overflow:hidden}
+.seg button{border:0;background:var(--sunk);padding:8px 14px;min-height:44px;font-weight:600}
+.seg button[aria-pressed=true]{background:var(--ouro);color:var(--ouro-ink)}
+label.f{display:grid;gap:6px;font-weight:600;font-size:14px;color:var(--muted)}
+input[type=text],textarea,select{background:var(--sunk);border:2px solid var(--line);border-radius:var(--r);padding:9px 12px;font-size:16px;width:100%}
+/* ficha de jogador: retrato em pixel + nome */
+.ficha{display:inline-flex;align-items:center;gap:8px;background:var(--sunk);border:2px solid var(--line);border-radius:var(--r);padding:4px 10px 4px 4px;font-weight:600}
+.ficha img,.ficha canvas{width:36px;height:36px;border-radius:6px;flex:none}
+.ficha.on{border-color:var(--ouro);box-shadow:0 0 0 3px color-mix(in srgb,var(--ouro) 30%,transparent)}
+.overlay{position:fixed;inset:0;background:rgba(5,9,22,.86);display:grid;place-items:center;z-index:30;padding:16px;overflow:auto}
+.overlay .painel{max-width:460px;width:100%;text-align:center;justify-items:center}
+/* luzinhas penduradas: fio de lâmpadas no topo de um bloco */
+.luzinhas{height:14px;background:
+  radial-gradient(circle at 50% 70%,var(--ouro) 0 3px,transparent 4px) 0 0/44px 14px repeat-x,
+  linear-gradient(var(--line),var(--line)) 0 3px/100% 2px no-repeat}
+@media (prefers-reduced-motion:reduce){*{animation-duration:.01ms!important;transition-duration:.01ms!important}}
+
+</style>
+<style>
+/* CIDADE DORME. IDEA: o aparelho é a bandeja do Mordomo: telas públicas (douradas) para todos ouvirem e
+   telas privadas (todas iguais, azul-escuras) que só quem segura lê. Uma coluna estreita, botão grande embaixo. */
+.wrap{max-width:720px}
+.topo h1 em{font-style:normal;color:var(--fogo);text-shadow:0 3px 0 #7a1622}
+.como{display:grid;gap:6px;padding:0;margin:0;list-style:none;counter-reset:c}
+.como li{counter-increment:c;display:grid;grid-template-columns:28px 1fr;gap:8px}
+.como li::before{content:counter(c);font:26px/1 var(--display);color:var(--ouro)}
+.lugares{display:grid;gap:8px}
+.lugar{display:grid;grid-template-columns:52px 1fr 44px;gap:8px;align-items:center}
+.lugar button.cara{padding:0;border:2px solid var(--line);border-radius:8px;background:var(--sunk);width:52px;height:52px;overflow:hidden}
+.lugar button.cara img{width:100%;height:100%;display:block}
+.lugar .sem{font:26px/48px var(--display);color:var(--muted)}
+.comp{display:flex;flex-wrap:wrap;gap:6px}
+.comp span{background:var(--sunk);border:2px solid var(--line);border-radius:999px;padding:3px 12px;font-size:14px;font-weight:600}
+.comp span.mal{border-color:var(--fogo);color:#ffc0c8}
+.comp span.neu{border-color:var(--ouro);color:var(--ouro)}
+.papeis{display:grid;gap:8px}
+.papel-l{display:grid;grid-template-columns:1fr auto;gap:10px;align-items:center;background:var(--sunk);border:2px solid var(--line);border-radius:var(--r);padding:8px 12px}
+.papel-l b{display:block}.papel-l small{color:var(--muted);display:block;line-height:1.3}
+.papel-l.mal b{color:#ff98a5}.papel-l.neu b{color:var(--ouro)}
+.passo{display:inline-flex;align-items:center;gap:8px}
+.passo button{width:44px;height:44px;border-radius:10px;border:2px solid var(--line);background:var(--surface);font:28px/1 var(--display)}
+.passo b{font:28px/1 var(--display);min-width:20px;text-align:center}
+.ops{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,270px),1fr));gap:14px}
+.ops .f{display:grid;gap:6px;align-content:start}
+.ops .f>span{color:var(--muted);font-weight:600;font-size:14px}
+/* palco do jogo */
+.palco{display:grid;gap:14px;justify-items:center;text-align:center}
+.palco.esq{justify-items:stretch;text-align:left}
+.fase{font:22px/1 var(--display);letter-spacing:.06em;color:var(--muted);text-transform:uppercase}
+.mordomo{display:grid;grid-template-columns:64px 1fr;gap:12px;align-items:start;text-align:left;background:color-mix(in srgb,var(--surface) 94%,transparent);border:2px solid var(--ouro);border-radius:var(--r);padding:12px 14px;width:100%}
+.mordomo img{width:64px;height:64px;border-radius:8px}
+.mordomo p{font-size:18px;line-height:1.35}
+.mordomo small{display:block;color:var(--ouro);font:20px/1 var(--display);margin-bottom:4px}
+.evento{width:100%;border:2px dashed var(--fogo);border-radius:var(--r);padding:10px 14px;text-align:left}
+.evento b{color:var(--fogo);font:24px/1 var(--display);display:block;margin-bottom:2px}
+.grande{width:144px;height:144px;border-radius:14px;border:3px solid var(--ouro)}
+.nomezao{font:clamp(44px,12vw,72px)/1 var(--display);color:var(--ouro);overflow-wrap:anywhere}
+.priv{width:100%;background:#0a1127;border:2px solid var(--line);border-radius:var(--r);padding:14px;display:grid;gap:12px;text-align:left}
+.priv h2{font-size:30px;color:var(--ink)}
+.priv .voce{color:var(--muted);font-size:14px}
+.priv .nota{background:var(--sunk);border-radius:8px;padding:8px 10px;font-size:14px;color:var(--muted)}
+.chips{display:grid;grid-template-columns:repeat(auto-fill,minmax(132px,1fr));gap:8px;width:100%}
+.chips button{display:flex;align-items:center;gap:8px;background:var(--sunk);border:2px solid var(--line);border-radius:10px;padding:5px 10px 5px 5px;font-weight:600;min-height:52px;text-align:left;overflow-wrap:anywhere}
+.chips button img{width:38px;height:38px;border-radius:6px;flex:none}
+.chips button .ini{width:38px;height:38px;border-radius:6px;flex:none;background:var(--surface);display:grid;place-items:center;font:24px/1 var(--display)}
+.chips button[aria-pressed=true]{border-color:var(--ouro);background:color-mix(in srgb,var(--ouro) 20%,var(--sunk))}
+.chips button:disabled{opacity:.35}
+.chips button.nada{padding-left:12px;color:var(--muted)}
+.revela{width:100%;min-height:250px;border-radius:14px;border:3px dashed var(--ouro);background:var(--sunk);display:grid;place-items:center;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;cursor:pointer}
+.revela .dica{font:30px/1.1 var(--display);color:var(--ouro);padding:16px}
+.revela .carta{display:none;border:0;background:none}
+.revela.on{border-style:solid;background:#0a1127}
+.revela.on .carta{display:grid}.revela.on .dica{display:none}
+.carta{width:100%;border-radius:14px;border:3px solid var(--ouro);background:#0a1127;padding:16px;display:grid;gap:8px;min-height:120px;text-align:center;justify-items:center}
+.carta h2{font-size:46px}.carta.mal h2{color:var(--fogo)}.carta.bem h2{color:var(--verde)}.carta.neu h2{color:var(--ouro)}
+.casa{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;width:100%}
+.casa div{width:54px;font-size:11px;font-weight:600;line-height:1.15;text-align:center;overflow-wrap:anywhere}
+.casa img,.casa .ini{width:40px;height:40px;border-radius:8px;display:grid;place-items:center;margin:0 auto 2px;border:2px solid var(--line);background:var(--surface);font:24px/1 var(--display)}
+.casa .fora{color:var(--muted)}.casa .fora img,.casa .fora .ini{filter:grayscale(1) brightness(.5)}
+.casa .mudo img,.casa .mudo .ini{border-color:var(--fogo)}
+.relogio{font:clamp(72px,22vw,120px)/1 var(--display);color:var(--ouro);font-variant-numeric:tabular-nums}
+.relogio.fim{color:var(--fogo)}
+.placar{width:100%;display:grid;gap:6px}
+.placar div{display:grid;grid-template-columns:1fr auto;gap:10px;background:var(--sunk);border:2px solid var(--line);border-radius:10px;padding:6px 12px;text-align:left}
+.placar div.sai{border-color:var(--fogo)}
+.placar b{font:24px/1 var(--display);color:var(--ouro)}
+.linha-t{display:grid;gap:10px;text-align:left;width:100%}
+.linha-t section{background:var(--sunk);border:2px solid var(--line);border-radius:var(--r);padding:10px 14px}
+.linha-t h3{font-size:24px;color:var(--ouro);margin-bottom:4px}
+.linha-t ul{margin:0;padding-left:18px;color:var(--muted);font-size:14px}
+.final{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px;width:100%}
+.final div{display:flex;gap:8px;align-items:center;background:var(--sunk);border:2px solid var(--line);border-radius:10px;padding:5px;text-align:left;font-size:13px;line-height:1.2}
+.final div.mal{border-color:var(--fogo)}.final div.neu{border-color:var(--ouro)}
+.final img,.final .ini{width:40px;height:40px;border-radius:6px;flex:none;display:grid;place-items:center;background:var(--surface);font:24px/1 var(--display)}
+.final b{display:block;font-size:14px}
+.vencedor{font:clamp(44px,11vw,72px)/1 var(--display)}
+.vencedor.galera{color:var(--verde)}.vencedor.estraga{color:var(--fogo)}.vencedor.bebado{color:var(--ouro)}
+.barra-b{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;width:100%}
+.lugar .btn.small,.barra-b .btn.small{min-height:44px}
+</style></head>
+<body>
+<main id="app" class="wrap"></main>
+<script>
+/*
+Turma do Réveillon: personagens comuns aos Jogos da Virada, desenhados em pixel por código (sem foto).
+Uso:
+  Turma.P[chave]                       -> ficha do personagem (nome, curto, cor, ...)
+  Turma.principais / Turma.extras      -> listas de chaves
+  Turma.nome(chave) / Turma.curto(chave)
+  Turma.boneco(ctx, chave, x, y, s, o) -> desenha o boneco de corpo inteiro; (x,y) = pés, s = tamanho do pixel
+                                          o = {frame:0..3 (andar), vira:true (olha p/ esquerda), caido:true, alfa:0..1}
+  Turma.retrato(chave, lado)           -> <canvas> quadrado com rosto e ombros (para fichas, peões, placar)
+  Turma.retratoURL(chave, lado)        -> o mesmo, como data URL (para <img>)
+*/
+const Turma = (() => {
+  const P = {   // aparência igual à do jogo Réveillon na Serra: cor = camisa
+    alto:     { nome: 'Alto', cor: '#3b6fd8', pele: '#e2ae8a', cabelo: '#2a1d16', corte: 'curto', bigode: true, roupa: '#3b6fd8', calca: '#26324d', alt: 3 },
+    querol:   { nome: 'Querol', cor: '#ff5d9e', pele: '#e8b490', cabelo: '#4a2a1a', corte: 'longo', roupa: '#ff5d9e', calca: '#f7f1f4', alt: 0 },
+    cardapio: { nome: 'Cardápio', cor: '#ff8c42', pele: '#f1c6a5', cabelo: '#c2512a', corte: 'curto', sardas: true, roupa: '#ff8c42', calca: '#3a3f4b', alt: 0 },
+    sorvetao: { nome: 'Sorvetão', cor: '#22b8a5', pele: '#dba37c', cabelo: '#1e140f', corte: 'curto', barba: true, roupa: '#22b8a5', calca: '#2c3e50', alt: 1 },
+    suzy:     { nome: 'Suzy Sclaide', curto: 'Suzy', cor: '#9b5de5', pele: '#e9b995', cabelo: '#2b1810', corte: 'longo', roupa: '#9b5de5', calca: '#1f1b2e', alt: -1 },
+    pret:     { nome: 'Pretendente Misteriosa', curto: 'Pretendente', cor: '#d62839', pele: '#e6b08c', cabelo: '#1f1a24', corte: 'longo', oculos: true, roupa: '#d62839', calca: '#d62839', alt: 0 },
+    zelia:    { nome: 'Dona Zélia', curto: 'D. Zélia', cor: '#7b9e3e', pele: '#8d5a3b', cabelo: '#222222', corte: 'lenco', lenco: '#e84a5f', avental: true, roupa: '#7b9e3e', calca: '#4d5b2a', alt: 0 },
+    jorge:    { nome: 'Seu Jorge', curto: 'S. Jorge', cor: '#c9a15a', pele: '#b57a52', cabelo: '#dddddd', corte: 'chapeu', bigode: true, roupa: '#f4f4f4', calca: '#333333', alt: 1 },
+    estag:    { nome: 'A Estagiária', curto: 'Estagiária', cor: '#4cc9f0', pele: '#f0c7a0', cabelo: '#e8c46a', corte: 'coque', oculosClaro: true, roupa: '#4cc9f0', calca: '#22223b', alt: -1 },
+    elisa:    { nome: 'Elisa, a Virgem de Areal', curto: 'Elisa', cor: '#dfe6f5', pele: '#2a2a33', olho: '#ffe9a8', cabelo: '#f6f6f6', corte: 'veu', roupa: '#f6f6f6', calca: '#f6f6f6', alt: 0 },
+    mordomo:  { nome: 'O Mordomo', curto: 'Mordomo', cor: '#9aa3b5', pele: '#d8d2c4', cabelo: '#0e0e12', corte: 'curto', bigode: true, roupa: '#17171d', calca: '#17171d', gravata: true, alt: 3 }
+  };
+  const principais = ['alto', 'querol', 'cardapio', 'sorvetao', 'suzy'];
+  const extras = ['pret', 'zelia', 'jorge', 'estag', 'elisa', 'mordomo'];
+  const nome = k => (P[k] || {}).nome || k;
+  const curto = k => (P[k] || {}).curto || nome(k);
+
+  function escurece(hex, f) {
+    const n = parseInt(hex.slice(1), 16), r = n >> 16, g = (n >> 8) & 255, b = n & 255;
+    const m = v => Math.max(0, Math.min(255, Math.round(v * f)));
+    return '#' + [m(r), m(g), m(b)].map(v => v.toString(16).padStart(2, '0')).join('');
+  }
+
+  // Desenha na grade de pixels: origem nos pés, x para a direita, y para cima.
+  function boneco(ctx, k, x, y, s, o = {}) {
+    const p = P[k] || P.alto, fr = o.frame || 0;
+    ctx.save();
+    ctx.translate(Math.round(x), Math.round(y));
+    if (o.alfa != null) ctx.globalAlpha = o.alfa;
+    if (o.caido) { ctx.rotate(Math.PI / 2); ctx.translate(-s * 2, s * 4); }
+    if (o.vira) ctx.scale(-1, 1);
+    const r = (px, py, w, h, c) => { ctx.fillStyle = c; ctx.fillRect(px * s, -(py + h) * s, w * s, h * s); };
+    const perna = 4 + Math.max(-1, Math.min(2, Math.round(p.alt / 2)));  // altura da perna
+    const tronco = 6 + (p.alt >= 3 ? 1 : 0);
+    const a = fr === 1 ? 1 : 0, b = fr === 3 ? 1 : 0;                     // passo
+    const vestido = k === 'pret' || k === 'elisa';
+    // sombra
+    if (!o.semSombra) { ctx.fillStyle = 'rgba(0,0,0,.28)'; ctx.fillRect(-4 * s, -1 * s, 8 * s, 2 * s); }
+    // pernas e pés
+    if (vestido) {
+      r(-4, 1, 8, perna - 1, p.calca); r(-3, 0, 2, 1 + a, p.pele); r(1, 0, 2, 1 + b, p.pele);
+    } else {
+      r(-3, a, 2, perna - a, p.calca); r(1, b, 2, perna - b, p.calca);
+      r(-3, a, 2, 1, '#1b1b22'); r(1, b, 2, 1, '#1b1b22');
+    }
+    // tronco e braços
+    const yt = perna;
+    r(-4, yt, 8, tronco, p.roupa);
+    r(-4, yt, 8, 1, escurece(p.roupa, .86));
+    if (p.estampa) { r(-2, yt + 2, 1, 1, p.estampa); r(1, yt + 3, 1, 1, p.estampa); r(-1, yt + 4, 1, 1, p.estampa); r(2, yt + 1, 1, 1, p.estampa); }
+    if (p.avental) r(-3, yt, 6, tronco - 1, '#ffffff');
+    if (p.gravata) { r(-1, yt + 2, 2, tronco - 2, '#f4f1e8'); r(-1, yt + tronco - 2, 2, 1, '#a3162a'); }
+    r(-5, yt + 1 + b, 1, tronco - 1 - b, p.roupa); r(4, yt + 1 + a, 1, tronco - 1 - a, p.roupa);
+    r(-5, yt + b, 1, 1, p.pele); r(4, yt + a, 1, 1, p.pele);
+    // cabeça
+    const yc = yt + tronco;
+    r(-4, yc, 8, 7, p.pele);
+    r(-4, yc, 8, 1, escurece(p.pele, .88));
+    if (p.barba) { r(-4, yc, 8, 2, escurece(p.cabelo, 1.25)); r(-1, yc + 1, 2, 1, p.pele); }
+    if (p.bigode) r(-2, yc + 2, 4, 1, p.cabelo);
+    // olhos
+    if (p.oculos) { r(-4, yc + 3, 8, 2, '#0c0c12'); r(-3, yc + 4, 1, 1, '#5a5f7a'); r(1, yc + 4, 1, 1, '#5a5f7a'); }
+    else { r(-3, yc + 3, 1, 2, p.olho || '#1c1a22'); r(2, yc + 3, 1, 2, p.olho || '#1c1a22'); }
+    if (p.oculosClaro) { r(-4, yc + 5, 3, 1, '#222'); r(1, yc + 5, 3, 1, '#222'); r(-4, yc + 2, 3, 1, '#222'); r(1, yc + 2, 3, 1, '#222'); r(-1, yc + 4, 2, 1, '#222'); }
+    if (p.sardas) { r(-2, yc + 2, 1, 1, '#c8774e'); r(1, yc + 2, 1, 1, '#c8774e'); r(-4, yc + 2, 1, 1, '#c8774e'); r(3, yc + 2, 1, 1, '#c8774e'); }
+    // cabelo
+    const c = p.cabelo, cs = escurece(c, .8);
+    switch (p.corte) {
+      case 'curto': r(-4, yc + 5, 8, 2, c); r(-4, yc + 4, 1, 1, c); r(3, yc + 4, 1, 1, c); r(-4, yc + 7, 8, 1, c); break;
+      case 'topete': r(-4, yc + 5, 8, 2, c); r(-4, yc + 7, 8, 1, c); r(0, yc + 8, 4, 1, c); r(-4, yc + 4, 1, 1, c); break;
+      case 'cacheado': r(-5, yc + 5, 10, 3, c); r(-4, yc + 8, 8, 1, c); r(-5, yc + 4, 1, 1, c); r(4, yc + 4, 1, 1, c); r(-3, yc + 9, 2, 1, c); r(1, yc + 9, 2, 1, c); break;
+      case 'longo': r(-5, yc + 5, 10, 2, c); r(-4, yc + 7, 8, 1, c); r(-5, yc - 3, 1, 8, c); r(4, yc - 3, 1, 8, c); r(-5, yc - 3, 1, 1, cs); r(4, yc - 3, 1, 1, cs); break;
+      case 'coque': r(-4, yc + 5, 8, 2, c); r(-4, yc + 7, 8, 1, c); r(-2, yc + 8, 4, 2, c); break;
+      case 'rabo': r(-4, yc + 5, 8, 2, c); r(-4, yc + 7, 8, 1, c); r(4, yc + 2, 2, 5, c); r(5, yc, 1, 2, c); break;
+      case 'bone': r(-4, yc + 5, 8, 2, p.cor); r(-4, yc + 7, 8, 1, p.cor); r(-6, yc + 5, 3, 1, escurece(p.cor, .7)); r(-4, yc + 4, 1, 1, c); r(3, yc + 4, 1, 1, c); break;
+      case 'lenco': r(-4, yc + 5, 8, 2, p.lenco); r(-4, yc + 7, 8, 1, p.lenco); r(-5, yc + 3, 1, 4, p.lenco); r(4, yc + 3, 1, 4, p.lenco); r(-2, yc + 6, 1, 1, '#fff'); r(1, yc + 7, 1, 1, '#fff'); break;
+      case 'chapeu': r(-4, yc + 4, 1, 2, c); r(3, yc + 4, 1, 2, c); r(-4, yc + 6, 8, 5, '#ffffff'); r(-5, yc + 6, 10, 1, '#cfcfcf'); r(-2, yc + 7, 1, 4, '#cfcfcf'); r(1, yc + 7, 1, 4, '#cfcfcf'); break;
+      case 'veu': r(-5, yc + 5, 10, 3, c); r(-5, yc - 5, 1, 10, c); r(4, yc - 5, 1, 10, c); r(-6, yc - 6, 1, 8, '#e6ebf7'); r(5, yc - 6, 1, 8, '#e6ebf7'); r(-4, yc + 5, 8, 1, '#e9d58a'); break;
+    }
+    ctx.restore();
+  }
+
+  function retrato(k, lado = 64, fundo) {
+    const p = P[k] || P.alto, cv = document.createElement('canvas');
+    cv.width = cv.height = lado;
+    const ctx = cv.getContext('2d'), s = lado / 14;
+    ctx.imageSmoothingEnabled = false;
+    ctx.fillStyle = fundo || escurece(p.cor, .55); ctx.fillRect(0, 0, lado, lado);
+    const perna = 4 + Math.max(-1, Math.min(2, Math.round(p.alt / 2))), tronco = 6 + (p.alt >= 3 ? 1 : 0);
+    // enquadra da metade do tronco para cima
+    boneco(ctx, k, lado / 2, lado + (perna + tronco - 3) * s, s, { semSombra: true });
+    return cv;
+  }
+  const cache = {};
+  function retratoURL(k, lado = 64, fundo) {
+    const id = k + '|' + lado + '|' + (fundo || '');
+    return cache[id] || (cache[id] = retrato(k, lado, fundo).toDataURL());
+  }
+  return { P, principais, extras, todos: principais.concat(extras), nome, curto, boneco, retrato, retratoURL, escurece };
+})();
+
+</script>
+<script>
+'use strict';
+const qs = new URLSearchParams(location.search), BOT = qs.get('bot') === '1', FAST = qs.get('fast') === '1';
+const $ = s => document.querySelector(s);
+const esc = s => String(s).replace(/[&<>"]/g, m => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[m]));
+const rnd = n => Math.floor(Math.random() * n), pick = a => a[rnd(a.length)];
+const shuffle = a => { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = rnd(i + 1); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+const lista = a => a.length < 2 ? a.join('') : a.slice(0, -1).join(', ') + ' e ' + a[a.length - 1];
+const CHAVE = 'cidade-dorme-v1';
+
+/* ---------- papéis ---------- */
+const PAPEIS = {
+  estraga: { n: 'Estraga-Virada', lado: 'estraga', poder: true, max: 3, t: 'Toda noite escolhe quem leva a dose e capota. Vence quando o lado dele fica do tamanho do resto da casa.' },
+  penetra: { n: 'Penetra', lado: 'estraga', poder: false, max: 1, t: 'É do lado do Estraga-Virada e sabe quem ele é, mas não dá dose. Para a Fofoca, parece limpo. Se o último Estraga-Virada sair, a garrafa passa para ele.' },
+  fofoca: { n: 'Fofoca', lado: 'galera', poder: true, max: 1, t: 'Toda noite escolhe alguém e descobre se é Estraga-Virada.' },
+  anjo: { n: 'Anjo da Guarda', lado: 'galera', poder: true, max: 1, t: 'Toda noite protege alguém da dose. Não repete a mesma pessoa em noites seguidas.' },
+  seguranca: { n: 'Segurança', lado: 'galera', poder: true, max: 1, t: 'Aguenta a primeira dose que levar sem capotar.' },
+  dj: { n: 'DJ', lado: 'galera', poder: true, max: 1, t: 'Toda noite tira o microfone de alguém: a pessoa passa a discussão do dia seguinte calada, mas vota.' },
+  isopor: { n: 'Dono do Isopor', lado: 'galera', poder: true, max: 1, t: 'Uma vez no jogo, acorda com um energético alguém que já capotou. Quem foi trancado no quarto não volta.' },
+  paparazzo: { n: 'Paparazzo', lado: 'galera', poder: true, max: 1, t: 'Toda noite fotografa alguém e descobre se a pessoa tem algum poder ou é convidado comum.' },
+  bartender: { n: 'Bartender', lado: 'galera', poder: true, max: 1, t: 'Toda noite serve um drink forte para alguém: se a pessoa tiver poder de ação (dose, proteção, som, churrasco ou isopor), ele falha nessa noite.' },
+  vaquinha: { n: 'Caixa da Vaquinha', lado: 'galera', poder: true, max: 1, t: 'O voto vale por dois, sem ninguém saber de onde veio o voto a mais.' },
+  churrasqueiro: { n: 'Churrasqueiro', lado: 'galera', poder: true, max: 1, t: 'Uma vez no jogo, serve a própria dose em alguém durante a noite. Se errar o alvo, azar da casa.' },
+  bebado: { n: 'Bêbado', lado: 'neutro', poder: false, max: 1, t: 'Joga sozinho: vence se a casa votar para trancá-lo no quarto. Se capotar à noite, perde.' },
+  convidado: { n: 'Convidado', lado: 'galera', poder: false, max: 9, t: 'Sem poder. As armas são a conversa e o voto.' }
+};
+const ORDEM_P = ['estraga', 'penetra', 'fofoca', 'anjo', 'seguranca', 'dj', 'isopor', 'paparazzo', 'bartender', 'vaquinha', 'churrasqueiro', 'bebado'];
+const PRONTO = {            // equilíbrio pronto, medido com milhares de partidas de robôs (casa entre 39% e 60%)
+  5: { estraga: 1, fofoca: 1, anjo: 1 },
+  6: { estraga: 1, fofoca: 1, anjo: 1, seguranca: 1 },
+  7: { estraga: 2, fofoca: 1, anjo: 1, seguranca: 1, isopor: 1 },
+  8: { estraga: 2, fofoca: 1, anjo: 1, seguranca: 1, isopor: 1, dj: 1 },
+  9: { estraga: 2, fofoca: 1, anjo: 1, seguranca: 1, isopor: 1, dj: 1 },
+  10: { estraga: 2, fofoca: 1, anjo: 1, seguranca: 1, isopor: 1, paparazzo: 1, dj: 1 },
+  11: { estraga: 2, fofoca: 1, anjo: 1, seguranca: 1, isopor: 1, churrasqueiro: 1, bartender: 1 }
+};
+const classe = p => PAPEIS[p].lado === 'estraga' ? 'mal' : PAPEIS[p].lado === 'neutro' ? 'neu' : 'bem';
+
+/* ---------- falas do Mordomo ---------- */
+const FALA = {
+  anoitecer: ['A casa apagou as luzes. Cidade dorme. Quem tem assunto a tratar, trate em silêncio.',
+    'Senhoras e senhores, recolham-se. O que acontece na serra depois que a luz apaga não é da minha conta. É da minha pauta.',
+    'Boa noite a todos. A alguns, boa sorte.', 'Fechem os olhos e os grupos de mensagem. A noite na Casavô começou.',
+    'O último copo foi recolhido. Ou quase todos. Cidade dorme.', 'Deitem-se. Há alguém nesta casa que não veio para brindar.',
+    'A lareira estala, a cachoeira não se cala e alguém aqui tem más intenções. Durmam bem.', 'Noite na serra. Cobertor para todos, álibi para poucos.',
+    'Peço silêncio. Estou ouvindo passos, e não são os meus.', 'Apaguem a luz da varanda. O Estraga-Virada prefere trabalhar no escuro.'],
+  manhaLimpa: ['Bom dia. Contei as cabeças e, para minha surpresa, estão todas de pé.', 'Amanheceu. Ninguém capotou. Alguém aqui fez um bom trabalho, ou um péssimo.',
+    'O café está na mesa e todos vieram buscar. Noite limpa.', 'Noite tranquila. Desconfio mais ainda.',
+    'Nenhuma dose encontrou destino esta noite. O Estraga-Virada deve estar aborrecido.', 'Todos acordaram. Alguns com cara de culpa, mas acordaram.',
+    'A casa dormiu inteira e inteira acordou. Raridade.', 'Não houve baixas. Guardem a comemoração: a virada ainda não chegou.', 'Passei em todos os quartos. Roncos, sim. Vítimas, não.'],
+  manhaVitima: ['Bom dia para quase todos. {v} durante a noite.', 'Amanheceu na serra. Lamento informar: {v}. A dose estava batizada.', 'O café esfriou esperando. {v}.',
+    'Encontrei um copo vazio no corredor. {v}.', 'Tenho uma notícia e um cobertor. {v}.', 'Alguém serviu uma saideira que ninguém pediu. {v}.',
+    'Contei as cabeças e faltou gente em pé. {v}.', 'A noite cobrou seu preço. {v}.', 'Peço um minuto de silêncio. Não é luto, é ressaca alheia: {v}.'],
+  votacao: ['Chega de conversa. Apontem quem vai trancado no quarto.', 'A casa precisa de uma decisão. Votem com convicção ou, pelo menos, com pontaria.',
+    'Hora do voto. Lembrem-se: trancar inocente é o passatempo favorito desta turma.', 'Quem vocês querem ver do lado de dentro da porta? Votem.',
+    'Abro a votação. A chave do quarto está comigo.', 'Alguém aqui vai dormir mais cedo hoje. Escolham.', 'Dedos em riste, por favor. A democracia da serra vai começar.',
+    'Votem. E depois não venham me dizer que foi no impulso.'],
+  trancado: ['{n} vai para o quarto. Eu giro a chave.', 'Decisão tomada. {n}, por gentileza, me acompanhe.', 'A porta do quarto se fechou atrás de {n}.', '{n} sobe a escada sob aplausos duvidosos.',
+    'A casa falou: {n} passa o resto da noite de porta trancada.', 'Chave girada. {n} só sai quando eu deixar.', '{n}, o travesseiro está afofado. Boa noite forçada.', 'Registro em ata: {n} está fora da festa.'],
+  ninguem: ['Ninguém vai para o quarto. Tanta conversa para isso.', 'A casa não se decidiu. O Estraga-Virada agradece.', 'Sem maioria, sem chave. Sigamos.', 'Voto espalhado é voto perdido. Ninguém sai.'],
+  galera: ['O último Estraga-Virada está atrás de uma porta trancada. Podem gelar o espumante de verdade.', 'A casa venceu. Raramente vejo esta turma acertar tanto.',
+    'Fim de jogo. A virada está salva, e eu fico com a chave.', 'A galera limpou a casa. Registro em ata, com certo espanto.',
+    'Acabou. Quem queria estragar a festa vai ouvir os fogos pela fresta da janela.', 'Vitória da casa. Brindem, mas confiram o copo antes.', 'Os bons venceram. Não se acostumem.',
+    'Missão cumprida. A Casavô agradece e o Mordomo se retira.'],
+  estraga: ['Sobrou gente de menos em pé. O Estraga-Virada venceu, e a virada vai ser de pijama.', 'A casa caiu. Quem deveria estar trancado está servindo a saideira.',
+    'Fim de jogo. O Estraga-Virada brinda sem ninguém para atrapalhar, como planejou.', 'Vocês votaram, discutiram e erraram. Vitória do Estraga-Virada.',
+    'A festa foi melada com sucesso. Meus cumprimentos a quem fez o serviço.', 'Não há mais quem segure a festa. O Estraga-Virada levou.',
+    'Eu avisei que havia alguém mal-intencionado. Ninguém ouve o Mordomo.', 'Vitória de quem veio para estragar. A Casavô vira o ano dormindo.'],
+  bebado: ['Vocês trancaram o Bêbado. Era tudo o que ele queria. Ele vence sozinho e ainda leva a garrafa.', 'O Bêbado conseguiu a cama que pediu a noite inteira. Vitória dele, só dele.',
+    'Trancar o Bêbado era o único erro que a casa não podia cometer. Fim de jogo.']
+};
+const EVENTOS = {
+  neblina: { n: 'Neblina na serra', t: 'A neblina subiu. Esta noite, a Fofoca e o Paparazzo não enxergam nada.' },
+  luz: { n: 'Queda de luz', t: 'Caiu a luz na Casavô. Amanhã, sem lâmpada, o voto é secreto: o aparelho passa de mão em mão.' },
+  husky: { n: 'Husky na piscina', t: 'Há um husky na piscina. Ele vai dormir na porta de alguém, e essa pessoa fica protegida da dose esta noite.' },
+  ressaca: { n: 'Ressaca coletiva', t: 'Abriram a segunda caixa. Amanhã, de ressaca, a discussão dura a metade do tempo.' },
+  fogos: { n: 'Fogos antes da hora', t: 'Estouraram fogos antes da hora. Com esse barulho, o DJ e o Bartender não trabalham esta noite.' }
+};
+const ENQUETES = ['Quem ronca mais alto nesta casa?', 'Quem vai dormir antes da meia-noite?', 'Quem vai queimar o churrasco?', 'Quem vai cair na piscina de roupa?', 'Quem mais demora no banho?',
+  'Quem vai chorar na virada?', 'Quem esqueceu a roupa branca?', 'Quem vai sumir com o carregador de alguém?', 'Quem pede música e ninguém deixa tocar?', 'Quem come a sobremesa escondido?',
+  'Quem vai mandar áudio de cinco minutos no grupo?', 'Quem acorda primeiro amanhã?', 'Quem perde na sinuca e pede revanche?', 'Quem vai contar a mesma história pela terceira vez?',
+  'Quem some na hora de lavar a louça?', 'Quem tira mais foto do que aproveita?', 'Quem quebra o primeiro copo?', 'Quem dança pior?', 'Quem puxa o brinde mais comprido?', 'Quem seria o pior Estraga-Virada?'];
+const ANOTADO = ['Anotado no caderninho do Mordomo.', 'Sua opinião foi registrada e será usada contra você.', 'O Mordomo ergueu uma sobrancelha. Anotado.', 'Registrado. A casa saberá o resultado de manhã.', 'Interessante. Guardei.'];
+
+/* ---------- estado ---------- */
+let S = null, B = null, timer = null, querSair = 0;
+function novoEstado() {
+  return { tela: 'inicio', cfg: { jog: Turma.principais.map(k => ({ k, nome: Turma.curto(k) })), modo: 'pronto', comp: null, disc: 120, voto: 'aberto', empate: 'ninguem', revela: true, eventos: true, voz: true, noite1: false },
+    jog: [], noite: 0, hist: [], enq: [], usadas: [], vencedor: null };
+}
+const J = () => S.jog, N = i => S.jog[i].nome, vivo = i => S.jog[i].estado === 'ok';
+const vivos = () => S.jog.map((_, i) => i).filter(vivo);
+const compAtual = () => { const n = S.cfg.jog.length, c = Object.assign({}, S.cfg.modo === 'pronto' || !S.cfg.comp ? PRONTO[n] : S.cfg.comp); c.convidado = n - ORDEM_P.reduce((s, p) => s + (c[p] || 0), 0); return c; };
+function compErro(c) {
+  const n = S.cfg.jog.length, mal = (c.estraga || 0) + (c.penetra || 0);
+  if (c.convidado < 0) return 'Tem mais papel do que gente. Tire ' + (-c.convidado) + '.';
+  if (!c.estraga) return 'Precisa de pelo menos um Estraga-Virada.';
+  if (mal * 2 >= n) return 'O lado do Estraga-Virada está grande demais para ' + n + ' pessoas.';
+  return '';
+}
+function salva() { if (BOT) return; try { localStorage.setItem(CHAVE, JSON.stringify(S)); } catch (e) { } }
+function falar(t) {
+  if (!S.cfg.voz || BOT) return;
+  try { const u = new SpeechSynthesisUtterance(t); u.lang = 'pt-BR'; u.rate = .96; u.pitch = .7; const v = speechSynthesis.getVoices().find(v => /pt[-_]BR/i.test(v.lang)); if (v) u.voice = v; speechSynthesis.cancel(); speechSynthesis.speak(u); } catch (e) { }
+}
+function calar() { try { speechSynthesis.cancel(); } catch (e) { } }
+
+/* ---------- começo ---------- */
+function comecar() {
+  const c = compAtual(); if (compErro(c)) return;
+  const papeis = shuffle(Object.entries(c).flatMap(([p, q]) => Array(q).fill(p)));
+  S.jog = S.cfg.jog.map((j, i) => ({ k: j.k, nome: (j.nome || '').trim() || 'Jogador ' + (i + 1), papel: papeis[i], estado: 'ok', escudo: papeis[i] === 'seguranca', usado: false, ult: null, notas: [] }));
+  S.noite = 0; S.hist = []; S.enq = []; S.usadas = []; S.vencedor = null; S.mudo = null;
+  S.tela = 'papeis'; S.pos = 0; S.sub = 'passa'; S.visto = false;
+  B = null; salva(); render();
+}
+function novaNoite() {
+  S.noite++; S.tela = 'noite'; S.sub = 'abre'; S.mudo = null;
+  const v = vivos(), ini = (S.noite - 1) % v.length;
+  S.ordem = v.slice(ini).concat(v.slice(0, ini)); S.pos = 0; S.esc = {}; S.sel = null; S.res = null;
+  const pool = Object.keys(EVENTOS).filter(e => !(e === 'luz' && S.cfg.voto === 'secreto') && !(e === 'ressaca' && !S.cfg.disc));
+  S.evento = S.cfg.eventos && Math.random() < .4 ? pick(pool) : null;
+  const livres = ENQUETES.map((_, i) => i).filter(i => !S.usadas.includes(i)); S.enqI = livres.length ? pick(livres) : rnd(ENQUETES.length); S.usadas.push(S.enqI);
+  S.txt = pick(FALA.anoitecer);
+  salva(); render(); falar(S.txt + (S.evento ? ' ' + EVENTOS[S.evento].t : ''));
+}
+const semDose = () => S.noite === 1 && S.cfg.noite1;
+function acaoDe(i) {                                     // o que a pessoa faz na noite; todo mundo escolhe alguém numa lista igual
+  const j = S.jog[i], p = j.papel, outros = vivos().filter(x => x !== i), ev = S.evento;
+  if (p === 'estraga' && !semDose()) return { tipo: 'dose', q: 'Quem leva a dose esta noite?', op: outros.filter(x => S.jog[x].papel !== 'estraga'), nada: 'Ninguém esta noite' };
+  if (p === 'fofoca') return { tipo: 'fofoca', q: 'De quem você quer saber a verdade?', op: outros, nada: 'Ninguém esta noite' };
+  if (p === 'paparazzo') return { tipo: 'paparazzo', q: 'Quem você fotografa esta noite?', op: outros, nada: 'Ninguém esta noite' };
+  if (p === 'anjo') return { tipo: 'anjo', q: 'Quem você protege da dose esta noite?', op: vivos(), off: j.ult, nada: 'Ninguém esta noite' };
+  if (p === 'dj' && ev !== 'fogos') return { tipo: 'dj', q: 'Quem fica sem microfone amanhã?', op: outros, off: j.ult, nada: 'Ninguém esta noite' };
+  if (p === 'bartender' && ev !== 'fogos') return { tipo: 'bartender', q: 'Para quem vai o drink forte?', op: outros, nada: 'Ninguém esta noite' };
+  if (p === 'churrasqueiro' && !j.usado) return { tipo: 'churras', q: 'Quer servir a sua dose em alguém? Só vale uma vez no jogo.', op: outros, nada: 'Guardar para depois' };
+  const caidos = S.jog.map((_, x) => x).filter(x => S.jog[x].estado === 'capotou');
+  if (p === 'isopor' && !j.usado && caidos.length) return { tipo: 'isopor', q: 'Quer acordar alguém com o energético? Só vale uma vez no jogo.', op: caidos, nada: 'Guardar para depois' };
+  return { tipo: 'enquete', q: 'Enquete da madrugada, que não vale nada: ' + ENQUETES[S.enqI], op: vivos(), nada: 'Prefiro não opinar' };
+}
+function confirmaAcao() {
+  const i = S.ordem[S.pos], a = acaoDe(i), x = S.sel == null ? -1 : S.sel, j = S.jog[i]; let r;
+  S.esc[i] = { tipo: a.tipo, x };
+  if (x < 0) r = a.tipo === 'enquete' ? 'Certo. O Mordomo respeita o seu silêncio.' : 'Certo. Nada feito esta noite.';
+  else if (a.tipo === 'dose') r = 'Combinado. Seu voto de dose foi para ' + N(x) + '.';
+  else if (a.tipo === 'fofoca') { if (S.evento === 'neblina') r = 'A neblina não deixou ver nada.'; else { const m = S.jog[x].papel === 'estraga'; j.notas.push({ n: S.noite, x, r: m }); r = N(x) + (m ? ' É Estraga-Virada.' : ' não é Estraga-Virada.'); } }
+  else if (a.tipo === 'paparazzo') { if (S.evento === 'neblina') r = 'A neblina estragou a foto.'; else { const m = PAPEIS[S.jog[x].papel].poder; j.notas.push({ n: S.noite, x, r: m }); r = N(x) + (m ? ' tem um poder.' : ' é convidado comum, sem poder.'); } }
+  else if (a.tipo === 'anjo') r = 'Você fica de vigia na porta de ' + N(x) + '.';
+  else if (a.tipo === 'dj') r = N(x) + ' vai acordar sem microfone.';
+  else if (a.tipo === 'bartender') r = 'Drink forte servido para ' + N(x) + '.';
+  else if (a.tipo === 'churras') r = 'Dose servida para ' + N(x) + '. Não tem volta.';
+  else if (a.tipo === 'isopor') r = 'Energético a caminho. ' + N(x) + ' levanta de manhã.';
+  else r = pick(ANOTADO);
+  S.res = r; S.sub = 'resultado'; S.sel = null; salva(); render();
+}
+function resolveNoite() {
+  const jg = S.jog, e = S.esc, reg = [], fez = (i, t) => e[i] && e[i].tipo === t && e[i].x >= 0;
+  const de = t => S.ordem.filter(i => fez(i, t));
+  const bt = de('bartender')[0], bloq = bt != null ? e[bt].x : null;
+  if (bt != null) reg.push(`${N(bt)} (Bartender) serviu um drink forte para ${N(bloq)}.`);
+  const age = i => i !== bloq;
+  // dose: maioria dos Estraga-Virada que não levaram drink; empate fica com quem escolheu primeiro
+  let alvo = null; const picks = de('dose').filter(age).map(i => e[i].x);
+  if (picks.length) { const c = {}; picks.forEach(x => c[x] = (c[x] || 0) + 1); const mx = Math.max(...Object.values(c)); alvo = picks.find(x => c[x] === mx); }
+  if (de('dose').length && alvo == null) reg.push('O drink do Bartender atrapalhou a dose.');
+  const prot = new Set(), aj = de('anjo')[0], an = jg.findIndex((j, i) => j.papel === 'anjo' && vivo(i));
+  if (an >= 0) jg[an].ult = aj != null ? e[aj].x : null;
+  if (aj != null) { if (age(aj)) { prot.add(e[aj].x); reg.push(`${N(aj)} (Anjo da Guarda) protegeu ${N(e[aj].x)}.`); } else reg.push(`${N(aj)} (Anjo da Guarda) tomou o drink e não protegeu ninguém.`); }
+  let husky = null; if (S.evento === 'husky') { husky = pick(vivos()); prot.add(husky); reg.push(`O husky dormiu na porta de ${N(husky)}.`); }
+  const ataques = []; if (alvo != null) { ataques.push(alvo); reg.push(`O Estraga-Virada mirou a dose em ${N(alvo)}.`); }
+  const ch = de('churras')[0];
+  if (ch != null) { if (age(ch)) { jg[ch].usado = true; ataques.push(e[ch].x); reg.push(`${N(ch)} (Churrasqueiro) serviu a dose dele em ${N(e[ch].x)}.`); } else reg.push(`${N(ch)} (Churrasqueiro) tomou o drink e não serviu nada.`); }
+  const dj = de('dj')[0], djI = jg.findIndex((j, i) => j.papel === 'dj' && vivo(i)), iso = de('isopor')[0];
+  if (djI >= 0) jg[djI].ult = dj != null ? e[dj].x : null;
+  const capot = [];
+  for (const t of ataques) {
+    if (!vivo(t) || capot.includes(t)) continue;
+    if (prot.has(t)) reg.push(`${N(t)} estava protegido e não capotou.`);
+    else if (jg[t].papel === 'seguranca' && jg[t].escudo) { jg[t].escudo = false; reg.push(`${N(t)} (Segurança) aguentou a dose.`); }
+    else capot.push(t);
+  }
+  capot.forEach(t => { jg[t].estado = 'capotou'; jg[t].caiu = S.noite; reg.push(`${N(t)} capotou.`); });
+  let voltou = null;
+  if (iso != null) { if (age(iso) && jg[e[iso].x].estado === 'capotou' && jg[e[iso].x].caiu < S.noite) { voltou = e[iso].x; jg[voltou].estado = 'ok'; jg[iso].usado = true; reg.push(`${N(iso)} (Dono do Isopor) acordou ${N(voltou)}.`); } else if (!age(iso)) reg.push(`${N(iso)} (Dono do Isopor) tomou o drink e o energético ficou no isopor.`); }
+  let mudo = null;
+  if (dj != null) { if (age(dj)) { reg.push(`${N(dj)} (DJ) tirou o microfone de ${N(e[dj].x)}.`); if (vivo(e[dj].x)) mudo = e[dj].x; } else reg.push(`${N(dj)} (DJ) tomou o drink e ficou sem som.`); }
+  for (const i of S.ordem) if (e[i] && e[i].x >= 0 && (e[i].tipo === 'fofoca' || e[i].tipo === 'paparazzo')) reg.push(`${N(i)} (${PAPEIS[jg[i].papel].n}) ${S.evento === 'neblina' ? 'tentou espiar' : 'espiou'} ${N(e[i].x)}.`);
+  // enquete da madrugada: só o mais votado aparece, sem contagem
+  const cont = {}; for (const i of S.ordem) if (fez(i, 'enquete')) cont[e[i].x] = (cont[e[i].x] || 0) + 1;
+  const tops = Object.entries(cont).sort((a, b) => b[1] - a[1]); let enq = null;
+  if (tops.length) { const c = tops.filter(t => t[1] === tops[0][1]); enq = { q: ENQUETES[S.enqI], x: +pick(c)[0] }; S.enq.push({ q: enq.q, nome: N(enq.x) }); }
+  S.mudo = mudo;
+  const nomes = capot.map(N), frase = nomes.length ? lista(nomes) + (nomes.length > 1 ? ' capotaram' : ' capotou') : '';
+  const txt = nomes.length ? pick(FALA.manhaVitima).replace('{v}', frase) : pick(FALA.manhaLimpa);
+  S.manha = { capot, voltou, mudo, husky, enq, txt };
+  S.hist.push({ n: S.noite, evento: S.evento, acoes: reg, voto: null });
+  heranca();
+  S.tela = 'manha'; salva(); render();
+  falar(txt + (voltou != null ? ' E ' + N(voltou) + ' levantou, movido a energético.' : '') + (mudo != null ? ' ' + N(mudo) + ' acordou sem microfone.' : ''));
+}
+function heranca() {                                     // sem Estraga-Virada de pé, o Penetra herda a garrafa
+  if (S.jog.some((j, i) => j.papel === 'estraga' && vivo(i))) return;
+  const p = S.jog.findIndex((j, i) => j.papel === 'penetra' && vivo(i));
+  if (p >= 0) { S.jog[p].papel = 'estraga'; S.jog[p].herdou = true; S.hist[S.hist.length - 1].acoes.push(`${N(p)} (Penetra) herdou a garrafa e virou Estraga-Virada.`); }
+}
+function fimSe() {
+  const v = vivos(), mal = v.filter(i => PAPEIS[S.jog[i].papel].lado === 'estraga').length;
+  if (!mal) return fim('galera'); if (mal * 2 >= v.length) return fim('estraga');
+  return false;
+}
+function fim(lado) {
+  S.vencedor = lado; S.tela = 'fim'; S.txt = pick(FALA[lado]); salva(); render(); falar(S.txt);
+  if (BOT) console.log('BOT_FIM ' + JSON.stringify({ vencedor: lado, noites: S.noite, n: S.jog.length, papeis: S.jog.map(j => j.papel).sort().join(',') }));
+  return true;
+}
+
+/* ---------- dia e voto ---------- */
+function abreDia() {
+  if (fimSe()) return;
+  S.tela = 'dia'; const d = S.cfg.disc ? Math.round(S.cfg.disc / (S.evento === 'ressaca' ? 2 : 1)) : 0;
+  S.discFim = d ? Date.now() + d * 1000 : 0; S.pausa = 0; salva(); render();
+}
+function abreVoto(cand, turno) {
+  const modo = S.evento === 'luz' ? 'secreto' : S.cfg.voto;
+  S.tela = 'voto'; S.v = { modo, cand: cand || vivos(), votos: {}, pos: 0, sub: modo === 'secreto' ? 'passa' : 'escolhe', turno: turno || 1, sel: null };
+  S.vtxt = turno === 2 ? 'Deu empate. Segundo turno, só entre os empatados.' : pick(FALA.votacao);
+  salva(); render(); falar(S.vtxt);
+}
+function registraVoto(x) {
+  const v = S.v, quem = vivos()[v.pos]; v.votos[quem] = x; v.pos++; v.sel = null;
+  if (v.pos >= vivos().length) return apura();
+  v.sub = v.modo === 'secreto' ? 'passa' : 'escolhe'; salva(); render();
+}
+function apura() {
+  const v = S.v, cont = {}; let misterio = false;
+  for (const [i, t] of Object.entries(v.votos)) { cont[t] = (cont[t] || 0) + 1; if (S.jog[i].papel === 'vaquinha' && t !== -1) { cont[t]++; misterio = true; } }
+  const ord = Object.entries(cont).map(([t, n]) => [+t, n]).sort((a, b) => b[1] - a[1]), topo = ord.filter(o => o[1] === ord[0][1]).map(o => o[0]);
+  let fora = null, obs = '';
+  if (topo.length === 1) { if (topo[0] !== -1) fora = topo[0]; else obs = 'A maioria preferiu não trancar ninguém.'; }
+  else {
+    const emp = topo.filter(t => t !== -1);
+    if (S.cfg.empate === 'turno2' && v.turno === 1 && emp.length > 1) return abreVoto(emp, 2);
+    if (S.cfg.empate === 'sorteio' && emp.length) { fora = pick(emp); obs = 'Deu empate e o Mordomo tirou na sorte.'; }
+    else obs = 'Deu empate.';
+  }
+  v.sub = 'apura'; v.cont = ord; v.fora = fora; v.obs = obs; v.misterio = misterio;
+  v.txt = fora != null ? pick(FALA.trancado).replace('{n}', N(fora)) : pick(FALA.ninguem);
+  const h = S.hist[S.hist.length - 1];
+  h.voto = (fora != null ? `${N(fora)} foi para o quarto (${PAPEIS[S.jog[fora].papel].n}).` : 'Ninguém foi trancado.') + ' Votos: ' + ord.map(([t, n]) => (t === -1 ? 'ninguém' : N(t)) + ' ' + n).join(', ') + '.';
+  if (fora != null) S.jog[fora].estado = 'trancado';
+  heranca(); salva(); render(); falar(v.txt);
+}
+function depoisDoVoto() {
+  const f = S.v.fora;
+  if (f != null && S.jog[f].papel === 'bebado') return fim('bebado');
+  if (fimSe()) return;
+  novaNoite();
+}
+
+/* ---------- telas ---------- */
+const cara = (j, l = 64) => j.k ? `<img class="px" alt="" src="${Turma.retratoURL(j.k, l)}">` : `<span class="ini">${esc((j.nome || '?').trim().charAt(0).toUpperCase() || '?')}</span>`;
+const mordomo = t => `<div class="mordomo"><img class="px" alt="" src="${Turma.retratoURL('mordomo', 128)}"><p><small>O Mordomo</small>${esc(t)}</p></div>`;
+const casa = () => `<div class="casa">${S.jog.map((j, i) => `<div class="${j.estado !== 'ok' ? 'fora' : ''} ${S.mudo === i && S.tela !== 'noite' ? 'mudo' : ''}">${cara(j)}${esc(j.nome)}${j.estado === 'capotou' ? '<br>capotou' : j.estado === 'trancado' ? '<br>no quarto' : S.mudo === i && S.tela !== 'noite' ? '<br>sem voz' : ''}${S.cfg.revela && j.estado !== 'ok' ? '<br><i>' + PAPEIS[j.papel].n + '</i>' : ''}</div>`).join('')}</div>`;
+const chip = (i, a, sel, off) => `<button data-a="${a}" data-i="${i}" aria-pressed="${sel === i}" ${off ? 'disabled' : ''}>${cara(S.jog[i])}${esc(N(i))}</button>`;
+const menu = () => `<div class="barra-b"><button class="btn small" data-a="sair">${Date.now() < querSair ? 'Toque de novo para sair' : 'Sair da partida'}</button><button class="btn small" data-a="voz">Voz do Mordomo: ${S.cfg.voz ? 'ligada' : 'desligada'}</button></div>`;
+
+function tInicio() {
+  const c = compAtual(), err = compErro(c), n = S.cfg.jog.length; let salvo = null;
+  try { const s = JSON.parse(localStorage.getItem(CHAVE) || 'null'); if (s && s.tela !== 'inicio' && s.tela !== 'fim' && s.jog && s.jog.length) salvo = s; } catch (e) { }
+  const usados = S.cfg.jog.map(j => j.k);
+  const seg = (ch, ops) => `<div class="seg">${ops.map(([v, r]) => `<button data-a="cfg" data-c="${ch}" data-v="${v}" aria-pressed="${String(S.cfg[ch]) === String(v)}">${r}</button>`).join('')}</div>`;
+  return `<div class="topo"><div><h1>Cidade <em>Dorme</em></h1><p>Na Casavô, alguém veio para melar a virada. Um aparelho só, passando de mão em mão, e o Mordomo conduz a noite.</p></div></div>
+  <div class="luzinhas" aria-hidden="true"></div>
+  ${salvo ? `<section class="painel"><div class="linha"><button class="btn primary" data-a="continuar">Continuar a partida salva</button><span class="muted">Noite ${salvo.noite}, ${salvo.jog.length} na casa</span></div></section>` : ''}
+  <section class="painel"><h2>Como joga</h2><ol class="como">
+    <li>Cada um vê seu papel em segredo. A maioria é da casa; um ou mais são Estraga-Virada.</li>
+    <li>De noite o aparelho passa por todos: cada um toca numa pessoa, com poder ou sem. Quem leva a dose capota.</li>
+    <li>De dia a casa discute e vota em quem vai trancado no quarto. A casa vence se trancar todo Estraga-Virada.</li></ol></section>
+  <section class="painel"><h2>Quem está na casa (${n})</h2>
+    <div class="lugares">${S.cfg.jog.map((j, i) => `<div class="lugar"><button class="cara" data-a="troca" data-i="${i}" aria-label="Trocar o personagem de ${esc(j.nome)}">${j.k ? `<img class="px" alt="" src="${Turma.retratoURL(j.k, 104)}">` : '<span class="sem">?</span>'}</button>
+      <input type="text" id="nome-${i}" data-i="${i}" maxlength="16" value="${esc(j.nome)}" aria-label="Nome do jogador ${i + 1}">
+      <button class="btn small" data-a="tira" data-i="${i}" ${n <= 5 ? 'disabled' : ''} aria-label="Tirar ${esc(j.nome)}">×</button></div>`).join('')}</div>
+    <div class="linha"><button class="btn" data-a="mais" ${n >= 11 ? 'disabled' : ''}>Mais um</button><button class="btn" data-a="turma">A turma toda</button><span class="muted">De 5 a 11. Toque no rosto para trocar.</span></div></section>
+  <section class="painel"><h2>Papéis desta partida</h2>
+    <div class="comp">${Object.entries(c).filter(([, q]) => q > 0).map(([p, q]) => `<span class="${classe(p)}">${q > 1 ? q + ' × ' : ''}${PAPEIS[p].n}</span>`).join('')}</div>
+    ${err ? `<p style="color:var(--fogo);font-weight:600">${err}</p>` : ''}
+    <div class="linha">${seg('modo', [['pronto', 'Equilíbrio pronto'], ['livre', 'Montar a meu gosto']])}<button class="btn" data-a="sortear">Sortear combinação</button></div>
+    ${S.cfg.modo === 'livre' ? `<div class="papeis">${ORDEM_P.map(p => `<div class="papel-l ${classe(p)}"><div><b>${PAPEIS[p].n}</b><small>${PAPEIS[p].t}</small></div><div class="passo"><button data-a="menos" data-p="${p}" aria-label="Menos ${PAPEIS[p].n}">−</button><b>${c[p] || 0}</b><button data-a="maisp" data-p="${p}" aria-label="Mais ${PAPEIS[p].n}">+</button></div></div>`).join('')}
+      <div class="papel-l"><div><b>Convidado</b><small>${PAPEIS.convidado.t} Preenche o que sobrar.</small></div><div class="passo"><b>${Math.max(0, c.convidado)}</b></div></div></div>`
+      : `<details><summary class="muted" style="cursor:pointer;min-height:44px;display:flex;align-items:center">O que cada papel faz</summary><div class="papeis">${ORDEM_P.concat('convidado').map(p => `<div class="papel-l ${classe(p)}"><div><b>${PAPEIS[p].n}</b><small>${PAPEIS[p].t}</small></div></div>`).join('')}</div></details>`}
+  </section>
+  <section class="painel"><h2>Regras da casa</h2><div class="ops">
+    <div class="f"><span>Discussão por dia</span>${seg('disc', [[60, '1 min'], [120, '2 min'], [180, '3 min'], [300, '5 min'], [0, 'Sem relógio']])}</div>
+    <div class="f"><span>Votação</span>${seg('voto', [['aberto', 'Aberta, no dedo'], ['secreto', 'Secreta, no aparelho']])}</div>
+    <div class="f"><span>Empate no voto</span>${seg('empate', [['ninguem', 'Ninguém sai'], ['turno2', 'Segundo turno'], ['sorteio', 'Sorteio']])}</div>
+    <div class="f"><span>Mostrar o papel de quem sai</span>${seg('revela', [[true, 'Sim'], [false, 'Não']])}</div>
+    <div class="f"><span>Eventos de noite (neblina, husky...)</span>${seg('eventos', [[true, 'Sim'], [false, 'Não']])}</div>
+    <div class="f"><span>Primeira noite sem dose</span>${seg('noite1', [[false, 'Não'], [true, 'Sim']])}</div>
+    <div class="f"><span>Voz do Mordomo</span>${seg('voz', [[true, 'Ligada'], [false, 'Desligada']])}</div></div>
+    <div class="linha"><button class="btn primary" data-a="comecar" ${err ? 'disabled' : ''}>Entregar os papéis</button></div></section>`;
+}
+function tPapeis() {
+  const j = S.jog[S.pos], p = PAPEIS[j.papel];
+  if (S.sub === 'passa') return `<div class="palco"><p class="fase">Entrega dos papéis · ${S.pos + 1} de ${S.jog.length}</p><p>Passe o aparelho para</p>${j.k ? `<img class="px grande" alt="" src="${Turma.retratoURL(j.k, 144)}">` : ''}<p class="nomezao">${esc(j.nome)}</p>
+    <button class="btn primary" data-a="sou">Sou eu, ${esc(j.nome)}</button><p class="muted">Ninguém mais olha a tela agora.</p></div>`;
+  const lado = S.jog.map((x, i) => i).filter(i => i !== S.pos && S.jog[i].papel === 'estraga');
+  const extra = j.papel === 'estraga' && lado.length ? `Do seu lado: <b>${esc(lista(lado.map(N)))}</b>.` : j.papel === 'penetra' ? `Estraga-Virada nesta casa: <b>${esc(lista(lado.map(N)))}</b>. Eles não sabem que você é o Penetra.` : '';
+  return `<div class="palco"><p class="fase">${esc(j.nome)}, só você olha</p>
+    <div class="revela ${S.mostra ? 'on' : ''}" data-segura="1" tabindex="0" role="button" aria-label="Segure para ver o seu papel"><span class="dica">Segure aqui para ver o seu papel</span><div class="carta ${classe(j.papel)}"><h2>${p.n}</h2><p>${p.t}</p>${extra ? `<p>${extra}</p>` : ''}<p class="muted">${p.lado === 'estraga' ? 'Você joga contra a casa.' : p.lado === 'neutro' ? 'Você joga por conta própria.' : 'Você é da casa.'}</p></div></div>
+    <button class="btn primary" data-a="prox" ${S.visto ? '' : 'disabled'}>${S.pos + 1 < S.jog.length ? 'Já vi, passar adiante' : 'Já vi, começar a noite'}</button>
+    <p class="muted">Soltou, o papel some. Decore e não conte para ninguém.</p></div>`;
+}
+function tNoite() {
+  if (S.sub === 'abre') return `<div class="palco"><p class="fase">Noite ${S.noite}</p>${mordomo(S.txt)}
+    ${S.evento ? `<div class="evento"><b>${EVENTOS[S.evento].n}</b>${EVENTOS[S.evento].t}</div>` : ''}${semDose() ? '<div class="evento"><b>Primeira noite</b>Hoje ninguém leva dose. É noite de reconhecimento.</div>' : ''}
+    ${casa()}<p class="muted">O aparelho vai passar por todo mundo que está de pé. Cada um toca numa pessoa e confirma, com poder ou sem, para ninguém saber quem é quem.</p>
+    <button class="btn primary" data-a="rodada">Começar a rodada da noite</button>${menu()}</div>`;
+  if (S.sub === 'fecha') return `<div class="palco"><p class="fase">Noite ${S.noite}</p>${mordomo('Todos passaram por mim. Deixem o aparelho no meio da roda e abram os olhos.')}<button class="btn primary" data-a="amanhecer">Amanhecer</button></div>`;
+  const i = S.ordem[S.pos], j = S.jog[i];
+  if (S.sub === 'passa') return `<div class="palco"><p class="fase">Noite ${S.noite} · ${S.pos + 1} de ${S.ordem.length}</p><p>Passe o aparelho para</p>${j.k ? `<img class="px grande" alt="" src="${Turma.retratoURL(j.k, 144)}">` : ''}<p class="nomezao">${esc(j.nome)}</p>
+    <button class="btn primary" data-a="sou">Sou eu, ${esc(j.nome)}</button><p class="muted">Os outros olham para o teto.</p></div>`;
+  if (S.sub === 'resultado') return `<div class="palco"><div class="priv"><p class="voce">${esc(j.nome)}, só você olha</p><h2>${esc(S.res)}</h2></div><button class="btn primary" data-a="entendi">Entendi, esconder</button></div>`;
+  const a = acaoDe(i), lado = S.jog.map((x, k) => k).filter(k => k !== i && S.jog[k].papel === 'estraga' && vivo(k));
+  let nota = '';
+  if (j.papel === 'estraga') {
+    const ja = lado.filter(k => S.esc[k] && S.esc[k].tipo === 'dose' && S.esc[k].x >= 0).map(k => `${N(k)} escolheu ${N(S.esc[k].x)}`);
+    nota = (j.herdou ? 'A garrafa agora é sua: você virou Estraga-Virada. ' : '') + (lado.length ? 'Do seu lado: ' + lista(lado.map(N)) + '. ' + (ja.length ? ja.join('; ') + '. Vale a maioria; no empate, quem escolheu primeiro.' : 'Você é o primeiro a escolher.') : '');
+  } else if (j.papel === 'penetra') nota = 'Estraga-Virada nesta casa: ' + lista(lado.map(N)) + '.';
+  else if (j.notas.length) nota = 'Suas descobertas: ' + j.notas.map(n => N(n.x) + (j.papel === 'fofoca' ? (n.r ? ' É Estraga-Virada' : ' limpo') : (n.r ? ' tem poder' : ' sem poder'))).join('; ') + '.';
+  return `<div class="palco"><div class="priv"><p class="voce">${esc(j.nome)}, você é: <b>${PAPEIS[j.papel].n}</b></p>${nota ? `<p class="nota">${esc(nota)}</p>` : ''}<h2>${esc(a.q)}</h2>
+    <div class="chips">${a.op.map(x => chip(x, 'sel', S.sel, a.off === x)).join('')}<button class="nada" data-a="sel" data-i="-1" aria-pressed="${S.sel === -1}">${a.nada}</button></div></div>
+    <button class="btn primary" data-a="confirma" ${S.sel == null ? 'disabled' : ''}>Confirmar</button></div>`;
+}
+function tManha() {
+  const m = S.manha;
+  return `<div class="palco"><p class="fase">Dia ${S.noite}</p>${mordomo(m.txt)}
+    ${S.cfg.revela && m.capot.length ? `<p>${m.capot.map(i => esc(N(i)) + ' era <b>' + PAPEIS[S.jog[i].papel].n + '</b>').join('. ')}.</p>` : ''}
+    ${m.voltou != null ? `<div class="evento"><b>De volta</b>${esc(N(m.voltou))} levantou, movido a energético.</div>` : ''}
+    ${m.husky != null ? `<div class="evento"><b>Husky</b>O husky dormiu na porta de ${esc(N(m.husky))}.</div>` : ''}
+    ${m.mudo != null ? `<div class="evento"><b>Sem microfone</b>${esc(N(m.mudo))} passa a discussão de hoje em silêncio, mas vota.</div>` : ''}
+    ${m.enq ? `<p class="muted">Enquete da madrugada. ${esc(m.enq.q)} Deu <b>${esc(N(m.enq.x))}</b>.</p>` : ''}
+    ${casa()}<button class="btn primary" data-a="discutir">${S.cfg.disc ? 'Abrir a discussão' : 'Seguir para a discussão'}</button>${menu()}</div>`;
+}
+function tDia() {
+  return `<div class="palco"><p class="fase">Dia ${S.noite} · discussão</p>
+    ${S.discFim ? `<p class="relogio" id="relogio">0:00</p><div class="barra-b"><button class="btn" data-a="pausa">${S.pausa ? 'Continuar' : 'Pausar'}</button><button class="btn" data-a="mais30">+30 s</button></div>` : '<p class="muted">Sem relógio. Conversem o quanto quiserem.</p>'}
+    ${S.mudo != null ? `<div class="evento"><b>Sem microfone</b>${esc(N(S.mudo))} não fala hoje.</div>` : ''}${S.evento === 'luz' ? '<div class="evento"><b>Queda de luz</b>O voto de hoje é secreto.</div>' : ''}
+    ${casa()}<p class="muted">Quem capotou ou foi trancado assiste calado.</p><button class="btn primary" data-a="votar">Ir para a votação</button>${menu()}</div>`;
+}
+function tVoto() {
+  const v = S.v, viv = vivos();
+  if (v.sub === 'apura') return `<div class="palco"><p class="fase">Dia ${S.noite} · resultado</p>${mordomo(v.txt)}
+    ${v.obs ? `<p class="muted">${v.obs}</p>` : ''}
+    <div class="placar">${v.cont.map(([t, n]) => `<div class="${t === v.fora ? 'sai' : ''}"><span>${t === -1 ? 'Não trancar ninguém' : esc(N(t))}${v.modo === 'aberto' ? '<br><small class="muted">' + esc(lista(Object.entries(v.votos).filter(([, x]) => x === t).map(([i]) => N(+i)))) + '</small>' : ''}</span><b>${n}</b></div>`).join('')}</div>
+    ${v.misterio ? '<p class="muted">Tem um voto misterioso a mais nessa conta.</p>' : ''}
+    ${v.fora != null && S.cfg.revela ? `<div class="carta ${classe(S.jog[v.fora].papel)}"><p>${esc(N(v.fora))} era</p><h2>${PAPEIS[S.jog[v.fora].papel].n}</h2></div>` : ''}
+    <button class="btn primary" data-a="segue">Continuar</button></div>`;
+  const quem = viv[v.pos], j = S.jog[quem];
+  if (v.sub === 'passa') return `<div class="palco"><p class="fase">Voto secreto · ${v.pos + 1} de ${viv.length}</p><p>Passe o aparelho para</p>${j.k ? `<img class="px grande" alt="" src="${Turma.retratoURL(j.k, 144)}">` : ''}<p class="nomezao">${esc(j.nome)}</p><button class="btn primary" data-a="sou">Sou eu, ${esc(j.nome)}</button></div>`;
+  const ops = v.cand.filter(x => x !== quem);
+  return `<div class="palco">${v.pos === 0 ? mordomo(S.vtxt) : ''}<p class="fase">${v.modo === 'secreto' ? 'Voto secreto' : 'Voto aberto'} · ${v.pos + 1} de ${viv.length}</p>
+    <div class="priv"><h2>${v.modo === 'secreto' ? esc(j.nome) + ', quem vai trancado no quarto?' : 'Voto de ' + esc(j.nome) + ':'}</h2>
+    <div class="chips">${ops.map(x => chip(x, 'voto', v.sel)).join('')}<button class="nada" data-a="voto" data-i="-1" aria-pressed="${v.sel === -1}">Não trancar ninguém</button></div></div>
+    ${v.modo === 'secreto' ? `<button class="btn primary" data-a="confvoto" ${v.sel == null ? 'disabled' : ''}>Confirmar o voto</button>` : `<div class="barra-b">${v.pos > 0 ? '<button class="btn" data-a="voltavoto">Corrigir o voto anterior</button>' : ''}</div><p class="muted">Cada um fala o voto em voz alta e quem segura o aparelho toca.</p>`}</div>`;
+}
+function tFim() {
+  const tit = { galera: 'A casa venceu', estraga: 'O Estraga-Virada venceu', bebado: 'O Bêbado venceu' }[S.vencedor];
+  return `<div class="palco"><p class="fase">Fim de jogo · ${S.noite} noite${S.noite > 1 ? 's' : ''}</p><h1 class="vencedor ${S.vencedor}">${tit}</h1>${mordomo(S.txt)}
+    <div class="final">${S.jog.map(j => `<div class="${classe(j.papel)}">${cara(j)}<span><b>${esc(j.nome)}</b>${PAPEIS[j.papel].n}${j.herdou ? ' (era Penetra)' : ''}<br><span class="muted">${j.estado === 'ok' ? 'de pé' : j.estado === 'capotou' ? 'capotou' : 'no quarto'}</span></span></div>`).join('')}</div>
+    <div class="linha-t">${S.hist.map(h => `<section><h3>Noite ${h.n}${h.evento ? ' · ' + EVENTOS[h.evento].n : ''}</h3><ul>${(h.acoes.length ? h.acoes : ['Noite sem movimento.']).map(a => `<li>${esc(a)}</li>`).join('')}${h.voto ? `<li><b>Dia:</b> ${esc(h.voto)}</li>` : ''}</ul></section>`).join('')}
+    ${S.enq.length ? `<section><h3>Enquetes da madrugada</h3><ul>${S.enq.map(e => `<li>${esc(e.q)} <b>${esc(e.nome)}</b></li>`).join('')}</ul></section>` : ''}</div>
+    <div class="barra-b"><button class="btn primary" data-a="denovo">Jogar de novo com a mesma casa</button><button class="btn" data-a="inicio">Mudar jogadores e papéis</button></div></div>`;
+}
+function render() {
+  clearInterval(timer); timer = null;
+  if (FAST) return;
+  const t = { inicio: tInicio, papeis: tPapeis, noite: tNoite, manha: tManha, dia: tDia, voto: tVoto, fim: tFim }[S.tela];
+  $('#app').innerHTML = t();
+  if (S.tela === 'dia' && S.discFim) { relogio(); timer = setInterval(relogio, 250); }
+}
+function relogio() {
+  const el = $('#relogio'); if (!el) return;
+  const s = Math.max(0, Math.ceil(((S.pausa || S.discFim) - (S.pausa ? S.pausaEm : Date.now())) / 1000));
+  el.textContent = Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0');
+  if (!s && !el.classList.contains('fim')) { el.classList.add('fim'); bip(); falar('Tempo esgotado. Hora de votar.'); }
+}
+let ac = null;
+function bip() { try { ac = ac || new (window.AudioContext || window.webkitAudioContext)(); const o = ac.createOscillator(), g = ac.createGain(); o.type = 'square'; o.frequency.value = 440; g.gain.setValueAtTime(.06, ac.currentTime); g.gain.exponentialRampToValueAtTime(.001, ac.currentTime + .6); o.connect(g).connect(ac.destination); o.start(); o.stop(ac.currentTime + .6); } catch (e) { } }
+
+/* ---------- ações ---------- */
+const A = {
+  cfg(d) { const v = d.v === 'true' ? true : d.v === 'false' ? false : /^\d+$/.test(d.v) ? +d.v : d.v; S.cfg[d.c] = v; if (d.c === 'modo' && v === 'livre' && !S.cfg.comp) S.cfg.comp = Object.assign({}, PRONTO[S.cfg.jog.length]); if (d.c === 'voz' && !v) calar(); render(); },
+  troca(d) { const j = S.cfg.jog[+d.i], usados = S.cfg.jog.map(x => x.k), todos = Turma.todos.filter(k => k !== 'mordomo'); let p = todos.indexOf(j.k);
+    for (let n = 0; n <= todos.length; n++) { p = (p + 1) % (todos.length + 1); const k = p === todos.length ? null : todos[p]; if (k === null || !usados.includes(k)) { const era = j.k ? Turma.curto(j.k) : ''; if (!j.nome || j.nome === era || /^Jogador \d+$/.test(j.nome)) j.nome = k ? Turma.curto(k) : 'Jogador ' + (+d.i + 1); j.k = k; break; } } render(); },
+  tira(d) { if (S.cfg.jog.length > 5) { S.cfg.jog.splice(+d.i, 1); ajustaComp(); render(); } },
+  mais() { if (S.cfg.jog.length >= 11) return; const k = Turma.todos.filter(k => k !== 'mordomo').find(k => !S.cfg.jog.some(j => j.k === k)) || null; S.cfg.jog.push({ k, nome: k ? Turma.curto(k) : 'Jogador ' + (S.cfg.jog.length + 1) }); ajustaComp(); render(); },
+  turma() { S.cfg.jog = Turma.principais.map(k => ({ k, nome: Turma.curto(k) })); ajustaComp(); render(); },
+  menos(d) { const c = S.cfg.comp; c[d.p] = Math.max(d.p === 'estraga' ? 1 : 0, (c[d.p] || 0) - 1); render(); },
+  maisp(d) { const c = S.cfg.comp; if ((c[d.p] || 0) < PAPEIS[d.p].max && compAtual().convidado > 0) c[d.p] = (c[d.p] || 0) + 1; render(); },
+  sortear() { S.cfg.modo = 'livre'; S.cfg.comp = sorteia(S.cfg.jog.length); render(); },
+  comecar() { comecar(); falar('Sejam bem-vindos à Casavô. Peguem seus papéis, um de cada vez.'); },
+  continuar() { try { const s = JSON.parse(localStorage.getItem(CHAVE)); if (s && s.cfg && s.jog) S = s; } catch (e) { } retoma(); render(); },
+  sou() { if (S.tela === 'voto') S.v.sub = 'escolhe'; else if (S.tela === 'papeis') { S.sub = 'ver'; S.visto = false; S.mostra = false; } else S.sub = 'acao'; calar(); render(); },
+  prox() { if (!S.visto) return; S.pos++; S.visto = false; S.mostra = false; if (S.pos >= S.jog.length) return novaNoite(); S.sub = 'passa'; salva(); render(); },
+  rodada() { S.sub = 'passa'; render(); falar(N(S.ordem[0]) + ', pegue o aparelho.'); },
+  sel(d) { S.sel = +d.i; render(); },
+  confirma() { if (S.sel != null) confirmaAcao(); },
+  entendi() { S.res = null; S.pos++; if (S.pos >= S.ordem.length) { S.sub = 'fecha'; salva(); render(); falar('Todos passaram por mim. Abram os olhos.'); } else { S.sub = 'passa'; salva(); render(); falar(N(S.ordem[S.pos]) + ', sua vez.'); } },
+  amanhecer() { resolveNoite(); },
+  discutir() { abreDia(); },
+  pausa() { if (S.pausa) { S.discFim += Date.now() - S.pausaEm; S.pausa = 0; } else { S.pausa = S.discFim; S.pausaEm = Date.now(); } render(); },
+  mais30() { S.discFim += 30000; if (S.pausa) S.pausa += 30000; render(); },
+  votar() { abreVoto(); },
+  voto(d) { if (S.v.modo === 'secreto') { S.v.sel = +d.i; render(); } else registraVoto(+d.i); },
+  confvoto() { if (S.v.sel != null) registraVoto(S.v.sel); },
+  voltavoto() { const v = S.v; if (v.pos > 0) { v.pos--; delete v.votos[vivos()[v.pos]]; render(); } },
+  segue() { depoisDoVoto(); },
+  denovo() { comecar(); },
+  inicio() { S.tela = 'inicio'; salva(); render(); },
+  sair() { if (Date.now() > querSair) { querSair = Date.now() + 4000; render(); setTimeout(() => { if (S.tela !== 'inicio' && S.tela !== 'fim' && Date.now() >= querSair) render(); }, 4100); return; } querSair = 0; calar(); S.tela = 'inicio'; try { localStorage.removeItem(CHAVE); } catch (e) { } render(); },
+  voz() { S.cfg.voz = !S.cfg.voz; if (!S.cfg.voz) calar(); render(); }
+};
+function retoma() {                                     // partida reaberta nunca volta numa tela privada
+  if (S.tela === 'noite' && S.sub !== 'abre' && S.sub !== 'fecha') { if (S.sub === 'resultado') S.pos++; S.sub = S.pos >= S.ordem.length ? 'fecha' : 'passa'; S.res = null; }
+  if (S.tela === 'papeis') { S.sub = 'passa'; S.visto = false; S.mostra = false; }
+  if (S.tela === 'voto' && S.v && S.v.modo === 'secreto' && S.v.sub === 'escolhe') { S.v.sub = 'passa'; S.v.sel = null; }
+  S.sel = null;
+}
+function ajustaComp() { const n = S.cfg.jog.length; if (S.cfg.modo === 'livre' && compErro(compAtual())) S.cfg.comp = Object.assign({}, PRONTO[n]); }
+function sorteia(n) {                                    // combinação aleatória perto do equilíbrio pronto: sempre Fofoca e um protetor
+  const c = { estraga: n >= 7 ? 2 : 1, fofoca: 1 };
+  if (n >= 8 && Math.random() < .25) { c.estraga = 1; c.penetra = 1; }
+  const prot = Math.random() < .7 ? 'anjo' : 'seguranca'; c[prot] = 1;
+  let vagas = n - (n >= 7 ? 2 : 1) - 2;
+  if (n >= 8 && Math.random() < .3) { c.bebado = 1; vagas--; }
+  const extras = shuffle(['anjo', 'seguranca', 'isopor', 'isopor', 'dj', 'paparazzo', 'bartender', 'vaquinha', 'churrasqueiro'].filter(p => p !== prot));
+  const k = Math.min(vagas - 1, [0, 1, 2, 3, 3, 4, 5][n - 5] + rnd(2));
+  for (const p of extras) { if (Object.keys(c).length - (c.penetra ? 2 : 1) - (c.bebado ? 1 : 0) - 2 >= k) break; c[p] = 1; }
+  return c;
+}
+document.addEventListener('click', e => { const b = e.target.closest('[data-a]'); if (b && !b.disabled && A[b.dataset.a]) A[b.dataset.a](b.dataset); });
+document.addEventListener('change', e => { const i = e.target.dataset && e.target.id && e.target.id.startsWith('nome-') ? +e.target.dataset.i : -1; if (i >= 0 && S.cfg.jog[i]) S.cfg.jog[i].nome = e.target.value.slice(0, 16); });
+function segura(on) {
+  if (S.tela !== 'papeis' || S.sub !== 'ver') return; S.mostra = on; if (on) S.visto = true;
+  const el = $('.revela'); if (FAST || !el) return; el.classList.toggle('on', on);
+  const b = $('[data-a=prox]'); if (b && S.visto) b.disabled = false;
+}
+document.addEventListener('pointerdown', e => { if (e.target.closest('[data-segura]')) { e.preventDefault(); segura(true); } });
+document.addEventListener('pointerup', () => { if (S && S.mostra) segura(false); });
+document.addEventListener('pointercancel', () => { if (S && S.mostra) segura(false); });
+document.addEventListener('keydown', e => { if ((e.key === ' ' || e.key === 'Enter') && e.target.closest && e.target.closest('[data-segura]')) { e.preventDefault(); segura(true); } });
+document.addEventListener('keyup', () => { if (S && S.mostra) segura(false); });
+document.addEventListener('contextmenu', e => { if (e.target.closest('[data-segura]')) e.preventDefault(); });
+window.addEventListener('blur', () => { if (S && S.mostra) segura(false); });
+
+/* ---------- robôs de teste: jogam pelas mesmas funções da tela ---------- */
+function botSabe() {                                     // o que a casa "sabe" em voz alta: a Fofoca viva conta quando acha um Estraga-Virada
+  const f = S.jog.findIndex((j, i) => j.papel === 'fofoca' && vivo(i)), k = { acus: [], limpos: [], fof: null };
+  if (f >= 0 && S.jog[f].notas.some(n => n.r && vivo(n.x))) { k.fof = f; k.acus = S.jog[f].notas.filter(n => n.r && vivo(n.x)).map(n => n.x); k.limpos = S.jog[f].notas.filter(n => !n.r).map(n => n.x).concat(f); }
+  return k;
+}
+function botNoite(i) {
+  const a = acaoDe(i), k = botSabe(), op = a.op.filter(x => x !== a.off), j = S.jog[i];
+  if (!op.length) return -1;
+  if (a.tipo === 'dose') { const par = S.ordem.map(x => S.esc[x]).find(e => e && e.tipo === 'dose' && e.x >= 0); if (par) return par.x; const bons = op.filter(x => PAPEIS[S.jog[x].papel].lado !== 'estraga'); return k.fof != null && op.includes(k.fof) && Math.random() < .7 ? k.fof : pick(bons.length ? bons : op); }
+  if (a.tipo === 'fofoca' || a.tipo === 'paparazzo') { const novos = op.filter(x => !j.notas.some(n => n.x === x)); return pick(novos.length ? novos : op); }
+  if (a.tipo === 'anjo') return k.fof != null && op.includes(k.fof) ? k.fof : pick(op);
+  if (a.tipo === 'churras') return k.acus.length && op.includes(k.acus[0]) ? k.acus[0] : -1;
+  if (a.tipo === 'isopor') return Math.random() < .8 ? pick(op) : -1;
+  if (a.tipo === 'bartender' || a.tipo === 'dj') return pick(op.filter(x => !k.limpos.includes(x)).concat(op));
+  return Math.random() < .85 ? pick(op) : -1;
+}
+function botVoto(i) {                                    // a mesa discute e fecha num suspeito; sem dom de leitura, o suspeito sai no sorteio
+  const k = botSabe(), v = S.v, cand = v.cand.filter(x => x !== i), mal = PAPEIS[S.jog[i].papel].lado === 'estraga';
+  if (!cand.length) return -1;
+  const chave = S.noite + '-' + v.turno;
+  if (!B || B.chave !== chave) { const ac = k.acus.filter(x => v.cand.includes(x)), sus = v.cand.filter(x => !k.limpos.includes(x)); B = { chave, alvo: ac.length ? ac[0] : pick(sus.length ? sus : v.cand), acusado: ac.length > 0 }; }
+  const bons = cand.filter(x => PAPEIS[S.jog[x].papel].lado !== 'estraga'), alvoMal = PAPEIS[S.jog[B.alvo].papel].lado === 'estraga';
+  if (mal) { if (!alvoMal && cand.includes(B.alvo)) return B.alvo; return B.acusado && k.fof != null && cand.includes(k.fof) ? k.fof : (bons.length ? pick(bons) : -1); }
+  if (cand.includes(B.alvo) && Math.random() < (B.acusado ? .95 : .85)) return B.alvo;
+  const sus = cand.filter(x => !k.limpos.includes(x));
+  return sus.length && Math.random() < .7 ? pick(sus) : -1;
+}
+function botPasso() {
+  const t = S.tela;
+  if (t === 'inicio') return A.comecar();
+  if (t === 'papeis') { if (S.sub === 'passa') return A.sou(); segura(true); segura(false); return A.prox(); }
+  if (t === 'noite') {
+    if (S.sub === 'abre') return A.rodada(); if (S.sub === 'passa') return A.sou(); if (S.sub === 'resultado') return A.entendi(); if (S.sub === 'fecha') return A.amanhecer();
+    S.sel = botNoite(S.ordem[S.pos]); return A.confirma();
+  }
+  if (t === 'manha') return A.discutir(); if (t === 'dia') return A.votar();
+  if (t === 'voto') { const v = S.v; if (v.sub === 'apura') return A.segue(); if (v.sub === 'passa') return A.sou(); return registraVoto(botVoto(vivos()[v.pos])); }
+}
+function botRoda() {
+  const n = Math.max(5, Math.min(11, +qs.get('n') || 5)), jogos = +qs.get('jogos') || 1, placar = { galera: 0, estraga: 0, bebado: 0 }, noites = [];
+  const monta = () => { S = novoEstado(); S.cfg.voz = false; S.cfg.jog = Turma.todos.filter(k => k !== 'mordomo').concat(null).slice(0, n).map((k, i) => ({ k, nome: k ? Turma.curto(k) : 'Jogador ' + (i + 1) }));
+    if (qs.get('sorteio') === '1') { S.cfg.modo = 'livre'; S.cfg.comp = sorteia(n); } if (qs.get('comp')) { S.cfg.modo = 'livre'; S.cfg.comp = Object.fromEntries(qs.get('comp').split(',').map(x => x.split(':')).map(([p, q]) => [p, +q])); } if (qs.get('voto')) S.cfg.voto = qs.get('voto'); if (qs.get('empate')) S.cfg.empate = qs.get('empate'); if (qs.get('noite1') === '1') S.cfg.noite1 = true; if (qs.get('eventos') === '0') S.cfg.eventos = false; };
+  if (!FAST) { monta(); render(); const iv = setInterval(() => { if (S.tela === 'fim') return clearInterval(iv); botPasso(); }, +qs.get('ms') || 250); return; }
+  for (let g = 0; g < jogos; g++) { monta(); let p = 0; while (S.tela !== 'fim' && p++ < 5000) botPasso(); if (S.tela !== 'fim') { console.log('BOT_TRAVOU ' + S.tela + ' ' + S.sub); break; } placar[S.vencedor]++; noites.push(S.noite); }
+  console.log('BOT_RESUMO ' + JSON.stringify({ n, jogos, placar, noitesMedia: +(noites.reduce((a, b) => a + b, 0) / Math.max(1, noites.length)).toFixed(2), papeis: Object.entries(PRONTO[n]).map(([p, q]) => q + ' ' + p).join(', ') }));
+}
+
+/* ---------- partida ---------- */
+function start(d) {
+  S = d && d.tela && d.cfg ? d : novoEstado();
+  retoma();
+  window.__cd = { get S() { return S; }, A, botPasso, PAPEIS, PRONTO, sorteia, compErro, resolveNoite, apura };
+  if (BOT) return botRoda();
+  render();
+}
+window.claude?.hot?.snapshot?.(() => S);
+window.claude?.hot?.ready ? window.claude.hot.ready(start) : start(window.claude?.hot?.data ?? {});
+</script>
+</body></html>

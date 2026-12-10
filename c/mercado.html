@@ -1,0 +1,957 @@
+<!DOCTYPE html>
+<html lang="pt-BR"><head><meta name="robots" content="noindex,nofollow"><script>if(top===self&&!location.search)location.replace("../#mercado"+(location.hash.length>1?":"+location.hash.slice(1):""))</script><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Mercado da Bola</title>
+<meta name="claude:search" content="Jogo de cartola para a turma no mesmo celular: cada um começa com um time fraco e pouco dinheiro, compra e vende craques nas janelas de transferência, faz proposta pelos jogadores dos rivais e enfrenta notícias como proposta da Arábia, lesão e patrocínio. Entre as janelas as rodadas da liga são simuladas, com tabela, artilharia e campeão no fim da temporada.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600;700&family=Saira+Condensed:wght@600;700;800&display=swap">
+<style>
+/*
+VOICE: mesa de bar com a turma, narração de vestiário, decisão rápida e polêmica.
+IDEA: gramado de estádio à noite com cartas de craque (mesma família do Leilão de Craques).
+PICTURE: as três cartas no centro, grandes, sobre o gramado listrado.
+COLOUR and TYPE: verde-gramado profundo, cartas douradas (lendas) e azul-gelo (modernos), acento vermelho de cartão; Saira Condensed + Barlow.
+LAYOUT: barra do placar em cima, palco das cartas, ações embaixo; tudo empilha abaixo de 600px.
+*/
+:root{color-scheme:dark;
+  --bg:#0b2a1e;--bg2:#0f3626;--stripe:#11402c;--surface:#123b2a;--sunk:#0a2418;--line:#21573f;
+  --ink:#eef6f0;--muted:#a8c4b4;--accent:#f2c94c;--accent-ink:#231a02;--red:#e5484d;--blue:#4ea1ff;
+  --gold-1:#f6e09a;--gold-2:#c99a2e;--gold-ink:#2b1f05;--mod-1:#dbe9f7;--mod-2:#86a6cf;--mod-ink:#0f2140;
+  --tit:#2fbf71;--res:#f2c94c;--ven:#e5484d;
+  --display:"Saira Condensed","Arial Narrow",sans-serif;--body:"Barlow",system-ui,sans-serif;--r:12px}
+*{box-sizing:border-box;min-width:0}
+html{padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+body{margin:0;min-height:100vh;color:var(--ink);font:16px/1.5 var(--body);overflow-x:clip;
+  background:repeating-linear-gradient(90deg,var(--bg) 0 80px,var(--bg2) 80px 160px)}
+h1,h2,h3{font-family:var(--display);margin:0;line-height:1.05;text-wrap:balance}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+.wrap{max-width:1100px;margin:0 auto;padding:18px max(16px,env(safe-area-inset-left,0px)) 56px max(16px,env(safe-area-inset-right,0px));display:grid;gap:18px}
+.muted{color:var(--muted)}
+.num{font-variant-numeric:tabular-nums}
+.top{display:flex;flex-wrap:wrap;gap:12px;align-items:end;justify-content:space-between}
+.top h1{font-size:clamp(34px,6vw,52px);font-weight:800;text-transform:uppercase;letter-spacing:.01em}
+.top h1 em{font-style:normal;color:var(--accent)}
+.top p{margin:2px 0 0;color:var(--muted)}
+.panel{background:color-mix(in srgb,var(--surface) 92%,transparent);border:1px solid var(--line);border-radius:var(--r);padding:18px}
+.btn{border:1px solid var(--line);background:var(--sunk);border-radius:10px;padding:10px 16px;font-weight:600;min-height:44px}
+.btn:hover{border-color:var(--muted)}
+.btn.primary{background:var(--accent);color:var(--accent-ink);border-color:var(--accent);font-family:var(--display);font-weight:800;font-size:20px;text-transform:uppercase;padding:10px 26px}
+.btn.primary:hover{filter:brightness(1.07)}
+.btn:disabled{opacity:.4;cursor:not-allowed}
+.btn.small{min-height:36px;padding:6px 12px;font-size:14px}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.seg{display:inline-flex;flex-wrap:wrap;border:1px solid var(--line);border-radius:10px;overflow:hidden}
+.seg button{border:0;background:var(--sunk);padding:9px 14px;min-height:44px;font-weight:600}
+.seg button[aria-pressed=true]{background:var(--accent);color:var(--accent-ink)}
+label.f{display:grid;gap:6px;font-weight:600;font-size:14px;color:var(--muted)}
+input[type=text],textarea{background:var(--sunk);border:1px solid var(--line);border-radius:10px;padding:10px 12px;font-size:16px;width:100%}
+textarea{min-height:96px;resize:vertical}
+
+/* carta de craque */
+.card{width:100%;max-width:220px;margin-inline:auto;aspect-ratio:22/30;border-radius:16px 16px 22px 22px;position:relative;overflow:hidden;padding:12px 12px 10px;display:flex;flex-direction:column;
+  background:linear-gradient(160deg,var(--mod-1),var(--mod-2));color:var(--mod-ink);box-shadow:0 14px 30px -12px rgba(0,0,0,.6);text-align:center}
+.card.lenda{background:linear-gradient(160deg,var(--gold-1),var(--gold-2));color:var(--gold-ink)}
+.card::after{content:"";position:absolute;inset:0;background:radial-gradient(120% 60% at 20% 0%,rgba(255,255,255,.45),transparent 55%);pointer-events:none}
+.card .hd{display:flex;justify-content:space-between;align-items:start;font-family:var(--display);font-weight:700;font-size:17px;letter-spacing:.04em;position:relative;z-index:1}
+.card .ovr{font-size:34px;font-weight:800;line-height:.9;display:block;text-align:left}
+.card .ini{margin:10px auto 0;width:96px;height:96px;border-radius:50%;display:grid;place-items:center;font-family:var(--display);font-weight:800;font-size:40px;background:rgba(255,255,255,.32);box-shadow:inset 0 -6px 0 rgba(0,0,0,.08)}
+.card h3{margin-top:auto;font-size:22px;font-weight:800;text-transform:uppercase;overflow-wrap:anywhere;position:relative;z-index:1}
+.card .sub{font-size:13px;font-weight:600;opacity:.8;border-top:1px solid currentColor;margin-top:6px;padding-top:5px;position:relative;z-index:1}
+.card.pop{animation:pop .35s ease-out}
+@keyframes pop{0%{transform:translateY(14px) scale(.94);opacity:0}100%{transform:none;opacity:1}}
+@media (prefers-reduced-motion:reduce){.card.pop{animation:none}}
+.cards{display:grid;grid-template-columns:repeat(3,minmax(0,220px));gap:clamp(10px,3vw,28px);justify-content:center}
+@media (max-width:600px){.cards{grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+  .card{padding:8px 7px;border-radius:12px 12px 16px 16px}.card .ini{width:56px;height:56px;font-size:24px}.card h3{font-size:15px}.card .sub{font-size:11px}.card .hd{font-size:13px}.card .ovr{font-size:24px}}
+.overlay{position:fixed;inset:0;background:rgba(4,16,10,.88);display:grid;place-items:center;z-index:20;padding:20px}
+.overlay .panel{max-width:440px;text-align:center;display:grid;gap:14px}
+.hidden{display:none!important}
+
+/* peças comuns: campinho, placar, tabela */
+.pitch{border-radius:var(--r);padding:12px 8px;display:grid;gap:10px;border:2px solid rgba(255,255,255,.18);
+  background:linear-gradient(rgba(255,255,255,.12),rgba(255,255,255,.12)) center/100% 2px no-repeat,repeating-linear-gradient(0deg,#16603f 0 34px,#135637 34px 68px)}
+.pitch.on{border-color:var(--accent);box-shadow:0 0 0 3px color-mix(in srgb,var(--accent) 35%,transparent)}
+.pitch h3{font-size:22px;font-weight:800;text-transform:uppercase;text-align:center}
+.pitch .forca{text-align:center;font-family:var(--display);font-weight:700;color:var(--accent);min-height:1.2em}
+.pitches{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,170px),1fr));gap:10px;align-items:start}
+.line{display:flex;justify-content:center;gap:4px}
+.chip{flex:1 1 0;max-width:90px;background:rgba(5,25,15,.72);border:1px solid rgba(255,255,255,.16);border-radius:8px;padding:4px 3px;text-align:center;font-size:12px;line-height:1.15;min-height:44px;display:grid;align-content:center;color:var(--ink)}
+button.chip{cursor:pointer}
+.chip small{font-family:var(--display);font-weight:700;color:var(--muted);font-size:11px;letter-spacing:.04em}
+.chip b{font-weight:700;font-size:11.5px;letter-spacing:-.01em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.chip.cur{border-color:var(--accent);background:color-mix(in srgb,var(--accent) 30%,#05190f)}
+.chip.alvo{border:2px solid var(--accent);animation:pisca 1s infinite}
+@keyframes pisca{50%{background:color-mix(in srgb,var(--accent) 35%,#05190f)}}
+@media (prefers-reduced-motion:reduce){.chip.alvo{animation:none}}
+.chip .nt{font-family:var(--display);font-weight:800;color:var(--accent)}
+.chip .vl{font-size:10.5px;color:var(--muted)}
+@media (max-width:600px){.line:has(>:nth-child(5)) .chip b{font-size:10px}.line:has(>:nth-child(5)){gap:2px}.pitch{padding:10px 5px}}
+.acts{display:flex;justify-content:center;gap:10px;flex-wrap:wrap}
+.score{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:12px;text-align:center}
+.score h2{font-size:clamp(20px,4vw,32px);font-weight:800;text-transform:uppercase;overflow-wrap:anywhere}
+.score .pl{font-family:var(--display);font-size:clamp(52px,11vw,90px);font-weight:800;line-height:1}
+.min{font-family:var(--display);font-size:22px;color:var(--accent);text-align:center}
+.events{list-style:none;margin:0;padding:0;display:grid;gap:6px;max-height:260px;overflow:auto}
+.events li{background:var(--sunk);border-radius:8px;padding:8px 12px}
+.events li.g{border-left:4px solid var(--accent)}
+.tab{width:100%;border-collapse:collapse}
+.tab th,.tab td{padding:7px 4px;border-top:1px solid var(--line);text-align:center}
+.tab th:first-child,.tab td:first-child{text-align:left}
+.tab th{font-size:13px;color:var(--muted);font-weight:600;border-top:0}
+.tab tr.lider td{font-weight:700;color:var(--accent)}
+.lbl{font-size:13px;font-weight:600;color:var(--muted)}
+.vez{text-align:center;display:grid;gap:4px}
+.vez h2{font-size:clamp(28px,4.5vw,42px);font-weight:800;text-transform:uppercase}
+.vez h2 em{font-style:normal;color:var(--accent)}
+.notes{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr));gap:12px}
+.note{background:var(--sunk);border-radius:10px;padding:14px}
+.note h3{font-size:22px;font-weight:800}
+.note p{margin:4px 0 0}
+.toast{position:fixed;left:50%;bottom:calc(20px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);background:var(--accent);color:var(--accent-ink);font-weight:700;padding:10px 18px;border-radius:10px;z-index:30;box-shadow:0 10px 30px rgba(0,0,0,.4);max-width:92vw;text-align:center}
+
+</style>
+<style>
+.status{display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between}
+.etapas{display:flex;gap:4px;flex-wrap:wrap}
+.etapas span{font-family:var(--display);font-weight:700;font-size:14px;padding:3px 9px;border-radius:6px;background:var(--sunk);color:var(--muted)}
+.etapas span.feito{color:var(--ink)}
+.etapas span.agora{background:var(--accent);color:var(--accent-ink)}
+.layout{display:grid;grid-template-columns:minmax(0,1.7fr) minmax(0,1fr);gap:16px;align-items:start}
+@media (max-width:900px){.layout{grid-template-columns:minmax(0,1fr)}}
+.mercado{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,150px),1fr));gap:12px}
+.oferta{display:grid;gap:6px;justify-items:center}
+.oferta .card{width:100%;max-width:160px;padding:8px 8px 7px}
+.oferta .card .ini{width:62px;height:62px;font-size:26px;margin-top:6px}
+.oferta .card h3{font-size:17px}.oferta .card .sub{font-size:11.5px}.oferta .card .ovr{font-size:28px}
+.preco{font-family:var(--display);font-weight:800;font-size:22px;color:var(--accent)}
+.preco s{color:var(--muted);font-size:16px;margin-right:4px}
+.oferta .btn{width:100%;max-width:160px}
+.selo{font-size:11px;font-weight:700;background:var(--red);color:#fff;border-radius:4px;padding:1px 6px}
+.jornal{display:grid;gap:10px}
+.noticia{background:#f3efe6;color:#1a1714;border-radius:10px;padding:14px 16px;display:grid;gap:8px;box-shadow:0 10px 24px -14px rgba(0,0,0,.6)}
+.noticia h3{font-size:24px;font-weight:800;line-height:1.05}
+.noticia .tag{font-size:12px;font-weight:700;color:#8a2a1c}
+.noticia .btn{background:#1a1714;color:#f3efe6;border-color:#1a1714}
+.noticia .btn.primary{background:#b4232f;border-color:#b4232f;color:#fff}
+.opcoes{display:grid;gap:8px}
+.opcoes button{text-align:left}
+.res{list-style:none;margin:0;padding:0;display:grid;gap:8px}
+.res li{background:var(--sunk);border-radius:8px;padding:10px 12px;display:grid;gap:2px}
+.res .pl{font-family:var(--display);font-weight:800;font-size:22px}
+.res small{color:var(--muted)}
+.art{list-style:none;margin:0;padding:0;display:grid;gap:4px;font-size:14px}
+.art li{display:flex;justify-content:space-between;gap:8px}
+.valorbox{font-family:var(--display);font-weight:800;font-size:56px;color:var(--accent);text-align:center;line-height:1}
+.passos{display:flex;flex-wrap:wrap;gap:6px;justify-content:center}
+.fora{color:var(--red)!important}
+</style></head><body>
+<div class="wrap">
+  <header class="top"><div><h1>Mercado <em>da bola</em></h1><p>Time fraco, caixa curto e uma temporada inteira para virar campeão.</p></div><span class="muted" id="titulos"></span></header>
+
+  <section class="panel" id="setup" style="display:grid;gap:16px">
+    <label class="f">Os cartolas (um por linha, de 2 a 4)<textarea id="nomes"></textarea></label>
+    <div class="row"><span class="lbl" style="width:7em">Temporada</span><div class="seg" data-k="rodadas"><button data-v="3">Rápida (3 rodadas)</button><button data-v="5" aria-pressed="true">Normal (5 rodadas)</button><button data-v="8">Longa (8 rodadas)</button></div></div>
+    <div class="row"><span class="lbl" style="width:7em">Verba inicial</span><div class="seg" data-k="verba"><button data-v="30">30 mi</button><button data-v="45" aria-pressed="true">45 mi</button><button data-v="70">70 mi</button></div></div>
+    <div class="muted" style="display:grid;gap:6px">
+      <span>Todo mundo começa com um 4-3-3 de jogadores medianos. Antes de cada rodada abre a janela de transferências:</span>
+      <span>1. Sai o jornal: patrocínio, lesão, proposta da Arábia, multa e outras notícias.</span>
+      <span>2. Cada cartola faz duas jogadas: comprar do mercado (o reserva da posição é vendido por 70% do valor), fazer proposta por um jogador de um rival (ele aceita ou recusa na hora, e recebe o seu jogador daquela posição de volta) ou passar.</span>
+      <span>3. A rodada é jogada (todos contra todos) e cada vitória rende dinheiro. Quem está pior na tabela escolhe primeiro.</span>
+      <span>No fim da temporada, quem tem mais pontos é campeão.</span>
+    </div>
+    <div><button class="btn primary" id="comecar">Começar a temporada</button></div>
+  </section>
+
+  <section class="hidden" id="jogo" style="display:grid;gap:16px">
+    <div class="panel status"><div class="etapas" id="etapas"></div><span class="lbl" id="fase"></span></div>
+    <div class="layout">
+      <div class="panel" id="palco" style="display:grid;gap:14px"></div>
+      <div style="display:grid;gap:16px">
+        <div class="panel" style="display:grid;gap:8px"><span class="lbl">Tabela</span><div id="tabela"></div></div>
+        <div class="panel" style="display:grid;gap:8px"><span class="lbl">Artilharia</span><ul class="art" id="art"></ul></div>
+      </div>
+    </div>
+    <div class="pitches" id="clubes"></div>
+  </section>
+  <section class="hidden" id="fim" style="display:grid;gap:18px"></section>
+</div>
+<div class="toast hidden" id="toast"></div>
+
+<script>
+/* Base de craques dos jogos de futebol do Ano Novo.
+   Formato de cada jogador: "Nome|PAÍS|década do auge|nota no auge"
+   Década: 30, 50, 60, 70, 80, 90, 00, 10, 20. Nota de 78 a 99 (opinião, não estatística).
+   Para acrescentar alguém, cole uma linha na posição certa. Nomes não podem repetir. */
+const BASE = {
+  GOL: `Taffarel|BRA|90|86
+Dida|BRA|00|87
+Júlio César|BRA|00|89
+Alisson|BRA|10|91
+Ederson|BRA|10|88
+Rogério Ceni|BRA|00|86
+Marcos|BRA|00|86
+Gilmar|BRA|50|87
+Leão|BRA|70|84
+Cássio|BRA|10|82
+Weverton|BRA|20|81
+Buffon|ITA|00|95
+Casillas|ESP|00|93
+Neuer|ALE|10|94
+Oliver Kahn|ALE|00|91
+Courtois|BEL|10|91
+Oblak|ESL|10|90
+Ter Stegen|ALE|10|89
+Van der Sar|HOL|00|89
+Schmeichel|DIN|90|91
+Yashin|URS|60|95
+Gordon Banks|ING|60|90
+Zoff|ITA|70|90
+Sepp Maier|ALE|70|89
+Keylor Navas|CRC|10|87
+Dibu Martínez|ARG|20|88
+Petr Čech|CZE|00|90
+Chilavert|PAR|90|85
+Higuita|COL|90|80
+Donnarumma|ITA|20|89
+Ochoa|MEX|10|82`,
+  LD: `Cafu|BRA|00|93
+Daniel Alves|BRA|10|91
+Carlos Alberto Torres|BRA|70|92
+Djalma Santos|BRA|50|90
+Leandro|BRA|80|87
+Jorginho|BRA|90|84
+Maicon|BRA|00|89
+Belletti|BRA|00|81
+Mazinho|BRA|90|82
+Josimar|BRA|80|80
+Rafinha|BRA|10|82
+Danilo|BRA|10|80
+Lahm|ALE|10|92
+Zanetti|ARG|00|90
+Carvajal|ESP|10|87
+Alexander-Arnold|ING|20|88
+Kyle Walker|ING|10|86
+Hakimi|MAR|20|88
+Gary Neville|ING|00|84
+Míchel Salgado|ESP|00|83
+João Cancelo|POR|20|86
+Reece James|ING|20|84
+Berti Vogts|ALE|70|86
+Cuadrado|COL|10|82`,
+  LE: `Roberto Carlos|BRA|00|92
+Marcelo|BRA|10|90
+Nílton Santos|BRA|50|91
+Júnior|BRA|80|89
+Branco|BRA|90|84
+Leonardo|BRA|90|84
+Zé Roberto|BRA|00|85
+Filipe Luís|BRA|10|85
+Alex Sandro|BRA|10|82
+Sylvinho|BRA|00|80
+Everaldo|BRA|70|82
+Maldini|ITA|90|95
+Ashley Cole|ING|00|88
+Lizarazu|FRA|90|87
+Jordi Alba|ESP|10|87
+Alphonso Davies|CAN|20|86
+Robertson|ESC|20|87
+Theo Hernández|FRA|20|86
+Evra|FRA|00|86
+Brehme|ALE|90|88
+Facchetti|ITA|60|90
+Alaba|AUT|10|87
+Grimaldo|ESP|20|84
+Nuno Mendes|POR|20|86`,
+  ZAG: `Beckenbauer|ALE|70|96
+Baresi|ITA|80|94
+Cannavaro|ITA|00|93
+Nesta|ITA|00|93
+Sergio Ramos|ESP|10|93
+Van Dijk|HOL|10|93
+Puyol|ESP|00|90
+Piqué|ESP|10|89
+Thiago Silva|BRA|10|91
+Lúcio|BRA|00|89
+Aldair|BRA|90|87
+Juan|BRA|00|84
+Marquinhos|BRA|20|88
+Éder Militão|BRA|20|86
+David Luiz|BRA|10|84
+Gabriel Magalhães|BRA|20|86
+Ricardo Gomes|BRA|80|84
+Bellini|BRA|50|86
+Mozer|BRA|80|85
+Mauro Galvão|BRA|80|84
+Luisão|BRA|00|83
+Miranda|BRA|10|83
+Domingos da Guia|BRA|30|88
+Piazza|BRA|70|85
+Márcio Santos|BRA|90|82
+Edinho|BRA|80|83
+Rúben Dias|POR|20|89
+Pepe|POR|10|87
+Vidić|SRB|00|89
+Rio Ferdinand|ING|00|89
+John Terry|ING|00|89
+Hummels|ALE|10|88
+Chiellini|ITA|10|89
+Bonucci|ITA|10|87
+Koulibaly|SEN|10|86
+Lilian Thuram|FRA|90|90
+Desailly|FRA|90|89
+Varane|FRA|10|88
+Saliba|FRA|20|87
+Bobby Moore|ING|60|92
+Passarella|ARG|70|90
+Figueroa|CHI|70|90
+Hierro|ESP|90|89
+Jaap Stam|HOL|90|89
+Ronald Koeman|HOL|80|88
+Walter Samuel|ARG|00|86
+Kompany|BEL|10|88`,
+  VOL: `Dunga|BRA|90|86
+Mauro Silva|BRA|90|86
+Gilberto Silva|BRA|00|86
+Casemiro|BRA|10|89
+Fernandinho|BRA|10|86
+Falcão|BRA|80|92
+Clodoaldo|BRA|70|86
+Toninho Cerezo|BRA|80|86
+Emerson|BRA|90|84
+Felipe Melo|BRA|10|80
+Paulinho|BRA|10|81
+Bruno Guimarães|BRA|20|86
+Kléberson|BRA|00|79
+Zito|BRA|50|87
+Rodri|ESP|20|92
+Busquets|ESP|10|91
+Xabi Alonso|ESP|00|89
+Makélélé|FRA|00|89
+Kanté|FRA|10|90
+Vieira|FRA|00|90
+Gattuso|ITA|00|87
+Matthäus|ALE|90|93
+Rijkaard|HOL|80|91
+Davids|HOL|90|87
+Mascherano|ARG|10|87
+Redondo|ARG|90|89
+Roy Keane|IRL|00|89
+Simeone|ARG|90|84
+Essien|GAN|00|86
+Yaya Touré|CIV|10|89
+Declan Rice|ING|20|87
+Schweinsteiger|ALE|10|89`,
+  MEI: `Zico|BRA|80|96
+Sócrates|BRA|80|93
+Rivellino|BRA|70|92
+Gérson|BRA|70|91
+Didi|BRA|50|91
+Kaká|BRA|00|93
+Juninho Pernambucano|BRA|00|87
+Alex|BRA|00|85
+Raí|BRA|90|87
+Ademir da Guia|BRA|70|88
+Oscar|BRA|10|83
+Philippe Coutinho|BRA|10|87
+Lucas Paquetá|BRA|20|84
+Paulo Henrique Ganso|BRA|10|82
+Marcelinho Carioca|BRA|90|83
+Djalminha|BRA|90|85
+Zidane|FRA|00|97
+Platini|FRA|80|95
+Maradona|ARG|80|98
+Riquelme|ARG|00|89
+Xavi|ESP|10|94
+Iniesta|ESP|10|94
+Pirlo|ITA|00|91
+Totti|ITA|00|91
+Roberto Baggio|ITA|90|93
+Modrić|CRO|10|93
+Kroos|ALE|10|92
+De Bruyne|BEL|20|93
+Lampard|ING|00|89
+Gerrard|ING|00|90
+Scholes|ING|00|88
+Seedorf|HOL|00|88
+Gullit|HOL|80|93
+Sneijder|HOL|10|88
+Michael Laudrup|DIN|90|90
+Hagi|ROM|90|89
+Özil|ALE|10|88
+David Silva|ESP|10|89
+Bellingham|ING|20|90
+Pedri|ESP|20|88
+Bruno Fernandes|POR|20|87
+Rui Costa|POR|00|88
+Deco|POR|00|88
+Valderrama|COL|90|86
+James Rodríguez|COL|10|86
+Arrascaeta|URU|20|84
+Ødegaard|NOR|20|88
+Musiala|ALE|20|89
+Petković|SRB|00|82`,
+  PD: `Garrincha|BRA|60|96
+Jairzinho|BRA|70|92
+Julinho Botelho|BRA|50|86
+Renato Gaúcho|BRA|80|85
+Douglas Costa|BRA|10|84
+Raphinha|BRA|20|87
+Rodrygo|BRA|20|85
+Willian|BRA|10|83
+Lucas Moura|BRA|10|82
+Hulk|BRA|10|83
+Antony|BRA|20|78
+Messi|ARG|10|99
+Robben|HOL|10|91
+Salah|EGI|20|92
+Figo|POR|00|92
+Beckham|ING|00|88
+Bale|GAL|10|89
+Lamine Yamal|ESP|20|90
+Saka|ING|20|88
+Di María|ARG|10|88
+Bernardo Silva|POR|20|87
+Stanley Matthews|ING|50|90
+Dembélé|FRA|20|89
+Johan Neeskens|HOL|70|88`,
+  PE: `Cristiano Ronaldo|POR|10|98
+Ronaldinho|BRA|00|96
+Neymar|BRA|10|93
+Rivaldo|BRA|90|93
+Vinícius Jr|BRA|20|92
+Zagallo|BRA|50|84
+Pepe (Santos)|BRA|60|85
+Éder Aleixo|BRA|80|85
+Denílson|BRA|90|82
+Robinho|BRA|00|85
+Gabriel Martinelli|BRA|20|84
+Ribéry|FRA|10|90
+Hazard|BEL|10|90
+Mané|SEN|10|89
+Mbappé|FRA|20|95
+Kvaratskhelia|GEO|20|87
+Gento|ESP|60|90
+Ryan Giggs|GAL|00|88
+Nedvěd|CZE|00|91
+Overmars|HOL|90|86
+Rafael Leão|POR|20|86
+Son Heung-min|COR|20|88
+Luis Díaz|COL|20|86
+Rob Rensenbrink|HOL|70|88`,
+  CA: `Pelé|BRA|60|99
+Ronaldo Fenômeno|BRA|90|98
+Romário|BRA|90|95
+Adriano Imperador|BRA|00|89
+Careca|BRA|80|88
+Bebeto|BRA|90|88
+Tostão|BRA|70|90
+Vavá|BRA|50|87
+Ademir de Menezes|BRA|50|88
+Leônidas da Silva|BRA|30|89
+Reinaldo|BRA|70|87
+Edmundo|BRA|90|86
+Luís Fabiano|BRA|00|85
+Fred|BRA|10|80
+Firmino|BRA|10|86
+Gabriel Jesus|BRA|10|84
+Gabigol|BRA|20|82
+Richarlison|BRA|20|82
+Edílson|BRA|00|80
+Eusébio|POR|60|95
+Di Stéfano|ARG|50|97
+Puskás|HUN|50|96
+Cruyff|HOL|70|97
+Van Basten|HOL|80|95
+Gerd Müller|ALE|70|95
+Rummenigge|ALE|80|92
+Batistuta|ARG|90|91
+Shevchenko|UCR|00|91
+Thierry Henry|FRA|00|94
+Lewandowski|POL|20|93
+Haaland|NOR|20|93
+Benzema|FRA|20|92
+Luis Suárez|URU|10|92
+Ibrahimović|SUE|10|91
+Drogba|CIV|00|90
+Eto'o|CMR|00|90
+George Weah|LBR|90|90
+Harry Kane|ING|20|91
+Agüero|ARG|10|90
+Van Nistelrooy|HOL|00|89
+Raúl|ESP|00|90
+Bergkamp|HOL|90|91
+Klose|ALE|00|87
+Forlán|URU|10|87
+Cavani|URU|10|88
+Lautaro Martínez|ARG|20|89
+Osimhen|NIG|20|87
+Hugo Sánchez|MEX|80|88
+Zamorano|CHI|90|84
+Shearer|ING|90|90
+Kempes|ARG|70|89
+Higuaín|ARG|10|85
+Inzaghi|ITA|00|87
+Vieri|ITA|00|88
+Paolo Rossi|ITA|80|88
+Del Piero|ITA|00|91
+Fernando Torres|ESP|00|88
+Michael Owen|ING|00|88
+Lineker|ING|80|87
+Rooney|ING|00|89
+Griezmann|FRA|10|90
+Van Persie|HOL|10|88
+Loco Abreu|URU|00|80`
+};
+
+const POS_NOME = { GOL: 'Goleiro', LD: 'Lateral-direito', LE: 'Lateral-esquerdo', ZAG: 'Zagueiro', VOL: 'Volante', MEI: 'Meia', PD: 'Ponta-direita', PE: 'Ponta-esquerda', CA: 'Centroavante' };
+const PAIS = { BRA:'Brasil', ITA:'Itália', ESP:'Espanha', ALE:'Alemanha', BEL:'Bélgica', ESL:'Eslovênia', HOL:'Holanda', DIN:'Dinamarca', URS:'União Soviética', ING:'Inglaterra', CRC:'Costa Rica', ARG:'Argentina', CZE:'Rep. Tcheca', PAR:'Paraguai', COL:'Colômbia', MEX:'México', MAR:'Marrocos', POR:'Portugal', FRA:'França', CAN:'Canadá', ESC:'Escócia', AUT:'Áustria', SRB:'Sérvia', SEN:'Senegal', CHI:'Chile', GAN:'Gana', CIV:'Costa do Marfim', IRL:'Irlanda', CRO:'Croácia', ROM:'Romênia', URU:'Uruguai', NOR:'Noruega', EGI:'Egito', GAL:'País de Gales', GEO:'Geórgia', COR:'Coreia do Sul', HUN:'Hungria', UCR:'Ucrânia', POL:'Polônia', SUE:'Suécia', CMR:'Camarões', LBR:'Libéria', NIG:'Nigéria' };
+const DEC = { '30':'anos 30','50':'anos 50','60':'anos 60','70':'anos 70','80':'anos 80','90':'anos 90','00':'anos 2000','10':'anos 2010','20':'anos 2020' };
+
+const JOGADORES = [];
+for (const pos in BASE) for (const ln of BASE[pos].trim().split('\n')) {
+  const [n, p, d, r] = ln.split('|').map(s => s.trim());
+  JOGADORES.push({ n, pos, pais: p, dec: d, r: +r, lenda: ['30','50','60','70','80','90'].includes(d) });
+}
+const POR_NOME = Object.fromEntries(JOGADORES.map(j => [j.n, j]));
+
+/* Listas do Titular, Reserva ou Vende: título, subtítulo e três nomes da BASE.
+   Quem não estiver na BASE entra como "Nome|POS|PAÍS". */
+const LISTAS = [
+  ['Os Ronaldos (e o Gaúcho)', 'Três jeitos de ser Ronaldo', 'Ronaldo Fenômeno', 'Cristiano Ronaldo', 'Ronaldinho'],
+  ['Trio MSN', 'O ataque do Barça de 2015', 'Messi', 'Luis Suárez', 'Neymar'],
+  ['Trio BBC', 'O ataque do Real das Champions', 'Bale', 'Benzema', 'Cristiano Ronaldo'],
+  ['Os três R do Penta', 'Copa de 2002', 'Ronaldo Fenômeno', 'Rivaldo', 'Ronaldinho'],
+  ['Camisa 10 da Seleção', 'Gerações diferentes, mesma camisa', 'Zico', 'Rivaldo', 'Neymar'],
+  ['Tetra de 94', 'Os pilares de Parreira', 'Romário', 'Bebeto', 'Dunga'],
+  ['O meio do Barça de Guardiola', 'Tiki-taka puro', 'Xavi', 'Iniesta', 'Busquets'],
+  ['Galácticos', 'Real Madrid dos anos 2000', 'Zidane', 'Figo', 'Beckham'],
+  ['Goleiros da Seleção', 'De Copas diferentes', 'Taffarel', 'Dida', 'Alisson'],
+  ['Rei, Fenômeno e Baixinho', 'Os maiores 9 do Brasil', 'Pelé', 'Ronaldo Fenômeno', 'Romário'],
+  ['Deuses argentinos', 'Escolha difícil em Buenos Aires', 'Maradona', 'Messi', 'Di Stéfano'],
+  ['Holanda laranja mecânica', 'Três Bolas de Ouro', 'Cruyff', 'Van Basten', 'Gullit'],
+  ['Milan dos anos 90', 'A defesa e o goleador', 'Maldini', 'Baresi', 'Van Basten'],
+  ['Nova geração', 'Quem manda na próxima década', 'Mbappé', 'Haaland', 'Lamine Yamal'],
+  ['Zagueiros da Seleção', 'Três capitães de área', 'Lúcio', 'Thiago Silva', 'Marquinhos'],
+  ['Bad boys do Rio', 'Talento e polêmica', 'Adriano Imperador', 'Edmundo', 'Romário'],
+  ['Ídolos do Flamengo', 'Gávea em três tempos', 'Zico', 'Júnior', 'Gabigol'],
+  ['Ídolos do Corinthians', 'Fiel, escolhe aí', 'Sócrates', 'Rivellino', 'Cássio'],
+  ['Ídolos do São Paulo', 'Morumbi em três tempos', 'Rogério Ceni', 'Raí', 'Kaká'],
+  ['Ídolos do Palmeiras', 'Do Divino ao Santo', 'Marcos', 'Ademir da Guia', 'Djalminha'],
+  ['Ídolos do Vasco', 'Colina em três tempos', 'Romário', 'Edmundo', 'Juninho Pernambucano'],
+  ['Ídolos do Fluminense', 'Laranjeiras', 'Fred', 'Rivellino', 'Thiago Silva'],
+  ['Ídolos do Santos', 'Vila Belmiro', 'Pelé', 'Neymar', 'Robinho'],
+  ['Ídolos do Botafogo', 'A Estrela Solitária', 'Garrincha', 'Nílton Santos', 'Jairzinho'],
+  ['Futebol mineiro', 'Cruzeiro e Galo', 'Tostão', 'Reinaldo', 'Alex'],
+  ['Gaúchos de respeito', 'Grêmio e Inter', 'Ronaldinho', 'Falcão', 'Renato Gaúcho'],
+  ['Nunca ganharam Copa', 'Gênios sem a taça', 'Cruyff', 'Zico', 'Roberto Baggio'],
+  ['Canhotos geniais', 'Só a perna esquerda', 'Maradona', 'Messi', 'Rivaldo'],
+  ['Ingleses', 'Premier League raiz', 'Beckham', 'Gerrard', 'Harry Kane'],
+  ['Itália campeã de 2006', 'Tetra azzurro', 'Buffon', 'Cannavaro', 'Pirlo'],
+  ['Espanha campeã de 2010', 'A Fúria que ganhou tudo', 'Casillas', 'Sergio Ramos', 'Iniesta'],
+  ['Alemanha de 2014', 'Sim, aquela', 'Neuer', 'Lahm', 'Kroos'],
+  ['Brasil de 2014', 'Sim, aquele também', 'Júlio César', 'David Luiz', 'Fred'],
+  ['França campeã de 98', 'A primeira estrela', 'Zidane', 'Lilian Thuram', 'Thierry Henry'],
+  ['França campeã de 2018', 'A segunda estrela', 'Mbappé', 'Kanté', 'Griezmann'],
+  ['Argentina campeã de 2022', 'Muchachos', 'Messi', 'Di María', 'Dibu Martínez'],
+  ['Reis da Champions', 'Artilheiros da história', 'Cristiano Ronaldo', 'Messi', 'Lewandowski'],
+  ['Liverpool de Klopp', 'Heavy metal', 'Salah', 'Van Dijk', 'Alisson'],
+  ['United de Ferguson', 'Teatro dos Sonhos', 'Cristiano Ronaldo', 'Rooney', 'Scholes'],
+  ['Volantes da Seleção', 'Quem protege a zaga', 'Dunga', 'Mauro Silva', 'Casemiro'],
+  ['Pontas dribladores', 'Atravessando gerações', 'Garrincha', 'Neymar', 'Robben'],
+  ['Os coadjuvantes do Penta', 'Também levantaram a taça', 'Kléberson', 'Edílson', 'Gilberto Silva'],
+  ['Brasileiros do Real Madrid', 'Merengues verde-amarelos', 'Vinícius Jr', 'Marcelo', 'Roberto Carlos'],
+  ['Brasileiros do Barça', 'Camp Nou verde-amarelo', 'Romário', 'Rivaldo', 'Ronaldinho'],
+  ['Brasileiros do Milan', 'San Siro rossonero', 'Kaká', 'Cafu', 'Dida'],
+  ['Inter da Tríplice Coroa', 'Mourinho em 2010', 'Júlio César', 'Maicon', 'Lúcio'],
+  ['Holandeses de 2010', 'Vices da África do Sul', 'Robben', 'Van Persie', 'Sneijder'],
+  ['Muralhas', 'Três goleiros de outro planeta', 'Buffon', 'Casillas', 'Neuer'],
+  ['Calcio dos anos 90 e 2000', 'Os 10 da Itália', 'Totti', 'Del Piero', 'Roberto Baggio'],
+  ['Os maiores de todos', 'A discussão eterna', 'Pelé', 'Maradona', 'Messi'],
+  ['Africanos lendários', 'Bola de Ouro e Champions', 'Drogba', "Eto'o", 'George Weah'],
+  ['Uruguaios', 'Garra charrua', 'Luis Suárez', 'Cavani', 'Forlán'],
+  ['Gringos do Brasileirão', 'Vieram e ficaram na memória', 'Arrascaeta', 'Seedorf', 'Petković'],
+  ['Cobradores de falta', 'Bola parada é gol', 'Juninho Pernambucano', 'Roberto Carlos', 'Marcelinho Carioca'],
+  ['Goleiros artilheiros', 'Saíam do gol pra bater', 'Rogério Ceni', 'Chilavert', 'Higuita'],
+  ['Bolas de Ouro do Brasil', 'Os melhores do mundo', 'Rivaldo', 'Kaká', 'Ronaldinho'],
+  ['Laterais do Brasil', 'Corredor dos sonhos', 'Cafu', 'Roberto Carlos', 'Daniel Alves'],
+  ['Centroavantes de hoje', 'Quem é o 9 do momento', 'Haaland', 'Harry Kane', 'Lautaro Martínez'],
+  ['Meias da nova geração', 'O meio do futuro', 'Bellingham', 'Pedri', 'Musiala'],
+  ['Zagueiros de hoje', 'Defesa moderna', 'Van Dijk', 'Rúben Dias', 'Saliba'],
+  ['Pontas de hoje', 'Velocidade pura', 'Lamine Yamal', 'Vinícius Jr', 'Salah'],
+  ['Os volantes do mundo', 'O motor do time', 'Rodri', 'Kanté', 'Casemiro'],
+  ['Copa de 70', 'O tri no México', 'Pelé', 'Jairzinho', 'Tostão'],
+  ['Brasil de 82', 'Perdeu, mas encantou', 'Zico', 'Sócrates', 'Falcão'],
+  ['Brasileiros na Premier', 'Ilha verde-amarela', 'Firmino', 'Gabriel Magalhães', 'Bruno Guimarães'],
+  ['Atacantes da Seleção pós-2014', 'O 9 que a gente teve', 'Gabriel Jesus', 'Richarlison', 'Firmino'],
+  ['Meias brasileiros dos anos 2010', 'Promessas e realidades', 'Philippe Coutinho', 'Oscar', 'Paulo Henrique Ganso'],
+  ['Pontas brasileiros na Europa', 'Contratações milionárias', 'Raphinha', 'Rodrygo', 'Antony'],
+  ['Zagueiros italianos', 'Catenaccio', 'Cannavaro', 'Nesta', 'Chiellini'],
+  ['Laterais modernos', 'Quase pontas', 'Alexander-Arnold', 'Hakimi', 'Alphonso Davies'],
+  ['Portugal', 'Além do CR7', 'Figo', 'Rui Costa', 'Bruno Fernandes'],
+  ['Brasil de 2002 na defesa', 'Quem segurou o Penta', 'Marcos', 'Lúcio', 'Cafu'],
+  ['Matadores da Premier', 'Gol de todo jeito', 'Thierry Henry', 'Shearer', 'Agüero'],
+  ['Camisas 9 da Europa nos anos 2000', 'Área era deles', 'Shevchenko', 'Van Nistelrooy', 'Raúl']
+];
+
+</script>
+<script>
+/* Peças comuns dos jogos de craques: cartas, campinho, força do time, simulação de partida e tabela. */
+const $ = s => document.querySelector(s);
+const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const store = { get(k, d) { try { const v = localStorage.getItem(k); return v ? JSON.parse(v) : d; } catch { return d; } }, set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch {} } };
+const embaralha = a => { a = [...a]; for (let i = a.length - 1; i > 0; i--) { const k = Math.floor(Math.random() * (i + 1)); [a[i], a[k]] = [a[k], a[i]]; } return a; };
+const sorteia = a => a[Math.floor(Math.random() * a.length)];
+const espera = ms => new Promise(r => setTimeout(r, ms));
+const NOMES_PADRAO = ['Maia', 'Pedro', 'Cardassi'];
+const iniciais = n => { const p = n.replace(/\(.*\)/, '').trim().split(/\s+/); return (p.length > 1 ? p[0][0] + p[p.length - 1][0] : p[0].slice(0, 2)).toUpperCase(); };
+const APELIDO = { 'Juninho Pernambucano': 'Juninho', 'Paulo Henrique Ganso': 'Ganso', 'Carlos Alberto Torres': 'C. Alberto', 'Ronaldo Fenômeno': 'Ronaldo', 'Adriano Imperador': 'Adriano', 'Cristiano Ronaldo': 'CR7', 'Alexander-Arnold': 'Trent', 'Marcelinho Carioca': 'Marcelinho', 'Domingos da Guia': 'Domingos', 'Ademir de Menezes': 'Ademir', 'Leônidas da Silva': 'Leônidas', 'Philippe Coutinho': 'Coutinho', 'Kvaratskhelia': 'Kvara', 'Gabriel Magalhães': 'Gabriel', 'Gabriel Martinelli': 'Martinelli', 'Lautaro Martínez': 'Lautaro', 'Djalma Santos': 'Djalma', 'Nílton Santos': 'Nílton', 'Éder Militão': 'Militão', 'Rogério Ceni': 'Ceni', 'Lucas Paquetá': 'Paquetá', 'Daniel Alves': 'Dani Alves', 'Pepe (Santos)': 'Pepe', 'Ademir da Guia': 'A. da Guia' };
+const curto = n => APELIDO[n] || (n.length > 12 ? n.split(' ').slice(-1)[0] : n);
+
+/* carta: o = { nota: mostra a nota, cor: dourada para lendas, extra: html embaixo do nome } */
+function carta(j, o = {}) {
+  return `<div class="card pop ${o.cor && j.lenda ? 'lenda' : ''}"><div class="hd"><span>${o.nota ? `<b class="ovr">${j.r}</b>` : ''}${j.pos}</span><span>${j.pais}</span></div>
+    <div class="ini">${esc(iniciais(j.n))}</div><h3>${esc(j.n)}</h3><div class="sub">${o.extra || `${PAIS[j.pais] || ''} · ${DEC[j.dec] || ''}`}</div></div>`;
+}
+
+const FORM = {
+  '4-3-3': [['PE','CA','PD'],['MEI','VOL','MEI'],['LE','ZAG','ZAG','LD'],['GOL']],
+  '4-4-2': [['CA','CA'],['MEI','VOL','VOL','MEI'],['LE','ZAG','ZAG','LD'],['GOL']],
+  '3-5-2': [['CA','CA'],['LE','MEI','VOL','MEI','LD'],['ZAG','ZAG','ZAG'],['GOL']],
+  'quinteto': [['PE','CA'],['MEI'],['ZAG'],['GOL']]
+};
+const slotsDe = f => FORM[f].flatMap((l, li) => l.map((p, pi) => ({ p, li, pi })));
+/* time = array alinhado com slotsDe(form). o = { nome, sub, nota, cur (índice), clicavel, valor(j) } */
+function campinho(time, form, o = {}) {
+  const slots = slotsDe(form);
+  const linhas = FORM[form].map((l, li) => `<div class="line">${l.map((p, pi) => {
+    const k = slots.findIndex(s => s.li === li && s.pi === pi), j = time[k];
+    const tag = o.clicavel ? 'button' : 'div';
+    return `<${tag} class="chip ${o.cur === k ? 'cur' : ''} ${o.alvo && o.alvo(k) ? 'alvo' : ''}" data-k="${k}"><small>${p}</small>${j ? `<b>${esc(curto(j.n))}</b>${o.nota ? `<span class="nt">${j.r}</span>` : ''}${o.valor ? `<span class="vl">${o.valor(j)}</span>` : ''}` : '<b>&nbsp;</b>'}</${tag}>`;
+  }).join('')}</div>`).join('');
+  return `${o.nome ? `<h3>${esc(o.nome)}</h3>` : ''}${o.sub ? `<div class="forca">${o.sub}</div>` : ''}${linhas}`;
+}
+
+const VAZIO = pos => ({ n: 'Vaga vazia', pos, pais: '---', dec: '', r: 55, lenda: false, vazio: true });
+function forca(js) {
+  js = js.filter(Boolean);
+  if (!js.length) return { media: 0, quim: 0, grupos: [], total: 0 };
+  const media = js.reduce((s, j) => s + j.r, 0) / js.length;
+  const pais = {}; js.forEach(j => { if (!j.vazio) pais[j.pais] = (pais[j.pais] || 0) + 1; });
+  const grupos = Object.entries(pais).filter(([, n]) => n >= 3).sort((a, b) => b[1] - a[1]);
+  const quim = Math.min(3, grupos.reduce((s, [, n]) => s + (n >= 6 ? 2 : 1), 0));
+  return { media, quim, grupos, total: media + quim };
+}
+const quimTexto = f => f.grupos.length ? f.grupos.map(([p, n]) => `${PAIS[p] || p} com ${n}`).join(', ') + ` (+${f.quim})` : 'sem trio do mesmo país (+0)';
+
+function poisson(l) { let L = Math.exp(-l), k = 0, p = 1; do { k++; p *= Math.random(); } while (p > L); return k - 1; }
+const PESO = { CA: 6, PE: 3.5, PD: 3.5, MEI: 2.5, VOL: 1, ZAG: .6, LD: .6, LE: .6, GOL: 0 };
+function autor(js) { js = js.filter(j => j && !j.vazio); const tot = js.reduce((s, j) => s + PESO[j.pos] * j.r, 0) || 1; let x = Math.random() * tot; for (const j of js) { x -= PESO[j.pos] * j.r; if (x <= 0) return j; } return js[0] || { n: 'gol contra' }; }
+/* partida sem animação: times = arrays de jogadores; bonus = ajuste extra de força */
+function simular(ta, tb, mataMata, bA = 0, bB = 0) {
+  const d = forca(ta).total + bA - forca(tb).total - bB, lam = x => Math.max(.3, Math.min(3.8, 1.35 + x * .17));
+  const gols = [];
+  [[0, ta, poisson(lam(d))], [1, tb, poisson(lam(-d))]].forEach(([l, t, n]) => { for (let i = 0; i < n; i++) gols.push({ l, m: 1 + Math.floor(Math.random() * 90), j: autor(t) }); });
+  gols.sort((x, y) => x.m - y.m);
+  const g = [gols.filter(x => x.l === 0).length, gols.filter(x => x.l === 1).length];
+  let w = g[0] > g[1] ? 0 : g[1] > g[0] ? 1 : null, pen = null;
+  if (w === null && mataMata) {
+    const gol = t => (t.find(j => j && j.pos === 'GOL') || { r: 75 }).r; pen = [0, 0];
+    const bate = (s, o) => Math.random() < .76 + d * (s === 0 ? .004 : -.004) - (gol(o) - 85) * .006;
+    for (let r = 0; r < 5 || pen[0] === pen[1]; r++) { if (bate(0, tb)) pen[0]++; if (bate(1, ta)) pen[1]++; if (r > 15) { pen[0]++; break; } }
+    w = pen[0] > pen[1] ? 0 : 1;
+  }
+  return { gols, g, w, pen };
+}
+/* anima uma partida já simulada dentro de el. Retorna promessa. */
+function animar(el, nomeA, nomeB, r, o = {}) {
+  return new Promise(resolve => {
+    el.innerHTML = `${o.titulo ? `<span class="lbl" style="text-align:center">${esc(o.titulo)}</span>` : ''}<div class="score"><h2>${esc(nomeA)}</h2><div class="pl num"><span class="ga">0</span> x <span class="gb">0</span></div><h2>${esc(nomeB)}</h2></div><div class="min num">Bola rolando</div><ul class="events"></ul>`;
+    const ev = el.querySelector('.events'), mn = el.querySelector('.min'), g = [0, 0];
+    const add = (txt, cls) => { const li = document.createElement('li'); li.className = cls || ''; li.textContent = txt; ev.prepend(li); };
+    const vel = matchMedia('(prefers-reduced-motion:reduce)').matches ? 8 : (o.vel || 60);
+    let m = 0;
+    const t = setInterval(() => {
+      m++; mn.textContent = m + '′';
+      r.gols.filter(x => x.m === m).forEach(x => { g[x.l]++; el.querySelector(x.l ? '.gb' : '.ga').textContent = g[x.l]; add(`${m}′ Gol de ${x.j.n} (${x.l ? nomeB : nomeA})`, 'g'); });
+      if (m === 45) add('Fim do primeiro tempo');
+      if (m < 90) return;
+      clearInterval(t);
+      if (r.pen) add(`Pênaltis: ${nomeA} ${r.pen[0]} x ${r.pen[1]} ${nomeB}`, 'g');
+      mn.textContent = r.w === null ? 'Fim de jogo. Empate.' : `Fim de jogo. ${r.w ? nomeB : nomeA} venceu.`;
+      resolve(r);
+    }, vel);
+  });
+}
+function todosContraTodos(n) { const j = []; for (let a = 0; a < n; a++) for (let b = a + 1; b < n; b++) j.push([a, b]); return j; }
+function novaTabela(nomes) { return nomes.map((nome, t) => ({ t, nome, p: 0, j: 0, v: 0, e: 0, d: 0, gp: 0, gc: 0 })); }
+function lancar(tab, a, b, r) {
+  const A = tab[a], B = tab[b]; A.j++; B.j++; A.gp += r.g[0]; A.gc += r.g[1]; B.gp += r.g[1]; B.gc += r.g[0];
+  const w = r.pen ? null : r.w;
+  if (w === 0) { A.p += 3; A.v++; B.d++; } else if (w === 1) { B.p += 3; B.v++; A.d++; } else { A.p++; B.p++; A.e++; B.e++; }
+}
+const ordenar = tab => [...tab].sort((x, y) => y.p - x.p || (y.gp - y.gc) - (x.gp - x.gc) || y.gp - x.gp);
+function tabelaHTML(tab, destaque = 1) {
+  return `<table class="tab num"><thead><tr><th>Time</th><th>P</th><th>J</th><th>V</th><th>E</th><th>D</th><th>SG</th></tr></thead><tbody>${ordenar(tab).map((r, i) =>
+    `<tr class="${i < destaque ? 'lider' : ''}"><td>${i + 1}. ${esc(r.nome)}</td><td><b>${r.p}</b></td><td>${r.j}</td><td>${r.v}</td><td>${r.e}</td><td>${r.d}</td><td>${r.gp - r.gc}</td></tr>`).join('')}</tbody></table>`;
+}
+function lerNomes(txt, min = 2, max = 6) {
+  let n = txt.split(/[\n,]/).map(s => s.trim()).filter(Boolean).slice(0, max);
+  while (n.length < min) n.push('Jogador ' + (n.length + 1));
+  return n;
+}
+function segs(opts) {
+  document.querySelectorAll('.seg').forEach(g => g.addEventListener('click', e => {
+    const b = e.target.closest('button'); if (!b) return;
+    g.querySelectorAll('button').forEach(x => x.setAttribute('aria-pressed', x === b));
+    const v = b.dataset.v; opts[g.dataset.k] = isNaN(+v) ? v : +v;
+  }));
+}
+/* torneio com animação: 2 times = jogo único; 3 ou mais = todos contra todos + final. el recebe tabela e partida. Retorna o índice do campeão. */
+async function torneioUI(el, nomes, times) {
+  el.innerHTML = '<div class="tabwrap hidden"></div><div class="partida" style="display:grid;gap:12px"></div>';
+  const T = el.querySelector('.tabwrap'), P = el.querySelector('.partida'), n = nomes.length;
+  if (n === 2) { const r = simular(times[0], times[1], true); await animar(P, nomes[0], nomes[1], r); P.querySelector('.min').textContent = `${nomes[r.w]} é campeão!`; return r.w; }
+  const tab = novaTabela(nomes), jogos = todosContraTodos(n);
+  T.classList.remove('hidden'); T.innerHTML = tabelaHTML(tab, 2);
+  for (let i = 0; i < jogos.length; i++) {
+    const [a, b] = jogos[i], r = simular(times[a], times[b], false);
+    await animar(P, nomes[a], nomes[b], r, { titulo: `Rodada ${i + 1} de ${jogos.length}`, vel: jogos.length > 6 ? 25 : 45 });
+    lancar(tab, a, b, r); T.innerHTML = tabelaHTML(tab, 2); await espera(1200);
+  }
+  const o = ordenar(tab), r = simular(times[o[0].t], times[o[1].t], true);
+  await animar(P, o[0].nome, o[1].nome, r, { titulo: 'Final' });
+  const w = r.w ? o[1].t : o[0].t;
+  P.querySelector('.min').textContent = `${nomes[w]} é campeão!`;
+  return w;
+}
+
+</script>
+<script>
+{
+const opts = { rodadas: 5, verba: 45 };
+segs(opts);
+$('#nomes').value = store.get('merc-nomes', NOMES_PADRAO).join('\n');
+const FORMA = '4-3-3', SLOTS = slotsDe(FORMA);
+let S = null, titulos = {};
+const preco = r => Math.max(1, Math.round((r - 76) ** 2 / 5));
+const venda = j => Math.max(1, Math.round(preco(j.r) * .7));
+const toast = t => { const el = $('#toast'); el.textContent = t; el.classList.remove('hidden'); clearTimeout(toast.h); toast.h = setTimeout(() => el.classList.add('hidden'), 2600); };
+const forcaJogo = t => { const js = S.times[t].map(j => S.lesao[t].has(j.n) ? { ...j, r: 60 } : j); return { js, bonus: S.torcida[t] }; };
+
+function pegaFraco(pos, limite) {
+  let pool = JOGADORES.filter(j => j.pos === pos && !S.usados.has(j.n)).sort((a, b) => a.r - b.r);
+  const j = sorteia(pool.slice(0, Math.max(1, limite))); S.usados.add(j.n); return j;
+}
+$('#comecar').onclick = () => {
+  const nomes = lerNomes($('#nomes').value, 2, 4); store.set('merc-nomes', nomes);
+  S = { nomes, n: nomes.length, total: opts.rodadas, rodada: 0, usados: new Set(), caixa: nomes.map(() => opts.verba),
+    tab: novaTabela(nomes), art: {}, lesao: nomes.map(() => new Set()), torcida: nomes.map(() => 0), compras: [], resultados: [] };
+  S.times = nomes.map(() => SLOTS.map(s => pegaFraco(s.p, nomes.length * 3)));
+  S.base = S.times.map(t => t.reduce((s, j) => s + j.r, 0) / 11);
+  const chave = nomes.join('|'); if (titulos._k !== chave) titulos = { _k: chave };
+  $('#setup').classList.add('hidden'); $('#fim').classList.add('hidden'); $('#jogo').classList.remove('hidden');
+  janela();
+};
+
+/* ---------- painéis laterais ---------- */
+function etapas() {
+  let h = '';
+  for (let r = 1; r <= S.total; r++) h += `<span class="${r < S.rodada + 1 ? 'feito' : r === S.rodada + 1 ? 'agora' : ''}">J${r}</span><span class="${r <= S.rodada ? 'feito' : ''}">R${r}</span>`;
+  $('#etapas').innerHTML = h;
+}
+function laterais() {
+  etapas();
+  $('#tabela').innerHTML = tabelaHTML(S.tab, 1);
+  const art = Object.values(S.art).sort((a, b) => b.g - a.g).slice(0, 6);
+  $('#art').innerHTML = art.length ? art.map(a => `<li><span>${esc(a.n)} <small class="muted">${esc(S.nomes[a.t])}</small></span><b class="num">${a.g}</b></li>`).join('') : '<li class="muted">Ninguém marcou ainda.</li>';
+  $('#clubes').innerHTML = S.nomes.map((n, t) => { const f = forca(S.times[t]);
+    return `<div class="pitch ${S.vez === t ? 'on' : ''}">${campinho(S.times[t], FORMA, { nome: n, sub: `${S.caixa[t]} mi · força ${f.total.toFixed(1)}`, nota: true, valor: j => S.lesao[t].has(j.n) ? '<span class="fora">lesionado</span>' : venda(j) + ' mi' })}</div>`; }).join('');
+}
+
+/* ---------- janela ---------- */
+function montarMercado() {
+  const tam = S.n * 2 + 2, nivel = 84 + S.rodada * 1.2, itens = [];
+  const pool = JOGADORES.filter(j => !S.usados.has(j.n));
+  const bons = embaralha(pool.filter(j => j.r >= nivel - 2 && j.r <= nivel + 8));
+  const craques = embaralha(pool.filter(j => j.r > nivel + 8));
+  const baratos = embaralha(pool.filter(j => j.r < nivel - 2 && j.r >= 80));
+  [...craques.slice(0, 1), ...bons.slice(0, tam - 3), ...baratos.slice(0, 2)].forEach(j => {
+    const ruido = .85 + Math.random() * .35; itens.push({ j, p: Math.max(1, Math.round(preco(j.r) * ruido)) });
+  });
+  S.mercado = itens.slice(0, tam);
+}
+function janela() {
+  S.fase = 'jornal'; S.vez = null;
+  $('#fase').textContent = `Janela ${S.rodada + 1} de ${S.total}`;
+  montarMercado();
+  S.noticias = gerarNoticias();
+  laterais(); jornal();
+}
+function gerarNoticias() {
+  const ns = [];
+  S.nomes.forEach((nome, t) => {
+    if (Math.random() < .3 && S.rodada === 0) return;
+    const melhor = [...S.times[t]].sort((a, b) => b.r - a.r)[0];
+    const tipo = sorteia(['patrocinio', 'arabia', 'lesao', 'torcida', 'multa', 'arabia', 'lesao', 'patrocinio', 'nada']);
+    if (tipo === 'patrocinio') { const v = sorteia([8, 10, 12, 15]); ns.push({ t, tag: 'Dinheiro', tit: `${nome} fecha patrocínio master`, txt: `Uma casa de apostas estampa a camisa. Entram ${v} mi no caixa.`, ap: () => S.caixa[t] += v }); }
+    if (tipo === 'multa') { const v = Math.min(S.caixa[t], sorteia([4, 6, 8])); ns.push({ t, tag: 'Tribunal', tit: `Federação multa ${nome}`, txt: `Confusão no vestiário custou ${v} mi.`, ap: () => S.caixa[t] -= v }); }
+    if (tipo === 'torcida') ns.push({ t, tag: 'Arquibancada', tit: `Torcida de ${nome} esgota os ingressos`, txt: 'Casa cheia: +1,5 de força na próxima rodada e 4 mi de bilheteria.', ap: () => { S.torcida[t] = 1.5; S.caixa[t] += 4; } });
+    if (tipo === 'lesao') { const j = sorteia(S.times[t].filter(x => x.pos !== 'GOL')); ns.push({ t, tag: 'Departamento médico', tit: `${j.n} se machuca no treino`, txt: `Desfalque de ${nome} na próxima rodada (joga como nota 60). Dá para contratar alguém da posição na janela.`, ap: () => S.lesao[t].add(j.n) }); }
+    if (tipo === 'arabia' && melhor.r >= 82) { const v = Math.round(preco(melhor.r) * 1.8) + 5; ns.push({ t, tag: 'Mercado', tit: `Arábia oferece ${v} mi por ${melhor.n}`, txt: `Proposta para ${nome}. Se aceitar, entra um garoto da base no lugar.`, decide: true, v, j: melhor }); }
+  });
+  if (Math.random() < .55 && S.mercado.length) { const it = sorteia(S.mercado); it.velho = it.p; it.p = Math.max(1, Math.round(it.p / 2)); ns.push({ t: null, tag: 'Bastidores', tit: `${it.j.n} em fim de contrato`, txt: `Está no mercado pela metade do preço: ${it.p} mi.`, ap: () => {} }); }
+  return ns;
+}
+function jornal() {
+  const pend = S.noticias.filter(x => !x.feito);
+  if (!pend.length) return comecarAcoes();
+  $('#palco').innerHTML = `<div class="vez"><span class="lbl">Antes da janela ${S.rodada + 1}</span><h2>Jornal <em>da rodada</em></h2></div><div class="jornal">${S.noticias.map((x, i) => `<div class="noticia" style="${x.feito ? 'opacity:.55' : ''}"><span class="tag">${esc(x.tag)}</span><h3>${esc(x.tit)}</h3><span>${esc(x.txt)}</span>
+    ${x.feito ? `<b>${esc(x.res || 'Feito.')}</b>` : x.decide ? `<div class="acts" style="justify-content:start"><button class="btn primary" data-i="${i}" data-a="1">Vender para a Arábia</button><button class="btn" data-i="${i}" data-a="0">Recusar</button></div>` : `<div><button class="btn" data-i="${i}" data-a="ok">Ok</button></div>`}</div>`).join('')}</div>
+    <div class="acts"><button class="btn primary" id="todas">Seguir para o mercado</button></div>`;
+  $('#todas').disabled = S.noticias.some(x => !x.feito && x.decide);
+}
+$('#palco').addEventListener('click', e => {
+  const b = e.target.closest('[data-a]'); if (b && S.fase === 'jornal') {
+    const x = S.noticias[+b.dataset.i];
+    if (b.dataset.a === 'ok') { x.ap(); x.feito = true; x.res = 'Ok.'; }
+    else if (b.dataset.a === '1') { const k = S.times[x.t].indexOf(x.j); const novo = pegaFraco(x.j.pos, 6); S.times[x.t][k] = { ...novo, n: novo.n }; S.caixa[x.t] += x.v; x.feito = true; x.res = `Vendido. Entra ${novo.n} (${novo.r}).`; }
+    else { x.feito = true; x.res = 'Recusou. O craque fica.'; }
+    laterais(); jornal(); return;
+  }
+  if (e.target.closest('#todas')) { S.noticias.filter(x => !x.feito).forEach(x => { x.ap(); x.feito = true; }); laterais(); comecarAcoes(); }
+});
+
+function comecarAcoes() {
+  S.fase = 'acoes';
+  const ord = S.rodada === 0 ? S.nomes.map((_, t) => t).sort((a, b) => forca(S.times[a]).total - forca(S.times[b]).total) : ordenar(S.tab).map(r => r.t).reverse();
+  S.fila = [...ord, ...[...ord].reverse()]; S.a = 0;
+  acao();
+}
+function acao() {
+  if (S.a >= S.fila.length) return preRodada();
+  const t = S.vez = S.fila[S.a], jog = S.a < S.n ? 1 : 2;
+  laterais();
+  $('#palco').innerHTML = `<div class="vez"><span class="lbl">Janela ${S.rodada + 1} · jogada ${jog} de 2</span><h2>Vez de <em>${esc(S.nomes[t])}</em></h2><span class="muted">Caixa: ${S.caixa[t]} mi</span></div>
+    <div class="mercado">${S.mercado.map((it, i) => { const sai = substituivel(t, it.j.pos), liq = it.p - (sai ? venda(sai) : 0);
+      return `<div class="oferta">${carta(it.j, { nota: true, cor: true })}<div class="preco num">${it.velho ? `<s>${it.velho}</s>` : ''}${it.p} mi</div><button class="btn small" data-c="${i}" ${liq > S.caixa[t] ? 'disabled' : ''}>Comprar${sai ? ` (sai ${esc(curto(sai.n))})` : ''}</button></div>`; }).join('')}</div>
+    <div class="acts"><button class="btn" id="prop">Proposta a um rival</button><button class="btn" id="passar">Passar a vez</button></div>`;
+  $('#palco').querySelectorAll('[data-c]').forEach(b => b.onclick = () => escolherSaida(t, +b.dataset.c));
+  $('#prop').onclick = () => proposta(t);
+  $('#passar').onclick = () => { S.a++; acao(); };
+}
+function substituivel(t, pos) { // quem sai por padrão: o pior da posição (lesionado primeiro)
+  const c = S.times[t].filter(j => j.pos === pos).sort((a, b) => (S.lesao[t].has(b.n) - S.lesao[t].has(a.n)) || a.r - b.r); return c[0];
+}
+function escolherSaida(t, i) {
+  const it = S.mercado[i], opc = S.times[t].filter(j => j.pos === it.j.pos);
+  const faz = sai => {
+    const liq = it.p - venda(sai); if (liq > S.caixa[t]) return toast('Dinheiro não dá.');
+    S.caixa[t] -= liq; S.times[t][S.times[t].indexOf(sai)] = it.j; S.lesao[t].delete(sai.n);
+    S.usados.add(it.j.n); S.mercado.splice(i, 1);
+    S.compras.push({ t, j: it.j, p: it.p, rodada: S.rodada });
+    toast(`${S.nomes[t]} contrata ${it.j.n} por ${it.p} mi. ${sai.n} sai por ${venda(sai)} mi.`);
+    S.a++; acao();
+  };
+  if (opc.length === 1) return faz(opc[0]);
+  $('#palco').innerHTML = `<div class="vez"><span class="lbl">${esc(S.nomes[t])} contrata ${esc(it.j.n)} por ${it.p} mi</span><h2>Quem <em>sai</em>?</h2></div>
+    <div class="opcoes">${opc.map((j, k) => `<button class="btn" data-k="${k}">${esc(j.n)} (${j.r})${S.lesao[t].has(j.n) ? ', lesionado' : ''}: vendido por ${venda(j)} mi, custo final ${it.p - venda(j)} mi</button>`).join('')}</div>
+    <div class="acts"><button class="btn" id="volta">Voltar</button></div>`;
+  $('#palco').querySelectorAll('[data-k]').forEach(b => b.onclick = () => faz(opc[+b.dataset.k]));
+  $('#volta').onclick = acao;
+}
+function proposta(t) {
+  const rivais = S.nomes.map((_, r) => r).filter(r => r !== t);
+  $('#palco').innerHTML = `<div class="vez"><span class="lbl">${esc(S.nomes[t])} · caixa ${S.caixa[t]} mi</span><h2>Proposta a <em>um rival</em></h2><span class="muted">Escolha o jogador. O rival recebe o dinheiro e o seu jogador da mesma posição.</span></div>
+    ${rivais.map(r => `<div style="display:grid;gap:6px"><span class="lbl">${esc(S.nomes[r])}</span><div class="opcoes">${[...S.times[r]].sort((a, b) => b.r - a.r).slice(0, 6).map(j => `<button class="btn" data-r="${r}" data-n="${esc(j.n)}">${esc(j.n)} (${j.r}, ${POS_NOME[j.pos].toLowerCase()}) · valor ${preco(j.r)} mi</button>`).join('')}</div></div>`).join('')}
+    <div class="acts"><button class="btn" id="volta">Voltar</button></div>`;
+  $('#palco').querySelectorAll('[data-r]').forEach(b => b.onclick = () => valorProposta(t, +b.dataset.r, S.times[+b.dataset.r].find(j => j.n === b.dataset.n)));
+  $('#volta').onclick = acao;
+}
+function valorProposta(t, r, alvo) {
+  const meu = substituivel(t, alvo.pos); let v = Math.min(S.caixa[t], Math.max(1, preco(alvo.r) - venda(meu)));
+  const draw = () => {
+    $('#palco').innerHTML = `<div class="vez"><span class="lbl">${esc(S.nomes[t])} quer ${esc(alvo.n)} (${alvo.r}) de ${esc(S.nomes[r])}</span><h2>Quanto <em>oferece</em>?</h2><span class="muted">${esc(S.nomes[r])} recebe o dinheiro e ${esc(meu.n)} (${meu.r}).</span></div>
+      <div class="valorbox num">${v} mi</div><div class="passos">${[-10, -5, -1, 1, 5, 10].map(d => `<button class="btn small" data-d="${d}">${d > 0 ? '+' : ''}${d}</button>`).join('')}</div>
+      <div class="acts"><button class="btn" id="volta">Voltar</button><button class="btn primary" id="envia">Mandar a proposta</button></div>`;
+    $('#palco').querySelectorAll('[data-d]').forEach(b => b.onclick = () => { v = Math.max(0, Math.min(S.caixa[t], v + +b.dataset.d)); draw(); });
+    $('#volta').onclick = () => proposta(t);
+    $('#envia').onclick = () => resposta(t, r, alvo, meu, v);
+  };
+  draw();
+}
+function resposta(t, r, alvo, meu, v) {
+  $('#palco').innerHTML = `<div class="vez"><span class="lbl">Passe o celular para ${esc(S.nomes[r])}</span><h2>Chegou <em>proposta</em></h2></div>
+    <div class="noticia"><span class="tag">Proposta de ${esc(S.nomes[t])}</span><h3>${v} mi + ${esc(meu.n)} (${meu.r}) por ${esc(alvo.n)} (${alvo.r})</h3><span>Valor de mercado de ${esc(alvo.n)}: ${preco(alvo.r)} mi.</span>
+    <div class="acts" style="justify-content:start"><button class="btn primary" id="aceita">Aceitar</button><button class="btn" id="recusa">Recusar</button></div></div>`;
+  $('#aceita').onclick = () => {
+    S.caixa[t] -= v; S.caixa[r] += v;
+    S.times[t][S.times[t].indexOf(meu)] = alvo; S.times[r][S.times[r].indexOf(alvo)] = meu;
+    if (S.lesao[r].delete(alvo.n)) S.lesao[t].add(alvo.n);
+    if (S.lesao[t].delete(meu.n)) S.lesao[r].add(meu.n);
+    S.compras.push({ t, j: alvo, p: v, rodada: S.rodada, troca: true });
+    toast(`Negócio fechado: ${alvo.n} vai para ${S.nomes[t]}.`); S.a++; acao();
+  };
+  $('#recusa').onclick = () => { toast(`${S.nomes[r]} recusou.`); S.a++; acao(); };
+}
+
+/* ---------- rodada ---------- */
+function preRodada() {
+  S.vez = null; S.fase = 'rodada'; laterais();
+  $('#fase').textContent = `Rodada ${S.rodada + 1} de ${S.total}`;
+  $('#palco').innerHTML = `<div class="vez"><span class="lbl">Janela fechada</span><h2>Rodada <em>${S.rodada + 1}</em></h2><span class="muted">Todos contra todos. Vitória rende 8 mi, empate 3 mi, e todo mundo recebe 5 mi de cota de TV.</span></div><div class="acts"><button class="btn primary" id="joga">Jogar a rodada</button></div><ul class="res" id="res"></ul>`;
+  $('#joga').onclick = jogarRodada;
+}
+async function jogarRodada() {
+  $('#joga').disabled = true;
+  const jogos = embaralha(todosContraTodos(S.n)), ul = $('#res');
+  for (const [a, b] of jogos) {
+    const A = forcaJogo(a), B = forcaJogo(b), r = simular(A.js, B.js, false, A.bonus, B.bonus);
+    lancar(S.tab, a, b, r);
+    r.gols.forEach(g => { const t = g.l ? b : a; if (!g.j.n || g.j.vazio) return; const k = g.j.n; S.art[k] = S.art[k] || { n: k, t, g: 0 }; S.art[k].g++; S.art[k].t = t; });
+    [a, b].forEach((t, l) => { S.caixa[t] += r.w === l ? 8 : r.w === null ? 3 : 0; });
+    const li = document.createElement('li');
+    li.innerHTML = `<span class="pl num">${esc(S.nomes[a])} ${r.g[0]} x ${r.g[1]} ${esc(S.nomes[b])}</span><small>${r.gols.length ? r.gols.map(g => `${g.m}′ ${esc(g.j.n)}`).join(', ') : 'Sem gols.'}</small>`;
+    ul.append(li); laterais();
+    await espera(matchMedia('(prefers-reduced-motion:reduce)').matches ? 100 : 900);
+  }
+  S.nomes.forEach((_, t) => S.caixa[t] += 5);
+  S.lesao = S.nomes.map(() => new Set()); S.torcida = S.nomes.map(() => 0);
+  S.rodada++; laterais();
+  const lider = ordenar(S.tab)[0];
+  const fimT = S.rodada >= S.total;
+  $('#palco').insertAdjacentHTML('beforeend', `<p style="margin:0">${fimT ? 'Fim da temporada.' : `${esc(lider.nome)} lidera depois de ${S.rodada} rodada${S.rodada > 1 ? 's' : ''}.`}</p><div class="acts"><button class="btn primary" id="seg">${fimT ? 'Ver o campeão' : 'Abrir a próxima janela'}</button></div>`);
+  $('#seg').onclick = () => fimT ? final() : janela();
+}
+
+/* ---------- fim ---------- */
+function final() {
+  $('#jogo').classList.add('hidden');
+  const o = ordenar(S.tab), camp = o[0].t;
+  titulos[camp] = (titulos[camp] || 0) + 1;
+  $('#titulos').textContent = 'Títulos: ' + S.nomes.map((n, t) => `${n} ${titulos[t] || 0}`).join(' · ');
+  const art = Object.values(S.art).sort((a, b) => b.g - a.g)[0];
+  const boas = S.compras.filter(c => !c.troca).map(c => ({ ...c, s: c.j.r - 2 * Math.sqrt(c.p) })).sort((a, b) => b.s - a.s);
+  const cara = [...S.compras].sort((a, b) => b.p - a.p)[0];
+  const evol = S.nomes.map((n, t) => ({ n, d: forca(S.times[t]).media - S.base[t] })).sort((a, b) => b.d - a.d)[0];
+  const rico = S.nomes.map((n, t) => ({ n, c: S.caixa[t] })).sort((a, b) => b.c - a.c)[0];
+  const f = $('#fim');
+  f.innerHTML = `<div class="panel" style="display:grid;gap:14px;text-align:center"><span class="lbl">Campeão da temporada</span><h2 style="font-size:clamp(44px,9vw,76px);text-transform:uppercase;color:var(--accent)">${esc(S.nomes[camp])}</h2><p style="margin:0">${o[0].p} pontos em ${o[0].j} jogos, ${o[0].v} vitórias.</p></div>
+    <div class="panel"><div class="notes">
+      ${art ? `<div class="note"><span class="lbl">Artilheiro</span><h3>${esc(art.n)}</h3><p>${art.g} gols por ${esc(S.nomes[art.t])}.</p></div>` : ''}
+      ${boas[0] ? `<div class="note"><span class="lbl">Contratação da temporada</span><h3>${esc(boas[0].j.n)} (${boas[0].j.r})</h3><p>${esc(S.nomes[boas[0].t])} pagou só ${boas[0].p} mi.</p></div>` : ''}
+      ${cara ? `<div class="note"><span class="lbl">Contratação mais cara</span><h3>${esc(cara.j.n)}</h3><p>${esc(S.nomes[cara.t])} gastou ${cara.p} mi${cara.troca ? ' numa troca com rival' : ''}.</p></div>` : ''}
+      <div class="note"><span class="lbl">Quem mais evoluiu o time</span><h3>${esc(evol.n)}</h3><p>Média subiu ${evol.d.toFixed(1)} ponto${Math.abs(evol.d) >= 2 ? 's' : ''} desde o início.</p></div>
+      <div class="note"><span class="lbl">Cartola mais rico</span><h3>${esc(rico.n)}</h3><p>Terminou com ${rico.c} mi no caixa.</p></div>
+    </div></div>
+    <div class="panel" style="display:grid;gap:8px"><span class="lbl">Tabela final</span>${tabelaHTML(S.tab, 1)}</div>
+    <div class="pitches">${S.nomes.map((n, t) => `<div class="pitch">${campinho(S.times[t], FORMA, { nome: n, sub: `Força ${forca(S.times[t]).total.toFixed(1)}`, nota: true })}</div>`).join('')}</div>
+    <div class="acts"><button class="btn primary" id="nova">Nova temporada</button><button class="btn" id="cfg">Mudar opções</button></div>`;
+  f.classList.remove('hidden'); window.scrollTo({ top: 0, behavior: 'smooth' });
+  $('#nova').onclick = () => $('#comecar').click();
+  $('#cfg').onclick = () => { f.classList.add('hidden'); $('#setup').classList.remove('hidden'); };
+}
+}
+</script>
+</body></html>

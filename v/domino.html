@@ -1,0 +1,837 @@
+<!DOCTYPE html>
+<html lang="pt-BR"><head><meta name="robots" content="noindex,nofollow"><script>if(top===self&&!location.search)location.replace("../#domino"+(location.hash.length>1?":"+location.hash.slice(1):""))</script><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Dominó da Varanda</title>
+<meta name="claude:search" content="Jogo de dominó para 2 a 4 lugares no mesmo aparelho, contra robôs ou entre amigos, em duplas ou cada um por si. Na sua vez você toca numa pedra destacada, escolhe a ponta, compra do monte ou toca a mesa; quem bate soma os pontos dos adversários até a meta. Tem variantes como carroça em dobro, lá e ló, cinco nas pontas e duplo-nove, com visual de noite na serra em pixel art.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Jersey+15&family=Rubik:wght@400;600;700&display=swap">
+<style>
+/*
+JOGOS DA VIRADA: base visual comum.
+VOICE: grupo de amigos na casa da serra esperando a meia-noite; zoação de grupo de WhatsApp.
+IDEA: noite na serra de Araras: céu azul-petróleo, morro escuro, luzinhas penduradas, tudo em pixel.
+COLOUR: azul da noite, branco de réveillon, dourado de espumante; coral dos fogos só para o que é perigo ou destaque.
+TYPE: Jersey 15 (pixel) nos títulos e números, Rubik no texto.
+LAYOUT: uma tela só por jogo; barra em cima, palco no meio, ações embaixo ao alcance do polegar.
+*/
+:root{color-scheme:dark;
+  --noite:#0c1630;--noite2:#13224b;--morro:#0a2a26;--surface:#172755;--sunk:#091026;--line:#2c3d72;
+  --ink:#f7f0e1;--muted:#a9b5d6;--ouro:#f3c655;--ouro-ink:#2a1d02;--fogo:#ff5a6e;--verde:#3fd0a4;--azul:#4ea1ff;
+  --display:"Jersey 15","Courier New",monospace;--body:"Rubik",system-ui,-apple-system,"Segoe UI",sans-serif;--r:10px}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+html{padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);background:var(--noite)}
+body{margin:0;color:var(--ink);font:16px/1.45 var(--body);overflow-x:clip;
+  background:
+    radial-gradient(1px 1px at 12% 18%,#fff 50%,transparent 51%),radial-gradient(1px 1px at 31% 9%,#fff 50%,transparent 51%),
+    radial-gradient(2px 2px at 54% 14%,#ffe9a8 50%,transparent 51%),radial-gradient(1px 1px at 73% 7%,#fff 50%,transparent 51%),
+    radial-gradient(1px 1px at 88% 21%,#fff 50%,transparent 51%),radial-gradient(2px 2px at 21% 31%,#cfe0ff 50%,transparent 51%),
+    radial-gradient(1px 1px at 64% 28%,#fff 50%,transparent 51%),radial-gradient(1px 1px at 94% 36%,#fff 50%,transparent 51%),
+    linear-gradient(180deg,var(--noite) 0%,var(--noite2) 62%,var(--morro) 100%) fixed}
+h1,h2,h3{font-family:var(--display);font-weight:400;margin:0;line-height:1;text-wrap:balance;letter-spacing:.02em}
+p{margin:0}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer;touch-action:manipulation}
+:focus-visible{outline:3px solid var(--ouro);outline-offset:2px}
+canvas,img.px{image-rendering:pixelated}
+.hidden{display:none!important}
+.muted{color:var(--muted)}
+.num{font-family:var(--display);font-variant-numeric:tabular-nums}
+.wrap{max-width:980px;margin:0 auto;padding:16px max(16px,env(safe-area-inset-left,0px)) 40px max(16px,env(safe-area-inset-right,0px));display:grid;gap:16px}
+.topo{display:flex;flex-wrap:wrap;gap:10px;align-items:end;justify-content:space-between}
+.topo h1{font-size:clamp(40px,9vw,64px);color:var(--ouro);text-shadow:0 3px 0 #7a5a10}
+.topo p{color:var(--muted);max-width:60ch}
+.painel{background:color-mix(in srgb,var(--surface) 94%,transparent);border:2px solid var(--line);border-radius:var(--r);padding:16px;display:grid;gap:12px}
+.painel h2{font-size:28px;color:var(--ouro)}
+.linha{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.btn{border:2px solid var(--line);background:var(--sunk);border-radius:var(--r);padding:9px 16px;font-weight:600;min-height:44px}
+.btn:hover{border-color:var(--muted)}
+.btn.primary{background:var(--ouro);color:var(--ouro-ink);border-color:#fff1bf;font-family:var(--display);font-size:26px;line-height:1;padding:10px 26px;box-shadow:0 4px 0 #8a6614}
+.btn.primary:active{transform:translateY(2px);box-shadow:0 2px 0 #8a6614}
+.btn.perigo{background:var(--fogo);border-color:#ffc0c8;color:#2a0509}
+.btn:disabled{opacity:.4;cursor:not-allowed}
+.btn.small{min-height:36px;padding:5px 12px;font-size:14px}
+.seg{display:inline-flex;flex-wrap:wrap;border:2px solid var(--line);border-radius:var(--r);overflow:hidden}
+.seg button{border:0;background:var(--sunk);padding:8px 14px;min-height:44px;font-weight:600}
+.seg button[aria-pressed=true]{background:var(--ouro);color:var(--ouro-ink)}
+label.f{display:grid;gap:6px;font-weight:600;font-size:14px;color:var(--muted)}
+input[type=text],textarea,select{background:var(--sunk);border:2px solid var(--line);border-radius:var(--r);padding:9px 12px;font-size:16px;width:100%}
+/* ficha de jogador: retrato em pixel + nome */
+.ficha{display:inline-flex;align-items:center;gap:8px;background:var(--sunk);border:2px solid var(--line);border-radius:var(--r);padding:4px 10px 4px 4px;font-weight:600}
+.ficha img,.ficha canvas{width:36px;height:36px;border-radius:6px;flex:none}
+.ficha.on{border-color:var(--ouro);box-shadow:0 0 0 3px color-mix(in srgb,var(--ouro) 30%,transparent)}
+.overlay{position:fixed;inset:0;background:rgba(5,9,22,.86);display:grid;place-items:center;z-index:30;padding:16px;overflow:auto}
+.overlay .painel{max-width:460px;width:100%;text-align:center;justify-items:center}
+/* luzinhas penduradas: fio de lâmpadas no topo de um bloco */
+.luzinhas{height:14px;background:
+  radial-gradient(circle at 50% 70%,var(--ouro) 0 3px,transparent 4px) 0 0/44px 14px repeat-x,
+  linear-gradient(var(--line),var(--line)) 0 3px/100% 2px no-repeat}
+@media (prefers-reduced-motion:reduce){*{animation-duration:.01ms!important;transition-duration:.01ms!important}}
+
+</style>
+<style>
+/* DOMINÓ DA VARANDA. IDEA: mesa de madeira da varanda à noite; a cobra de pedras cor de marfim é a figura da tela.
+   Pontas abertas marcadas em dourado. Uma coluna: placar, conversa, mesa, vez, mão ao alcance do polegar. */
+:root{--marfim:#f6efe0;--pino:#1b1b22;--tabua:#5a3d26;--tabua2:#4c3320}
+.como{display:grid;gap:6px;padding:0;margin:0;list-style:none;counter-reset:c}
+.como li{counter-increment:c;display:grid;grid-template-columns:28px 1fr;gap:8px;align-items:start}
+.como li::before{content:counter(c);font:26px/1 var(--display);color:var(--ouro)}
+.lugs{display:grid;gap:8px}
+.lug{display:grid;grid-template-columns:48px minmax(0,1fr) auto auto auto;gap:6px;align-items:center}
+.lug .av{width:48px;height:48px;padding:0;border:2px solid var(--line);border-radius:var(--r);background:var(--sunk);overflow:hidden}
+.lug .av img{width:100%;height:100%;display:block}
+.lug .tag{font:20px/1 var(--display);color:var(--muted);min-width:64px}
+.lug.banco{border-top:2px dashed var(--line);padding-top:8px}
+@media (max-width:560px){.lug{grid-template-columns:48px auto minmax(0,1fr) auto;grid-template-areas:"av nome nome nome" "av tipo troca tira"}
+  .lug .av{grid-area:av;align-self:start}.lug input{grid-area:nome}.lug [data-tipo]{grid-area:tipo}.lug [data-tira]{grid-area:tira}.lug>:nth-child(4){grid-area:troca;justify-self:start}}
+.ops{display:grid;gap:14px;grid-template-columns:repeat(auto-fit,minmax(min(100%,250px),1fr))}
+.op{display:grid;gap:6px;align-content:start}
+.op>span{font-weight:600;font-size:14px;color:var(--muted)}
+.op .seg{display:flex}.op .seg button{flex:1 1 auto;padding-inline:8px}
+.vars{display:grid;gap:8px;grid-template-columns:repeat(auto-fit,minmax(min(100%,280px),1fr))}
+.var{display:grid;grid-template-columns:auto 1fr;gap:10px;align-items:start;background:var(--sunk);border:2px solid var(--line);border-radius:var(--r);padding:10px 12px;cursor:pointer}
+.var input{width:22px;height:22px;margin-top:2px;accent-color:var(--ouro)}
+.var b{display:block}.var small{color:var(--muted)}
+.var:has(input:checked){border-color:var(--ouro)}
+/* jogo */
+#t-jogo{height:100%;max-width:1180px;margin:0 auto;display:grid;grid-template-rows:auto auto minmax(170px,1fr) auto auto;gap:8px;padding:8px max(10px,env(safe-area-inset-left,0px)) 10px max(10px,env(safe-area-inset-right,0px))}
+.placar{display:grid;gap:6px}
+.jgs{display:grid;grid-template-columns:repeat(var(--n),minmax(0,1fr));gap:6px}
+@media (max-width:640px){.jgs.muitos{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.jg{display:grid;grid-template-columns:34px minmax(0,1fr);gap:6px;align-items:center;background:var(--sunk);border:2px solid var(--line);border-bottom-width:5px;border-radius:var(--r);padding:3px 6px 3px 3px;font-size:13px;line-height:1.15}
+.jg img{width:34px;height:34px;border-radius:6px;display:block}
+.jg b{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.jg small{color:var(--muted);white-space:nowrap}
+.jg.on{background:color-mix(in srgb,var(--ouro) 22%,var(--sunk));box-shadow:0 0 0 2px var(--ouro)}
+.jg .pt{font:20px/1 var(--display);color:var(--ouro)}
+.linha-pl{display:flex;flex-wrap:wrap;gap:4px 12px;align-items:center;justify-content:space-between;font-size:14px}
+.linha-pl .pts{font:24px/1 var(--display)}
+.linha-pl .pts i{font-style:normal;padding:0 4px}
+.linha-pl .btn{min-height:36px;padding:4px 12px}
+.feed{display:grid;gap:4px;min-height:54px;align-content:end}
+.feed p{background:#123b2a;border:1px solid #1f6a48;border-radius:10px 10px 10px 2px;padding:4px 10px;font-size:13px;line-height:1.3;justify-self:start;max-width:100%}
+.feed p.velha{opacity:.55}
+.mesa{position:relative;border-radius:14px;border:3px solid #2e1f12;overflow:hidden;min-height:170px;
+  background:repeating-linear-gradient(90deg,var(--tabua) 0 46px,var(--tabua2) 46px 48px,var(--tabua) 48px 94px,#523721 94px 96px)}
+.mesa svg{position:absolute;inset:0;width:100%;height:100%;display:block}
+.pd rect{fill:var(--marfim);stroke:#2a1d02;stroke-width:1.2}
+.pd line{stroke:#b9ad92;stroke-width:1.2}
+.pd.nova rect{stroke:var(--ouro);stroke-width:2.4}
+.ponta circle{fill:rgba(9,16,38,.82);stroke:var(--ouro);stroke-width:2}
+.ponta text{fill:var(--ouro);font-family:var(--display);text-anchor:middle;dominant-baseline:central}
+.ponta.alvo{cursor:pointer}
+.ponta.alvo circle{fill:var(--ouro);animation:pisca .9s infinite}
+.ponta.alvo text{fill:var(--ouro-ink)}
+@keyframes pisca{50%{opacity:.55}}
+.vazia{fill:rgba(255,255,255,.6);font-family:var(--body);font-size:15px;text-anchor:middle}
+.status{display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between;min-height:48px}
+.status p{font-weight:600;flex:1 1 200px}
+.status .btn.primary{font-size:22px;padding:8px 18px}
+.mao{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;min-height:calc(var(--pw,40px)*2 + 8px);align-items:center}
+.mao button{padding:0;border:0;background:none;border-radius:8px;line-height:0;transition:transform .12s}
+.mao button svg{width:var(--pw,40px);height:calc(var(--pw,40px)*2);display:block}
+.mao button:disabled{opacity:.45;cursor:default}
+.mao button.pode{transform:translateY(-6px)}
+.mao button.pode .pd rect{stroke:var(--ouro);stroke-width:3}
+.mao button.sel{transform:translateY(-12px)}
+.mao button.sel .pd rect{fill:#ffe9a8}
+.mao .aviso{color:var(--muted);font-size:14px;line-height:1.4;text-align:center}
+/* cartões */
+.overlay .painel{max-width:520px}
+.overlay h2{font-size:clamp(34px,8vw,48px)}
+.maos-fim{display:grid;gap:6px;width:100%;text-align:left}
+.maos-fim div{display:grid;grid-template-columns:30px minmax(0,90px) 1fr auto;gap:8px;align-items:center;font-size:14px}
+.maos-fim img{width:30px;height:30px;border-radius:6px}
+.maos-fim span{display:flex;flex-wrap:wrap;gap:2px}
+.maos-fim svg{width:16px;height:32px}
+.maos-fim .gan{color:var(--ouro);font-weight:700}
+.hist{width:100%;border-collapse:collapse;font-size:14px;text-align:left}
+.hist td,.hist th{padding:4px 6px;border-bottom:1px solid var(--line)}
+.hist th{color:var(--muted);font-weight:600}
+.podio{display:grid;gap:6px;width:100%}
+.podio div{display:flex;justify-content:space-between;gap:10px;background:var(--sunk);border:2px solid var(--line);border-radius:var(--r);padding:8px 12px;font-weight:600}
+.podio div:first-child{border-color:var(--ouro);color:var(--ouro)}
+#o-passe .painel img{width:112px;height:112px;border-radius:12px;border:3px solid var(--line)}
+@media (min-width:900px){.jg{font-size:15px}.feed p{font-size:14px}}
+</style></head>
+<body>
+
+<main id="t-inicio" class="wrap">
+  <div class="topo"><div><h1>Dominó da Varanda</h1><p>Mesa de madeira, pedra batendo e alguém reclamando do parceiro. Contra robôs ou passando o aparelho.</p></div></div>
+  <div class="luzinhas" aria-hidden="true"></div>
+  <ol class="como">
+    <li>Na sua vez, toque numa pedra destacada. Se ela servir nas duas pontas, toque na ponta dourada que você quer.</li>
+    <li>Sem pedra que sirva, você compra do monte até poder jogar. Sem monte, toca a mesa e passa.</li>
+    <li>Quem bate soma os pontos das pedras dos adversários. Jogo trancado, vence quem tem menos pontos na mão.</li>
+  </ol>
+  <section class="painel">
+    <h2>Quem senta à mesa</h2>
+    <div class="lugs" id="lugs"></div>
+    <div class="linha">
+      <button class="btn small" id="b-mais">Mais um lugar</button>
+      <button class="btn small" id="b-banco">Pôr alguém no banco</button>
+      <button class="btn small" id="b-turma">A turma toda</button>
+    </div>
+    <p class="muted" id="txt-banco" style="font-size:14px"></p>
+  </section>
+  <section class="painel">
+    <div class="ops">
+      <div class="op" id="op-duplas"><span>Com quatro na mesa</span><div class="seg" id="o-duplas"><button data-v="1">Duplas</button><button data-v="0">Cada um por si</button></div></div>
+      <div class="op"><span>Partida até</span><div class="seg" id="o-meta"><button data-v="0">Relâmpago</button><button data-v="50">50</button><button data-v="100">100</button><button data-v="150">150</button></div></div>
+      <div class="op"><span>Robôs</span><div class="seg" id="o-nivel"><button data-v="1">Fáceis</button><button data-v="2">Médios</button><button data-v="3">Difíceis</button></div></div>
+    </div>
+    <h2>Para não enjoar</h2>
+    <div class="vars" id="vars"></div>
+    <div class="linha">
+      <button class="btn primary" id="b-comecar">Bater pedra</button>
+      <button class="btn hidden" id="b-continuar">Continuar a partida salva</button>
+    </div>
+  </section>
+</main>
+
+<div id="t-jogo" class="hidden">
+  <header class="placar">
+    <div class="jgs" id="jgs"></div>
+    <div class="linha-pl"><span class="pts num" id="pts"></span><span class="muted" id="info"></span><button class="btn" id="b-menu">Menu</button></div>
+  </header>
+  <div class="feed" id="feed" aria-live="polite"></div>
+  <div class="mesa" id="mesa"><svg id="svg" role="img" aria-label="Mesa do dominó"></svg></div>
+  <div class="status" id="status"></div>
+  <div class="mao" id="mao"></div>
+</div>
+
+<div id="o-passe" class="overlay hidden"><div class="painel" id="passe-in"></div></div>
+<div id="o-rodada" class="overlay hidden"><div class="painel" id="rodada-in"></div></div>
+<div id="o-fim" class="overlay hidden"><div class="painel" id="fim-in"></div></div>
+<div id="o-menu" class="overlay hidden"><div class="painel" id="menu-in"></div></div>
+
+<script>
+/*
+Turma do Réveillon: personagens comuns aos Jogos da Virada, desenhados em pixel por código (sem foto).
+Uso:
+  Turma.P[chave]                       -> ficha do personagem (nome, curto, cor, ...)
+  Turma.principais / Turma.extras      -> listas de chaves
+  Turma.nome(chave) / Turma.curto(chave)
+  Turma.boneco(ctx, chave, x, y, s, o) -> desenha o boneco de corpo inteiro; (x,y) = pés, s = tamanho do pixel
+                                          o = {frame:0..3 (andar), vira:true (olha p/ esquerda), caido:true, alfa:0..1}
+  Turma.retrato(chave, lado)           -> <canvas> quadrado com rosto e ombros (para fichas, peões, placar)
+  Turma.retratoURL(chave, lado)        -> o mesmo, como data URL (para <img>)
+*/
+const Turma = (() => {
+  const P = {   // aparência igual à do jogo Réveillon na Serra: cor = camisa
+    alto:     { nome: 'Alto', cor: '#3b6fd8', pele: '#e2ae8a', cabelo: '#2a1d16', corte: 'curto', bigode: true, roupa: '#3b6fd8', calca: '#26324d', alt: 3 },
+    querol:   { nome: 'Querol', cor: '#ff5d9e', pele: '#e8b490', cabelo: '#4a2a1a', corte: 'longo', roupa: '#ff5d9e', calca: '#f7f1f4', alt: 0 },
+    cardapio: { nome: 'Cardápio', cor: '#ff8c42', pele: '#f1c6a5', cabelo: '#c2512a', corte: 'curto', sardas: true, roupa: '#ff8c42', calca: '#3a3f4b', alt: 0 },
+    sorvetao: { nome: 'Sorvetão', cor: '#22b8a5', pele: '#dba37c', cabelo: '#1e140f', corte: 'curto', barba: true, roupa: '#22b8a5', calca: '#2c3e50', alt: 1 },
+    suzy:     { nome: 'Suzy Sclaide', curto: 'Suzy', cor: '#9b5de5', pele: '#e9b995', cabelo: '#2b1810', corte: 'longo', roupa: '#9b5de5', calca: '#1f1b2e', alt: -1 },
+    pret:     { nome: 'Pretendente Misteriosa', curto: 'Pretendente', cor: '#d62839', pele: '#e6b08c', cabelo: '#1f1a24', corte: 'longo', oculos: true, roupa: '#d62839', calca: '#d62839', alt: 0 },
+    zelia:    { nome: 'Dona Zélia', curto: 'D. Zélia', cor: '#7b9e3e', pele: '#8d5a3b', cabelo: '#222222', corte: 'lenco', lenco: '#e84a5f', avental: true, roupa: '#7b9e3e', calca: '#4d5b2a', alt: 0 },
+    jorge:    { nome: 'Seu Jorge', curto: 'S. Jorge', cor: '#c9a15a', pele: '#b57a52', cabelo: '#dddddd', corte: 'chapeu', bigode: true, roupa: '#f4f4f4', calca: '#333333', alt: 1 },
+    estag:    { nome: 'A Estagiária', curto: 'Estagiária', cor: '#4cc9f0', pele: '#f0c7a0', cabelo: '#e8c46a', corte: 'coque', oculosClaro: true, roupa: '#4cc9f0', calca: '#22223b', alt: -1 },
+    elisa:    { nome: 'Elisa, a Virgem de Areal', curto: 'Elisa', cor: '#dfe6f5', pele: '#2a2a33', olho: '#ffe9a8', cabelo: '#f6f6f6', corte: 'veu', roupa: '#f6f6f6', calca: '#f6f6f6', alt: 0 },
+    mordomo:  { nome: 'O Mordomo', curto: 'Mordomo', cor: '#9aa3b5', pele: '#d8d2c4', cabelo: '#0e0e12', corte: 'curto', bigode: true, roupa: '#17171d', calca: '#17171d', gravata: true, alt: 3 }
+  };
+  const principais = ['alto', 'querol', 'cardapio', 'sorvetao', 'suzy'];
+  const extras = ['pret', 'zelia', 'jorge', 'estag', 'elisa', 'mordomo'];
+  const nome = k => (P[k] || {}).nome || k;
+  const curto = k => (P[k] || {}).curto || nome(k);
+
+  function escurece(hex, f) {
+    const n = parseInt(hex.slice(1), 16), r = n >> 16, g = (n >> 8) & 255, b = n & 255;
+    const m = v => Math.max(0, Math.min(255, Math.round(v * f)));
+    return '#' + [m(r), m(g), m(b)].map(v => v.toString(16).padStart(2, '0')).join('');
+  }
+
+  // Desenha na grade de pixels: origem nos pés, x para a direita, y para cima.
+  function boneco(ctx, k, x, y, s, o = {}) {
+    const p = P[k] || P.alto, fr = o.frame || 0;
+    ctx.save();
+    ctx.translate(Math.round(x), Math.round(y));
+    if (o.alfa != null) ctx.globalAlpha = o.alfa;
+    if (o.caido) { ctx.rotate(Math.PI / 2); ctx.translate(-s * 2, s * 4); }
+    if (o.vira) ctx.scale(-1, 1);
+    const r = (px, py, w, h, c) => { ctx.fillStyle = c; ctx.fillRect(px * s, -(py + h) * s, w * s, h * s); };
+    const perna = 4 + Math.max(-1, Math.min(2, Math.round(p.alt / 2)));  // altura da perna
+    const tronco = 6 + (p.alt >= 3 ? 1 : 0);
+    const a = fr === 1 ? 1 : 0, b = fr === 3 ? 1 : 0;                     // passo
+    const vestido = k === 'pret' || k === 'elisa';
+    // sombra
+    if (!o.semSombra) { ctx.fillStyle = 'rgba(0,0,0,.28)'; ctx.fillRect(-4 * s, -1 * s, 8 * s, 2 * s); }
+    // pernas e pés
+    if (vestido) {
+      r(-4, 1, 8, perna - 1, p.calca); r(-3, 0, 2, 1 + a, p.pele); r(1, 0, 2, 1 + b, p.pele);
+    } else {
+      r(-3, a, 2, perna - a, p.calca); r(1, b, 2, perna - b, p.calca);
+      r(-3, a, 2, 1, '#1b1b22'); r(1, b, 2, 1, '#1b1b22');
+    }
+    // tronco e braços
+    const yt = perna;
+    r(-4, yt, 8, tronco, p.roupa);
+    r(-4, yt, 8, 1, escurece(p.roupa, .86));
+    if (p.estampa) { r(-2, yt + 2, 1, 1, p.estampa); r(1, yt + 3, 1, 1, p.estampa); r(-1, yt + 4, 1, 1, p.estampa); r(2, yt + 1, 1, 1, p.estampa); }
+    if (p.avental) r(-3, yt, 6, tronco - 1, '#ffffff');
+    if (p.gravata) { r(-1, yt + 2, 2, tronco - 2, '#f4f1e8'); r(-1, yt + tronco - 2, 2, 1, '#a3162a'); }
+    r(-5, yt + 1 + b, 1, tronco - 1 - b, p.roupa); r(4, yt + 1 + a, 1, tronco - 1 - a, p.roupa);
+    r(-5, yt + b, 1, 1, p.pele); r(4, yt + a, 1, 1, p.pele);
+    // cabeça
+    const yc = yt + tronco;
+    r(-4, yc, 8, 7, p.pele);
+    r(-4, yc, 8, 1, escurece(p.pele, .88));
+    if (p.barba) { r(-4, yc, 8, 2, escurece(p.cabelo, 1.25)); r(-1, yc + 1, 2, 1, p.pele); }
+    if (p.bigode) r(-2, yc + 2, 4, 1, p.cabelo);
+    // olhos
+    if (p.oculos) { r(-4, yc + 3, 8, 2, '#0c0c12'); r(-3, yc + 4, 1, 1, '#5a5f7a'); r(1, yc + 4, 1, 1, '#5a5f7a'); }
+    else { r(-3, yc + 3, 1, 2, p.olho || '#1c1a22'); r(2, yc + 3, 1, 2, p.olho || '#1c1a22'); }
+    if (p.oculosClaro) { r(-4, yc + 5, 3, 1, '#222'); r(1, yc + 5, 3, 1, '#222'); r(-4, yc + 2, 3, 1, '#222'); r(1, yc + 2, 3, 1, '#222'); r(-1, yc + 4, 2, 1, '#222'); }
+    if (p.sardas) { r(-2, yc + 2, 1, 1, '#c8774e'); r(1, yc + 2, 1, 1, '#c8774e'); r(-4, yc + 2, 1, 1, '#c8774e'); r(3, yc + 2, 1, 1, '#c8774e'); }
+    // cabelo
+    const c = p.cabelo, cs = escurece(c, .8);
+    switch (p.corte) {
+      case 'curto': r(-4, yc + 5, 8, 2, c); r(-4, yc + 4, 1, 1, c); r(3, yc + 4, 1, 1, c); r(-4, yc + 7, 8, 1, c); break;
+      case 'topete': r(-4, yc + 5, 8, 2, c); r(-4, yc + 7, 8, 1, c); r(0, yc + 8, 4, 1, c); r(-4, yc + 4, 1, 1, c); break;
+      case 'cacheado': r(-5, yc + 5, 10, 3, c); r(-4, yc + 8, 8, 1, c); r(-5, yc + 4, 1, 1, c); r(4, yc + 4, 1, 1, c); r(-3, yc + 9, 2, 1, c); r(1, yc + 9, 2, 1, c); break;
+      case 'longo': r(-5, yc + 5, 10, 2, c); r(-4, yc + 7, 8, 1, c); r(-5, yc - 3, 1, 8, c); r(4, yc - 3, 1, 8, c); r(-5, yc - 3, 1, 1, cs); r(4, yc - 3, 1, 1, cs); break;
+      case 'coque': r(-4, yc + 5, 8, 2, c); r(-4, yc + 7, 8, 1, c); r(-2, yc + 8, 4, 2, c); break;
+      case 'rabo': r(-4, yc + 5, 8, 2, c); r(-4, yc + 7, 8, 1, c); r(4, yc + 2, 2, 5, c); r(5, yc, 1, 2, c); break;
+      case 'bone': r(-4, yc + 5, 8, 2, p.cor); r(-4, yc + 7, 8, 1, p.cor); r(-6, yc + 5, 3, 1, escurece(p.cor, .7)); r(-4, yc + 4, 1, 1, c); r(3, yc + 4, 1, 1, c); break;
+      case 'lenco': r(-4, yc + 5, 8, 2, p.lenco); r(-4, yc + 7, 8, 1, p.lenco); r(-5, yc + 3, 1, 4, p.lenco); r(4, yc + 3, 1, 4, p.lenco); r(-2, yc + 6, 1, 1, '#fff'); r(1, yc + 7, 1, 1, '#fff'); break;
+      case 'chapeu': r(-4, yc + 4, 1, 2, c); r(3, yc + 4, 1, 2, c); r(-4, yc + 6, 8, 5, '#ffffff'); r(-5, yc + 6, 10, 1, '#cfcfcf'); r(-2, yc + 7, 1, 4, '#cfcfcf'); r(1, yc + 7, 1, 4, '#cfcfcf'); break;
+      case 'veu': r(-5, yc + 5, 10, 3, c); r(-5, yc - 5, 1, 10, c); r(4, yc - 5, 1, 10, c); r(-6, yc - 6, 1, 8, '#e6ebf7'); r(5, yc - 6, 1, 8, '#e6ebf7'); r(-4, yc + 5, 8, 1, '#e9d58a'); break;
+    }
+    ctx.restore();
+  }
+
+  function retrato(k, lado = 64, fundo) {
+    const p = P[k] || P.alto, cv = document.createElement('canvas');
+    cv.width = cv.height = lado;
+    const ctx = cv.getContext('2d'), s = lado / 14;
+    ctx.imageSmoothingEnabled = false;
+    ctx.fillStyle = fundo || escurece(p.cor, .55); ctx.fillRect(0, 0, lado, lado);
+    const perna = 4 + Math.max(-1, Math.min(2, Math.round(p.alt / 2))), tronco = 6 + (p.alt >= 3 ? 1 : 0);
+    // enquadra da metade do tronco para cima
+    boneco(ctx, k, lado / 2, lado + (perna + tronco - 3) * s, s, { semSombra: true });
+    return cv;
+  }
+  const cache = {};
+  function retratoURL(k, lado = 64, fundo) {
+    const id = k + '|' + lado + '|' + (fundo || '');
+    return cache[id] || (cache[id] = retrato(k, lado, fundo).toDataURL());
+  }
+  return { P, principais, extras, todos: principais.concat(extras), nome, curto, boneco, retrato, retratoURL, escurece };
+})();
+
+</script>
+<script>
+'use strict';
+const $ = s => document.querySelector(s);
+const qs = new URLSearchParams(location.search);
+let BOT = qs.get('bot') === '1'; const FAST = qs.get('fast') === '1', ATE = +qs.get('ate') || 0;
+const KEY = 'domino-varanda-v1';
+const LS = {
+  get(k, d) { try { const v = localStorage.getItem(k); return v ? JSON.parse(v) : d; } catch (e) { return d; } },
+  set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} },
+  del(k) { try { localStorage.removeItem(k); } catch (e) {} }
+};
+const rnd = n => Math.floor(Math.random() * n), pick = a => a[rnd(a.length)];
+const shuffle = a => { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = rnd(i + 1); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+const esc = s => String(s).replace(/[&<>"]/g, m => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[m]));
+const img = (k, l = 68) => `<img class="px" alt="" src="${Turma.retratoURL(k, l)}">`;
+
+const VARS = [
+  { k: 'carroca', n: 'Carroça em dobro', d: 'Bateu com carroça, os pontos da rodada valem o dobro.' },
+  { k: 'laelo', n: 'Lá e ló', d: 'Bateu com pedra que serve nas duas pontas, vale o triplo. Se for carroça, o quádruplo.' },
+  { k: 'pontas', n: 'Cinco nas pontas', d: 'Se a soma das pontas der múltiplo de 5, quem jogou marca essa soma na hora.' },
+  { k: 'passou', n: 'Passou, pagou', d: 'Quem toca a mesa dá 20 pontos para o lado de quem jogou a última pedra.' },
+  { k: 'nove', n: 'Duplo-nove', d: 'São 55 pedras, de 0 a 9: sempre tem monte e a rodada fica mais longa.' }
+];
+const CASAL = { alto: 'querol', querol: 'alto', sorvetao: 'suzy', suzy: 'sorvetao' };
+
+/* ---------- estado ---------- */
+let S = { lug: [{ k: 'alto', nome: 'Alto', robo: false }, { k: 'sorvetao', nome: 'Sorvetão', robo: true }, { k: 'querol', nome: 'Querol', robo: true }, { k: 'suzy', nome: 'Suzy', robo: true }],
+  banco: null, duplas: true, meta: 100, nivel: 2, vars: {}, rot: 0 };
+let G = null, GEO = null, tk = 0; const CHK = { jogadas: 0, passes: 0, compras: 0, validacoes: 0 };
+const T = id => [Math.floor(id / 10), id % 10];
+const pip = id => Math.floor(id / 10) + id % 10;
+const dbl = id => Math.floor(id / 10) === id % 10;
+const todas = max => { const o = []; for (let a = 0; a <= max; a++) for (let b = a; b <= max; b++) o.push(a * 10 + b); return o; };
+const lado = s => G.duplas ? s % 2 : s;
+const nLados = () => G.duplas ? 2 : G.n;
+const nomeLado = l => G.duplas ? S.lug.filter((_, i) => i % 2 === l).map(j => j.nome).join(' e ') : S.lug[l].nome;
+const humanos = () => BOT ? [] : S.lug.map((j, i) => j.robo ? -1 : i).filter(i => i >= 0);
+const pontas = () => G.mesa.length ? [G.mesa[0].l, G.mesa[G.mesa.length - 1].r] : null;
+function serve(id) {
+  if (!G.mesa.length) return { e: true, d: false };
+  const [a, b] = T(id), [L, R] = pontas();
+  return { e: a === L || b === L, d: a === R || b === R };
+}
+function jogaveis(s) {
+  if (G.obrig != null) return G.maos[s].includes(G.obrig) ? [G.obrig] : [];
+  return G.maos[s].filter(id => { const v = serve(id); return v.e || v.d; });
+}
+function somaPontas() {
+  const m = G.mesa; if (!m.length) return 0;
+  if (m.length === 1) return m[0].l + m[0].r;
+  const a = m[0], b = m[m.length - 1];
+  return (a.l === a.r ? 2 * a.l : a.l) + (b.l === b.r ? 2 * b.r : b.r);
+}
+function ladoCurto() { return G.ini <= G.mesa.length - 1 - G.ini ? 'e' : 'd'; }
+
+function novaPartida() {
+  const n = S.lug.length;
+  G = { n, duplas: n === 4 && S.duplas, max: S.vars.nove ? 9 : 6, meta: S.meta, vars: Object.assign({}, S.vars), nivel: S.nivel,
+    pts: [], rod: 0, hist: [], saida: null, feed: [], fase: 'jogo' };
+  G.pts = Array(nLados()).fill(0);
+  novaRodada();
+}
+function novaRodada() {
+  const p = shuffle(todas(G.max));
+  G.rod++; G.maos = []; for (let s = 0; s < G.n; s++) G.maos.push(p.splice(0, 7));
+  G.monte = p; G.mesa = []; G.ini = 0; G.mem = G.maos.map(() => ({})); G.pux = G.maos.map(() => ({}));
+  G.ult = null; G.sel = null; G.vendo = false; G.res = null; G.fase = 'jogo'; G.obrig = null; G.nova = null; G.comprou = 0;
+  if (G.saida == null) {                               // sai a maior carroça; sem carroça na mesa, a pedra mais pesada
+    let melhor = -1, quem = 0;
+    G.maos.forEach((m, s) => m.forEach(id => { const v = (dbl(id) ? 1000 : 0) + pip(id) * 10 + id % 10; if (v > melhor) { melhor = v; quem = s; G.obrig = id; } }));
+    G.vez = quem;
+  } else G.vez = G.saida;
+  valida();
+}
+function fala(tipo, d = {}) {
+  const j = d.a != null ? S.lug[d.a] : null, b = d.b != null ? S.lug[d.b] : null;
+  const proprio = x => x && x.nome === Turma.curto(x.k);
+  let op = (Z[tipo] || []).slice();
+  if (tipo === 'passou') {
+    if (!b || d.a === d.b) op = op.filter(t => !t.includes('{b}'));
+    if (j && b && proprio(j) && proprio(b) && CASAL[j.k] === b.k) op = Z.casal.concat(j.k === 'suzy' ? ['SORVETÃO. VEM CÁ. AGORA.'] : []);
+    else if (proprio(j) && Z.pessoal[j.k] && Math.random() < .4) op = Z.pessoal[j.k];
+  }
+  if (!op.length) return;
+  const ultima = G.feed.length ? G.feed[G.feed.length - 1].m : null; if (op.length > 1) op = op.filter(m => m !== ultima);
+  const m0 = pick(op), t = m0.replace(/\{a\}/g, d.nome || (j ? j.nome : '')).replace(/\{b\}/g, b ? b.nome : '').replace(/\{n\}/g, d.n).replace(/\{x\}/g, d.x);
+  G.feed.push({ k: j ? j.k : null, t, m: m0 }); if (G.feed.length > 6) G.feed.shift();
+}
+const Z = {
+  passou: ['{a} tocou. Bateu na mesa com gosto.', '{a} passou. Mão cheia e nenhuma serve.', 'Toquei, avisou {a}. Ninguém ficou com pena.', '{b} trancou {a} sem cerimônia.',
+    '{a} olhou as pedras como quem olha boleto.', '{a} passou e jura que era estratégia.', '{b} fechou a porta na cara de {a}.', '{a} tá só de enfeite nessa rodada.',
+    '{a} tocou de novo. A mesa já conhece a mão.', '{b} deixou {a} sem resposta.', '{a} passou. Figurante de luxo.', 'Toc, toc. É {a} batendo na mesa outra vez.',
+    '{a} conferiu pedra por pedra e nada.', '{b} jogou e {a} só assistiu.', '{a} passou. Alguém manda um áudio de consolo.', '{a} tá com sete pedras e zero opção.',
+    '{b} secou a ponta e {a} ficou a ver navios.', '{a} tocou tão forte que o copo pulou.', 'Mais um toque de {a}. Já dá pra montar um pagode.', '{a} passou e culpou quem embaralhou.'],
+  casal: ['{b} fez {a} tocar. O clima na varanda esfriou.', '{b} trancou {a}. Hoje alguém dorme no sofá.', '{a} tocou por culpa de {b}. Amor é amor, dominó é dominó.', '{b} não poupou nem {a}. Em casa conversam.',
+    '{b} trancou {a} e ainda pediu um beijo.', '{a} tocou. {b} finge que não foi de propósito.'],
+  pessoal: { alto: ['Alto tocou. Aproveitou e deitou um pouquinho.', 'Alto passou sem levantar a cabeça da almofada.'], cardapio: ['Cardápio tocou. Nem pedra, nem contatinho responde hoje.', 'Cardápio passou e foi conferir o celular.', 'Cardápio tocou. A pedra visualizou e não respondeu.'],
+    querol: ['Querol tocou e pediu um drinque pra esquecer.', 'Querol passou e mudou de assunto na hora.'], sorvetao: ['Sorvetão tocou e foi buscar mais uma cerveja.', 'Sorvetão passou e botou a culpa na cadeira.'], suzy: ['Suzy tocou. Ninguém ri, por segurança.', 'Suzy passou. Melhor não comentar.'] },
+  comprou: ['{a} comprou {n} pedras. Tá montando uma coleção.', '{a} foi ao monte {n} vezes e voltou de mão cheia.', 'Mais {n} pedras para {a}. Já dá pra abrir uma marmoraria.', '{a} comprou {n}. O monte agradece a preferência.',
+    '{a} levou {n} do monte. Vai precisar de sacola.', '{n} pedras de uma vez. {a} tá fazendo feira.'],
+  bateu: ['{a} bateu! Mão limpa.', '{a} bateu e levantou da cadeira pra comemorar.', 'Bateu! {a} não deixou nem pedra de lembrança.', '{a} bateu. Podem contar os pontos chorando.', '{a} fechou a rodada com classe.', 'Pedra na mesa e fim de papo: {a} bateu.',
+    '{a} bateu e já pediu a próxima.', 'Acabou. {a} bateu e a mesa tremeu.', '{a} bateu. Quem ficou com pedra pesada que se explique.', 'Bateu, {a}! A varanda inteira ouviu.', '{a} bateu sem fazer força.', '{a} zerou a mão. O resto zera o orgulho.'],
+  carroca: ['{a} bateu de carroça! Isso é falta de respeito.', 'Carroça na batida. {a} veio pra humilhar.', '{a} guardou a carroça pro final. Frieza.', 'Bateu de carroça. {a} não tem coração.', '{a} fechou com carroça e ainda piscou pra mesa.', 'Carroça na última pedra. {a} planejou isso desde a saída.'],
+  laelo: ['Lá e ló! {a} bateu servindo nas duas pontas.', '{a} bateu de lá e ló. Pode tirar foto da mesa.', 'Lá e ló de {a}. A varanda veio abaixo.', '{a} tinha a pedra das duas pontas. Lá e ló.'],
+  cruzada: ['Carroça nas duas pontas! {a} acabou com a rodada e com a amizade.', 'Cruzada de {a}: carroça servindo dos dois lados. Coisa rara.'],
+  fechou: ['{a} trancou o jogo. Agora é contar ponto.', 'Jogo fechado por {a}. Ninguém joga, todo mundo soma.', '{a} fechou tudo. Mostrem as mãos.', 'Trancou! {a} acabou com as pontas.', '{a} fechou o jogo. Quem tem pedra pesada, respira fundo.', 'Ninguém joga mais. {a} trancou a mesa.'],
+  cinco: ['{a} fez {n} nas pontas.', 'Soma {n} nas pontas. {a} marca na hora.', '{a} tá fazendo conta de cabeça: mais {n}.', 'Pontas somando {n}. Ponto para {a}.'],
+  pagou: ['{a} tocou e pagou 20 para {b}.', 'Toque caro: {a} deixou 20 pontos com {b}.', '{a} passou e a conta chegou: 20 para {b}.', '{a} tocou. {b} agradece os 20.'],
+  saida: ['{a} saiu com a carroça de {x}.', 'Carroça de {x} na mesa. {a} abre a rodada.', '{a} abriu com a carroça de {x}.'],
+  saida2: ['{a} abriu a rodada.', '{a} puxou o jogo.', 'Saída de {a}.'],
+  venceu: ['{a} levou a partida. A louça fica com quem perdeu.', 'Partida de {a}. O resto lava os copos.', '{a} ganhou e já quer revanche valendo a sobremesa.', 'Fim de partida: {a} na frente. Pode printar o placar.']
+};
+
+/* ---------- jogadas ---------- */
+function joga(s, id, ld) {
+  const mao = G.maos[s], i = mao.indexOf(id), v = serve(id), [a, b] = T(id);
+  if (i < 0) throw new Error('pedra fora da mão');
+  if (G.obrig != null && id !== G.obrig) throw new Error('saída errada');
+  const vazia = !G.mesa.length;
+  if (!vazia && !(ld === 'e' ? v.e : v.d)) throw new Error('pedra não serve na ponta');
+  const ambas = !vazia && v.e && v.d;
+  mao.splice(i, 1);
+  if (vazia) { G.mesa.push({ id, l: a, r: b }); G.ini = 0; fala(dbl(id) ? 'saida' : 'saida2', { a: s, x: a }); }
+  else if (ld === 'e') { const L = G.mesa[0].l, o = a === L ? b : a; G.mesa.unshift({ id, l: o, r: L }); G.ini++; G.pux[s][o] = (G.pux[s][o] || 0) + 1; }
+  else { const R = G.mesa[G.mesa.length - 1].r, o = a === R ? b : a; G.mesa.push({ id, l: R, r: o }); G.pux[s][o] = (G.pux[s][o] || 0) + 1; }
+  G.obrig = null; G.ult = s; G.sel = null; G.nova = id; G.vendo = false; CHK.jogadas++;
+  if (G.comprou >= 3) fala('comprou', { a: s, n: G.comprou }); G.comprou = 0;
+  if (G.vars.pontas) { const t = somaPontas(); if (t > 0 && t % 5 === 0) { G.pts[lado(s)] += t; fala('cinco', { a: s, n: t }); } }
+  valida();
+  if (!mao.length) {
+    const mult = G.vars.laelo && ambas ? (dbl(id) ? 4 : 3) : (G.vars.carroca && dbl(id) ? 2 : 1);
+    fala(mult === 4 ? 'cruzada' : mult === 3 ? 'laelo' : dbl(id) ? 'carroca' : 'bateu', { a: s });
+    return fimRodada('bateu', s, mult, dbl(id), ambas);
+  }
+  if (!G.monte.length && G.maos.every((_, x) => !jogaveis(x).length)) { fala('fechou', { a: s }); return fimRodada('fechou', s, 1); }
+  G.vez = (s + 1) % G.n;
+}
+function compra(s) {
+  if (!G.monte.length) throw new Error('monte vazio');
+  if (jogaveis(s).length) throw new Error('comprou tendo pedra que serve');
+  G.maos[s].push(G.monte.pop()); G.comprou++; CHK.compras++; valida();
+}
+function passa(s) {
+  if (jogaveis(s).length || G.monte.length) throw new Error('passe indevido');
+  const [L, R] = pontas(); G.mem[s][L] = G.mem[s][R] = true; G.vendo = false; G.sel = null; CHK.passes++;
+  if (G.comprou >= 3) fala('comprou', { a: s, n: G.comprou }); G.comprou = 0;
+  if (G.vars.passou && G.ult != null && lado(G.ult) !== lado(s)) { G.pts[lado(G.ult)] += 20; fala('pagou', { a: s, b: G.ult }); }
+  else fala('passou', { a: s, b: G.ult });
+  if (G.maos.every((_, x) => !jogaveis(x).length)) { fala('fechou', { a: G.ult }); return fimRodada('fechou', G.ult, 1); }   // o monte acabou na compra e ninguém tem pedra
+  G.vez = (s + 1) % G.n;
+}
+function fimRodada(tipo, s, mult, carroca, ambas) {
+  const pm = G.maos.map(m => m.reduce((t, id) => t + pip(id), 0)), nl = nLados(), pl = Array(nl).fill(0), tot = pm.reduce((a, b) => a + b, 0);
+  pm.forEach((p, i) => pl[lado(i)] += p);
+  let vl = null, base = 0, prox = null;
+  if (tipo === 'bateu') { vl = lado(s); base = tot - pl[vl]; prox = s; }
+  else {
+    const min = Math.min(...pl), q = pl.map((p, i) => p === min ? i : -1).filter(i => i >= 0);
+    if (q.length === 1) {
+      vl = q[0]; base = tot - pl[vl];
+      const cand = G.maos.map((_, i) => i).filter(i => lado(i) === vl).sort((a, b) => pm[a] - pm[b] || (a === s ? -1 : b === s ? 1 : a - b));
+      prox = cand[0];
+    }
+  }
+  const ganho = base * (mult || 1);
+  if (vl != null) G.pts[vl] += ganho;
+  G.saida = prox;
+  G.res = { tipo, quem: s, vl, base, mult: mult || 1, ganho, pm, carroca: !!carroca, ambas: !!ambas, maos: G.maos.map(m => m.slice()) };
+  G.hist.push({ rod: G.rod, txt: tipo === 'bateu' ? `${S.lug[s].nome} bateu${mult === 4 ? ' de carroça nas duas pontas' : mult === 3 ? ' de lá e ló' : carroca ? ' de carroça' : ''}` : `${S.lug[s].nome} trancou`,
+    quem: vl != null ? nomeLado(vl) : 'empate', ganho, pts: G.pts.slice() });
+  const max = Math.max(...G.pts), lideres = G.pts.filter(p => p === max).length;
+  const acabou = lideres === 1 && (G.meta ? max >= G.meta : max > 0);
+  G.fase = acabou ? 'fim' : 'fimRodada';
+  if (acabou) { G.vencedor = G.pts.indexOf(max); fala('venceu', { nome: nomeLado(G.vencedor) }); }
+}
+function valida() {
+  if (!BOT && qs.get('valida') !== '1') return;
+  CHK.validacoes++;
+  const ids = [].concat(...G.maos, G.monte, G.mesa.map(m => m.id)), tot = (G.max + 1) * (G.max + 2) / 2;
+  if (ids.length !== tot || new Set(ids).size !== tot) throw new Error('pedras: ' + ids.length + ' de ' + tot);
+  G.mesa.forEach((m, i) => {
+    const [a, b] = T(m.id); if (!((m.l === a && m.r === b) || (m.l === b && m.r === a))) throw new Error('pedra virada errada');
+    if (i && G.mesa[i - 1].r !== m.l) throw new Error('pontas não casam em ' + i);
+  });
+  if (G.mesa.length && (G.ini < 0 || G.ini >= G.mesa.length)) throw new Error('início fora da mesa');
+}
+
+/* ---------- robôs ---------- */
+function botJoga(s) {
+  let op = jogaveis(s);
+  while (!op.length && G.monte.length) { compra(s); op = jogaveis(s); }
+  if (!op.length) return passa(s);
+  const m = escolhe(s, op); joga(s, m.id, m.ld);
+}
+function depois(id, ld) {
+  const [a, b] = T(id); if (!G.mesa.length) return [a, b];
+  const [L, R] = pontas(); return ld === 'e' ? [a === L ? b : a, R] : [L, a === R ? b : a];
+}
+function escolhe(s, op) {
+  const movs = [], pt = pontas();
+  for (const id of op) {
+    const v = serve(id);
+    if (!pt) { movs.push({ id, ld: 'e' }); continue; }
+    if (v.e && v.d && pt[0] === pt[1]) { movs.push({ id, ld: ladoCurto() }); continue; }
+    if (v.e) movs.push({ id, ld: 'e' }); if (v.d) movs.push({ id, ld: 'd' });
+  }
+  const nv = (G.niv && G.niv[s]) || G.nivel;
+  if (nv === 1 || movs.length === 1) return pick(movs);
+  const mao = G.maos[s], vistos = new Set(G.mesa.map(m => m.id).concat(mao));
+  const fora = todas(G.max).filter(id => !vistos.has(id));                    // o que eu não vejo: outras mãos e monte
+  const tem = (id, x) => Math.floor(id / 10) === x || id % 10 === x;
+  const foraCom = x => fora.filter(id => tem(id, x)).length;
+  const nx = (s + 1) % G.n, pv = (s + G.n - 1) % G.n, par = G.duplas ? (s + 2) % 4 : -1;
+  let melhor = null, nota = -1e9;
+  for (const m of movs) {
+    const [L, R] = depois(m.id, m.ld), resto = mao.filter(id => id !== m.id), [a] = T(m.id);
+    const segue = resto.filter(id => tem(id, L) || tem(id, R)).length;
+    let n = Math.random() * .5;
+    if (nv === 2) n += pip(m.id) + (dbl(m.id) ? 3 : 0) + 2 * Math.min(segue, 3);
+    else {
+      n += pip(m.id) * .5 + Math.min(segue, 3) * 2.5 - (segue === 0 && resto.length ? 4 : 0);
+      if (dbl(m.id)) { const meus = resto.filter(id => tem(id, a)).length; n += foraCom(a) + meus <= 2 ? 8 : 3 - meus * .8; }   // carroça: solta quando o número está acabando
+      if (G.mem[nx][L] && G.mem[nx][R]) n += 9; else n += (G.mem[nx][L] ? 2.5 : 0) + (G.mem[nx][R] ? 2.5 : 0);
+      n += (G.max + 1 - foraCom(L)) * .4 + (G.max + 1 - foraCom(R)) * .4;
+      for (const e of [L, R]) {
+        if (par >= 0) n += (G.mem[par][e] ? -2.5 : 0) + (G.pux[par][e] || 0) * 1.2;                                             // joga para o parceiro
+        n -= ((G.pux[nx][e] || 0) + (pv !== par && pv !== s ? (G.pux[pv][e] || 0) : 0)) * .8;
+      }
+      if (G.vars.pontas) { const t = somaDepois(m, L, R); if (t > 0 && t % 5 === 0) n += t * 1.5; }
+      if (!resto.length) n += 1000 + (dbl(m.id) ? 5 : 0) + (pt && serve(m.id).e && serve(m.id).d ? 8 : 0);
+      else if (!G.monte.length && !foraCom(L) && !foraCom(R) && !segue) {          // essa jogada tranca: só vale se a conta fechar a meu favor
+        const meu = resto.reduce((t, id) => t + pip(id), 0), U = fora.reduce((t, id) => t + pip(id), 0), med = U / Math.max(1, fora.length);
+        const est = G.maos.map((h, i) => i === s ? meu : med * h.length);
+        const bom = G.duplas ? est[s] + est[par] < est[nx] + est[pv] - 2 : est.every((v, i) => i === s || meu < v - 2);
+        n += bom ? 40 : -40;
+      }
+    }
+    if (n > nota) { nota = n; melhor = m; }
+  }
+  return melhor;
+}
+function somaDepois(m, L, R) {
+  if (!G.mesa.length) return L + R;
+  const E = G.mesa[0], D = G.mesa[G.mesa.length - 1], d = dbl(m.id);
+  const le = m.ld === 'e' ? (d ? 2 * L : L) : (E.l === E.r && G.mesa.length > 0 ? 2 * E.l : E.l);
+  const ri = m.ld === 'd' ? (d ? 2 * R : R) : (D.l === D.r ? 2 * D.r : D.r);
+  return le + ri;
+}
+
+/* ---------- desenho das pedras e da cobra ---------- */
+const PIP = [[], [4], [0, 8], [0, 4, 8], [0, 2, 6, 8], [0, 2, 4, 6, 8], [0, 2, 3, 5, 6, 8], [0, 2, 3, 4, 5, 6, 8], [0, 1, 2, 3, 5, 6, 7, 8], [0, 1, 2, 3, 4, 5, 6, 7, 8]];
+const COR = ['', '#2a6fdb', '#2f9e55', '#d9433f', '#8a4fd0', '#d97a1c', '#1b1b22', '#c2378f', '#1d8f96', '#6b4a2a'];
+const f1 = n => Math.round(n * 10) / 10;
+function pedra(x, y, w, h, v1, v2, cls = '') {
+  const hz = w > h, s = hz ? h : w, m = s * .04;
+  let o = `<g class="pd ${cls}"><rect x="${f1(x + m)}" y="${f1(y + m)}" width="${f1(w - 2 * m)}" height="${f1(h - 2 * m)}" rx="${f1(s * .16)}"/>`;
+  o += hz ? `<line x1="${f1(x + s)}" y1="${f1(y + s * .18)}" x2="${f1(x + s)}" y2="${f1(y + s * .82)}"/>` : `<line x1="${f1(x + s * .18)}" y1="${f1(y + s)}" x2="${f1(x + s * .82)}" y2="${f1(y + s)}"/>`;
+  [[v1, x, y], [v2, hz ? x + s : x, hz ? y : y + s]].forEach(([v, hx, hy]) => {
+    for (const p of PIP[v]) o += `<circle cx="${f1(hx + s * (.25 + .25 * (p % 3)))}" cy="${f1(hy + s * (.25 + .25 * Math.floor(p / 3)))}" r="${f1(s * .105)}" fill="${COR[v]}"/>`;
+  });
+  return o + '</g>';
+}
+const pedraSolta = id => { const [a, b] = T(id); return `<svg viewBox="0 0 40 80" aria-hidden="true">${pedra(0, 0, 40, 80, a, b)}</svg>`; };
+const GAP = .2;
+// Posição de cada pedra em unidades (1 = meia pedra). O braço direito desce em zigue-zague, o esquerdo sobe.
+function arranjo(mesa, ini, Wu) {
+  const half = Wu / 2, r = [], c = mesa[ini], d0 = c.l === c.r;
+  r[ini] = d0 ? { x: -.5, y: -1, w: 1, h: 2, v1: c.l, v2: c.r } : { x: -1, y: -.5, w: 2, h: 1, v1: c.l, v2: c.r };
+  const fim = {};
+  const braco = (idxs, dir, v, nome) => {
+    let x = dir * (d0 ? .5 : 1), y = 0, d = dir, canto = null;
+    for (const i of idxs) {
+      const p = mesa[i], inn = dir > 0 ? p.l : p.r, out = dir > 0 ? p.r : p.l, du = p.l === p.r;
+      if (canto != null) {                                   // primeira pedra da fileira nova: deitada, metade sob a pedra do canto
+        const x0 = d < 0 ? canto - 1 : canto;
+        r[i] = { x: x0, y: y - .5, w: 2, h: 1, v1: d > 0 ? inn : out, v2: d > 0 ? out : inn };
+        x = d < 0 ? canto - 1 : canto + 2; canto = null; continue;
+      }
+      const len = du ? 1 : 2, cabe = d > 0 ? x + len + 1 <= half : x - len - 1 >= -half;
+      if (cabe) {
+        r[i] = { x: d > 0 ? x : x - len, y: du ? y - 1 : y - .5, w: len, h: du ? 2 : 1, v1: d > 0 ? inn : out, v2: d > 0 ? out : inn };
+        x += d * len;
+      } else {                                               // pedra do canto: em pé, levando para a fileira seguinte
+        const x0 = d > 0 ? x : x - 1;
+        r[i] = { x: x0, y: v > 0 ? y - .5 : y - 1.5, w: 1, h: 2, v1: v > 0 ? inn : out, v2: v > 0 ? out : inn };
+        canto = x0; y += v * (2 + GAP); d = -d;
+      }
+    }
+    fim[nome] = canto != null ? { x: canto + .5, y } : { x: x + d * .5, y };
+  };
+  const dirs = [], esqs = [];
+  for (let i = ini + 1; i < mesa.length; i++) dirs.push(i);
+  for (let i = ini - 1; i >= 0; i--) esqs.push(i);
+  braco(dirs, 1, 1, 'd'); braco(esqs, -1, -1, 'e');
+  let y0 = 1e9, y1 = -1e9;
+  r.forEach(q => { y0 = Math.min(y0, q.y); y1 = Math.max(y1, q.y + q.h); });
+  for (const k of ['e', 'd']) { y0 = Math.min(y0, fim[k].y - .5); y1 = Math.max(y1, fim[k].y + .5); }
+  return { r, fim, y0, y1 };
+}
+function encaixa(W, H, mesa, ini) {
+  const pad = 8, uMax = Math.min(34, (W - 2 * pad) / 12);
+  let u, a;
+  for (u = uMax; u >= 8; u -= (u > 20 ? 2 : 1)) { a = arranjo(mesa, ini, (W - 2 * pad) / u); if ((a.y1 - a.y0) * u <= H - 2 * pad) break; }
+  if (u < 8) { u = 8; a = arranjo(mesa, ini, (W - 2 * pad) / u); }
+  const ox = W / 2, oy = H / 2 - (a.y0 + a.y1) / 2 * u;
+  return { u, W, H, r: a.r.map(q => ({ x: ox + q.x * u, y: oy + q.y * u, w: q.w * u, h: q.h * u, v1: q.v1, v2: q.v2 })),
+    fim: { e: { x: ox + a.fim.e.x * u, y: oy + a.fim.e.y * u }, d: { x: ox + a.fim.d.x * u, y: oy + a.fim.d.y * u } } };
+}
+function desenhaMesa() {
+  const box = $('#mesa'), W = box.clientWidth, H = box.clientHeight, svg = $('#svg');
+  if (!W || !H) return;
+  svg.setAttribute('viewBox', `0 0 ${W} ${H}`);
+  if (!G.mesa.length) { GEO = { W, H, r: [], u: 0 }; svg.innerHTML = `<text class="vazia" x="${W / 2}" y="${H / 2}">Mesa limpa. Quem tem a saída bate a primeira pedra.</text>`; return; }
+  const g = GEO = encaixa(W, H, G.mesa, G.ini), pt = pontas(), esc2 = G.sel != null;
+  let o = g.r.map((q, i) => pedra(q.x, q.y, q.w, q.h, q.v1, q.v2, G.mesa[i].id === G.nova ? 'nova' : '')).join('');
+  const marca = (k, v) => `<g class="ponta${esc2 && serve(G.sel)[k] ? ' alvo' : ''}" data-l="${k}" role="${esc2 ? 'button' : 'img'}" aria-label="Ponta ${v}"><circle cx="${f1(g.fim[k].x)}" cy="${f1(g.fim[k].y)}" r="${f1(g.u * .42)}"/><text x="${f1(g.fim[k].x)}" y="${f1(g.fim[k].y)}" font-size="${f1(g.u * .7)}">${v}</text></g>`;
+  svg.innerHTML = o + marca('e', pt[0]) + marca('d', pt[1]);
+  svg.querySelectorAll('.ponta.alvo').forEach(el => el.onclick = () => humanoJoga(G.sel, el.dataset.l));
+}
+
+/* ---------- tela do jogo ---------- */
+function render() {
+  if (FAST && BOT) return;
+  const hs = humanos(), vezJ = S.lug[G.vez];
+  $('#jgs').style.setProperty('--n', G.n); $('#jgs').classList.toggle('muitos', G.n > 2);
+  $('#jgs').innerHTML = S.lug.map((j, i) => `<div class="jg${i === G.vez && G.fase === 'jogo' ? ' on' : ''}" style="border-bottom-color:${G.duplas ? (i % 2 ? 'var(--fogo)' : 'var(--ouro)') : Turma.P[j.k].cor}">${img(j.k)}<span><b>${esc(j.nome)}</b><small>${G.maos[i].length} pedra${G.maos[i].length === 1 ? '' : 's'}${G.duplas ? '' : ` · <span class="pt">${G.pts[i]}</span>`}</small></span></div>`).join('');
+  $('#pts').innerHTML = G.duplas ? `<i style="color:var(--ouro)">${G.pts[0]}</i>×<i style="color:var(--fogo)">${G.pts[1]}</i>` : '';
+  $('#info').textContent = `Rodada ${G.rod} · ${G.meta ? 'até ' + G.meta : 'relâmpago'}${G.monte.length ? ' · monte ' + G.monte.length : ''}`;
+  $('#feed').innerHTML = G.feed.slice(-2).map((f, i, a) => `<p class="${i < a.length - 1 ? 'velha' : ''}">${esc(f.t)}</p>`).join('');
+  desenhaMesa();
+  // de quem é a mão à mostra
+  let dono = -1;
+  if (hs.length === 1) dono = hs[0]; else if (hs.length > 1 && !vezJ.robo && G.vendo) dono = G.vez;
+  const st = $('#status'), mao = $('#mao'), minha = dono === G.vez && G.fase === 'jogo', op = minha ? jogaveis(G.vez) : [];
+  if (dono < 0) mao.innerHTML = `<p class="aviso">${hs.length ? 'As mãos ficam escondidas até a vez de cada um.' : 'Só robôs na mesa. Assista.'}</p>`;
+  else {
+    const m = G.maos[dono].slice().sort((a, b) => pip(b) - pip(a)), n = m.length, baixo = innerHeight < 700, porLinha = n > 8 ? Math.ceil(n / 2) : n,
+      larg = Math.min(baixo ? (n > 8 ? 30 : 40) : 46, Math.max(24, Math.floor((mao.clientWidth - 6 * (porLinha - 1)) / porLinha)));   // tela baixa e mão cheia: pedra menor para a mesa não sumir
+    mao.style.setProperty('--pw', larg + 'px');
+    mao.innerHTML = m.map(id => { const [a, b] = T(id), p = op.includes(id); return `<button data-id="${id}" class="${p ? 'pode' : ''}${G.sel === id ? ' sel' : ''}" ${p ? '' : 'disabled'} aria-label="Pedra ${a} e ${b}">${pedraSolta(id)}</button>`; }).join('');
+    mao.querySelectorAll('button').forEach(b => b.onclick = () => toca(+b.dataset.id));
+  }
+  if (G.fase !== 'jogo') st.innerHTML = '';
+  else if (!minha) st.innerHTML = `<p>${vezJ.robo || BOT ? esc(vezJ.nome) + ' está pensando...' : 'Vez de ' + esc(vezJ.nome) + '.'}</p>`;
+  else if (G.sel != null) { const pt = pontas(); st.innerHTML = `<p>Em qual ponta?</p><button class="btn" data-l="e">Ponta do ${pt[0]}</button><button class="btn" data-l="d">Ponta do ${pt[1]}</button><button class="btn" data-l="x">Voltar</button>`; }
+  else if (op.length) st.innerHTML = `<p>${esc(vezJ.nome)}, ${G.obrig != null ? (dbl(G.obrig) ? 'você tem a maior carroça: a saída é com ela.' : 'a saída é sua, com a pedra mais pesada.') : 'sua vez. Toque numa pedra destacada.'}</p>`;
+  else if (G.monte.length) st.innerHTML = `<p>${esc(vezJ.nome)}, nenhuma pedra serve.</p><button class="btn primary" id="b-compra">Comprar do monte</button>`;
+  else st.innerHTML = `<p>${esc(vezJ.nome)}, nenhuma pedra serve e o monte acabou.</p><button class="btn primary" id="b-toquei">Toquei</button>`;
+  st.querySelectorAll('[data-l]').forEach(b => b.onclick = () => { if (b.dataset.l === 'x') { G.sel = null; render(); } else humanoJoga(G.sel, b.dataset.l); });
+  const bc = $('#b-compra'); if (bc) bc.onclick = () => { compra(G.vez); salva(); render(); };
+  const bt = $('#b-toquei'); if (bt) bt.onclick = () => { passa(G.vez); segue(); };
+}
+function toca(id) {
+  if (G.fase !== 'jogo' || !jogaveis(G.vez).includes(id)) return;
+  const v = serve(id), pt = pontas();
+  if (!pt) return humanoJoga(id, 'e');
+  if (v.e && v.d && pt[0] !== pt[1]) { G.sel = G.sel === id ? null : id; return render(); }
+  humanoJoga(id, v.e && v.d ? ladoCurto() : v.e ? 'e' : 'd');
+}
+function humanoJoga(id, ld) { if (id == null) return; joga(G.vez, id, ld); segue(); }
+function agenda(fn, ms) { const my = ++tk; setTimeout(() => { if (my === tk) fn(); }, ms); }
+function salva() { if (!BOT) LS.set(KEY, { S, G }); }
+function segue() {
+  salva(); render();
+  if (G.fase === 'fimRodada') return BOT ? agenda(proximaRodada, 1600) : mostraRodada();
+  if (G.fase === 'fim') return fimPartida();
+  const j = S.lug[G.vez];
+  if (j.robo || BOT) return agenda(() => { botJoga(G.vez); segue(); }, BOT ? 260 : 800);
+  if (humanos().length > 1 && !G.vendo) mostraPasse();
+}
+function mostraPasse() {
+  const j = S.lug[G.vez];
+  $('#passe-in').innerHTML = `${img(j.k, 112)}<h2>Vez de ${esc(j.nome)}</h2><p>Passe o aparelho. Os outros não olham.</p><button class="btn primary" id="b-ver">Ver minha mão</button>`;
+  $('#o-passe').classList.remove('hidden');
+  $('#b-ver').onclick = () => { $('#o-passe').classList.add('hidden'); G.vendo = true; render(); };
+}
+function maosFim(r) {
+  return `<div class="maos-fim">${S.lug.map((j, i) => `<div class="${r.vl === lado(i) ? 'gan' : ''}">${img(j.k)}<b>${esc(j.nome)}</b><span>${r.maos[i].map(pedraSolta).join('') || 'bateu'}</span><b class="num">${r.pm[i]}</b></div>`).join('')}</div>`;
+}
+function tituloRodada(r) {
+  const n = esc(S.lug[r.quem].nome);
+  if (r.tipo === 'fechou') return r.vl == null ? 'Jogo trancado, deu empate' : `Jogo trancado: ${esc(nomeLado(r.vl))} ${G.duplas ? 'levam' : 'leva'}`;
+  return r.mult === 4 ? `${n} bateu de carroça nas duas pontas` : r.mult === 3 ? `${n} bateu de lá e ló` : r.carroca ? `${n} bateu de carroça` : `${n} bateu`;
+}
+function contaRodada(r) {
+  if (r.vl == null) return 'Ninguém marca nesta rodada. A próxima sai com a maior carroça.';
+  return `${esc(nomeLado(r.vl))}: ${r.base} ponto${r.base === 1 ? '' : 's'} nas mãos dos adversários${r.mult > 1 ? ` × ${r.mult} = ${r.ganho}` : ''}.`;
+}
+const placarTxt = () => G.pts.map((p, l) => `${esc(nomeLado(l))} ${p}`).join(' · ');
+function mostraRodada() {
+  const r = G.res;
+  $('#rodada-in').innerHTML = `<h2>${tituloRodada(r)}</h2><p>${contaRodada(r)}</p>${maosFim(r)}<p class="muted">${placarTxt()}</p><button class="btn primary" id="b-prox">Próxima rodada</button>`;
+  $('#o-rodada').classList.remove('hidden');
+  $('#b-prox').onclick = proximaRodada;
+}
+function proximaRodada() { $('#o-rodada').classList.add('hidden'); novaRodada(); segue(); }
+function fimPartida() {
+  const ord = G.pts.map((p, l) => [l, p]).sort((a, b) => b[1] - a[1]);
+  if (BOT) console.log('BOT_FIM ' + JSON.stringify({ placar: ord.map(([l, p]) => [nomeLado(l), p]), rodadas: G.rod, n: G.n, duplas: G.duplas, max: G.max, meta: G.meta, vars: Object.keys(G.vars).filter(k => G.vars[k]), nivel: G.nivel, chk: CHK })); window.__fim = true;
+  LS.del(KEY);
+  if (FAST && BOT) return;
+  const r = G.res;
+  $('#fim-in').innerHTML = `<h2>${esc(nomeLado(ord[0][0]))} ${G.duplas ? 'levaram' : 'levou'} a partida</h2><p>${tituloRodada(r)}. ${contaRodada(r)}</p>
+    <div class="podio">${ord.map(([l, p], i) => `<div><span>${i + 1}º ${esc(nomeLado(l))}</span><span class="num">${p}</span></div>`).join('')}</div>
+    ${maosFim(r)}<p class="muted">${esc(G.feed.length ? G.feed[G.feed.length - 1].t : '')}</p>
+    <div class="linha" style="justify-content:center"><button class="btn primary" id="b-denovo">Jogar de novo</button><button class="btn" id="b-troca">Trocar a mesa</button></div>
+    ${S.banco ? `<p class="muted">Na próxima, ${esc(S.banco.nome)} sai do banco e entra no lugar de ${esc(S.lug[S.rot % S.lug.length].nome)}.</p>` : ''}`;
+  $('#o-fim').classList.remove('hidden');
+  $('#b-denovo').onclick = () => { $('#o-fim').classList.add('hidden'); if (S.banco) { const i = S.rot % S.lug.length, sai = S.lug[i]; S.lug[i] = S.banco; S.banco = sai; S.rot++; } novaPartida(); segue(); };
+  $('#b-troca').onclick = () => { $('#o-fim').classList.add('hidden'); inicio(); };
+}
+function menu() {
+  const at = VARS.filter(v => G.vars[v.k]);
+  $('#menu-in').innerHTML = `<h2>Rodadas</h2>${G.hist.length ? `<table class="hist"><tr><th>#</th><th>O que houve</th><th>Marcou</th><th>Placar</th></tr>${G.hist.map(h => `<tr><td>${h.rod}</td><td>${esc(h.txt)}</td><td>${h.ganho ? esc(h.quem) + ' +' + h.ganho : 'nada'}</td><td class="num">${h.pts.join(' × ')}</td></tr>`).join('')}</table>` : '<p class="muted">Primeira rodada em andamento.</p>'}
+    <p class="muted" style="text-align:left;width:100%">${at.length ? at.map(v => '<b>' + v.n + ':</b> ' + v.d).join('<br>') : 'Regra clássica, sem variantes.'}</p>
+    <div class="linha" style="justify-content:center"><button class="btn primary" id="m-volta">Voltar ao jogo</button><button class="btn" id="m-sai">Sair para o início</button></div>`;
+  $('#o-menu').classList.remove('hidden');
+  $('#m-volta').onclick = () => $('#o-menu').classList.add('hidden');
+  $('#m-sai').onclick = () => { $('#o-menu').classList.add('hidden'); tk++; inicio(); };
+}
+
+/* ---------- tela inicial ---------- */
+function livre() { const us = S.lug.map(j => j.k).concat(S.banco ? [S.banco.k] : []); return Turma.todos.find(k => !us.includes(k)) || 'mordomo'; }
+function proximoK(k) { const us = S.lug.map(j => j.k).concat(S.banco ? [S.banco.k] : []); let i = Turma.todos.indexOf(k); for (let n = 0; n < Turma.todos.length; n++) { i = (i + 1) % Turma.todos.length; if (!us.includes(Turma.todos[i])) return Turma.todos[i]; } return k; }
+function linha(j, i) {
+  const banco = i === 'b';
+  return `<div class="lug${banco ? ' banco' : ''}"><button class="av" data-av="${i}" aria-label="Trocar personagem">${img(j.k, 96)}</button>
+    <input type="text" id="nome-${i}" data-nome="${i}" value="${esc(j.nome)}" maxlength="14" aria-label="Nome">
+    <button class="btn small" data-tipo="${i}">${j.robo ? 'Robô' : 'Gente'}</button>
+    ${banco ? '<span class="tag">Banco</span>' : (S.banco ? `<button class="btn small" data-troca="${i}" aria-label="Mandar ${esc(j.nome)} para o banco">Pro banco</button>` : '<span></span>')}
+    <button class="btn small" data-tira="${i}" aria-label="Tirar ${esc(j.nome)}" ${!banco && S.lug.length <= 2 ? 'disabled' : ''}>×</button></div>`;
+}
+function montaInicio() {
+  $('#lugs').innerHTML = S.lug.map(linha).join('') + (S.banco ? linha(S.banco, 'b') : '');
+  const de = i => i === 'b' ? S.banco : S.lug[+i];
+  $('#lugs').querySelectorAll('[data-av]').forEach(b => b.onclick = () => { const j = de(b.dataset.av), era = j.nome === Turma.curto(j.k); j.k = proximoK(j.k); if (era) j.nome = Turma.curto(j.k); montaInicio(); });
+  $('#lugs').querySelectorAll('[data-nome]').forEach(b => b.oninput = () => { de(b.dataset.nome).nome = b.value.trim() || Turma.curto(de(b.dataset.nome).k); });
+  $('#lugs').querySelectorAll('[data-tipo]').forEach(b => b.onclick = () => { const j = de(b.dataset.tipo); j.robo = !j.robo; montaInicio(); });
+  $('#lugs').querySelectorAll('[data-troca]').forEach(b => b.onclick = () => { const i = +b.dataset.troca, sai = S.lug[i]; S.lug[i] = S.banco; S.banco = sai; montaInicio(); });
+  $('#lugs').querySelectorAll('[data-tira]').forEach(b => b.onclick = () => { if (b.dataset.tira === 'b') S.banco = null; else S.lug.splice(+b.dataset.tira, 1); montaInicio(); });
+  $('#b-mais').disabled = S.lug.length >= 4; $('#b-banco').disabled = !!S.banco;
+  $('#txt-banco').textContent = S.banco ? `${S.banco.nome} começa no banco e entra no rodízio a cada partida. "Pro banco" troca quem fica de fora.` : (S.lug.length < 4 ? 'Com 2 ou 3 na mesa, sobram pedras no monte para comprar.' : '');
+  $('#op-duplas').classList.toggle('hidden', S.lug.length !== 4);
+  const seg = (id, ch, num) => { const box = $(id); box.querySelectorAll('button').forEach(b => { b.setAttribute('aria-pressed', String(+b.dataset.v === +S[ch])); b.onclick = () => { S[ch] = num ? +b.dataset.v : b.dataset.v === '1'; montaInicio(); }; }); };
+  $('#o-duplas').querySelectorAll('button').forEach(b => { b.setAttribute('aria-pressed', String((b.dataset.v === '1') === !!S.duplas)); b.onclick = () => { S.duplas = b.dataset.v === '1'; montaInicio(); }; });
+  seg('#o-meta', 'meta', true); seg('#o-nivel', 'nivel', true);
+  $('#vars').innerHTML = VARS.map(v => `<label class="var"><input type="checkbox" id="var-${v.k}" data-var="${v.k}" ${S.vars[v.k] ? 'checked' : ''}><span><b>${v.n}</b><small>${v.d}</small></span></label>`).join('');
+  $('#vars').querySelectorAll('[data-var]').forEach(c => c.onchange = () => { S.vars[c.dataset.var] = c.checked; });
+  const sv = LS.get(KEY, null); $('#b-continuar').classList.toggle('hidden', !(sv && sv.G && sv.G.fase !== 'fim'));
+}
+function inicio() { $('#t-jogo').classList.add('hidden'); $('#t-inicio').classList.remove('hidden'); montaInicio(); }
+function abreJogo() { $('#t-inicio').classList.add('hidden'); $('#t-jogo').classList.remove('hidden'); }
+$('#b-mais').onclick = () => { if (S.lug.length < 4) { const k = livre(); S.lug.push({ k, nome: Turma.curto(k), robo: true }); montaInicio(); } };
+$('#b-banco').onclick = () => { if (!S.banco) { const k = livre(); S.banco = { k, nome: Turma.curto(k), robo: false }; montaInicio(); } };
+$('#b-turma').onclick = () => { S.lug = ['alto', 'sorvetao', 'querol', 'suzy'].map(k => ({ k, nome: Turma.curto(k), robo: false })); S.banco = { k: 'cardapio', nome: Turma.curto('cardapio'), robo: false }; S.duplas = true; S.rot = 0; montaInicio(); };
+$('#b-comecar').onclick = () => { S.rot = 0; novaPartida(); abreJogo(); segue(); };
+$('#b-continuar').onclick = () => { const sv = LS.get(KEY, null); if (!sv) return; S = sv.S; G = sv.G; G.vendo = false; G.sel = null; abreJogo(); segue(); };
+$('#b-menu').onclick = menu;
+addEventListener('resize', () => { if (G && !$('#t-jogo').classList.contains('hidden')) render(); });
+
+/* ---------- testes: robôs sem pausa ---------- */
+function rapido() {
+  let g = 0;
+  while (g++ < 200000) {
+    if (ATE && G.fase === 'jogo' && G.mesa.length >= ATE && G.vez === 0) break;
+    if (G.fase === 'jogo') botJoga(G.vez); else if (G.fase === 'fimRodada') novaRodada(); else break;
+  }
+  if (G.fase === 'fim') return fimPartida();
+  if (!ATE) throw new Error('partida de robôs não terminou: fase ' + G.fase);
+  BOT = false; S.lug.forEach((j, i) => j.robo = i > 0); abreJogo(); render();          // parou no meio: devolve a mesa para gente
+}
+function testeLayout(W, H, max) {                           // cobra com todas as pedras, crescendo dos dois lados
+  const mesa = [], falhas = []; let ini = 0, minU = 99;
+  shuffle(todas(max)).forEach((id, n) => {
+    const [a, b] = T(id), p = { id, l: a, r: b };
+    if (n && Math.random() < .5) { mesa.unshift(p); ini++; } else mesa.push(p);
+    const g = encaixa(W, H, mesa, ini); minU = Math.min(minU, g.u);
+    g.r.forEach((q, i) => {
+      if (q.x < -.01 || q.y < -.01 || q.x + q.w > W + .01 || q.y + q.h > H + .01) falhas.push(`fora n=${mesa.length} i=${i}`);
+      for (let j = i + 1; j < g.r.length; j++) { const o = g.r[j]; if (q.x < o.x + o.w - .01 && o.x < q.x + q.w - .01 && q.y < o.y + o.h - .01 && o.y < q.y + q.h - .01) falhas.push(`sobrepoe n=${mesa.length} ${i}/${j}`); }
+    });
+    for (const k of ['e', 'd']) { const f = g.fim[k], r = g.u * .42; if (f.x - r < 0 || f.x + r > W || f.y - r < 0 || f.y + r > H) falhas.push(`ponta fora n=${mesa.length}`); }
+  });
+  return { minU, falhas: falhas.slice(0, 5), nFalhas: falhas.length };
+}
+function torneio(q, niv, cfg = {}) {                         // q partidas só de robôs com um nível por lugar; devolve vitórias por lado
+  const b0 = BOT, s0 = S, v = {}; BOT = true;
+  S = { lug: ['alto', 'sorvetao', 'querol', 'suzy'].slice(0, niv.length).map(k => ({ k, nome: Turma.curto(k), robo: true })), banco: null, duplas: !!cfg.duplas, meta: cfg.meta ?? 100, nivel: 2, vars: cfg.vars || {}, rot: 0 };
+  for (let i = 0; i < q; i++) {
+    novaPartida(); G.niv = niv; let g = 0;
+    while (G.fase !== 'fim' && g++ < 200000) { if (G.fase === 'jogo') botJoga(G.vez); else { novaRodada(); G.niv = niv; } }
+    if (G.fase !== 'fim') throw new Error('torneio travou');
+    v[G.vencedor] = (v[G.vencedor] || 0) + 1;
+  }
+  BOT = b0; S = s0; G = null; return v;
+}
+function start(d) {
+  if (d && d.S) S = d.S;
+  const n = +qs.get('n');
+  if (BOT) {
+    if (n >= 2 && n <= 4) S.lug = ['alto', 'sorvetao', 'querol', 'suzy'].slice(0, n).map(k => ({ k, nome: Turma.curto(k), robo: true }));
+    S.lug.forEach(j => j.robo = true); S.banco = null;
+    S.duplas = qs.get('duplas') === '1'; if (qs.has('meta')) S.meta = +qs.get('meta'); if (qs.get('nivel')) S.nivel = +qs.get('nivel');
+    S.vars = {}; (qs.get('v') || '').split(',').filter(Boolean).forEach(k => S.vars[k] = true);
+  }
+  window.__dom = { get G() { return G; }, get S() { return S; }, geo: () => GEO, testeLayout, torneio, encaixa, jogaveis, valida, joga, passa, compra, novaPartida };
+  if (BOT) { novaPartida(); if (FAST) return rapido(); abreJogo(); return segue(); }
+  if (d && d.G && d.G.fase !== 'fim') { G = d.G; G.vendo = false; G.sel = null; abreJogo(); return segue(); }
+  inicio();
+}
+window.claude?.hot?.snapshot?.(() => ({ S, G }));
+window.claude?.hot?.ready ? window.claude.hot.ready(start) : start(window.claude?.hot?.data ?? {});
+</script>
+</body></html>

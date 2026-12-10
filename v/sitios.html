@@ -1,0 +1,998 @@
+<!DOCTYPE html>
+<html lang="pt-BR"><head><meta name="robots" content="noindex,nofollow"><script>if(top===self&&!location.search)location.replace("../#sitios"+(location.hash.length>1?":"+location.hash.slice(1):""))</script><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Sítios da Serra</title>
+<meta name="claude:search" content="Jogo de tabuleiro de estratégia e troca para 2 a 5 pessoas num aparelho só, contra gente ou robôs. A serra é um mapa de hexágonos sorteado a cada partida (Vale, Duas Serras, Lago no meio ou Serrão): os dados dizem que terreno produz lenha, barro, queijo, café ou pedra; cada um faz trilhas, barracas e chalés, troca com a mesa e com a venda, usa cartas de Jeitinho e foge da Neblina. Ganha quem chega primeiro à meta de pontos. Tem notícias que mudam a rodada, robôs em três níveis e visual de noite na serra.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Jersey+15&family=Rubik:wght@400;600;700&display=swap">
+<style>
+/*
+JOGOS DA VIRADA: base visual comum.
+VOICE: grupo de amigos na casa da serra esperando a meia-noite; zoação de grupo de WhatsApp.
+IDEA: noite na serra de Araras: céu azul-petróleo, morro escuro, luzinhas penduradas, tudo em pixel.
+COLOUR: azul da noite, branco de réveillon, dourado de espumante; coral dos fogos só para o que é perigo ou destaque.
+TYPE: Jersey 15 (pixel) nos títulos e números, Rubik no texto.
+LAYOUT: uma tela só por jogo; barra em cima, palco no meio, ações embaixo ao alcance do polegar.
+*/
+:root{color-scheme:dark;
+  --noite:#0c1630;--noite2:#13224b;--morro:#0a2a26;--surface:#172755;--sunk:#091026;--line:#2c3d72;
+  --ink:#f7f0e1;--muted:#a9b5d6;--ouro:#f3c655;--ouro-ink:#2a1d02;--fogo:#ff5a6e;--verde:#3fd0a4;--azul:#4ea1ff;
+  --display:"Jersey 15","Courier New",monospace;--body:"Rubik",system-ui,-apple-system,"Segoe UI",sans-serif;--r:10px}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+html{padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);background:var(--noite)}
+body{margin:0;color:var(--ink);font:16px/1.45 var(--body);overflow-x:clip;
+  background:
+    radial-gradient(1px 1px at 12% 18%,#fff 50%,transparent 51%),radial-gradient(1px 1px at 31% 9%,#fff 50%,transparent 51%),
+    radial-gradient(2px 2px at 54% 14%,#ffe9a8 50%,transparent 51%),radial-gradient(1px 1px at 73% 7%,#fff 50%,transparent 51%),
+    radial-gradient(1px 1px at 88% 21%,#fff 50%,transparent 51%),radial-gradient(2px 2px at 21% 31%,#cfe0ff 50%,transparent 51%),
+    radial-gradient(1px 1px at 64% 28%,#fff 50%,transparent 51%),radial-gradient(1px 1px at 94% 36%,#fff 50%,transparent 51%),
+    linear-gradient(180deg,var(--noite) 0%,var(--noite2) 62%,var(--morro) 100%) fixed}
+h1,h2,h3{font-family:var(--display);font-weight:400;margin:0;line-height:1;text-wrap:balance;letter-spacing:.02em}
+p{margin:0}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer;touch-action:manipulation}
+:focus-visible{outline:3px solid var(--ouro);outline-offset:2px}
+canvas,img.px{image-rendering:pixelated}
+.hidden{display:none!important}
+.muted{color:var(--muted)}
+.num{font-family:var(--display);font-variant-numeric:tabular-nums}
+.wrap{max-width:980px;margin:0 auto;padding:16px max(16px,env(safe-area-inset-left,0px)) 40px max(16px,env(safe-area-inset-right,0px));display:grid;gap:16px}
+.topo{display:flex;flex-wrap:wrap;gap:10px;align-items:end;justify-content:space-between}
+.topo h1{font-size:clamp(40px,9vw,64px);color:var(--ouro);text-shadow:0 3px 0 #7a5a10}
+.topo p{color:var(--muted);max-width:60ch}
+.painel{background:color-mix(in srgb,var(--surface) 94%,transparent);border:2px solid var(--line);border-radius:var(--r);padding:16px;display:grid;gap:12px}
+.painel h2{font-size:28px;color:var(--ouro)}
+.linha{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.btn{border:2px solid var(--line);background:var(--sunk);border-radius:var(--r);padding:9px 16px;font-weight:600;min-height:44px}
+.btn:hover{border-color:var(--muted)}
+.btn.primary{background:var(--ouro);color:var(--ouro-ink);border-color:#fff1bf;font-family:var(--display);font-size:26px;line-height:1;padding:10px 26px;box-shadow:0 4px 0 #8a6614}
+.btn.primary:active{transform:translateY(2px);box-shadow:0 2px 0 #8a6614}
+.btn.perigo{background:var(--fogo);border-color:#ffc0c8;color:#2a0509}
+.btn:disabled{opacity:.4;cursor:not-allowed}
+.btn.small{min-height:36px;padding:5px 12px;font-size:14px}
+.seg{display:inline-flex;flex-wrap:wrap;border:2px solid var(--line);border-radius:var(--r);overflow:hidden}
+.seg button{border:0;background:var(--sunk);padding:8px 14px;min-height:44px;font-weight:600}
+.seg button[aria-pressed=true]{background:var(--ouro);color:var(--ouro-ink)}
+label.f{display:grid;gap:6px;font-weight:600;font-size:14px;color:var(--muted)}
+input[type=text],textarea,select{background:var(--sunk);border:2px solid var(--line);border-radius:var(--r);padding:9px 12px;font-size:16px;width:100%}
+/* ficha de jogador: retrato em pixel + nome */
+.ficha{display:inline-flex;align-items:center;gap:8px;background:var(--sunk);border:2px solid var(--line);border-radius:var(--r);padding:4px 10px 4px 4px;font-weight:600}
+.ficha img,.ficha canvas{width:36px;height:36px;border-radius:6px;flex:none}
+.ficha.on{border-color:var(--ouro);box-shadow:0 0 0 3px color-mix(in srgb,var(--ouro) 30%,transparent)}
+.overlay{position:fixed;inset:0;background:rgba(5,9,22,.86);display:grid;place-items:center;z-index:30;padding:16px;overflow:auto}
+.overlay .painel{max-width:460px;width:100%;text-align:center;justify-items:center}
+/* luzinhas penduradas: fio de lâmpadas no topo de um bloco */
+.luzinhas{height:14px;background:
+  radial-gradient(circle at 50% 70%,var(--ouro) 0 3px,transparent 4px) 0 0/44px 14px repeat-x,
+  linear-gradient(var(--line),var(--line)) 0 3px/100% 2px no-repeat}
+@media (prefers-reduced-motion:reduce){*{animation-duration:.01ms!important;transition-duration:.01ms!important}}
+
+</style>
+<style>
+/* SÍTIOS DA SERRA. IDEA: a serra vista de cima, loteada em hexágonos; cada terreno tem a cor do que dá e uma ficha clara com o número.
+   O tabuleiro ocupa tudo o que sobra da tela. A vez se resolve com o polegar na barra de baixo: Rolar, depois Trocar, Construir, Jeitinho, Passar.
+   Dourado é só o que dá para tocar agora (lugares válidos e a ação da vez); as peças têm a cor da camisa do dono com contorno branco. */
+html,body{overscroll-behavior:none}
+.wrap{max-width:760px}
+.topo h1 em{font-style:normal;color:var(--verde);text-shadow:0 3px 0 #145a45}
+.nota{font-size:14px;color:var(--muted)}
+.lug{display:grid;grid-template-columns:48px 1fr auto 44px;gap:8px;align-items:center}
+.lug .av{width:48px;height:48px;padding:0;border:2px solid var(--line);border-radius:var(--r);background:var(--sunk);overflow:hidden}
+.lug .av img{width:100%;height:100%;display:block}
+.lug .x{width:44px;height:44px;border:2px solid var(--line);border-radius:var(--r);background:var(--sunk);font-weight:700}
+.lugs{display:grid;gap:8px}
+.lug b{font-size:15px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.lug .seg button{padding:8px 9px}
+.mapas{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+.mapas button{border:2px solid var(--line);background:var(--sunk);border-radius:var(--r);padding:8px 4px;display:grid;gap:4px;justify-items:center;font-weight:600;font-size:14px;min-height:44px}
+.mapas button[aria-pressed=true]{border-color:var(--ouro);background:color-mix(in srgb,var(--ouro) 16%,var(--sunk))}
+.mapas svg{width:46px;height:56px}
+.como{display:grid;gap:6px;padding:0;margin:0;list-style:none;counter-reset:c}
+.como li{counter-increment:c;display:grid;grid-template-columns:28px 1fr;gap:8px;align-items:start}
+.como li::before{content:counter(c);font:26px/1 var(--display);color:var(--ouro)}
+details.painel summary{cursor:pointer;font:28px/1 var(--display);color:var(--ouro);min-height:44px;display:flex;align-items:center}
+.rodape{position:sticky;bottom:0;z-index:5;background:linear-gradient(transparent,#0a2a26 34%);padding:22px 0 10px;display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.f{display:grid;gap:6px}
+/* mesa */
+#jogo{position:fixed;inset:0;display:grid;grid-template-rows:auto auto minmax(0,1fr) auto;padding-top:env(safe-area-inset-top,0px);user-select:none;-webkit-user-select:none}
+.placar{display:flex;gap:5px;padding:5px 8px 3px;align-items:stretch}
+.pj{overflow:hidden;flex:1 1 0;display:flex;align-items:center;gap:3px;background:var(--sunk);border:2px solid var(--line);border-left-width:5px;border-radius:10px;padding:2px 3px 2px 2px;min-height:44px;text-align:left}
+.pj img{width:26px;height:26px;border-radius:6px;flex:none}
+.pj b{font:22px/1 var(--display);font-weight:400;display:block}
+.pj small{font-size:11px;color:var(--muted);line-height:1.1;display:block;white-space:nowrap}
+.pj .cb{display:inline-block;width:7px;height:10px;border-radius:2px;background:var(--muted);margin-left:2px;vertical-align:-1px}
+.pj.vez{border-top-color:var(--ouro);border-right-color:var(--ouro);border-bottom-color:var(--ouro);box-shadow:0 0 0 2px color-mix(in srgb,var(--ouro) 45%,transparent)}
+.menu{flex:none;width:42px;border:2px solid var(--line);border-radius:10px;background:var(--sunk);font-weight:700;font-size:18px}
+.info{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:0 10px 2px;font-size:13px;color:var(--muted);min-height:24px}
+.info button{border:0;background:none;color:var(--ouro);font-weight:600;font-size:13px;padding:2px 0;min-height:24px;text-align:right;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#tab{position:relative;min-height:0}
+#tab svg{position:absolute;inset:0;width:100%;height:100%;touch-action:manipulation}
+.hx{stroke:#081022;stroke-width:.06}
+.ic{font-size:.4px;text-anchor:middle;dominant-baseline:central}
+.tk{fill:#f7f0e1;stroke:#2a1d02;stroke-width:.03}
+.tn{font:.42px var(--display);text-anchor:middle;dominant-baseline:central;fill:#2a1d02}
+.tn.forte{fill:#d3263b}
+.pip{fill:#2a1d02}.pip.forte{fill:#d3263b}
+.neb{fill:rgba(214,222,240,.62)}
+.nebt{font-size:.7px;text-anchor:middle;dominant-baseline:central}
+.pl{stroke:var(--ouro);stroke-width:.035;stroke-dasharray:.07 .06}
+.pb{fill:#091026;stroke:var(--ouro);stroke-width:.035}
+.pt{font:.2px var(--body);font-weight:700;text-anchor:middle;dominant-baseline:central;fill:var(--ouro)}
+.pe{font-size:.2px;text-anchor:middle;dominant-baseline:central}
+.tr0{stroke:#081022;stroke-width:.25;stroke-linecap:round}
+.tr1{stroke-width:.14;stroke-linecap:round}
+.casa{stroke:#fff;stroke-width:.05;stroke-linejoin:round;paint-order:stroke}
+.novo{fill:none;stroke:#fff;stroke-width:.04;stroke-dasharray:.08 .06;opacity:.9}
+.alv{fill:var(--ouro);stroke:#fff;stroke-width:.035;animation:pisca .9s infinite alternate}
+.ale{stroke:var(--ouro);stroke-width:.15;stroke-linecap:round;stroke-dasharray:.12 .1;animation:pisca .9s infinite alternate}
+.alh{fill:rgba(243,198,85,.16);stroke:var(--ouro);stroke-width:.07;stroke-dasharray:.14 .1}
+@keyframes pisca{from{opacity:.55}to{opacity:1}}
+.barra{background:color-mix(in srgb,var(--surface) 96%,transparent);border-top:2px solid var(--line);padding:6px 10px calc(6px + env(safe-area-inset-bottom,0px));display:grid;gap:5px}
+.mao{display:grid;grid-template-columns:repeat(5,1fr) auto;gap:5px}
+.mao .btn{min-height:44px;padding:4px 10px;font-size:15px}
+.rc{display:flex;align-items:center;justify-content:center;gap:3px;background:var(--sunk);border:2px solid var(--line);border-radius:8px;min-height:44px;font:24px/1 var(--display)}
+.rc span{font:16px/1 var(--body)}
+.rc.zero{opacity:.45}
+.rc.mais{border-color:var(--verde)}
+.msg{min-height:40px;font-size:15px;line-height:1.3;display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.msg b{color:var(--ouro)}
+.dado{display:inline-grid;place-items:center;width:30px;height:30px;border-radius:6px;background:#f7f0e1;color:#2a1d02;font:26px/1 var(--display);flex:none}
+.acoes{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;gap:6px}
+.acoes .btn{padding:8px 4px;min-height:50px}
+.acoes .btn.primary{font-size:23px;padding:8px 4px;white-space:nowrap}
+.acoes .rosto{display:grid;justify-items:center;gap:2px;font-size:13px;padding:4px}
+.acoes .rosto img{width:36px;height:36px;border-radius:6px}
+.veu{position:fixed;inset:0;background:rgba(5,9,22,.6);z-index:19}
+.folha{position:fixed;left:0;right:0;bottom:0;z-index:20;background:var(--surface);border-top:3px solid var(--ouro);border-radius:16px 16px 0 0;padding:14px 12px calc(14px + env(safe-area-inset-bottom,0px));max-height:88dvh;overflow:auto;display:grid;gap:10px}
+.folha h2{font-size:30px;color:var(--ouro)}
+.folha .tit{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.op{display:grid;grid-template-columns:1fr auto;gap:2px 10px;align-items:center;text-align:left;border:2px solid var(--line);background:var(--sunk);border-radius:var(--r);padding:8px 12px;min-height:56px;width:100%}
+.op b{font:24px/1 var(--display);font-weight:400}
+.op small{color:var(--muted);font-size:13px;grid-column:1}
+.op .ct{grid-row:1/3;grid-column:2;font-size:15px;white-space:nowrap}
+.op:disabled{opacity:.5}
+.op.ok{border-color:var(--ouro)}
+.cols{display:grid;grid-template-columns:repeat(5,1fr);gap:5px}
+.col{display:grid;gap:4px}
+.col .rc{min-height:44px;width:100%}
+.col .rc.tem{border-color:var(--ouro);background:color-mix(in srgb,var(--ouro) 18%,var(--sunk))}
+.col .m{min-height:40px;border:2px solid var(--line);border-radius:8px;background:var(--sunk);font-weight:700;font-size:18px}
+.col small{font-size:11px;color:var(--muted);text-align:center}
+.eyebrow{font-size:12px;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);font-weight:700}
+.gente{display:flex;gap:6px;flex-wrap:wrap}
+.gente button{flex:1 1 0;display:grid;justify-items:center;gap:2px;border:2px solid var(--line);background:var(--sunk);border-radius:var(--r);padding:6px 4px;min-height:64px;font-size:13px;font-weight:600}
+.gente img{width:36px;height:36px;border-radius:6px}
+.overlay .painel img.gr{width:112px;height:112px;border-radius:14px;border:3px solid var(--line)}
+.overlay h2{font-size:40px}
+.recap{display:grid;gap:4px;text-align:left;font-size:14px;color:var(--muted);width:100%;padding:0;margin:0;list-style:none}
+.recap li{background:var(--sunk);border-radius:8px;padding:6px 10px}
+.noticia{background:var(--sunk);border:2px dashed var(--fogo);border-radius:var(--r);padding:8px 12px;text-align:left;width:100%}
+.noticia b{color:var(--fogo);font:24px/1 var(--display);font-weight:400;display:block}
+.toast{pointer-events:none;position:fixed;left:50%;top:92px;transform:translateX(-50%);z-index:40;background:#091026;border:2px solid var(--ouro);border-radius:999px;padding:8px 16px;font-weight:600;max-width:92vw;text-align:center}
+table.t{width:100%;border-collapse:collapse;font-size:14px}
+table.t td,table.t th{padding:6px 4px;border-bottom:1px solid var(--line);text-align:left;vertical-align:middle}
+table.t th{color:var(--muted);font-size:12px;font-weight:600}
+table.t td.n{font:24px/1 var(--display);text-align:right}
+table.t img{width:32px;height:32px;border-radius:6px;display:block}
+.fim{text-align:center;justify-items:center}
+.fim table.t td{text-align:center}.fim table.t td:nth-child(2){text-align:left}
+.fim img.gr{width:132px;height:132px;border-radius:16px;border:3px solid var(--ouro)}
+.fim h2{font-size:clamp(40px,10vw,60px)}
+@media (min-width:900px){
+  #jogo{grid-template-columns:minmax(0,1fr) 400px;grid-template-rows:auto auto minmax(0,1fr)}
+  .placar,.info{grid-column:1/3}
+  .placar{max-width:900px}
+  .barra{grid-column:2;grid-row:3;align-self:start;border:2px solid var(--line);border-radius:var(--r);margin:8px 12px}
+  #tab{grid-column:1;grid-row:3}
+  .folha{left:auto;right:12px;bottom:12px;width:400px;border:3px solid var(--ouro);border-radius:16px}
+  .veu{background:rgba(5,9,22,.35)}
+}
+</style></head><body>
+<div id="app"></div>
+<script>
+/*
+Turma do Réveillon: personagens comuns aos Jogos da Virada, desenhados em pixel por código (sem foto).
+Uso:
+  Turma.P[chave]                       -> ficha do personagem (nome, curto, cor, ...)
+  Turma.principais / Turma.extras      -> listas de chaves
+  Turma.nome(chave) / Turma.curto(chave)
+  Turma.boneco(ctx, chave, x, y, s, o) -> desenha o boneco de corpo inteiro; (x,y) = pés, s = tamanho do pixel
+                                          o = {frame:0..3 (andar), vira:true (olha p/ esquerda), caido:true, alfa:0..1}
+  Turma.retrato(chave, lado)           -> <canvas> quadrado com rosto e ombros (para fichas, peões, placar)
+  Turma.retratoURL(chave, lado)        -> o mesmo, como data URL (para <img>)
+*/
+const Turma = (() => {
+  const P = {   // aparência igual à do jogo Réveillon na Serra: cor = camisa
+    alto:     { nome: 'Alto', cor: '#3b6fd8', pele: '#e2ae8a', cabelo: '#2a1d16', corte: 'curto', bigode: true, roupa: '#3b6fd8', calca: '#26324d', alt: 3 },
+    querol:   { nome: 'Querol', cor: '#ff5d9e', pele: '#e8b490', cabelo: '#4a2a1a', corte: 'longo', roupa: '#ff5d9e', calca: '#f7f1f4', alt: 0 },
+    cardapio: { nome: 'Cardápio', cor: '#ff8c42', pele: '#f1c6a5', cabelo: '#c2512a', corte: 'curto', sardas: true, roupa: '#ff8c42', calca: '#3a3f4b', alt: 0 },
+    sorvetao: { nome: 'Sorvetão', cor: '#22b8a5', pele: '#dba37c', cabelo: '#1e140f', corte: 'curto', barba: true, roupa: '#22b8a5', calca: '#2c3e50', alt: 1 },
+    suzy:     { nome: 'Suzy Sclaide', curto: 'Suzy', cor: '#9b5de5', pele: '#e9b995', cabelo: '#2b1810', corte: 'longo', roupa: '#9b5de5', calca: '#1f1b2e', alt: -1 },
+    pret:     { nome: 'Pretendente Misteriosa', curto: 'Pretendente', cor: '#d62839', pele: '#e6b08c', cabelo: '#1f1a24', corte: 'longo', oculos: true, roupa: '#d62839', calca: '#d62839', alt: 0 },
+    zelia:    { nome: 'Dona Zélia', curto: 'D. Zélia', cor: '#7b9e3e', pele: '#8d5a3b', cabelo: '#222222', corte: 'lenco', lenco: '#e84a5f', avental: true, roupa: '#7b9e3e', calca: '#4d5b2a', alt: 0 },
+    jorge:    { nome: 'Seu Jorge', curto: 'S. Jorge', cor: '#c9a15a', pele: '#b57a52', cabelo: '#dddddd', corte: 'chapeu', bigode: true, roupa: '#f4f4f4', calca: '#333333', alt: 1 },
+    estag:    { nome: 'A Estagiária', curto: 'Estagiária', cor: '#4cc9f0', pele: '#f0c7a0', cabelo: '#e8c46a', corte: 'coque', oculosClaro: true, roupa: '#4cc9f0', calca: '#22223b', alt: -1 },
+    elisa:    { nome: 'Elisa, a Virgem de Areal', curto: 'Elisa', cor: '#dfe6f5', pele: '#2a2a33', olho: '#ffe9a8', cabelo: '#f6f6f6', corte: 'veu', roupa: '#f6f6f6', calca: '#f6f6f6', alt: 0 },
+    mordomo:  { nome: 'O Mordomo', curto: 'Mordomo', cor: '#9aa3b5', pele: '#d8d2c4', cabelo: '#0e0e12', corte: 'curto', bigode: true, roupa: '#17171d', calca: '#17171d', gravata: true, alt: 3 }
+  };
+  const principais = ['alto', 'querol', 'cardapio', 'sorvetao', 'suzy'];
+  const extras = ['pret', 'zelia', 'jorge', 'estag', 'elisa', 'mordomo'];
+  const nome = k => (P[k] || {}).nome || k;
+  const curto = k => (P[k] || {}).curto || nome(k);
+
+  function escurece(hex, f) {
+    const n = parseInt(hex.slice(1), 16), r = n >> 16, g = (n >> 8) & 255, b = n & 255;
+    const m = v => Math.max(0, Math.min(255, Math.round(v * f)));
+    return '#' + [m(r), m(g), m(b)].map(v => v.toString(16).padStart(2, '0')).join('');
+  }
+
+  // Desenha na grade de pixels: origem nos pés, x para a direita, y para cima.
+  function boneco(ctx, k, x, y, s, o = {}) {
+    const p = P[k] || P.alto, fr = o.frame || 0;
+    ctx.save();
+    ctx.translate(Math.round(x), Math.round(y));
+    if (o.alfa != null) ctx.globalAlpha = o.alfa;
+    if (o.caido) { ctx.rotate(Math.PI / 2); ctx.translate(-s * 2, s * 4); }
+    if (o.vira) ctx.scale(-1, 1);
+    const r = (px, py, w, h, c) => { ctx.fillStyle = c; ctx.fillRect(px * s, -(py + h) * s, w * s, h * s); };
+    const perna = 4 + Math.max(-1, Math.min(2, Math.round(p.alt / 2)));  // altura da perna
+    const tronco = 6 + (p.alt >= 3 ? 1 : 0);
+    const a = fr === 1 ? 1 : 0, b = fr === 3 ? 1 : 0;                     // passo
+    const vestido = k === 'pret' || k === 'elisa';
+    // sombra
+    if (!o.semSombra) { ctx.fillStyle = 'rgba(0,0,0,.28)'; ctx.fillRect(-4 * s, -1 * s, 8 * s, 2 * s); }
+    // pernas e pés
+    if (vestido) {
+      r(-4, 1, 8, perna - 1, p.calca); r(-3, 0, 2, 1 + a, p.pele); r(1, 0, 2, 1 + b, p.pele);
+    } else {
+      r(-3, a, 2, perna - a, p.calca); r(1, b, 2, perna - b, p.calca);
+      r(-3, a, 2, 1, '#1b1b22'); r(1, b, 2, 1, '#1b1b22');
+    }
+    // tronco e braços
+    const yt = perna;
+    r(-4, yt, 8, tronco, p.roupa);
+    r(-4, yt, 8, 1, escurece(p.roupa, .86));
+    if (p.estampa) { r(-2, yt + 2, 1, 1, p.estampa); r(1, yt + 3, 1, 1, p.estampa); r(-1, yt + 4, 1, 1, p.estampa); r(2, yt + 1, 1, 1, p.estampa); }
+    if (p.avental) r(-3, yt, 6, tronco - 1, '#ffffff');
+    if (p.gravata) { r(-1, yt + 2, 2, tronco - 2, '#f4f1e8'); r(-1, yt + tronco - 2, 2, 1, '#a3162a'); }
+    r(-5, yt + 1 + b, 1, tronco - 1 - b, p.roupa); r(4, yt + 1 + a, 1, tronco - 1 - a, p.roupa);
+    r(-5, yt + b, 1, 1, p.pele); r(4, yt + a, 1, 1, p.pele);
+    // cabeça
+    const yc = yt + tronco;
+    r(-4, yc, 8, 7, p.pele);
+    r(-4, yc, 8, 1, escurece(p.pele, .88));
+    if (p.barba) { r(-4, yc, 8, 2, escurece(p.cabelo, 1.25)); r(-1, yc + 1, 2, 1, p.pele); }
+    if (p.bigode) r(-2, yc + 2, 4, 1, p.cabelo);
+    // olhos
+    if (p.oculos) { r(-4, yc + 3, 8, 2, '#0c0c12'); r(-3, yc + 4, 1, 1, '#5a5f7a'); r(1, yc + 4, 1, 1, '#5a5f7a'); }
+    else { r(-3, yc + 3, 1, 2, p.olho || '#1c1a22'); r(2, yc + 3, 1, 2, p.olho || '#1c1a22'); }
+    if (p.oculosClaro) { r(-4, yc + 5, 3, 1, '#222'); r(1, yc + 5, 3, 1, '#222'); r(-4, yc + 2, 3, 1, '#222'); r(1, yc + 2, 3, 1, '#222'); r(-1, yc + 4, 2, 1, '#222'); }
+    if (p.sardas) { r(-2, yc + 2, 1, 1, '#c8774e'); r(1, yc + 2, 1, 1, '#c8774e'); r(-4, yc + 2, 1, 1, '#c8774e'); r(3, yc + 2, 1, 1, '#c8774e'); }
+    // cabelo
+    const c = p.cabelo, cs = escurece(c, .8);
+    switch (p.corte) {
+      case 'curto': r(-4, yc + 5, 8, 2, c); r(-4, yc + 4, 1, 1, c); r(3, yc + 4, 1, 1, c); r(-4, yc + 7, 8, 1, c); break;
+      case 'topete': r(-4, yc + 5, 8, 2, c); r(-4, yc + 7, 8, 1, c); r(0, yc + 8, 4, 1, c); r(-4, yc + 4, 1, 1, c); break;
+      case 'cacheado': r(-5, yc + 5, 10, 3, c); r(-4, yc + 8, 8, 1, c); r(-5, yc + 4, 1, 1, c); r(4, yc + 4, 1, 1, c); r(-3, yc + 9, 2, 1, c); r(1, yc + 9, 2, 1, c); break;
+      case 'longo': r(-5, yc + 5, 10, 2, c); r(-4, yc + 7, 8, 1, c); r(-5, yc - 3, 1, 8, c); r(4, yc - 3, 1, 8, c); r(-5, yc - 3, 1, 1, cs); r(4, yc - 3, 1, 1, cs); break;
+      case 'coque': r(-4, yc + 5, 8, 2, c); r(-4, yc + 7, 8, 1, c); r(-2, yc + 8, 4, 2, c); break;
+      case 'rabo': r(-4, yc + 5, 8, 2, c); r(-4, yc + 7, 8, 1, c); r(4, yc + 2, 2, 5, c); r(5, yc, 1, 2, c); break;
+      case 'bone': r(-4, yc + 5, 8, 2, p.cor); r(-4, yc + 7, 8, 1, p.cor); r(-6, yc + 5, 3, 1, escurece(p.cor, .7)); r(-4, yc + 4, 1, 1, c); r(3, yc + 4, 1, 1, c); break;
+      case 'lenco': r(-4, yc + 5, 8, 2, p.lenco); r(-4, yc + 7, 8, 1, p.lenco); r(-5, yc + 3, 1, 4, p.lenco); r(4, yc + 3, 1, 4, p.lenco); r(-2, yc + 6, 1, 1, '#fff'); r(1, yc + 7, 1, 1, '#fff'); break;
+      case 'chapeu': r(-4, yc + 4, 1, 2, c); r(3, yc + 4, 1, 2, c); r(-4, yc + 6, 8, 5, '#ffffff'); r(-5, yc + 6, 10, 1, '#cfcfcf'); r(-2, yc + 7, 1, 4, '#cfcfcf'); r(1, yc + 7, 1, 4, '#cfcfcf'); break;
+      case 'veu': r(-5, yc + 5, 10, 3, c); r(-5, yc - 5, 1, 10, c); r(4, yc - 5, 1, 10, c); r(-6, yc - 6, 1, 8, '#e6ebf7'); r(5, yc - 6, 1, 8, '#e6ebf7'); r(-4, yc + 5, 8, 1, '#e9d58a'); break;
+    }
+    ctx.restore();
+  }
+
+  function retrato(k, lado = 64, fundo) {
+    const p = P[k] || P.alto, cv = document.createElement('canvas');
+    cv.width = cv.height = lado;
+    const ctx = cv.getContext('2d'), s = lado / 14;
+    ctx.imageSmoothingEnabled = false;
+    ctx.fillStyle = fundo || escurece(p.cor, .55); ctx.fillRect(0, 0, lado, lado);
+    const perna = 4 + Math.max(-1, Math.min(2, Math.round(p.alt / 2))), tronco = 6 + (p.alt >= 3 ? 1 : 0);
+    // enquadra da metade do tronco para cima
+    boneco(ctx, k, lado / 2, lado + (perna + tronco - 3) * s, s, { semSombra: true });
+    return cv;
+  }
+  const cache = {};
+  function retratoURL(k, lado = 64, fundo) {
+    const id = k + '|' + lado + '|' + (fundo || '');
+    return cache[id] || (cache[id] = retrato(k, lado, fundo).toDataURL());
+  }
+  return { P, principais, extras, todos: principais.concat(extras), nome, curto, boneco, retrato, retratoURL, escurece };
+})();
+
+</script>
+<script>
+const qs = new URLSearchParams(location.search), BOT = qs.get('bot') === '1', FAST = qs.get('fast') === '1';
+const $ = s => document.querySelector(s);
+const rnd = n => Math.floor(Math.random() * n), pick = a => a[rnd(a.length)];
+const emb = a => { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = rnd(i + 1); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+const store = {
+  get(k, d) { try { const v = localStorage.getItem(k); return v ? JSON.parse(v) : d; } catch (e) { return d; } },
+  set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) { } },
+  del(k) { try { localStorage.removeItem(k); } catch (e) { } }
+};
+
+/* ---------- dados do jogo ---------- */
+const RECS = ['lenha', 'barro', 'queijo', 'cafe', 'pedra'];
+const REC = {
+  lenha: { nome: 'Lenha', ic: '🌲', cor: '#1f6b45', terreno: 'Mata' },
+  barro: { nome: 'Barro', ic: '🧱', cor: '#c2672f', terreno: 'Barranco' },
+  queijo: { nome: 'Queijo', ic: '🧀', cor: '#8fb545', terreno: 'Pasto' },
+  cafe: { nome: 'Café', ic: '☕', cor: '#7b2d4e', terreno: 'Cafezal' },
+  pedra: { nome: 'Pedra', ic: '🪨', cor: '#6f7b94', terreno: 'Pedreira' }
+};
+const TER = { brejo: { nome: 'Brejo', cor: '#39463a', ic: '🐸' }, lago: { nome: 'Lago', cor: '#1d4f9e', ic: '🌊' } };
+const CUSTO = { trilha: { lenha: 1, barro: 1 }, barraca: { lenha: 1, barro: 1, queijo: 1, cafe: 1 }, chale: { pedra: 3, queijo: 2 }, carta: { cafe: 2, pedra: 1 } };
+const PECAS = { trilha: 15, barraca: 5, chale: 4 };
+const NOMEP = { trilha: 'Trilha', barraca: 'Barraca', chale: 'Chalé', carta: 'Carta de Jeitinho' };
+const PIP = { 2: 1, 3: 2, 4: 3, 5: 4, 6: 5, 8: 5, 9: 4, 10: 3, 11: 2, 12: 1 };
+// Mapas: cada linha é uma fileira de hexágonos; fileira ímpar fica meio hexágono para a direita. X terra, L lago, . nada.
+const MAPAS = {
+  vale: { nome: 'Vale', txt: 'Compacto e disputado.', linhas: ['.XX.', 'XXX', 'XXXX', 'XXX', 'XXXX', 'XXX', '.XX.'] },
+  duas: { nome: 'Duas Serras', txt: 'Dois lados ligados por um passo estreito.', linhas: ['XXXX', 'XXX', 'XXXX', '.X.', 'XXXX', 'XXX', 'XXXX'] },
+  lago: { nome: 'Lago no meio', txt: 'Um lago no centro, que não produz nada.', linhas: ['XXXX', 'XXX', 'XXXX', 'XLX', 'XXXX', 'XXX', 'XXXX'] },
+  serrao: { nome: 'Serrão', txt: 'O maior: bom para 4 ou 5.', linhas: ['XXXX', 'XXX', 'XXXX', 'XXX', 'XXXX', 'XXX', 'XXXX', 'XXX'] }
+};
+const PORTO = { geral: 'Venda do Seu Jorge', lenha: 'Serraria', barro: 'Olaria', queijo: 'Queijaria', cafe: 'Torrefação', pedra: 'Marmoraria' };
+const CARTAS = {
+  favor: { nome: 'Seu Jorge dá um jeito', txt: 'Mude a Neblina de lugar e pegue 1 carta de quem está lá. Conta para o Rei do Jeitinho.' },
+  mutirao: { nome: 'Mutirão', txt: 'Faça 2 trilhas de graça.' },
+  cesta: { nome: 'Cesta da Dona Zélia', txt: 'Pegue 2 recursos à sua escolha na venda.' },
+  rapa: { nome: 'Rapa do tacho', txt: 'Escolha um recurso: todo mundo entrega a você tudo o que tem dele.' },
+  colheita: { nome: 'Colheita fora de hora', txt: 'Escolha um recurso: seus terrenos dele produzem agora, só para você.' },
+  escritura: { nome: 'Escritura', txt: 'Vale 1 ponto. Fica em segredo até o fim.' }
+};
+const BARALHO = { favor: 11, escritura: 4, mutirao: 2, cesta: 2, rapa: 2, colheita: 2 };
+const EVENTOS = {
+  feira: ['Feira na Vila', () => 'Nesta rodada, toda troca na venda sai por 3 para 1 ou melhor.'],
+  safra: ['Safra boa', r => `Nesta rodada, ${REC[r].terreno} produz em dobro.`],
+  geada: ['Geada', r => `Nesta rodada, ${REC[r].terreno} não produz.`],
+  mutirao: ['Mutirão geral', () => 'Nesta rodada, a trilha custa só 1 lenha.'],
+  cesta: ['Cesta básica', () => 'Cada um recebeu 1 recurso do que tinha menos.'],
+  ventania: ['Ventania', () => 'O vento levou a Neblina de volta para o brejo.'],
+  liquida: ['Seu Jorge de bom humor', () => 'Nesta rodada, a carta de Jeitinho custa 1 café e 1 pedra.'],
+  padroeiro: ['Festa do padroeiro', () => 'Quem está em último recebeu 2 recursos de presente.'],
+  sol: ['Sol de rachar', () => 'Nesta rodada, o 7 não faz ninguém descartar.'],
+  dupla: ['Dado viciado', () => 'Nesta rodada, quem tirar dois dados iguais ganha 1 recurso do que tem menos.']
+};
+const NIVEIS = { facil: 'Fácil', medio: 'Médio', dificil: 'Difícil' };
+const METAS = { 6: 'Curta', 8: 'Normal', 10: 'Longa' };
+
+/* ---------- geometria ---------- */
+function geo(id) {
+  const L = MAPAS[id].linhas, Q = Math.sqrt(3), hex = [], vert = [], edge = [], vk = {}, ek = {};
+  L.forEach((s, r) => [...s].forEach((ch, c) => { if (ch !== '.') hex.push({ r, c, x: (c + (r & 1 ? .5 : 0)) * Q, y: r * 1.5, lago: ch === 'L', vs: [], es: [], viz: [] }); }));
+  hex.forEach((h, i) => {
+    for (let k = 0; k < 6; k++) {
+      const a = (60 * k - 90) * Math.PI / 180, x = h.x + Math.cos(a), y = h.y + Math.sin(a), key = Math.round(x * 50) + ',' + Math.round(y * 50);
+      if (vk[key] == null) { vk[key] = vert.length; vert.push({ x, y, hex: [], todos: [], adj: [], ar: [], porto: null }); }
+      const v = vk[key]; h.vs.push(v); vert[v].todos.push(i); if (!h.lago) vert[v].hex.push(i);
+    }
+    for (let k = 0; k < 6; k++) {
+      const a = h.vs[k], b = h.vs[(k + 1) % 6], key = Math.min(a, b) + '-' + Math.max(a, b);
+      if (ek[key] == null) { ek[key] = edge.length; edge.push({ a, b, mx: (vert[a].x + vert[b].x) / 2, my: (vert[a].y + vert[b].y) / 2, hex: [] }); vert[a].adj.push(b); vert[b].adj.push(a); vert[a].ar.push(ek[key]); vert[b].ar.push(ek[key]); }
+      edge[ek[key]].hex.push(i); h.es.push(ek[key]);
+    }
+  });
+  edge.forEach(e => { if (e.hex.length === 2) { hex[e.hex[0]].viz.push(e.hex[1]); hex[e.hex[1]].viz.push(e.hex[0]); } });
+  return { id, hex, vert, edge };
+}
+const outro = (e, v) => G.edge[e].a === v ? G.edge[e].b : G.edge[e].a;
+function numeros(k) {
+  const base = [5, 9, 4, 10, 6, 8, 3, 11, 5, 9, 4, 10, 6, 8, 3, 11, 2, 12], ex = [4, 10, 5, 9, 3, 11, 6, 8, 2, 12], a = base.slice(0, Math.min(k, 18));
+  for (let i = 18; i < k; i++) a.push(ex[(i - 18) % ex.length]);
+  return a;
+}
+function geraMapa(g) {
+  const terra = g.hex.map((h, i) => i).filter(i => !g.hex[i].lago), nb = terra.length >= 26 ? 2 : 1, k = terra.length - nb;
+  let tipos = []; for (let i = 0; i < Math.floor(k / 5); i++) tipos.push(...RECS);
+  tipos.push(...emb(RECS).slice(0, k % 5)); for (let i = 0; i < nb; i++) tipos.push('brejo');
+  let hexes, t = 0;
+  do {
+    const tp = emb(tipos), ns = emb(numeros(k)); let j = 0, q = 0;
+    hexes = g.hex.map(h => h.lago ? { t: 'lago', n: 0 } : (tp[j] === 'brejo' ? (j++, { t: 'brejo', n: 0 }) : { t: tp[j++], n: ns[q++] }));
+  } while (++t < 400 && g.hex.some((h, i) => (hexes[i].n === 6 || hexes[i].n === 8) && h.viz.some(v => hexes[v].n === 6 || hexes[v].n === 8)));
+  // vendas na beirada, espalhadas em volta do mapa
+  const cx = g.hex.reduce((s, h) => s + h.x, 0) / g.hex.length, cy = g.hex.reduce((s, h) => s + h.y, 0) / g.hex.length;
+  const costa = g.edge.map((e, i) => i).filter(i => g.edge[i].hex.length === 1).sort((a, b) => Math.atan2(g.edge[a].my - cy, g.edge[a].mx - cx) - Math.atan2(g.edge[b].my - cy, g.edge[b].mx - cx));
+  const P = terra.length >= 23 ? 8 : 7, ini = rnd(costa.length), tp = emb([...RECS, ...Array(P - 5).fill('geral')]), portos = [], usados = new Set();
+  for (let i = 0; i < P; i++) {
+    let idx = (ini + Math.round(i * costa.length / P)) % costa.length, g2 = 0;
+    while (g2++ < costa.length && (usados.has(g.edge[costa[idx]].a) || usados.has(g.edge[costa[idx]].b))) idx = (idx + 1) % costa.length;
+    const e = costa[idx]; usados.add(g.edge[e].a); usados.add(g.edge[e].b); portos.push({ e, t: tp[i] });
+  }
+  return { hexes, portos, neb: hexes.findIndex(h => h.t === 'brejo') };
+}
+function ligaPortos() {
+  G.vert.forEach(v => v.porto = null);
+  S.portos.forEach((p, i) => { const e = G.edge[p.e], h = G.hex[e.hex[0]], dx = e.mx - h.x, dy = e.my - h.y, d = Math.hypot(dx, dy); p.x = e.mx + dx / d * .5; p.y = e.my + dy / d * .5; G.vert[e.a].porto = i; G.vert[e.b].porto = i; });
+  let x0 = 1e9, x1 = -1e9, y0 = 1e9, y1 = -1e9;
+  const inc = (x, y, m) => { x0 = Math.min(x0, x - m); x1 = Math.max(x1, x + m); y0 = Math.min(y0, y - m); y1 = Math.max(y1, y + m); };
+  G.vert.forEach(v => inc(v.x, v.y, .28)); S.portos.forEach(p => inc(p.x, p.y, .27));
+  G.vb = [x0, y0, x1 - x0, y1 - y0].map(n => +n.toFixed(3));
+}
+
+/* ---------- estado e regras ---------- */
+let S = null, G = null, timer = null;
+let U = { sheet: null, modo: null, troca: { dou: {}, quero: {} }, conf: null, desc: null, descAberto: false, esc: null, comprou: null, toast: '' };
+const J = p => S.J[p];
+const nomeJ = p => Turma.curto(S.J[p].k);
+const total = m => RECS.reduce((s, r) => s + (m[r] || 0), 0);
+const zero = () => ({ lenha: 0, barro: 0, queijo: 0, cafe: 0, pedra: 0 });
+const txtRec = m => RECS.filter(r => m[r]).map(r => m[r] + ' ' + REC[r].ic).join(' ') || 'nada';
+const nomeHex = h => S.hexes[h].t === 'brejo' ? 'o Brejo' : REC[S.hexes[h].t].terreno + ' ' + S.hexes[h].n;
+function custo(t) {
+  if (S.ev && t === 'trilha' && S.ev.id === 'mutirao') return { lenha: 1 };
+  if (S.ev && t === 'carta' && S.ev.id === 'liquida') return { cafe: 1, pedra: 1 };
+  return CUSTO[t];
+}
+const tem = (p, c) => RECS.every(r => J(p).mao[r] >= (c[r] || 0));
+const falta = (p, c) => { const f = {}; RECS.forEach(r => { const d = (c[r] || 0) - J(p).mao[r]; if (d > 0) f[r] = d; }); return f; };
+function paga(p, c) { RECS.forEach(r => { if (c[r]) { J(p).mao[r] -= c[r]; S.banco[r] += c[r]; } }); }
+function ganha(p, r, n = 1) { n = Math.min(n, S.banco[r]); J(p).mao[r] += n; S.banco[r] -= n; return n; }
+function usadas(p, t) { return t === 'trilha' ? S.E.filter(d => d === p).length : S.V.filter(b => b && b.d === p && b.t === (t === 'barraca' ? 1 : 2)).length; }
+const resta = (p, t) => PECAS[t] - usadas(p, t);
+const livreV = v => !S.V[v] && G.vert[v].hex.length > 0 && G.vert[v].adj.every(u => !S.V[u]);
+const podeBarraca = (p, v, setup) => livreV(v) && (setup || G.vert[v].ar.some(e => S.E[e] === p));
+function podeTrilha(p, e, de) {
+  if (S.E[e] != null) return false; const { a, b } = G.edge[e];
+  if (de != null) return a === de || b === de;
+  return [a, b].some(v => (S.V[v] && S.V[v].d === p) || (!S.V[v] && G.vert[v].ar.some(x => x !== e && S.E[x] === p)));
+}
+const vBarraca = (p, setup) => G.vert.map((_, v) => v).filter(v => podeBarraca(p, v, setup));
+const vTrilha = (p, de) => G.edge.map((_, e) => e).filter(e => podeTrilha(p, e, de));
+const vChale = p => G.vert.map((_, v) => v).filter(v => S.V[v] && S.V[v].d === p && S.V[v].t === 1);
+function maiorTrilha(p) {
+  let best = 0; const used = new Set();
+  const dfs = (v, len) => { if (len > best) best = len; if (len && S.V[v] && S.V[v].d !== p) return; for (const e of G.vert[v].ar) if (S.E[e] === p && !used.has(e)) { used.add(e); dfs(outro(e, v), len + 1); used.delete(e); } };
+  S.E.forEach((d, e) => { if (d === p) { dfs(G.edge[e].a, 0); dfs(G.edge[e].b, 0); } });
+  return best;
+}
+function produzo(p) { const s = {}; S.V.forEach((b, v) => { if (b && b.d === p) G.vert[v].hex.forEach(h => { if (S.hexes[h].n) s[S.hexes[h].t] = 1; }); }); return s; }
+function titulos() {
+  const L = S.J.map((_, p) => maiorTrilha(p)), mx = Math.max(...L); S.L = L; let h = S.tit.trilha;
+  if (mx < 5) h = null; else if (h == null || L[h] < mx) { const c = L.map((l, p) => l === mx ? p : -1).filter(p => p >= 0); h = c.length === 1 ? c[0] : null; }
+  S.tit.trilha = h;
+  const F = S.J.map(j => j.fav), mf = Math.max(...F); h = S.tit.jeit;
+  if (mf >= 3 && (h == null || F[h] < mf)) { const c = F.map((f, p) => f === mf ? p : -1).filter(p => p >= 0); if (c.length === 1) S.tit.jeit = c[0]; }
+  if (S.tit.sitio == null) for (let i = 0; i < S.J.length; i++) { const p = (S.vez + i) % S.J.length; if (Object.keys(produzo(p)).length === 5) { S.tit.sitio = p; break; } }
+}
+function pontos(p, seg) {
+  let s = 0; S.V.forEach(b => { if (b && b.d === p) s += b.t; });
+  if (S.tit.trilha === p) s += 2; if (S.tit.jeit === p) s += 2; if (S.tit.sitio === p) s += 1;
+  if (seg) s += J(p).cartas.concat(J(p).novas).filter(c => c === 'escritura').length;
+  return s;
+}
+function constroi(p, t, id, gratis) {
+  if (!gratis) paga(p, custo(t));
+  if (t === 'trilha') S.E[id] = p; else if (t === 'barraca') S.V[id] = { d: p, t: 1 }; else S.V[id].t = 2;
+  S.novos.push([t === 'trilha' ? 'e' : 'v', id]);
+  if (t === 'barraca' && S.fase === 'jogo') { const g = zero(); G.vert[id].hex.forEach(h => { const x = S.hexes[h]; if (x.n && h !== S.neb) g[x.t] += ganha(p, x.t, 1); }); S.inaug = { p, g }; }
+  titulos();
+}
+function produz(soma) {
+  const dem = S.J.map(zero);
+  G.hex.forEach((h, i) => {
+    const x = S.hexes[i]; if (x.n !== soma || i === S.neb) return;
+    if (S.ev && S.ev.id === 'geada' && S.ev.r === x.t) return;
+    const k = S.ev && S.ev.id === 'safra' && S.ev.r === x.t ? 2 : 1;
+    h.vs.forEach(v => { const b = S.V[v]; if (b) dem[b.d][x.t] += b.t * k; });
+  });
+  const g = S.J.map(zero);
+  RECS.forEach(r => {
+    const quem = dem.map((d, p) => d[r] ? p : -1).filter(p => p >= 0), tot = quem.reduce((s, p) => s + dem[p][r], 0);
+    if (!tot) return;
+    if (tot <= S.banco[r] || quem.length === 1) quem.forEach(p => g[p][r] = ganha(p, r, dem[p][r]));
+  });
+  return g;
+}
+function menosTem(p) { const c = emb(RECS).filter(r => S.banco[r] > 0).sort((a, b) => J(p).mao[a] - J(p).mao[b]); return c[0]; }
+function rola(d) {
+  const a = d ? d[0] : 1 + rnd(6), b = d ? d[1] : 1 + rnd(6), s = a + b; S.dados = [a, b]; S.tx.push('tirou ' + s); S.roubo = null; S.inaug = null;
+  if (s === 7) { S.ganhos = null; S.desc = S.ev && S.ev.id === 'sol' ? [] : S.J.map((j, i) => (S.vez + i) % S.J.length).filter(p => total(J(p).mao) > 7).map(p => ({ p, n: Math.floor(total(J(p).mao) / 2) })); S.volta = 'acao'; S.sub = S.desc.length ? 'descarte' : 'neblina'; }
+  else { S.ganhos = produz(s); if (a === b && S.ev && S.ev.id === 'dupla') { const r = menosTem(S.vez); if (r) S.ganhos[S.vez][r] += ganha(S.vez, r, 1); } S.sub = 'acao'; }
+}
+function descarta(p, m) { RECS.forEach(r => { if (m[r]) { J(p).mao[r] -= m[r]; S.banco[r] += m[r]; } }); }
+function moveNeb(p, h) {
+  S.neb = h; S.tx.push('levou a Neblina para ' + nomeHex(h));
+  const vit = [...new Set(G.hex[h].vs.map(v => S.V[v] ? S.V[v].d : null).filter(d => d != null && d !== p && total(J(d).mao) > 0))];
+  if (!vit.length) { S.sub = S.volta; S.vit = []; } else if (vit.length === 1) rouba(p, vit[0]); else { S.vit = vit; S.sub = 'roubar'; }
+}
+function rouba(p, q) {
+  const bag = []; RECS.forEach(r => { for (let i = 0; i < J(q).mao[r]; i++) bag.push(r); }); const r = pick(bag);
+  J(q).mao[r]--; J(p).mao[r]++; S.tx.push('pegou 1 carta de ' + nomeJ(q)); S.roubo = { p, q, r }; S.vit = []; S.sub = S.volta;
+}
+function taxa(p, r) {
+  let t = 4;
+  S.portos.forEach(o => { const e = G.edge[o.e]; if ([e.a, e.b].some(v => S.V[v] && S.V[v].d === p)) { if (o.t === 'geral') t = Math.min(t, 3); else if (o.t === r) t = 2; } });
+  if (S.ev && S.ev.id === 'feira') t = Math.min(t, 3);
+  return t;
+}
+function vendaOk(p, dou, quero) {
+  let cred = 0;
+  for (const r of RECS) { const d = dou[r] || 0; if (!d) continue; if (quero[r]) return false; if (d > J(p).mao[r] || d % taxa(p, r)) return false; cred += d / taxa(p, r); }
+  return cred > 0 && total(quero) === cred && RECS.every(r => (quero[r] || 0) <= S.banco[r]);
+}
+function trocaVenda(p, dou, quero) { RECS.forEach(r => { if (dou[r]) { J(p).mao[r] -= dou[r]; S.banco[r] += dou[r]; } }); RECS.forEach(r => { if (quero[r]) ganha(p, r, quero[r]); }); S.tx.push('trocou na venda'); }
+const propostaOk = (dou, quero) => total(dou) > 0 && total(quero) > 0 && RECS.every(r => !(dou[r] && quero[r]));
+const temMao = (p, m) => RECS.every(r => J(p).mao[r] >= (m[r] || 0));
+function trocaJog(p, q, dou, quero) { RECS.forEach(r => { const d = dou[r] || 0, w = quero[r] || 0; J(p).mao[r] += w - d; J(q).mao[r] += d - w; }); S.tx.push('trocou com ' + nomeJ(q)); }
+function compraCarta(p) { paga(p, custo('carta')); const c = S.baralho.pop(); J(p).novas.push(c); S.tx.push('comprou um Jeitinho'); return c; }
+function colheitaGanho(p, r) { let n = 0; G.hex.forEach((h, i) => { if (S.hexes[i].t === r && S.hexes[i].n && i !== S.neb) h.vs.forEach(v => { if (S.V[v] && S.V[v].d === p) n += S.V[v].t; }); }); return Math.min(n, S.banco[r]); }
+function usaCarta(p, c, arg) {
+  const j = J(p), i = j.cartas.indexOf(c); if (i < 0 || S.usou || c === 'escritura') return false;
+  j.cartas.splice(i, 1); S.usou = true; S.tx.push('usou ' + CARTAS[c].nome);
+  if (c === 'favor') { j.fav++; titulos(); S.volta = S.sub; S.sub = 'neblina'; }
+  else if (c === 'mutirao') S.mut = Math.min(2, resta(p, 'trilha'), vTrilha(p).length ? 2 : 0);
+  else if (c === 'cesta') arg.forEach(r => ganha(p, r, 1));
+  else if (c === 'rapa') S.J.forEach((o, q) => { if (q !== p) { j.mao[arg] += o.mao[arg]; o.mao[arg] = 0; } });
+  else if (c === 'colheita') ganha(p, arg, colheitaGanho(p, arg));
+  return true;
+}
+function checaVitoria() {
+  if (S.fase !== 'jogo' || pontos(S.vez, true) < S.cfg.meta) return false;
+  S.fase = 'fim'; S.venc = S.vez; S.motivo = 'meta'; return true;
+}
+function sorteiaEvento() {
+  S.ev = null; if (!S.cfg.eventos || S.rod < 2) return;
+  const id = pick(Object.keys(EVENTOS).filter(k => k !== S.evAnt && (k !== 'ventania' || S.hexes[S.neb].t !== 'brejo'))); S.evAnt = id;
+  S.ev = { id, r: pick(RECS) };
+  if (id === 'cesta') S.J.forEach((j, p) => { const r = menosTem(p); if (r) ganha(p, r, 1); });
+  if (id === 'ventania') S.neb = S.hexes.findIndex(h => h.t === 'brejo');
+  if (id === 'padroeiro') { const pts = S.J.map((_, p) => pontos(p, false)), mn = Math.min(...pts); pts.forEach((v, p) => { if (v === mn) for (let i = 0; i < 2; i++) { const r = menosTem(p); if (r) ganha(p, r, 1); } }); }
+  S.log.push({ p: -1, txt: 'Notícia: ' + EVENTOS[id][0] + '. ' + EVENTOS[id][1](S.ev.r) });
+}
+function junta(tx) { const c = new Map(); tx.forEach(t => c.set(t, (c.get(t) || 0) + 1)); return [...c].map(([t, n]) => n > 1 ? t + ' (' + n + ' vezes)' : t).join(', '); }
+function fimDeVez() {
+  const p = S.vez, j = J(p), n = S.J.length;
+  j.cartas.push(...j.novas); j.novas = []; S.log.push({ p, txt: nomeJ(p) + ': ' + (junta(S.tx) || 'passou') + '.' }); if (S.log.length > 60) { const k = S.log.length - 60; S.log.splice(0, k); S.J.forEach(o => o.visto = Math.max(0, o.visto - k)); } S.tx = [];
+  S.usou = false; S.mut = 0; S.turnos++; S.dados = null; S.ganhos = null; S.roubo = null; S.inaug = null;
+  if (!j.bot) S.novos = [];
+  S.vez = (p + 1) % n;
+  if (S.vez === 0) {
+    S.rod++;
+    if (S.rod > S.cfg.maxRod) { let b = 0; S.J.forEach((_, q) => { if (pontos(q, true) > pontos(b, true)) b = q; }); S.fase = 'fim'; S.venc = b; S.motivo = 'rodadas'; return; }
+    sorteiaEvento();
+  }
+  if (checaVitoria()) return;
+  S.sub = J(S.vez).bot ? 'rolar' : 'passe';
+}
+function proxSetup() {
+  S.setup.i++; S.setup.passo = 'barraca'; S.setup.ult = null;
+  if (S.setup.i >= S.setup.ordem.length) { S.fase = 'jogo'; S.novos = []; S.vez = 0; S.sub = J(0).bot ? 'rolar' : 'passe'; titulos(); }
+}
+function setupBarraca(p, v) { constroi(p, 'barraca', v, true); G.vert[v].hex.forEach(h => { const x = S.hexes[h]; if (x.n) ganha(p, x.t, 1); }); S.setup.ult = v; S.setup.passo = 'trilha'; }
+function setupTrilha(p, e) { constroi(p, 'trilha', e, true); proxSetup(); }
+function nova(c) {
+  G = geo(c.mapa); const m = geraMapa(G), n = c.lug.length, b0 = n >= 5 ? 24 : 19, bar = [];
+  Object.keys(BARALHO).forEach(k => { for (let i = 0; i < BARALHO[k]; i++) bar.push(k); });
+  const ida = c.lug.map((_, i) => i), volta = ida.slice().reverse();
+  S = { v: 1, fase: 'setup', cfg: { mapa: c.mapa, meta: c.meta + (n === 2 ? 2 : 0), eventos: c.eventos, banco0: b0, maxRod: 40 }, hexes: m.hexes, portos: m.portos, V: G.vert.map(() => null), E: G.edge.map(() => null),
+    J: c.lug.map(l => ({ k: l.k, bot: !!l.bot, nivel: l.nivel || c.nivel || 'medio', mao: zero(), cartas: [], novas: [], fav: 0, visto: 0 })),
+    banco: { lenha: b0, barro: b0, queijo: b0, cafe: b0, pedra: b0 }, baralho: emb(bar), neb: m.neb, vez: 0, rod: 1, turnos: 0, sub: 'rolar', dados: null, ganhos: null, desc: [], vit: [], volta: 'acao', usou: false, mut: 0,
+    tit: { trilha: null, jeit: null, sitio: null }, L: [], ev: null, evAnt: null, log: [], tx: [], novos: [], roubo: null, inaug: null,
+    setup: { ordem: n === 2 ? ida.concat(volta, ida) : ida.concat(volta), i: 0, passo: 'barraca', ult: null } };
+  ligaPortos();
+}
+
+/* ---------- robôs ---------- */
+function valorV(v, p, nv) {
+  const vt = G.vert[v], tipos = new Set(); let s = 0;
+  vt.hex.forEach(h => { const x = S.hexes[h]; if (x.n) { s += PIP[x.n]; tipos.add(x.t); } });
+  if (nv !== 'facil') s += tipos.size * .7;
+  if (vt.porto != null) s += S.portos[vt.porto].t === 'geral' ? .6 : .9;
+  if (nv === 'dificil' && p != null) { const meus = produzo(p); tipos.forEach(t => { if (!meus[t]) s += 1.2; }); }
+  return s;
+}
+const ruido = nv => Math.random() * (nv === 'facil' ? 6 : nv === 'medio' ? 2 : .4);
+function botSetup(p) {
+  const nv = J(p).nivel, v = vBarraca(p, true).map(v => [valorV(v, p, nv) + ruido(nv), v]).sort((a, b) => b[0] - a[0])[0][1];
+  setupBarraca(p, v);
+  const es = vTrilha(p, v).map(e => { const u = outro(e, v); let b = 0; G.vert[u].adj.forEach(w => { if (w !== v && !S.V[w] && G.vert[w].hex.length && G.vert[w].adj.every(z => z === u || !S.V[z])) b = Math.max(b, valorV(w, p, nv)); }); return [b + Math.random(), e]; }).sort((a, b) => b[0] - a[0]);
+  setupTrilha(p, es[0][1]);
+}
+function alvoTrilha(p) {
+  const nv = J(p).nivel, dist = new Map(), via = new Map(), fila = [];
+  const poe = v => { if (!dist.has(v) && (!S.V[v] || S.V[v].d === p)) { dist.set(v, 0); fila.push(v); } };
+  S.E.forEach((d, e) => { if (d === p) { poe(G.edge[e].a); poe(G.edge[e].b); } }); S.V.forEach((b, v) => { if (b && b.d === p) poe(v); });
+  let best = null;
+  while (fila.length) {
+    const v = fila.shift(), d = dist.get(v); if (d >= 4) continue;
+    for (const e of G.vert[v].ar) {
+      if (S.E[e] != null) continue; const u = outro(e, v); if (dist.has(u)) continue;
+      dist.set(u, d + 1); via.set(u, [v, e]);
+      if (livreV(u)) { const sc = valorV(u, p, nv) - 1.6 * (d + 1); if (!best || sc > best.sc) best = { sc, u }; }
+      if (!S.V[u]) fila.push(u);
+    }
+  }
+  if (!best) return null;
+  let u = best.u, e = null; while (dist.get(u) > 0) { const w = via.get(u); u = w[0]; e = w[1]; }
+  return { e, alvo: best.u };
+}
+function metas(p) {
+  const j = J(p), nv = j.nivel, g = [], val = v => valorV(v, p, nv);
+  const sp = vBarraca(p).sort((a, b) => val(b) - val(a)), ch = vChale(p).sort((a, b) => val(b) - val(a));
+  if (ch.length && resta(p, 'chale') > 0) g.push({ t: 'chale', id: ch[0] });
+  if (sp.length && resta(p, 'barraca') > 0) g.push({ t: 'barraca', id: sp[0] });
+  if (resta(p, 'trilha') > 0 && (!sp.length || resta(p, 'barraca') <= 0)) {
+    const a = resta(p, 'barraca') > 0 ? alvoTrilha(p) : null;
+    if (a) g.push({ t: 'trilha', id: a.e });
+    else if (nv !== 'facil' && S.tit.trilha !== p) { const es = vTrilha(p); if (es.length) g.push({ t: 'trilha', id: pick(es) }); }
+  }
+  if (S.baralho.length) g.push({ t: 'carta' });
+  // a mais perto de completar vem primeiro (empate: a ordem acima)
+  return g.map((x, i) => [total(falta(p, custo(x.t))) + i * .01, x]).sort((a, b) => a[0] - b[0]).map(x => x[1]);
+}
+function executa(p, x) {
+  if (x.t === 'carta') return compraCarta(p);
+  constroi(p, x.t, x.id); S.tx.push(x.t === 'trilha' ? 'fez uma trilha' : x.t === 'barraca' ? 'montou uma barraca' : 'subiu um chalé');
+}
+function botAceita(q, de, rec, ent) {
+  const j = J(q), nv = j.nivel; if (!temMao(q, ent)) return false;
+  if (nv !== 'facil' && pontos(de, false) >= S.cfg.meta - 2) return false;
+  const g = metas(q), top = g[0] ? custo(g[0].t) : {}; let v = 0;
+  RECS.forEach(r => {
+    const t = top[r] || 0, m = j.mao[r];
+    v += (rec[r] || 0) * (m < t ? 1.8 : m >= t + 2 ? .6 : 1);
+    v -= (ent[r] || 0) * (m - (ent[r] || 0) < t ? 1.8 : m >= t + 2 ? .6 : 1);
+  });
+  return v >= (nv === 'facil' ? -.3 : nv === 'medio' ? .2 : .4);
+}
+function botTroca(p, top) {
+  const j = J(p), nv = j.nivel, ct = custo(top.t), f = falta(p, ct), nf = total(f);
+  if (!nf || nf > (nv === 'facil' ? 1 : 2)) return false;
+  const sobra = r => j.mao[r] - (ct[r] || 0);
+  // só vale começar se a venda (ou alguém) cobre tudo o que falta
+  let cred = 0; RECS.forEach(r => { if (!f[r]) cred += Math.floor(Math.max(0, sobra(r)) / taxa(p, r)); });
+  for (const r of RECS) {
+    if (!f[r]) continue;
+    if (nv !== 'facil') for (let q = 0; q < S.J.length; q++) {
+      if (q === p || !J(q).bot || !J(q).mao[r]) continue;
+      for (const s of RECS) if (s !== r && sobra(s) >= 1 && !f[s] && botAceita(q, p, { [s]: 1 }, { [r]: 1 })) { trocaJog(p, q, { [s]: 1 }, { [r]: 1 }); return true; }
+    }
+    if (cred < nf) continue;
+    const c = RECS.filter(s => !f[s] && sobra(s) >= taxa(p, s)).sort((a, b) => sobra(b) - sobra(a));
+    if (c.length && S.banco[r] > 0) { trocaVenda(p, { [c[0]]: taxa(p, c[0]) }, { [r]: 1 }); return true; }
+  }
+  return false;
+}
+function botCartas(p) {
+  const j = J(p), nv = j.nivel; if (S.usou) return;
+  const tem1 = c => j.cartas.includes(c), g = metas(p), top = g[0] ? custo(g[0].t) : {}, f = falta(p, top), nf = total(f);
+  if (tem1('mutirao') && resta(p, 'trilha') >= 1 && vTrilha(p).length) {
+    usaCarta(p, 'mutirao');
+    while (S.mut > 0) { const a = alvoTrilha(p), es = vTrilha(p); if (!es.length) break; constroi(p, 'trilha', a && es.includes(a.e) ? a.e : pick(es), true); S.mut--; }
+    S.mut = 0; return;
+  }
+  if (tem1('cesta') && nf >= 1 && nf <= 2) { const l = []; RECS.forEach(r => { for (let i = 0; i < (f[r] || 0); i++) l.push(r); }); while (l.length < 2) l.push(menosTem(p) || 'lenha'); usaCarta(p, 'cesta', l.slice(0, 2)); return; }
+  if (tem1('colheita')) { const r = RECS.slice().sort((a, b) => colheitaGanho(p, b) - colheitaGanho(p, a))[0]; if (colheitaGanho(p, r) >= 2) { usaCarta(p, 'colheita', r); return; } }
+  if (tem1('rapa')) {
+    const fora = r => S.J.reduce((s, o, q) => s + (q === p ? 0 : o.mao[r]), 0);
+    const r = nv === 'dificil' ? RECS.slice().sort((a, b) => fora(b) * (f[b] ? 2 : 1) - fora(a) * (f[a] ? 2 : 1))[0] : (Object.keys(f)[0] || pick(RECS));
+    if (nv !== 'dificil' || fora(r) >= 2) { usaCarta(p, 'rapa', r); return; }
+  }
+  if (tem1('favor') && nv !== 'facil') usaCarta(p, 'favor');
+}
+function botPreRolar(p) {
+  const j = J(p); if (S.usou || !j.cartas.includes('favor')) return;
+  const meu = S.hexes[S.neb].n && G.hex[S.neb].vs.some(v => S.V[v] && S.V[v].d === p);
+  if (meu || j.nivel === 'dificil') usaCarta(p, 'favor');
+}
+function botNeblina(p) {
+  const nv = J(p).nivel, c = G.hex.map((h, i) => i).filter(i => !G.hex[i].lago && i !== S.neb);
+  const sc = h => { let s = 0, meu = false; G.hex[h].vs.forEach(v => { const b = S.V[v]; if (!b) return; if (b.d === p) meu = true; else s += b.t * (PIP[S.hexes[h].n] || 0) * (1 + .25 * pontos(b.d, false)) + (total(J(b.d).mao) ? 1 : 0); }); return meu ? s * .1 - 5 : s; };
+  let h; if (nv === 'facil') { const ok = c.filter(x => sc(x) > 0); h = pick(ok.length ? ok : c); } else h = c.map(x => [sc(x) + Math.random() * (nv === 'medio' ? 3 : .5), x]).sort((a, b) => b[0] - a[0])[0][1];
+  moveNeb(p, h);
+  if (S.sub === 'roubar') rouba(p, nv === 'facil' ? pick(S.vit) : S.vit.slice().sort((a, b) => pontos(b, false) - pontos(a, false) || total(J(b).mao) - total(J(a).mao))[0]);
+}
+function botDescarta(p, n) {
+  const j = J(p), g = metas(p), ct = g[0] ? custo(g[0].t) : {}, m = zero();
+  for (let i = 0; i < n; i++) { let br = null, bs = -99; RECS.forEach(r => { if (j.mao[r] - m[r] > 0) { const s = j.mao[r] - m[r] - (ct[r] || 0) + Math.random() * .5; if (s > bs) { bs = s; br = r; } } }); m[br]++; }
+  descarta(p, m);
+}
+function botDespeja(p) {
+  const j = J(p); let g = 0;
+  while (total(j.mao) > 7 && g++ < 6) {
+    if (S.baralho.length && tem(p, custo('carta'))) { compraCarta(p); continue; }
+    const s = RECS.filter(r => j.mao[r] >= taxa(p, r) + 1).sort((a, b) => j.mao[b] - j.mao[a])[0]; if (!s) break;
+    const r = RECS.filter(x => x !== s && S.banco[x] > 0).sort((a, b) => j.mao[a] - j.mao[b])[0]; if (!r) break;
+    trocaVenda(p, { [s]: taxa(p, s) }, { [r]: 1 });
+  }
+}
+function botAcoes(p) {
+  const j = J(p), nv = j.nivel; let guard = 0;
+  botCartas(p);
+  if (S.sub === 'neblina') botNeblina(p);
+  while (guard++ < 40 && S.fase === 'jogo') {
+    if (checaVitoria()) return;
+    const g = metas(p); if (!g.length) break;
+    const top = g[0], ct = custo(top.t), antes = total(falta(p, ct)); let fez = false;
+    for (const x of g) {
+      const c = custo(x.t); if (!tem(p, c)) continue;
+      if (x !== top && nv !== 'facil') { const dep = RECS.reduce((s, r) => s + Math.max(0, (ct[r] || 0) - (j.mao[r] - (c[r] || 0))), 0); if (dep > antes && antes <= 2) continue; }
+      executa(p, x); fez = true; break;
+    }
+    if (fez) continue;
+    if (botTroca(p, top)) continue;
+    break;
+  }
+  if (checaVitoria()) return;
+  if (nv !== 'facil' && total(j.mao) > 7) botDespeja(p);
+}
+function ehAuto() {
+  if (!S) return false;
+  if (S.fase === 'setup') return J(S.setup.ordem[S.setup.i]).bot;
+  if (S.fase !== 'jogo') return false;
+  if (S.sub === 'descarte') return !S.desc.length || J(S.desc[0].p).bot;
+  return J(S.vez).bot && S.sub !== 'passe';
+}
+function passoAuto() {
+  if (!ehAuto()) return false;
+  if (S.fase === 'setup') { botSetup(S.setup.ordem[S.setup.i]); return true; }
+  const p = S.vez;
+  if (S.sub === 'descarte') { const d = S.desc[0]; if (!d) { S.sub = 'neblina'; S.volta = 'acao'; return true; } botDescarta(d.p, d.n); S.desc.shift(); return true; }
+  if (S.sub === 'rolar') { botPreRolar(p); if (S.sub === 'rolar') rola(); return true; }
+  if (S.sub === 'neblina' || S.sub === 'roubar') { if (S.sub === 'roubar') rouba(p, pick(S.vit)); else botNeblina(p); return true; }
+  if (S.sub === 'acao') { botAcoes(p); if (S.fase === 'jogo') fimDeVez(); return true; }
+  return false;
+}
+function conserva() { return RECS.every(r => S.banco[r] + S.J.reduce((s, j) => s + j.mao[r], 0) === S.cfg.banco0) && RECS.every(r => S.banco[r] >= 0 && S.J.every(j => j.mao[r] >= 0)); }
+function botFim() {
+  console.log('BOT_FIM ' + JSON.stringify({ vencedor: S.J[S.venc].k, assento: S.venc, nivel: S.J[S.venc].nivel, n: S.J.length, mapa: S.cfg.mapa, meta: S.cfg.meta, motivo: S.motivo, rodadas: S.rod, turnos: S.turnos,
+    pontos: S.J.map((_, p) => pontos(p, true)), niveis: S.J.map(j => j.nivel), conserva: conserva(), trilha: S.tit.trilha, jeit: S.tit.jeit, sitio: S.tit.sitio, baralho: S.baralho.length,
+    pecas: S.J.map((_, p) => [usadas(p, 'trilha'), usadas(p, 'barraca'), usadas(p, 'chale')]) }));
+}
+function salva() { if (!BOT && S && S.fase !== 'inicio') store.set('ss-jogo', S); }
+function anda() {
+  clearTimeout(timer);
+  if (BOT && FAST) { let g = 0; while (passoAuto() && g++ < 1e6); render(); if (S.fase === 'fim') botFim(); return; }
+  salva(); render();
+  if (S && S.fase === 'fim') { store.del('ss-jogo'); if (BOT) botFim(); return; }
+  if (ehAuto()) timer = setTimeout(() => { passoAuto(); anda(); }, S.fase === 'setup' ? 450 : S.sub === 'acao' ? 900 : 550);
+}
+
+/* ---------- telas ---------- */
+const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+const rosto = (k, l = 64) => `<img class="px" alt="" src="${Turma.retratoURL(k, l)}">`;
+const custoTxt = c => RECS.filter(r => c[r]).map(r => c[r] + REC[r].ic).join(' ');
+let C = store.get('ss-cfg', null) || { lug: Turma.principais.map(k => ({ k, bot: false })), mapa: 'serrao', meta: 8, eventos: true, nivel: 'medio' };
+function miniMapa(id) {
+  const g = geo(id); let x0 = 9, x1 = -9, y0 = 9, y1 = -9; g.vert.forEach(v => { x0 = Math.min(x0, v.x); x1 = Math.max(x1, v.x); y0 = Math.min(y0, v.y); y1 = Math.max(y1, v.y); });
+  return `<svg viewBox="${x0 - .2} ${y0 - .2} ${x1 - x0 + .4} ${y1 - y0 + .4}" aria-hidden="true">` + g.hex.map(h => `<polygon points="${h.vs.map(v => g.vert[v].x.toFixed(2) + ',' + g.vert[v].y.toFixed(2)).join(' ')}" fill="${h.lago ? '#1d4f9e' : '#3fd0a4'}" stroke="#091026" stroke-width=".15"/>`).join('') + '</svg>';
+}
+function telaInicio() {
+  const salvo = store.get('ss-jogo', null), n = C.lug.length;
+  const seg = (k, ops) => `<div class="seg">${ops.map(([v, t]) => `<button data-a="cfg" data-k="${k}" data-v="${v}" aria-pressed="${String(C[k]) === String(v)}">${t}</button>`).join('')}</div>`;
+  return `<div class="wrap"><header class="topo"><div><h1>Sítios <em>da Serra</em></h1><p>Cada um loteia um pedaço da serra para o réveillon. Os dados dizem que terreno rende; você troca, constrói e chega primeiro à meta.</p></div></header><div class="luzinhas"></div>
+  ${salvo && salvo.fase !== 'fim' ? `<section class="painel"><h2>Partida guardada</h2><p class="muted">Rodada ${salvo.rod}, ${salvo.J.map(j => Turma.curto(j.k)).join(', ')}.</p><div class="linha"><button class="btn primary" data-a="continuar">Continuar</button></div></section>` : ''}
+  <section class="painel"><h2>Quem loteia</h2><div class="lugs">${C.lug.map((l, i) => `<div class="lug"><button class="av" data-a="pers" data-i="${i}" aria-label="Trocar personagem">${rosto(l.k)}</button><b>${esc(Turma.curto(l.k))}</b>
+    <div class="seg"><button data-a="tipo" data-i="${i}" data-v="0" aria-pressed="${!l.bot}">Gente</button><button data-a="tipo" data-i="${i}" data-v="1" aria-pressed="${!!l.bot}">Robô</button></div>
+    <button class="x" data-a="menos" data-i="${i}" aria-label="Tirar lugar" ${n <= 2 ? 'disabled' : ''}>×</button></div>`).join('')}</div>
+    <div class="linha"><button class="btn" data-a="mais" ${n >= 5 ? 'disabled' : ''}>Mais um lugar</button></div>
+    <p class="nota">2 a 5 lugares, num aparelho só, que passa de mão em mão. Toque no rosto para trocar de personagem.${n === 2 ? ' Com 2, cada um começa com 3 barracas e a meta sobe 2 pontos.' : ''}${n === 5 && C.mapa !== 'serrao' ? ' Com 5, o Serrão é o mapa que comporta melhor.' : ''}</p></section>
+  <section class="painel"><h2>Como vai ser</h2>
+    <div class="f"><span class="eyebrow">Mapa (terrenos e números mudam a cada partida)</span><div class="mapas">${Object.keys(MAPAS).map(k => `<button data-a="cfg" data-k="mapa" data-v="${k}" aria-pressed="${C.mapa === k}">${miniMapa(k)}${MAPAS[k].nome}</button>`).join('')}</div><p class="nota">${MAPAS[C.mapa].txt}</p></div>
+    <div class="f"><span class="eyebrow">Meta de pontos</span>${seg('meta', Object.keys(METAS).map(m => [m, METAS[m] + ' · ' + m]))}</div>
+    <div class="f"><span class="eyebrow">Notícias da Serra (um imprevisto por rodada)</span>${seg('eventos', [[true, 'Ligadas'], [false, 'Desligadas']])}</div>
+    ${C.lug.some(l => l.bot) ? `<div class="f"><span class="eyebrow">Robôs</span>${seg('nivel', Object.keys(NIVEIS).map(k => [k, NIVEIS[k]]))}</div>` : ''}</section>
+  <details class="painel"><summary>Como joga</summary><ol class="como">
+    <li>No começo, cada um põe barracas e trilhas no mapa, em ordem de ida e volta. Cada barraca já rende 1 recurso de cada terreno em volta.</li>
+    <li>Na sua vez, role os dados. Todo terreno com aquele número rende para quem tem barraca (1) ou chalé (2) num canto dele.</li>
+    <li>Saiu 7: quem tem mais de 7 cartas descarta metade, e você leva a Neblina para um terreno, que para de render, e pega 1 carta de alguém de lá.</li>
+    <li>Depois troque à vontade (com a mesa, falando alto, ou com a venda) e construa: trilha, barraca, chalé ou carta de Jeitinho.</li>
+    <li>Barraca nova tem que estar na sua trilha e a duas esquinas de qualquer outra construção. Ela inaugura rendendo 1 de cada terreno em volta.</li>
+    <li>Pontos: barraca 1, chalé 2, Maior Trilha 2 (5 ou mais trechos seguidos), Rei do Jeitinho 2 (3 ou mais favores do Seu Jorge), Sítio Completo 1 (primeiro a render os cinco recursos) e Escritura 1 (em segredo).</li>
+    <li>Ganha quem chegar à meta na própria vez.</li></ol></details>
+  <div class="rodape"><button class="btn primary" data-a="comecar">Começar</button></div></div>`;
+}
+function pos(t, id) { return t === 'v' ? G.vert[id] : t === 'e' ? { x: G.edge[id].mx, y: G.edge[id].my } : G.hex[id]; }
+function alvos() {
+  if (!S || U.sheet) return [];
+  if (S.fase === 'setup') { const p = S.setup.ordem[S.setup.i]; if (J(p).bot) return []; return S.setup.passo === 'barraca' ? vBarraca(p, true).map(v => ['v', v]) : vTrilha(p, S.setup.ult).map(e => ['e', e]); }
+  if (S.fase !== 'jogo') return []; const p = S.vez; if (J(p).bot) return [];
+  if (S.sub === 'neblina') return G.hex.map((h, i) => i).filter(i => !G.hex[i].lago && i !== S.neb).map(i => ['h', i]);
+  if (S.sub !== 'acao') return [];
+  if (S.mut > 0 || U.modo === 'trilha') return vTrilha(p).map(e => ['e', e]);
+  if (U.modo === 'barraca') return vBarraca(p).map(v => ['v', v]);
+  if (U.modo === 'chale') return vChale(p).map(v => ['v', v]);
+  return [];
+}
+function svgTab() {
+  const g = G, f = n => n.toFixed(3), cor = p => Turma.P[S.J[p].k].cor; let o = `<svg id="svg" viewBox="${g.vb.join(' ')}" preserveAspectRatio="xMidYMid meet" role="img" aria-label="Mapa da serra">`;
+  g.hex.forEach((h, i) => {
+    const x = S.hexes[i], c = x.t === 'lago' ? TER.lago : x.t === 'brejo' ? TER.brejo : REC[x.t];
+    o += `<polygon class="hx" points="${h.vs.map(v => f(g.vert[v].x) + ',' + f(g.vert[v].y)).join(' ')}" fill="${c.cor}"/><text class="ic" x="${f(h.x)}" y="${f(h.y - (x.n ? .36 : 0))}">${c.ic}</text>`;
+    if (x.n) { const forte = x.n === 6 || x.n === 8 ? ' forte' : '', np = PIP[x.n];
+      o += `<circle class="tk" cx="${f(h.x)}" cy="${f(h.y + .2)}" r=".33"/><text class="tn${forte}" x="${f(h.x)}" y="${f(h.y + .17)}">${x.n}</text>`;
+      for (let k = 0; k < np; k++) o += `<circle class="pip${forte}" cx="${f(h.x + (k - (np - 1) / 2) * .075)}" cy="${f(h.y + .41)}" r=".025"/>`; }
+  });
+  S.portos.forEach(p => { const e = g.edge[p.e], a = g.vert[e.a], b = g.vert[e.b];
+    o += `<line class="pl" x1="${f(p.x)}" y1="${f(p.y)}" x2="${f(a.x)}" y2="${f(a.y)}"/><line class="pl" x1="${f(p.x)}" y1="${f(p.y)}" x2="${f(b.x)}" y2="${f(b.y)}"/><circle class="pb" cx="${f(p.x)}" cy="${f(p.y)}" r=".24"/>`;
+    o += p.t === 'geral' ? `<text class="pt" x="${f(p.x)}" y="${f(p.y)}">3:1</text>` : `<text class="pe" x="${f(p.x)}" y="${f(p.y - .08)}">${REC[p.t].ic}</text><text class="pt" style="font-size:.15px" x="${f(p.x)}" y="${f(p.y + .13)}">2:1</text>`; });
+  S.E.forEach((d, e) => { if (d == null) return; const a = g.vert[g.edge[e].a], b = g.vert[g.edge[e].b], l = (x, y, k) => f(x + (y - x) * k);
+    const pts = `x1="${l(a.x, b.x, .16)}" y1="${l(a.y, b.y, .16)}" x2="${l(a.x, b.x, .84)}" y2="${l(a.y, b.y, .84)}"`; o += `<line class="tr0" ${pts}/><line class="tr1" stroke="${cor(d)}" ${pts}/>`; });
+  if (S.neb >= 0) { const h = g.hex[S.neb]; o += `<polygon class="neb" points="${h.vs.map(v => f(g.vert[v].x) + ',' + f(g.vert[v].y)).join(' ')}"/><text class="nebt" x="${f(h.x)}" y="${f(h.y)}">☁️</text>`; }
+  S.V.forEach((b, v) => { if (!b) return; const { x, y } = g.vert[v], P = (...a) => a.map(([dx, dy]) => f(x + dx) + ',' + f(y + dy)).join(' ');
+    o += b.t === 1 ? `<polygon class="casa" fill="${cor(b.d)}" points="${P([0, -.26], [.24, .17], [-.24, .17])}"/>` : `<polygon class="casa" fill="${cor(b.d)}" points="${P([-.27, .22], [-.27, -.08], [0, -.36], [.27, -.08], [.27, .22])}"/><rect x="${f(x - .06)}" y="${f(y + .02)}" width=".12" height=".2" fill="#081022"/>`; });
+  S.novos.forEach(([t, id]) => { const q = pos(t, id); o += `<circle class="novo" cx="${f(q.x)}" cy="${f(q.y)}" r="${t === 'v' ? .4 : .3}"/>`; });
+  alvos().forEach(([t, id]) => {
+    if (t === 'v') o += `<circle class="alv" cx="${f(g.vert[id].x)}" cy="${f(g.vert[id].y)}" r="${S.fase === 'setup' ? .13 : .2}"/>`;
+    else if (t === 'e') { const a = g.vert[g.edge[id].a], b = g.vert[g.edge[id].b], l = (x, y, k) => f(x + (y - x) * k); o += `<line class="ale" x1="${l(a.x, b.x, .2)}" y1="${l(a.y, b.y, .2)}" x2="${l(a.x, b.x, .8)}" y2="${l(a.y, b.y, .8)}"/>`; }
+    else o += `<polygon class="alh" points="${g.hex[id].vs.map(v => f(g.hex[id].x + (g.vert[v].x - g.hex[id].x) * .9) + ',' + f(g.hex[id].y + (g.vert[v].y - g.hex[id].y) * .9)).join(' ')}"/>`;
+  });
+  return o + '</svg>';
+}
+const humanos = () => S.J.map((j, p) => p).filter(p => !J(p).bot);
+function donoDaMao() { // de quem é a mão que pode aparecer na barra agora
+  const h = humanos(); if (h.length === 1) return h[0];
+  if (S.fase === 'jogo' && !J(S.vez).bot && S.sub !== 'passe' && S.sub !== 'descarte') return S.vez;
+  return null;
+}
+function maoHTML(p) {
+  if (p == null) return ''; const g = S.ganhos && S.ganhos[p];
+  return `<div class="mao">${RECS.map(r => `<div class="rc${J(p).mao[r] ? '' : ' zero'}${g && g[r] ? ' mais' : ''}" title="${REC[r].nome}"><span>${REC[r].ic}</span>${J(p).mao[r]}</div>`).join('')}<button class="btn" data-a="sheet" data-s="cartas" aria-label="Cartas de Jeitinho">🃏 ${J(p).cartas.length + J(p).novas.length}</button></div>`;
+}
+function barraHTML() {
+  const dm = donoDaMao(); let msg = '', bt = '';
+  const dados = S.dados ? `<span class="dado">${S.dados[0]}</span><span class="dado">${S.dados[1]}</span>` : '';
+  if (S.fase === 'setup') {
+    const p = S.setup.ordem[S.setup.i], volta = S.setup.i + 1;
+    msg = J(p).bot ? `<span><b>${esc(nomeJ(p))}</b> está escolhendo o lugar…</span>` : `<span><b>${esc(nomeJ(p))}</b>, toque ${S.setup.passo === 'barraca' ? 'no canto onde vai a sua barraca' : 'na trilha que sai dela'}. <span class="muted">(${volta} de ${S.setup.ordem.length})</span></span>`;
+  } else {
+    const p = S.vez, j = J(p);
+    if (j.bot) msg = `${dados}<span><b>${esc(nomeJ(p))}</b> ${S.tx.length ? esc(junta(S.tx)) : 'vai jogar'}…</span>`;
+    else if (S.sub === 'rolar') { msg = `<span><b>${esc(nomeJ(p))}</b>, role os dados.</span>`; bt = `<button class="btn" data-a="sheet" data-s="cartas">Jeitinho</button><button class="btn primary" data-a="rolar">Rolar os dados</button>`; }
+    else if (S.sub === 'descarte') msg = `${dados}<span>Deu 7. Quem tem mais de 7 cartas descarta metade.</span>`;
+    else if (S.sub === 'neblina') msg = `${dados}<span>Toque no terreno para onde vai a <b>Neblina</b>.</span>`;
+    else if (S.sub === 'roubar') { msg = `<span>De quem você pega 1 carta?</span>`; bt = S.vit.map(q => `<button class="btn rosto" data-a="rouba" data-p="${q}">${rosto(J(q).k)}${esc(nomeJ(q))}</button>`).join(''); }
+    else if (S.mut > 0) { msg = `<span><b>Mutirão:</b> toque onde vai a trilha (${S.mut === 2 ? 'faltam 2' : 'falta 1'}).</span>`; bt = `<button class="btn" data-a="chega">Chega</button>`; }
+    else if (U.modo) { msg = `<span>Toque onde vai ${U.modo === 'trilha' ? 'a <b>trilha</b>' : U.modo === 'barraca' ? 'a <b>barraca</b>' : 'o <b>chalé</b> (em cima de uma barraca sua)'}.</span>`; bt = `<button class="btn" data-a="cancela">Cancelar</button>`; }
+    else {
+      const g = S.ganhos && S.ganhos[p], s = S.dados ? S.dados[0] + S.dados[1] : 0;
+      msg = dados + `<span>${S.roubo && S.roubo.p === p ? `Você pegou 1 ${REC[S.roubo.r].ic} de ${esc(nomeJ(S.roubo.q))}. ` : S.inaug && S.inaug.p === p ? `Barraca inaugurada: ${txtRec(S.inaug.g)}. ` : s && s !== 7 ? `Deu ${s}: você recebeu ${g ? txtRec(g) : 'nada'}. ` : ''}<span class="muted">${pontos(p, true)} de ${S.cfg.meta} pontos.</span></span>`;
+      bt = `<button class="btn" data-a="sheet" data-s="troca">Trocar</button><button class="btn" data-a="sheet" data-s="construir">Construir</button><button class="btn" data-a="sheet" data-s="cartas">Jeitinho</button><button class="btn primary" data-a="passar">Passar ›</button>`;
+    }
+  }
+  return `<footer class="barra">${maoHTML(dm)}<div class="msg" aria-live="polite">${msg}</div>${bt ? `<div class="acoes">${bt}</div>` : ''}</footer>`;
+}
+function folhaHTML() {
+  if (!U.sheet) return ''; const p = S.fase === 'jogo' ? S.vez : 0, j = J(p); let c = '';
+  const fecha = `<button class="btn" data-a="fecha">Fechar</button>`;
+  if (U.sheet === 'construir') {
+    const ops = ['trilha', 'barraca', 'chale', 'carta'].map(t => {
+      const ct = custo(t), f = falta(p, ct); let mot = '';
+      if (t === 'carta') { if (!S.baralho.length) mot = 'acabaram as cartas'; } else if (resta(p, t) <= 0) mot = 'suas peças acabaram';
+      else if (!(t === 'trilha' ? vTrilha(p) : t === 'barraca' ? vBarraca(p) : vChale(p)).length) mot = t === 'chale' ? 'você não tem barraca para subir' : 'sem lugar válido agora';
+      if (!mot && total(f)) mot = 'falta ' + txtRec(f);
+      const info = { trilha: 'Liga suas construções. 5 seguidas disputam a Maior Trilha.', barraca: 'Vale 1 ponto e rende 1 por terreno.', chale: 'Sobe em cima de uma barraca: 2 pontos e rende 2.', carta: 'Uma carta surpresa do baralho.' }[t];
+      return `<button class="op${mot ? '' : ' ok'}" data-a="faz" data-t="${t}" ${mot ? 'disabled' : ''}><b>${NOMEP[t]}</b><span class="ct">${custoTxt(ct)}</span><small>${mot ? esc(mot) : info}${t !== 'carta' ? ` · restam ${resta(p, t)}` : ` · ${S.baralho.length} no baralho`}</small></button>`;
+    }).join('');
+    c = `<div class="tit"><h2>Construir</h2>${fecha}</div>${ops}`;
+  } else if (U.sheet === 'troca') {
+    const T = U.troca, col = (lado, r) => `<div class="col"><button class="rc${T[lado][r] ? ' tem' : ''}" data-a="tr" data-l="${lado}" data-r="${r}" data-d="1" aria-label="${lado === 'dou' ? 'Dar' : 'Pedir'} ${REC[r].nome}"><span>${REC[r].ic}</span>${T[lado][r] || 0}</button><button class="m" data-a="tr" data-l="${lado}" data-r="${r}" data-d="-1" aria-label="Menos ${REC[r].nome}">−</button>${lado === 'dou' ? `<small>tem ${j.mao[r]} · ${taxa(p, r)}:1</small>` : ''}</div>`;
+    const ok = propostaOk(T.dou, T.quero), vOk = vendaOk(p, T.dou, T.quero);
+    if (U.conf != null) c = `<div class="tit"><h2>Fechar com ${esc(nomeJ(U.conf))}?</h2></div><p>Você dá <b>${txtRec(T.dou)}</b> e recebe <b>${txtRec(T.quero)}</b>.</p><div class="linha"><button class="btn primary" data-a="fecha-troca">Fechou</button><button class="btn" data-a="volta-troca">Voltar</button></div>`;
+    else c = `<div class="tit"><h2>Trocar</h2>${fecha}</div><span class="eyebrow">Eu dou (toque para somar)</span><div class="cols">${RECS.map(r => col('dou', r)).join('')}</div>
+      <span class="eyebrow">Eu quero</span><div class="cols">${RECS.map(r => col('quero', r)).join('')}</div>
+      <button class="btn${vOk ? ' primary' : ''}" data-a="venda" ${vOk ? '' : 'disabled'}>Trocar na venda</button>${!vOk && total(T.dou) ? '<p class="nota">Na venda: dê grupos exatos da taxa de cada recurso (a taxa está embaixo dele) e peça 1 por grupo.</p>' : ''}
+      <span class="eyebrow">Ou feche com alguém da mesa (combine em voz alta e toque em quem topou)</span>
+      <div class="gente">${S.J.map((o, q) => q === p ? '' : `<button data-a="com" data-p="${q}" ${ok ? '' : 'disabled'}>${rosto(o.k)}${esc(nomeJ(q))}<small class="muted">${total(o.mao)} cartas</small></button>`).join('')}</div>`;
+  } else if (U.sheet === 'cartas') {
+    const todas = j.cartas.map(x => [x, false]).concat(j.novas.map(x => [x, true]));
+    if (U.esc) { const e = U.esc; c = `<div class="tit"><h2>${CARTAS[e.c].nome}</h2><button class="btn" data-a="esc-x">Voltar</button></div><p>${e.c === 'cesta' ? `Escolha 2 recursos (${e.sel.length} de 2).` : e.c === 'rapa' ? 'Que recurso todo mundo entrega?' : 'Que recurso seus terrenos rendem agora?'}</p><div class="cols">${RECS.map(r => `<div class="col"><button class="rc${e.sel.includes(r) ? ' tem' : ''}" data-a="esc-r" data-r="${r}" ${e.c === 'cesta' && !S.banco[r] ? 'disabled' : ''}><span>${REC[r].ic}</span>${e.c === 'colheita' ? '+' + colheitaGanho(p, r) : e.c === 'cesta' ? e.sel.filter(x => x === r).length : ''}</button><small>${REC[r].nome}</small></div>`).join('')}</div>`; }
+    else c = `<div class="tit"><h2>Jeitinho</h2>${fecha}</div>${todas.length ? todas.map(([x, nova]) => `<button class="op${!nova && !S.usou && x !== 'escritura' ? ' ok' : ''}" data-a="usa" data-c="${x}" ${nova || S.usou || x === 'escritura' ? 'disabled' : ''}><b>${CARTAS[x].nome}</b><span class="ct">${x === 'escritura' ? '+1' : 'Usar'}</span><small>${CARTAS[x].txt}${nova && x !== 'escritura' ? ' (comprada agora: só na próxima vez)' : ''}</small></button>`).join('') : '<p class="muted">Você não tem cartas. Compre em Construir.</p>'}<p class="nota">Só dá para usar uma carta por vez. O favor do Seu Jorge pode sair antes de rolar os dados.</p>`;
+  } else if (U.sheet === 'placar') {
+    c = `<div class="tit"><h2>Placar</h2>${fecha}</div><table class="t"><tr><th></th><th></th><th>Cartas</th><th>Trilha</th><th>Favores</th><th>Pts</th></tr>${S.J.map((o, q) => `<tr><td>${rosto(o.k)}</td><td><b>${esc(nomeJ(q))}</b>${o.bot ? ' 🤖' : ''}<br><small class="muted">${[S.tit.trilha === q ? 'Maior Trilha' : '', S.tit.jeit === q ? 'Rei do Jeitinho' : '', S.tit.sitio === q ? 'Sítio Completo' : ''].filter(Boolean).join(', ') || '&nbsp;'}</small></td><td>${total(o.mao)} + 🃏${o.cartas.length + o.novas.length}</td><td>${S.L[q] || 0}</td><td>${o.fav}</td><td class="n">${pontos(q, false)}</td></tr>`).join('')}</table><p class="nota">Pontos à vista; Escrituras ficam em segredo. Meta: ${S.cfg.meta}.</p>`;
+  } else if (U.sheet === 'menu') {
+    c = `<div class="tit"><h2>Ajuda</h2>${fecha}</div>${S.ev ? `<div class="noticia"><b>${EVENTOS[S.ev.id][0]}</b>${EVENTOS[S.ev.id][1](S.ev.r)}</div>` : ''}
+      <table class="t"><tr><th>Construir</th><th>Custa</th><th>Vale</th></tr>${['trilha', 'barraca', 'chale', 'carta'].map(t => `<tr><td><b>${NOMEP[t]}</b></td><td>${custoTxt(custo(t))}</td><td>${{ trilha: '5 seguidas: Maior Trilha', barraca: '1 ponto', chale: '2 pontos', carta: 'surpresa' }[t]}</td></tr>`).join('')}</table>
+      <p class="nota">${RECS.map(r => REC[r].ic + ' ' + REC[r].nome + ' vem de ' + REC[r].terreno).join(' · ')}. O Brejo e o Lago não rendem.</p>
+      <p class="nota">Venda: 4 iguais por 1. Com construção numa venda da beirada: 3:1 na ${PORTO.geral}, 2:1 na ${RECS.map(r => PORTO[r] + ' (' + REC[r].ic + ')').join(', ')}.</p>
+      <p class="nota">Títulos: Maior Trilha +2, Rei do Jeitinho +2, Sítio Completo +1. A partida acaba na rodada ${S.cfg.maxRod} se ninguém chegar à meta.</p>
+      <div class="linha"><button class="btn" data-a="sair">Sair (a partida fica guardada)</button><button class="btn perigo" data-a="encerrar">Encerrar partida</button></div>`;
+  }
+  return `<div class="veu" data-a="fecha"></div><div class="folha" role="dialog" aria-modal="true">${c}</div>`;
+}
+function overlayHTML() {
+  if (S.fase !== 'jogo') return '';
+  if (S.sub === 'descarte' && S.desc.length && !J(S.desc[0].p).bot) {
+    const d = S.desc[0], j = J(d.p);
+    if (!U.descAberto) return `<div class="overlay"><div class="painel"><span class="eyebrow">Deu 7 · passe o aparelho</span>${rosto(j.k, 128).replace('class="px"', 'class="px gr"')}<h2>${esc(nomeJ(d.p))}</h2><p>Você tem mais de 7 cartas e precisa descartar <b>${d.n}</b>.</p><button class="btn primary" data-a="desc-abre">Sou eu</button></div></div>`;
+    const m = U.desc || (U.desc = zero()), t = total(m);
+    return `<div class="overlay"><div class="painel"><h2>Descarte ${d.n}</h2><p class="muted">${esc(nomeJ(d.p))}, toque no que vai embora (${t} de ${d.n}).</p><div class="cols" style="width:100%">${RECS.map(r => `<div class="col"><button class="rc${m[r] ? ' tem' : ''}" data-a="dz" data-r="${r}" data-d="1" aria-label="Descartar ${REC[r].nome}"><span>${REC[r].ic}</span>${m[r]}</button><button class="m" data-a="dz" data-r="${r}" data-d="-1" aria-label="Devolver ${REC[r].nome}">−</button><small>tem ${j.mao[r]}</small></div>`).join('')}</div><button class="btn primary" data-a="desc-ok" ${t === d.n ? '' : 'disabled'}>Descartar</button></div></div>`;
+  }
+  if (S.sub === 'passe') {
+    const p = S.vez, j = J(p), rec = S.log.slice(j.visto).filter(l => l.p !== p && l.p >= 0).slice(-5);
+    return `<div class="overlay"><div class="painel"><span class="eyebrow">Rodada ${S.rod} · ${humanos().length > 1 ? 'passe o aparelho' : 'sua vez'}</span>${rosto(j.k, 128).replace('class="px"', 'class="px gr"')}<h2>Vez de ${esc(nomeJ(p))}</h2>
+      ${S.ev ? `<div class="noticia"><span class="eyebrow">Notícias da Serra</span><b>${EVENTOS[S.ev.id][0]}</b>${EVENTOS[S.ev.id][1](S.ev.r)}</div>` : ''}
+      ${rec.length ? `<ul class="recap">${rec.map(l => `<li>${esc(l.txt)}</li>`).join('')}</ul>` : ''}<button class="btn primary" data-a="jogar">Jogar</button></div></div>`;
+  }
+  if (U.comprou) return `<div class="overlay"><div class="painel"><span class="eyebrow">Você comprou</span><h2>${CARTAS[U.comprou].nome}</h2><p>${CARTAS[U.comprou].txt}</p><p class="nota">${U.comprou === 'escritura' ? 'Já está valendo.' : 'Dá para usar a partir da próxima vez.'}</p><button class="btn primary" data-a="ok-carta">Guardar</button></div></div>`;
+  return '';
+}
+function telaJogo() {
+  const vez = S.fase === 'setup' ? S.setup.ordem[S.setup.i] : S.vez;
+  return `<div id="jogo"><div class="placar">${S.J.map((j, p) => `<button class="pj${p === vez ? ' vez' : ''}" style="border-left-color:${Turma.P[j.k].cor}" data-a="sheet" data-s="placar" aria-label="${esc(nomeJ(p))}: ${pontos(p, false)} pontos">${rosto(j.k)}<span><b>${pontos(p, false)}</b><small>${total(j.mao)}<i class="cb"></i></small></span></button>`).join('')}<button class="menu" data-a="sheet" data-s="menu" aria-label="Ajuda e menu">≡</button></div>
+    <div class="info"><span>${S.fase === 'setup' ? 'Loteamento inicial' : 'Rodada ' + S.rod} · meta ${S.cfg.meta}</span>${S.ev ? `<button data-a="sheet" data-s="menu">📰 ${EVENTOS[S.ev.id][0]}</button>` : ''}</div>
+    <div id="tab">${svgTab()}</div>${barraHTML()}</div>${folhaHTML()}${overlayHTML()}${U.toast ? `<div class="toast" role="status">${esc(U.toast)}</div>` : ''}`;
+}
+function telaFim() {
+  const v = S.venc, ord = S.J.map((_, p) => p).sort((a, b) => pontos(b, true) - pontos(a, true));
+  return `<div class="wrap"><section class="painel fim"><span class="eyebrow">${S.motivo === 'rodadas' ? 'Acabou o tempo: ganhou quem tinha mais pontos' : 'Chegou à meta'}</span><img class="px gr" alt="" src="${Turma.retratoURL(S.J[v].k, 128)}"><h2>A serra é de ${esc(nomeJ(v))}</h2><p class="muted">${S.rod} rodadas no ${MAPAS[S.cfg.mapa].nome}.</p>
+    <table class="t"><tr><th></th><th></th><th>Barracas</th><th>Chalés</th><th>Escrit.</th><th>Pts</th></tr>${ord.map(p => { const j = S.J[p], tt = [S.tit.trilha === p ? 'Maior Trilha' : '', S.tit.jeit === p ? 'Rei do Jeitinho' : '', S.tit.sitio === p ? 'Sítio Completo' : ''].filter(Boolean); return `<tr><td>${rosto(j.k)}</td><td><b>${esc(nomeJ(p))}</b>${j.bot ? ' 🤖' : ''}<br><small class="muted">${tt.join(', ') || '&nbsp;'}</small></td><td>${usadas(p, 'barraca')}</td><td>${usadas(p, 'chale')}</td><td>${j.cartas.concat(j.novas).filter(c => c === 'escritura').length}</td><td class="n">${pontos(p, true)}</td></tr>`; }).join('')}</table>
+    <div class="linha"><button class="btn primary" data-a="de-novo">Jogar de novo</button><button class="btn" data-a="inicio">Início</button></div></section></div>`;
+}
+function render() { const app = $('#app'); app.innerHTML = !S || S.fase === 'inicio' ? telaInicio() : S.fase === 'fim' ? telaFim() : telaJogo(); }
+function toast(t) { U.toast = t; render(); clearTimeout(toast.t); toast.t = setTimeout(() => { U.toast = ''; const e = $('.toast'); if (e) e.remove(); }, 2400); }
+
+/* ---------- toques ---------- */
+function escolhe(t, id) {
+  if (S.fase === 'setup') { const p = S.setup.ordem[S.setup.i]; if (t === 'v') setupBarraca(p, id); else setupTrilha(p, id); return anda(); }
+  const p = S.vez;
+  if (S.sub === 'neblina') { moveNeb(p, id); return anda(); }
+  if (S.mut > 0) { constroi(p, 'trilha', id, true); S.mut--; if (!vTrilha(p).length || resta(p, 'trilha') <= 0) S.mut = 0; checaVitoria(); return anda(); }
+  if (U.modo) { const m = U.modo; U.modo = null; executa(p, { t: m, id }); checaVitoria(); return anda(); }
+}
+function toque(ev) {
+  const svg = $('#svg'), al = alvos(); if (!svg || !al.length) return;
+  const pt = svg.createSVGPoint(); pt.x = ev.clientX; pt.y = ev.clientY; const q = pt.matrixTransform(svg.getScreenCTM().inverse());
+  let best = null; for (const [t, id] of al) { const o = pos(t, id), d = Math.hypot(o.x - q.x, o.y - q.y); if (d < (t === 'h' ? .95 : .62) && (!best || d < best.d)) best = { t, id, d }; }
+  if (best) escolhe(best.t, best.id);
+}
+function acao(a, d) {
+  const p = S && S.fase === 'jogo' ? S.vez : 0;
+  switch (a) {
+    case 'cfg': C[d.k] = d.k === 'meta' ? +d.v : d.k === 'eventos' ? d.v === 'true' : d.v; break;
+    case 'tipo': C.lug[+d.i].bot = d.v === '1'; break;
+    case 'pers': { const usados = C.lug.map(l => l.k), l = C.lug[+d.i]; let i = Turma.todos.indexOf(l.k); do { i = (i + 1) % Turma.todos.length; } while (usados.includes(Turma.todos[i])); l.k = Turma.todos[i]; break; }
+    case 'menos': if (C.lug.length > 2) C.lug.splice(+d.i, 1); break;
+    case 'mais': if (C.lug.length < 5) C.lug.push({ k: Turma.todos.find(k => !C.lug.some(l => l.k === k)), bot: false }); break;
+    case 'comecar': store.set('ss-cfg', C); nova(C); U.sheet = null; return anda();
+    case 'continuar': S = store.get('ss-jogo', null); if (S) { G = geo(S.cfg.mapa); ligaPortos(); return anda(); } break;
+    case 'sheet': if (d.s === 'cartas' && (S.fase !== 'jogo' || J(p).bot || !['rolar', 'acao'].includes(S.sub) || S.mut > 0)) return; if (['troca', 'construir'].includes(d.s) && (S.fase !== 'jogo' || S.sub !== 'acao' || J(p).bot)) return; U.sheet = d.s; U.conf = null; U.esc = null; if (d.s === 'troca') U.troca = { dou: {}, quero: {} }; break;
+    case 'fecha': U.sheet = null; U.conf = null; U.esc = null; break;
+    case 'jogar': J(p).visto = S.log.length; S.sub = 'rolar'; if (checaVitoria()) return anda(); break;
+    case 'rolar': if (S.sub !== 'rolar') return; rola(); if (S.sub === 'descarte') { U.desc = null; U.descAberto = false; } return anda();
+    case 'desc-abre': U.descAberto = true; U.desc = zero(); break;
+    case 'dz': { const x = S.desc[0], m = U.desc, r = d.r, v = (m[r] || 0) + +d.d; if (v < 0 || v > J(x.p).mao[r] || (+d.d > 0 && total(m) >= x.n)) return; m[r] = v; break; }
+    case 'desc-ok': { const x = S.desc[0]; if (total(U.desc) !== x.n) return; descarta(x.p, U.desc); S.desc.shift(); U.desc = null; U.descAberto = false; if (!S.desc.length) { S.sub = 'neblina'; S.volta = 'acao'; } return anda(); }
+    case 'rouba': rouba(p, +d.p); return anda();
+    case 'faz': { const t = d.t; U.sheet = null; if (!tem(p, custo(t))) return toast('Falta recurso.'); if (t === 'carta') { U.comprou = compraCarta(p); checaVitoria(); return anda(); } U.modo = t; break; }
+    case 'cancela': U.modo = null; break;
+    case 'chega': S.mut = 0; break;
+    case 'ok-carta': U.comprou = null; break;
+    case 'tr': { const T = U.troca[d.l], r = d.r, v = (T[r] || 0) + +d.d; if (v < 0 || (d.l === 'dou' && v > J(p).mao[r]) || v > 9) return; if (+d.d > 0 && U.troca[d.l === 'dou' ? 'quero' : 'dou'][r]) return toast('O mesmo recurso não vai dos dois lados.'); T[r] = v; break; }
+    case 'venda': if (!vendaOk(p, U.troca.dou, U.troca.quero)) return; trocaVenda(p, U.troca.dou, U.troca.quero); U.troca = { dou: {}, quero: {} }; toast('Troca feita na venda.'); return anda();
+    case 'com': { const q = +d.p, T = U.troca; if (!propostaOk(T.dou, T.quero) || !temMao(p, T.dou)) return;
+      if (J(q).bot) { if (botAceita(q, p, T.dou, T.quero)) { trocaJog(p, q, T.dou, T.quero); U.troca = { dou: {}, quero: {} }; toast(nomeJ(q) + ' topou.'); return anda(); } return toast(nomeJ(q) + (temMao(q, T.quero) ? ': não, valeu.' : ': não tenho isso.')); }
+      if (!temMao(q, T.quero)) return toast(nomeJ(q) + ' não tem essas cartas.'); U.conf = q; break; }
+    case 'fecha-troca': trocaJog(p, U.conf, U.troca.dou, U.troca.quero); U.conf = null; U.troca = { dou: {}, quero: {} }; toast('Troca feita.'); return anda();
+    case 'volta-troca': U.conf = null; break;
+    case 'usa': { const c = d.c; if (S.usou || !J(p).cartas.includes(c)) return; if (c === 'favor') { usaCarta(p, c); U.sheet = null; return anda(); }
+      if (c === 'mutirao') { if (S.sub !== 'acao') return toast('O Mutirão sai depois de rolar os dados.'); usaCarta(p, c); U.sheet = null; if (!S.mut) toast('Sem lugar para trilha agora.'); return anda(); }
+      if (S.sub !== 'acao') return toast('Essa carta sai depois de rolar os dados.'); U.esc = { c, sel: [] }; break; }
+    case 'esc-x': U.esc = null; break;
+    case 'esc-r': { const e = U.esc; if (e.c === 'cesta') { e.sel.push(d.r); if (e.sel.length < 2) break; usaCarta(p, 'cesta', e.sel); } else usaCarta(p, e.c, d.r); U.esc = null; U.sheet = null; checaVitoria(); return anda(); }
+    case 'passar': if (S.sub !== 'acao' || J(p).bot) return; U.modo = null; fimDeVez(); return anda();
+    case 'sair': U.sheet = null; salva(); clearTimeout(timer); S = null; break;
+    case 'encerrar': U.sheet = null; clearTimeout(timer); store.del('ss-jogo'); S = null; break;
+    case 'de-novo': nova(C); return anda();
+    case 'inicio': S = null; break;
+  }
+  render();
+}
+document.addEventListener('click', e => { const b = e.target.closest('[data-a]'); if (b) { if (b.disabled) return; return acao(b.dataset.a, b.dataset); } if (e.target.closest('#svg')) toque(e); });
+window.__ss = { get S() { return S; }, get G() { return G; }, get U() { return U; }, set S(v) { S = v; }, geo, geraMapa, nova, ligaPortos, anda, render, rola, produz, constroi, pontos, titulos, maiorTrilha, taxa, vendaOk, trocaVenda, trocaJog, botAceita, podeBarraca, podeTrilha, vBarraca, vTrilha, vChale, livreV, moveNeb, rouba, descarta, usaCarta, compraCarta, checaVitoria, fimDeVez, sorteiaEvento, custo, tem, conserva, passoAuto, ehAuto, alvos, pos, metas, MAPAS, RECS, CUSTO, CARTAS, EVENTOS, BARALHO,
+  tela(t, id) { const o = pos(t, id), svg = $('#svg'), pt = svg.createSVGPoint(); pt.x = o.x; pt.y = o.y; const q = pt.matrixTransform(svg.getScreenCTM()); return [q.x, q.y]; } };
+
+if (BOT) {
+  const n = Math.max(2, Math.min(5, +(qs.get('n') || 4))), nv = qs.get('nivel') || 'medio', ns = (qs.get('niveis') || '').split(',').filter(Boolean), mix = ['facil', 'medio', 'dificil'];
+  C = { lug: Turma.principais.slice(0, n).map((k, i) => ({ k, bot: true, nivel: ns[i] || (nv === 'misto' ? mix[i % 3] : nv) })), mapa: MAPAS[qs.get('mapa')] ? qs.get('mapa') : (n >= 5 ? 'serrao' : 'vale'), meta: +(qs.get('meta') || 8), eventos: qs.get('noticias') !== '0', nivel: nv === 'misto' ? 'medio' : nv };
+  nova(C); if (qs.get('rodadas')) S.cfg.maxRod = +qs.get('rodadas'); anda();
+} else render();
+</script></body></html>

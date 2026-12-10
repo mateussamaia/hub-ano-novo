@@ -1,0 +1,1136 @@
+<!DOCTYPE html>
+<html lang="pt-BR"><head><meta name="robots" content="noindex,nofollow"><script>if(top===self&&!location.search)location.replace("../#estraga"+(location.hash.length>1?":"+location.hash.slice(1):""))</script><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Estraga-Virada</title>
+<meta name="claude:search" content="Jogo de dedução social para um jogador contra robôs, numa casa de serra na noite de réveillon. A turma corre para deixar a festa pronta antes da meia-noite enquanto um ou dois sabotadores escondidos derrubam os outros e sabotam a casa; quem acha alguém caído chama a reunião, discute no chat e vota. Visual em pixel art visto de cima, com mapa da casa, tarefas, sabotagens e votação.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Jersey+15&family=Rubik:wght@400;600;700&display=swap">
+<style>
+/*
+JOGOS DA VIRADA: base visual comum.
+VOICE: grupo de amigos na casa da serra esperando a meia-noite; zoação de grupo de WhatsApp.
+IDEA: noite na serra de Araras: céu azul-petróleo, morro escuro, luzinhas penduradas, tudo em pixel.
+COLOUR: azul da noite, branco de réveillon, dourado de espumante; coral dos fogos só para o que é perigo ou destaque.
+TYPE: Jersey 15 (pixel) nos títulos e números, Rubik no texto.
+LAYOUT: uma tela só por jogo; barra em cima, palco no meio, ações embaixo ao alcance do polegar.
+*/
+:root{color-scheme:dark;
+  --noite:#0c1630;--noite2:#13224b;--morro:#0a2a26;--surface:#172755;--sunk:#091026;--line:#2c3d72;
+  --ink:#f7f0e1;--muted:#a9b5d6;--ouro:#f3c655;--ouro-ink:#2a1d02;--fogo:#ff5a6e;--verde:#3fd0a4;--azul:#4ea1ff;
+  --display:"Jersey 15","Courier New",monospace;--body:"Rubik",system-ui,-apple-system,"Segoe UI",sans-serif;--r:10px}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+html{padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);background:var(--noite)}
+body{margin:0;color:var(--ink);font:16px/1.45 var(--body);overflow-x:clip;
+  background:
+    radial-gradient(1px 1px at 12% 18%,#fff 50%,transparent 51%),radial-gradient(1px 1px at 31% 9%,#fff 50%,transparent 51%),
+    radial-gradient(2px 2px at 54% 14%,#ffe9a8 50%,transparent 51%),radial-gradient(1px 1px at 73% 7%,#fff 50%,transparent 51%),
+    radial-gradient(1px 1px at 88% 21%,#fff 50%,transparent 51%),radial-gradient(2px 2px at 21% 31%,#cfe0ff 50%,transparent 51%),
+    radial-gradient(1px 1px at 64% 28%,#fff 50%,transparent 51%),radial-gradient(1px 1px at 94% 36%,#fff 50%,transparent 51%),
+    linear-gradient(180deg,var(--noite) 0%,var(--noite2) 62%,var(--morro) 100%) fixed}
+h1,h2,h3{font-family:var(--display);font-weight:400;margin:0;line-height:1;text-wrap:balance;letter-spacing:.02em}
+p{margin:0}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer;touch-action:manipulation}
+:focus-visible{outline:3px solid var(--ouro);outline-offset:2px}
+canvas,img.px{image-rendering:pixelated}
+.hidden{display:none!important}
+.muted{color:var(--muted)}
+.num{font-family:var(--display);font-variant-numeric:tabular-nums}
+.wrap{max-width:980px;margin:0 auto;padding:16px max(16px,env(safe-area-inset-left,0px)) 40px max(16px,env(safe-area-inset-right,0px));display:grid;gap:16px}
+.topo{display:flex;flex-wrap:wrap;gap:10px;align-items:end;justify-content:space-between}
+.topo h1{font-size:clamp(40px,9vw,64px);color:var(--ouro);text-shadow:0 3px 0 #7a5a10}
+.topo p{color:var(--muted);max-width:60ch}
+.painel{background:color-mix(in srgb,var(--surface) 94%,transparent);border:2px solid var(--line);border-radius:var(--r);padding:16px;display:grid;gap:12px}
+.painel h2{font-size:28px;color:var(--ouro)}
+.linha{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.btn{border:2px solid var(--line);background:var(--sunk);border-radius:var(--r);padding:9px 16px;font-weight:600;min-height:44px}
+.btn:hover{border-color:var(--muted)}
+.btn.primary{background:var(--ouro);color:var(--ouro-ink);border-color:#fff1bf;font-family:var(--display);font-size:26px;line-height:1;padding:10px 26px;box-shadow:0 4px 0 #8a6614}
+.btn.primary:active{transform:translateY(2px);box-shadow:0 2px 0 #8a6614}
+.btn.perigo{background:var(--fogo);border-color:#ffc0c8;color:#2a0509}
+.btn:disabled{opacity:.4;cursor:not-allowed}
+.btn.small{min-height:36px;padding:5px 12px;font-size:14px}
+.seg{display:inline-flex;flex-wrap:wrap;border:2px solid var(--line);border-radius:var(--r);overflow:hidden}
+.seg button{border:0;background:var(--sunk);padding:8px 14px;min-height:44px;font-weight:600}
+.seg button[aria-pressed=true]{background:var(--ouro);color:var(--ouro-ink)}
+label.f{display:grid;gap:6px;font-weight:600;font-size:14px;color:var(--muted)}
+input[type=text],textarea,select{background:var(--sunk);border:2px solid var(--line);border-radius:var(--r);padding:9px 12px;font-size:16px;width:100%}
+/* ficha de jogador: retrato em pixel + nome */
+.ficha{display:inline-flex;align-items:center;gap:8px;background:var(--sunk);border:2px solid var(--line);border-radius:var(--r);padding:4px 10px 4px 4px;font-weight:600}
+.ficha img,.ficha canvas{width:36px;height:36px;border-radius:6px;flex:none}
+.ficha.on{border-color:var(--ouro);box-shadow:0 0 0 3px color-mix(in srgb,var(--ouro) 30%,transparent)}
+.overlay{position:fixed;inset:0;background:rgba(5,9,22,.86);display:grid;place-items:center;z-index:30;padding:16px;overflow:auto}
+.overlay .painel{max-width:460px;width:100%;text-align:center;justify-items:center}
+/* luzinhas penduradas: fio de lâmpadas no topo de um bloco */
+.luzinhas{height:14px;background:
+  radial-gradient(circle at 50% 70%,var(--ouro) 0 3px,transparent 4px) 0 0/44px 14px repeat-x,
+  linear-gradient(var(--line),var(--line)) 0 3px/100% 2px no-repeat}
+@media (prefers-reduced-motion:reduce){*{animation-duration:.01ms!important;transition-duration:.01ms!important}}
+
+</style>
+<style>
+/* tela inicial */
+.passos{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr));gap:10px;counter-reset:p}
+.passos li{list-style:none;background:var(--sunk);border:2px solid var(--line);border-radius:var(--r);padding:10px 12px;counter-increment:p}
+.passos li::before{content:counter(p);font-family:var(--display);font-size:30px;color:var(--ouro);margin-right:8px;float:left;line-height:.9}
+.passos{padding:0;margin:0}
+.elenco{display:grid;grid-template-columns:repeat(auto-fill,minmax(92px,1fr));gap:8px}
+.elenco button{background:var(--sunk);border:2px solid var(--line);border-radius:var(--r);padding:8px 4px;display:grid;justify-items:center;gap:4px;font-size:13px;font-weight:600;min-height:44px}
+.elenco button img{width:56px;height:56px;border-radius:8px}
+.elenco button[aria-pressed=true]{border-color:var(--ouro);background:color-mix(in srgb,var(--ouro) 18%,var(--sunk))}
+.opcoes{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,230px),1fr));gap:14px}
+/* jogo */
+#t-jogo{position:fixed;inset:0;background:#070b18;touch-action:none;user-select:none;-webkit-user-select:none;overflow:hidden}
+#cv{width:100%;height:100%;display:block}
+.hud-topo{position:absolute;top:calc(8px + env(safe-area-inset-top,0px));left:10px;right:10px;display:flex;gap:8px;align-items:center;pointer-events:none}
+.relogio{font-family:var(--display);font-size:30px;line-height:1;background:rgba(9,16,38,.85);border:2px solid var(--line);border-radius:8px;padding:3px 10px;color:var(--ouro)}
+.barra{flex:1;height:22px;border:2px solid var(--line);background:rgba(9,16,38,.85);border-radius:8px;overflow:hidden;position:relative}
+.barra i{display:block;height:100%;background:var(--verde);width:0;transition:width .3s}
+.barra span{position:absolute;inset:0;display:grid;place-items:center;font-size:12px;font-weight:700;letter-spacing:.04em;text-transform:uppercase}
+.hud-topo .btn{pointer-events:auto;min-height:36px;padding:4px 10px;background:rgba(9,16,38,.85)}
+.papel-tag{font-family:var(--display);font-size:20px;line-height:1;padding:5px 8px;border-radius:8px;background:var(--verde);color:#04241a}
+.papel-tag.e{background:var(--fogo);color:#2a0509}
+.lista{position:absolute;top:calc(48px + env(safe-area-inset-top,0px));left:10px;width:min(260px,66vw);background:rgba(9,16,38,.85);border:2px solid var(--line);border-radius:10px;font-size:13px}
+.lista summary{padding:7px 10px;font-weight:700;cursor:pointer;min-height:36px;display:flex;align-items:center;gap:6px}
+.lista ul{margin:0;padding:0 10px 8px;list-style:none;display:grid;gap:4px}
+.lista li small{color:var(--muted);display:block}
+.lista li.ok{color:var(--muted);text-decoration:line-through}
+.alerta{position:absolute;top:calc(48px + env(safe-area-inset-top,0px));right:10px;background:var(--fogo);color:#2a0509;font-weight:700;padding:6px 12px;border-radius:8px;max-width:min(300px,56vw);font-size:14px;line-height:1.25}
+.acoes{position:absolute;right:12px;bottom:calc(16px + env(safe-area-inset-bottom,0px));display:grid;gap:8px;justify-items:end}
+.acao{min-width:132px;min-height:54px;border-radius:12px;border:2px solid #fff1bf;background:var(--ouro);color:var(--ouro-ink);font-family:var(--display);font-size:24px;line-height:1;padding:8px 14px;box-shadow:0 4px 0 #8a6614}
+.acao.e{background:var(--fogo);border-color:#ffc0c8;color:#2a0509;box-shadow:0 4px 0 #8a1f2c}
+.acao:disabled{opacity:.45;box-shadow:none}
+.acao small{display:block;font:600 11px/1.1 var(--body)}
+.sabmenu{display:grid;gap:6px;background:rgba(9,16,38,.92);border:2px solid var(--line);border-radius:10px;padding:8px}
+.toasts{position:absolute;left:10px;bottom:calc(16px + env(safe-area-inset-bottom,0px));display:grid;gap:6px;max-width:min(300px,56vw);pointer-events:none}
+.toast{background:#123b2a;border:1px solid #1f6a48;border-radius:10px 10px 10px 2px;padding:6px 10px;font-size:13px;line-height:1.3;animation:sobe .25s ease-out}
+.toast b{color:var(--ouro)}
+@keyframes sobe{from{transform:translateY(8px);opacity:0}}
+.dica{position:absolute;left:50%;bottom:calc(84px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);background:rgba(9,16,38,.9);border:2px solid var(--ouro);border-radius:999px;padding:5px 14px;font-weight:600;font-size:14px;white-space:nowrap;pointer-events:none}
+/* reunião */
+#t-reuniao{position:fixed;inset:0;z-index:20;background:#0a1127;display:grid;grid-template-rows:auto auto 1fr auto;padding-top:env(safe-area-inset-top,0px)}
+#t-reuniao header{padding:12px 16px 6px;display:grid;gap:2px}
+#t-reuniao header h2{font-size:clamp(32px,7vw,48px);color:var(--fogo)}
+.gente{display:flex;gap:6px;overflow-x:auto;padding:6px 16px 10px;scrollbar-width:none}
+.gente::-webkit-scrollbar{display:none}
+.gente div{flex:none;width:58px;text-align:center;font-size:11px;font-weight:600;line-height:1.15;position:relative}
+.gente img{width:46px;height:46px;border-radius:8px;display:block;margin:0 auto 2px;border:2px solid var(--line)}
+.gente .fora img{filter:grayscale(1) brightness(.5)}
+.gente .fora{color:var(--muted)}
+.gente b{position:absolute;top:-4px;right:0;background:var(--fogo);color:#2a0509;border-radius:999px;min-width:20px;height:20px;font:400 16px/20px var(--display)}
+.chat{overflow-y:auto;padding:8px 16px;display:flex;flex-direction:column;gap:8px;background:#0c1630;border-block:2px solid var(--line)}
+.msg{display:flex;gap:8px;align-items:flex-end;max-width:min(560px,92%)}
+.msg img{width:34px;height:34px;border-radius:8px;flex:none}
+.msg p{background:var(--surface);border-radius:12px 12px 12px 2px;padding:7px 11px;font-size:15px;line-height:1.3}
+.msg p b{display:block;font-size:12px}
+.msg.eu{align-self:flex-end;flex-direction:row-reverse}
+.msg.eu p{background:#1c5a3c;border-radius:12px 12px 2px 12px}
+.msg.sis{align-self:center;max-width:100%}
+.msg.sis p{background:transparent;border:2px dashed var(--line);border-radius:10px;color:var(--muted);font-size:13px;text-align:center}
+.msg.sis.forte p{border-color:var(--ouro);color:var(--ink);font-size:16px;font-weight:600}
+.falar{padding:10px 16px calc(12px + env(safe-area-inset-bottom,0px));display:grid;gap:8px}
+.falar .linha{gap:8px}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chips button{display:inline-flex;align-items:center;gap:6px;background:var(--sunk);border:2px solid var(--line);border-radius:10px;padding:4px 10px 4px 4px;font-weight:600;min-height:44px}
+.chips button img{width:32px;height:32px;border-radius:6px}
+.chips button:hover{border-color:var(--ouro)}
+/* cartões */
+.cartao h2{font-size:clamp(40px,9vw,60px)}
+.cartao .g{color:var(--verde)} .cartao .e{color:var(--fogo)}
+.cartao img.grande{width:120px;height:120px;border-radius:12px;border:3px solid var(--line)}
+.revela{display:flex;flex-wrap:wrap;gap:6px;justify-content:center}
+.revela .ficha.e{border-color:var(--fogo)}
+#mapa-cv{width:100%;height:auto;border:2px solid var(--line);border-radius:8px}
+</style></head>
+<body>
+
+<main id="t-inicio" class="wrap">
+  <div class="topo">
+    <div><h1>Estraga-Virada</h1><p>Noite de 31 na casa da serra. A galera corre para deixar tudo pronto antes da meia-noite. Só que alguém ali dentro quer melar a festa.</p></div>
+  </div>
+  <div class="luzinhas" aria-hidden="true"></div>
+  <ol class="passos">
+    <li><b>Ande pela casa</b> com as setas, WASD ou arrastando o dedo. Parou em cima da tarefa, ela acontece sozinha.</li>
+    <li><b>O Estraga-Virada</b> dá a dose que faz o outro capotar e sabota a luz e o gás. Achou alguém capotado? Avise.</li>
+    <li><b>Na reunião</b>, todo mundo fala onde estava e vota em quem vai trancado no quarto. Votou errado, a festa perde um.</li>
+  </ol>
+  <p class="muted">Toda noite é diferente: o jogo sorteia as tarefas de cada um, o clima (neblina, chuva, ventania) e quem ganha um poder especial.</p>
+  <section class="painel">
+    <h2>Quem é você hoje?</h2>
+    <div class="elenco" id="elenco"></div>
+  </section>
+  <section class="painel">
+    <div class="opcoes">
+      <div class="f"><span class="muted">Gente na casa</span>
+        <div class="seg" id="o-n"><button data-v="6">6</button><button data-v="8">8</button><button data-v="10">10</button></div>
+        <small class="muted" id="o-n-txt"></small></div>
+      <div class="f"><span class="muted">Dificuldade</span>
+        <div class="seg" id="o-dif"><button data-v="facil">Fácil</button><button data-v="medio">Médio</button><button data-v="dificil">Difícil</button></div></div>
+      <div class="f"><span class="muted">Seu papel</span>
+        <div class="seg" id="o-papel"><button data-v="sorteio">Sorteio</button><button data-v="galera">Galera</button><button data-v="estraga">Estraga-Virada</button></div></div>
+    </div>
+    <div class="linha"><button class="btn primary" id="b-comecar">Começar a noite</button></div>
+  </section>
+</main>
+
+<div id="t-jogo" class="hidden">
+  <canvas id="cv"></canvas>
+  <div class="hud-topo">
+    <span class="relogio num" id="h-relogio">23:00</span>
+    <div class="barra" title="Tarefas da galera"><i id="h-barra"></i><span id="h-barra-txt">Festa 0%</span></div>
+    <span class="papel-tag" id="h-papel">Galera</span>
+    <button class="btn" id="b-mapa" aria-label="Abrir o mapa da casa">Mapa</button>
+  </div>
+  <details class="lista" id="h-lista"><summary id="h-lista-t">Tarefas</summary><ul id="h-tarefas"></ul></details>
+  <div class="alerta hidden" id="h-alerta" role="status"></div>
+  <div class="dica hidden" id="h-dica"></div>
+  <div class="toasts" id="h-toasts" aria-live="polite"></div>
+  <div class="acoes">
+    <div class="sabmenu hidden" id="sabmenu">
+      <button class="btn small" data-sab="luz">Derrubar a luz</button>
+      <button class="btn small" data-sab="wifi">Derrubar o Wi-Fi</button>
+      <button class="btn small" data-sab="gas">Abrir o gás</button>
+      <button class="btn small" data-sab="fogo">Fogo na churrasqueira</button>
+    </div>
+    <button class="acao e hidden" id="b-sab">Sabotar</button>
+    <button class="acao e hidden" id="b-dose">Dar a dose</button>
+    <button class="acao hidden" id="b-sino">Tocar o sino</button>
+    <button class="acao hidden" id="b-cafe">Dar o café</button>
+    <button class="acao hidden" id="b-avisar">Avisar!</button>
+  </div>
+</div>
+
+<div id="t-papel" class="overlay hidden"><div class="painel cartao" id="papel-in"></div></div>
+<div id="t-capotou" class="overlay hidden"><div class="painel cartao">
+  <h2 class="e">Você capotou</h2><p>Deram a dose em você. Agora você é alma penada da festa: ninguém te vê, você não fala na reunião, mas ainda pode terminar suas tarefas e ajudar a galera.</p>
+  <button class="btn primary" id="b-alma">Seguir de alma penada</button></div></div>
+<div id="t-mapa" class="overlay hidden"><div class="painel" style="max-width:760px">
+  <h2>Mapa da casa</h2><canvas id="mapa-cv"></canvas>
+  <p class="muted" style="font-size:14px">Dourado: suas tarefas. Coral: conserto de sabotagem. Branco: você.</p>
+  <button class="btn" id="b-fecha-mapa">Fechar</button></div></div>
+<div id="t-reuniao" class="hidden">
+  <header><h2 id="r-titulo">Reunião na sala</h2><p class="muted" id="r-motivo"></p></header>
+  <div class="gente" id="r-gente"></div>
+  <div class="chat" id="r-chat"></div>
+  <div class="falar" id="r-falar"></div>
+</div>
+<div id="t-fim" class="overlay hidden"><div class="painel cartao" id="fim-in" style="max-width:560px"></div></div>
+
+<script>
+/*
+Turma do Réveillon: personagens comuns aos Jogos da Virada, desenhados em pixel por código (sem foto).
+Uso:
+  Turma.P[chave]                       -> ficha do personagem (nome, curto, cor, ...)
+  Turma.principais / Turma.extras      -> listas de chaves
+  Turma.nome(chave) / Turma.curto(chave)
+  Turma.boneco(ctx, chave, x, y, s, o) -> desenha o boneco de corpo inteiro; (x,y) = pés, s = tamanho do pixel
+                                          o = {frame:0..3 (andar), vira:true (olha p/ esquerda), caido:true, alfa:0..1}
+  Turma.retrato(chave, lado)           -> <canvas> quadrado com rosto e ombros (para fichas, peões, placar)
+  Turma.retratoURL(chave, lado)        -> o mesmo, como data URL (para <img>)
+*/
+const Turma = (() => {
+  const P = {   // aparência igual à do jogo Réveillon na Serra: cor = camisa
+    alto:     { nome: 'Alto', cor: '#3b6fd8', pele: '#e2ae8a', cabelo: '#2a1d16', corte: 'curto', bigode: true, roupa: '#3b6fd8', calca: '#26324d', alt: 3 },
+    querol:   { nome: 'Querol', cor: '#ff5d9e', pele: '#e8b490', cabelo: '#4a2a1a', corte: 'longo', roupa: '#ff5d9e', calca: '#f7f1f4', alt: 0 },
+    cardapio: { nome: 'Cardápio', cor: '#ff8c42', pele: '#f1c6a5', cabelo: '#c2512a', corte: 'curto', sardas: true, roupa: '#ff8c42', calca: '#3a3f4b', alt: 0 },
+    sorvetao: { nome: 'Sorvetão', cor: '#22b8a5', pele: '#dba37c', cabelo: '#1e140f', corte: 'curto', barba: true, roupa: '#22b8a5', calca: '#2c3e50', alt: 1 },
+    suzy:     { nome: 'Suzy Sclaide', curto: 'Suzy', cor: '#9b5de5', pele: '#e9b995', cabelo: '#2b1810', corte: 'longo', roupa: '#9b5de5', calca: '#1f1b2e', alt: -1 },
+    pret:     { nome: 'Pretendente Misteriosa', curto: 'Pretendente', cor: '#d62839', pele: '#e6b08c', cabelo: '#1f1a24', corte: 'longo', oculos: true, roupa: '#d62839', calca: '#d62839', alt: 0 },
+    zelia:    { nome: 'Dona Zélia', curto: 'D. Zélia', cor: '#7b9e3e', pele: '#8d5a3b', cabelo: '#222222', corte: 'lenco', lenco: '#e84a5f', avental: true, roupa: '#7b9e3e', calca: '#4d5b2a', alt: 0 },
+    jorge:    { nome: 'Seu Jorge', curto: 'S. Jorge', cor: '#c9a15a', pele: '#b57a52', cabelo: '#dddddd', corte: 'chapeu', bigode: true, roupa: '#f4f4f4', calca: '#333333', alt: 1 },
+    estag:    { nome: 'A Estagiária', curto: 'Estagiária', cor: '#4cc9f0', pele: '#f0c7a0', cabelo: '#e8c46a', corte: 'coque', oculosClaro: true, roupa: '#4cc9f0', calca: '#22223b', alt: -1 },
+    elisa:    { nome: 'Elisa, a Virgem de Areal', curto: 'Elisa', cor: '#dfe6f5', pele: '#2a2a33', olho: '#ffe9a8', cabelo: '#f6f6f6', corte: 'veu', roupa: '#f6f6f6', calca: '#f6f6f6', alt: 0 },
+    mordomo:  { nome: 'O Mordomo', curto: 'Mordomo', cor: '#9aa3b5', pele: '#d8d2c4', cabelo: '#0e0e12', corte: 'curto', bigode: true, roupa: '#17171d', calca: '#17171d', gravata: true, alt: 3 }
+  };
+  const principais = ['alto', 'querol', 'cardapio', 'sorvetao', 'suzy'];
+  const extras = ['pret', 'zelia', 'jorge', 'estag', 'elisa', 'mordomo'];
+  const nome = k => (P[k] || {}).nome || k;
+  const curto = k => (P[k] || {}).curto || nome(k);
+
+  function escurece(hex, f) {
+    const n = parseInt(hex.slice(1), 16), r = n >> 16, g = (n >> 8) & 255, b = n & 255;
+    const m = v => Math.max(0, Math.min(255, Math.round(v * f)));
+    return '#' + [m(r), m(g), m(b)].map(v => v.toString(16).padStart(2, '0')).join('');
+  }
+
+  // Desenha na grade de pixels: origem nos pés, x para a direita, y para cima.
+  function boneco(ctx, k, x, y, s, o = {}) {
+    const p = P[k] || P.alto, fr = o.frame || 0;
+    ctx.save();
+    ctx.translate(Math.round(x), Math.round(y));
+    if (o.alfa != null) ctx.globalAlpha = o.alfa;
+    if (o.caido) { ctx.rotate(Math.PI / 2); ctx.translate(-s * 2, s * 4); }
+    if (o.vira) ctx.scale(-1, 1);
+    const r = (px, py, w, h, c) => { ctx.fillStyle = c; ctx.fillRect(px * s, -(py + h) * s, w * s, h * s); };
+    const perna = 4 + Math.max(-1, Math.min(2, Math.round(p.alt / 2)));  // altura da perna
+    const tronco = 6 + (p.alt >= 3 ? 1 : 0);
+    const a = fr === 1 ? 1 : 0, b = fr === 3 ? 1 : 0;                     // passo
+    const vestido = k === 'pret' || k === 'elisa';
+    // sombra
+    if (!o.semSombra) { ctx.fillStyle = 'rgba(0,0,0,.28)'; ctx.fillRect(-4 * s, -1 * s, 8 * s, 2 * s); }
+    // pernas e pés
+    if (vestido) {
+      r(-4, 1, 8, perna - 1, p.calca); r(-3, 0, 2, 1 + a, p.pele); r(1, 0, 2, 1 + b, p.pele);
+    } else {
+      r(-3, a, 2, perna - a, p.calca); r(1, b, 2, perna - b, p.calca);
+      r(-3, a, 2, 1, '#1b1b22'); r(1, b, 2, 1, '#1b1b22');
+    }
+    // tronco e braços
+    const yt = perna;
+    r(-4, yt, 8, tronco, p.roupa);
+    r(-4, yt, 8, 1, escurece(p.roupa, .86));
+    if (p.estampa) { r(-2, yt + 2, 1, 1, p.estampa); r(1, yt + 3, 1, 1, p.estampa); r(-1, yt + 4, 1, 1, p.estampa); r(2, yt + 1, 1, 1, p.estampa); }
+    if (p.avental) r(-3, yt, 6, tronco - 1, '#ffffff');
+    if (p.gravata) { r(-1, yt + 2, 2, tronco - 2, '#f4f1e8'); r(-1, yt + tronco - 2, 2, 1, '#a3162a'); }
+    r(-5, yt + 1 + b, 1, tronco - 1 - b, p.roupa); r(4, yt + 1 + a, 1, tronco - 1 - a, p.roupa);
+    r(-5, yt + b, 1, 1, p.pele); r(4, yt + a, 1, 1, p.pele);
+    // cabeça
+    const yc = yt + tronco;
+    r(-4, yc, 8, 7, p.pele);
+    r(-4, yc, 8, 1, escurece(p.pele, .88));
+    if (p.barba) { r(-4, yc, 8, 2, escurece(p.cabelo, 1.25)); r(-1, yc + 1, 2, 1, p.pele); }
+    if (p.bigode) r(-2, yc + 2, 4, 1, p.cabelo);
+    // olhos
+    if (p.oculos) { r(-4, yc + 3, 8, 2, '#0c0c12'); r(-3, yc + 4, 1, 1, '#5a5f7a'); r(1, yc + 4, 1, 1, '#5a5f7a'); }
+    else { r(-3, yc + 3, 1, 2, p.olho || '#1c1a22'); r(2, yc + 3, 1, 2, p.olho || '#1c1a22'); }
+    if (p.oculosClaro) { r(-4, yc + 5, 3, 1, '#222'); r(1, yc + 5, 3, 1, '#222'); r(-4, yc + 2, 3, 1, '#222'); r(1, yc + 2, 3, 1, '#222'); r(-1, yc + 4, 2, 1, '#222'); }
+    if (p.sardas) { r(-2, yc + 2, 1, 1, '#c8774e'); r(1, yc + 2, 1, 1, '#c8774e'); r(-4, yc + 2, 1, 1, '#c8774e'); r(3, yc + 2, 1, 1, '#c8774e'); }
+    // cabelo
+    const c = p.cabelo, cs = escurece(c, .8);
+    switch (p.corte) {
+      case 'curto': r(-4, yc + 5, 8, 2, c); r(-4, yc + 4, 1, 1, c); r(3, yc + 4, 1, 1, c); r(-4, yc + 7, 8, 1, c); break;
+      case 'topete': r(-4, yc + 5, 8, 2, c); r(-4, yc + 7, 8, 1, c); r(0, yc + 8, 4, 1, c); r(-4, yc + 4, 1, 1, c); break;
+      case 'cacheado': r(-5, yc + 5, 10, 3, c); r(-4, yc + 8, 8, 1, c); r(-5, yc + 4, 1, 1, c); r(4, yc + 4, 1, 1, c); r(-3, yc + 9, 2, 1, c); r(1, yc + 9, 2, 1, c); break;
+      case 'longo': r(-5, yc + 5, 10, 2, c); r(-4, yc + 7, 8, 1, c); r(-5, yc - 3, 1, 8, c); r(4, yc - 3, 1, 8, c); r(-5, yc - 3, 1, 1, cs); r(4, yc - 3, 1, 1, cs); break;
+      case 'coque': r(-4, yc + 5, 8, 2, c); r(-4, yc + 7, 8, 1, c); r(-2, yc + 8, 4, 2, c); break;
+      case 'rabo': r(-4, yc + 5, 8, 2, c); r(-4, yc + 7, 8, 1, c); r(4, yc + 2, 2, 5, c); r(5, yc, 1, 2, c); break;
+      case 'bone': r(-4, yc + 5, 8, 2, p.cor); r(-4, yc + 7, 8, 1, p.cor); r(-6, yc + 5, 3, 1, escurece(p.cor, .7)); r(-4, yc + 4, 1, 1, c); r(3, yc + 4, 1, 1, c); break;
+      case 'lenco': r(-4, yc + 5, 8, 2, p.lenco); r(-4, yc + 7, 8, 1, p.lenco); r(-5, yc + 3, 1, 4, p.lenco); r(4, yc + 3, 1, 4, p.lenco); r(-2, yc + 6, 1, 1, '#fff'); r(1, yc + 7, 1, 1, '#fff'); break;
+      case 'chapeu': r(-4, yc + 4, 1, 2, c); r(3, yc + 4, 1, 2, c); r(-4, yc + 6, 8, 5, '#ffffff'); r(-5, yc + 6, 10, 1, '#cfcfcf'); r(-2, yc + 7, 1, 4, '#cfcfcf'); r(1, yc + 7, 1, 4, '#cfcfcf'); break;
+      case 'veu': r(-5, yc + 5, 10, 3, c); r(-5, yc - 5, 1, 10, c); r(4, yc - 5, 1, 10, c); r(-6, yc - 6, 1, 8, '#e6ebf7'); r(5, yc - 6, 1, 8, '#e6ebf7'); r(-4, yc + 5, 8, 1, '#e9d58a'); break;
+    }
+    ctx.restore();
+  }
+
+  function retrato(k, lado = 64, fundo) {
+    const p = P[k] || P.alto, cv = document.createElement('canvas');
+    cv.width = cv.height = lado;
+    const ctx = cv.getContext('2d'), s = lado / 14;
+    ctx.imageSmoothingEnabled = false;
+    ctx.fillStyle = fundo || escurece(p.cor, .55); ctx.fillRect(0, 0, lado, lado);
+    const perna = 4 + Math.max(-1, Math.min(2, Math.round(p.alt / 2))), tronco = 6 + (p.alt >= 3 ? 1 : 0);
+    // enquadra da metade do tronco para cima
+    boneco(ctx, k, lado / 2, lado + (perna + tronco - 3) * s, s, { semSombra: true });
+    return cv;
+  }
+  const cache = {};
+  function retratoURL(k, lado = 64, fundo) {
+    const id = k + '|' + lado + '|' + (fundo || '');
+    return cache[id] || (cache[id] = retrato(k, lado, fundo).toDataURL());
+  }
+  return { P, principais, extras, todos: principais.concat(extras), nome, curto, boneco, retrato, retratoURL, escurece };
+})();
+
+</script>
+<script>
+'use strict';
+const $ = s => document.querySelector(s);
+const qs = new URLSearchParams(location.search);
+const AUTO = qs.get('bot') === '1', FAST = qs.get('fast') === '1';
+const rnd = (a, b) => a + Math.random() * (b - a);
+const pick = a => a[Math.floor(Math.random() * a.length)];
+const shuffle = a => { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+const esc = s => String(s).replace(/[&<>"]/g, m => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[m]));
+
+/* ---------- mapa da casa ---------- */
+const T = 16, MW = 45, MH = 27, VEL = 58, RAIO = 6.5 * T, RAIO_ESCURO = 2.6 * T, ZONA = 11;
+const SALAS = {
+  q1: { n: 'Quarto 1', em: 'no Quarto 1', x: 1, y: 1, w: 7, h: 5, chao: 'madeira', c: '#a8835b' },
+  q2: { n: 'Quarto 2', em: 'no Quarto 2', x: 9, y: 1, w: 7, h: 5, chao: 'madeira', c: '#a8835b' },
+  su: { n: 'Suíte', em: 'na Suíte', x: 17, y: 1, w: 8, h: 5, chao: 'madeira', c: '#b39068' },
+  jo: { n: 'Sala de Jogos', em: 'na Sala de Jogos', x: 26, y: 1, w: 11, h: 8, chao: 'carpete', c: '#4b6a63' },
+  de: { n: 'Deck', em: 'no Deck', x: 38, y: 1, w: 6, h: 8, chao: 'madeira', c: '#8b6b49' },
+  co: { n: 'Corredor', em: 'no Corredor', x: 1, y: 7, w: 24, h: 2, chao: 'madeira', c: '#8d7253' },
+  ga: { n: 'Garagem', em: 'na Garagem', x: 1, y: 10, w: 7, h: 8, chao: 'cimento', c: '#7d828b' },
+  kz: { n: 'Cozinha', em: 'na Cozinha', x: 9, y: 10, w: 7, h: 8, chao: 'piso', c: '#d3d9dc' },
+  sa: { n: 'Sala', em: 'na Sala', x: 17, y: 10, w: 12, h: 8, chao: 'madeira', c: '#b88e5f' },
+  ag: { n: 'Área Gourmet', em: 'na Área Gourmet', x: 30, y: 10, w: 14, h: 8, chao: 'pedra', c: '#a79a88' },
+  ja: { n: 'Jardim', em: 'no Jardim', x: 1, y: 19, w: 7, h: 7, chao: 'grama', c: '#3f7d46' },
+  va: { n: 'Varanda', em: 'na Varanda', x: 9, y: 19, w: 20, h: 7, chao: 'madeira', c: '#9b7751' },
+  pi: { n: 'Piscina', em: 'na Piscina', x: 30, y: 19, w: 14, h: 7, chao: 'pedra', c: '#bcb6a6' }
+};
+const PORTAS = [[4, 6], [12, 6], [20, 6], [25, 7], [25, 8], [37, 4], [37, 5], [4, 9], [12, 9], [20, 9], [21, 9], [8, 14], [16, 13], [16, 14],
+  [29, 13], [29, 14], [27, 9], [41, 9], [22, 18], [23, 18], [12, 18], [36, 18], [37, 18], [29, 22], [29, 23], [4, 18], [8, 22]];
+const AGUA = { x: 33, y: 21, w: 8, h: 3 };
+const solido = [], opaco = [], salaTile = [];
+for (let y = 0; y < MH; y++) { solido.push(Array(MW).fill(true)); opaco.push(Array(MW).fill(true)); salaTile.push(Array(MW).fill(null)); }
+for (const [k, s] of Object.entries(SALAS)) for (let y = s.y; y < s.y + s.h; y++) for (let x = s.x; x < s.x + s.w; x++) { solido[y][x] = opaco[y][x] = false; salaTile[y][x] = k; }
+for (const [x, y] of PORTAS) { solido[y][x] = opaco[y][x] = false; salaTile[y][x] = 'porta'; }
+for (let y = AGUA.y; y < AGUA.y + AGUA.h; y++) for (let x = AGUA.x; x < AGUA.x + AGUA.w; x++) { solido[y][x] = true; salaTile[y][x] = 'agua'; }
+const livre = (px, py) => { const x = Math.floor(px / T), y = Math.floor(py / T); return x >= 0 && y >= 0 && x < MW && y < MH && !solido[y][x]; };
+function salaEm(px, py) {
+  const x = Math.floor(px / T), y = Math.floor(py / T), k = (salaTile[y] || [])[x];
+  if (k && SALAS[k]) return k;
+  for (const [dx, dy] of [[0, 1], [0, -1], [1, 0], [-1, 0]]) { const v = (salaTile[y + dy] || [])[x + dx]; if (v && SALAS[v]) return v; }
+  return null;
+}
+function visao(ax, ay, bx, by) {
+  const d = Math.hypot(bx - ax, by - ay), n = Math.ceil(d / 5);
+  for (let i = 1; i < n; i++) { const x = Math.floor((ax + (bx - ax) * i / n) / T), y = Math.floor((ay + (by - ay) * i / n) / T); if (opaco[y][x]) return false; }
+  return true;
+}
+function rota(x0, y0, x1, y1) {
+  const sx = Math.floor(x0 / T), sy = Math.floor(y0 / T), tx = Math.floor(x1 / T), ty = Math.floor(y1 / T);
+  if (sx === tx && sy === ty) return [[x1, y1]];
+  const prev = new Int16Array(MW * MH).fill(-1), q = [sx + sy * MW]; prev[q[0]] = q[0];
+  const D = [[1, 0], [-1, 0], [0, 1], [0, -1], [1, 1], [1, -1], [-1, 1], [-1, -1]], end = tx + ty * MW;
+  for (let i = 0; i < q.length && prev[end] === -1; i++) {
+    const cur = q[i], cx = cur % MW, cy = Math.floor(cur / MW);
+    for (const [dx, dy] of D) {
+      const nx = cx + dx, ny = cy + dy;
+      if (nx < 0 || ny < 0 || nx >= MW || ny >= MH || solido[ny][nx]) continue;
+      if (dx && dy && (solido[cy][nx] || solido[ny][cx])) continue;
+      const id = nx + ny * MW; if (prev[id] !== -1) continue;
+      prev[id] = cur; q.push(id);
+    }
+  }
+  if (prev[end] === -1) return [];
+  const out = [[x1, y1]]; let cur = prev[end];
+  while (cur !== prev[cur]) { out.push([(cur % MW + .5) * T, (Math.floor(cur / MW) + .5) * T]); cur = prev[cur]; }
+  return out.reverse();
+}
+
+/* ---------- estações, tarefas, textos ---------- */
+const EST = {
+  geladeira: { x: 10, y: 10, n: 'geladeira', d: [[3, -5, 10, 19, '#dfe6ee'], [3, 3, 10, 1, '#9aa6b5'], [11, -2, 1, 3, '#7c8797'], [11, 6, 1, 4, '#7c8797']] },
+  fogao: { x: 14, y: 10, n: 'fogão', d: [[2, -2, 12, 13, '#e9e9ee'], [2, -2, 12, 3, '#2b2b33'], [4, 3, 3, 3, '#3a3a44'], [9, 3, 3, 3, '#3a3a44'], [5, 4, 1, 1, '#ff7a3d'], [10, 4, 1, 1, '#ff7a3d']] },
+  registro: { x: 10, y: 17, n: 'registro do gás', d: [[5, 6, 6, 6, '#d6453d'], [7, 12, 2, 4, '#9aa0ad'], [7, 3, 2, 3, '#9aa0ad']] },
+  lixo: { x: 15, y: 17, n: 'lixo da cozinha', d: [[5, 4, 6, 9, '#3a3f4a'], [4, 3, 8, 2, '#565c6b']] },
+  churras: { x: 42, y: 10, n: 'churrasqueira', d: [[0, -6, 16, 8, '#7a4a36'], [3, -3, 10, 4, '#1c1c22'], [4, -1, 2, 1, '#ff7a3d'], [8, -2, 2, 2, '#ffb03d'], [0, 2, 16, 9, '#8f5a42'], [0, 2, 16, 1, '#5f3a2a']] },
+  cooler: { x: 31, y: 17, n: 'cooler', d: [[2, 4, 12, 9, '#3f8fd6'], [2, 4, 12, 3, '#f4f1e8'], [6, 2, 4, 2, '#c9d3e0']] },
+  botijao: { x: 37, y: 10, n: 'botijão', d: [[5, -1, 6, 12, '#c9ccd4'], [6, -3, 4, 2, '#9aa0ad'], [5, 4, 6, 1, '#9aa0ad']] },
+  mesa: { x: 18, y: 22, n: 'mesa da ceia', d: [[-12, 1, 40, 13, '#f4f1e8'], [-12, 12, 40, 2, '#d9d2c0'], [-8, 4, 3, 3, '#f3c655'], [0, 5, 3, 3, '#e86a5c'], [9, 4, 3, 3, '#8fd16a'], [18, 5, 3, 3, '#f3c655'], [23, 4, 2, 4, '#3fd0a4']] },
+  luzes: { x: 27, y: 19, n: 'caixa das luzinhas', d: [[-34, -3, 50, 1, '#2b3a6b'], [-30, -2, 2, 2, '#f3c655'], [-20, -2, 2, 2, '#ff5a6e'], [-10, -2, 2, 2, '#3fd0a4'], [0, -2, 2, 2, '#f3c655'], [10, -2, 2, 2, '#ff5a6e'], [4, 4, 8, 9, '#8a6a48'], [4, 4, 8, 2, '#6b5036']] },
+  lareira: { x: 22, y: 10, n: 'lareira', d: [[-2, -8, 20, 16, '#6b6f7a'], [-2, -8, 20, 2, '#8d92a0'], [2, -3, 12, 9, '#15151b'], [5, 2, 2, 4, '#ff7a3d'], [8, 0, 2, 6, '#ffc23d'], [11, 3, 1, 3, '#ff7a3d']] },
+  som: { x: 28, y: 17, n: 'caixa de som', d: [[4, -1, 8, 15, '#22242e'], [6, 1, 4, 4, '#6f7690'], [6, 8, 4, 4, '#6f7690']] },
+  sino: { x: 18, y: 14, n: 'sino da reunião', d: [[6, 1, 4, 2, '#8a6614'], [4, 3, 8, 7, '#f3c655'], [3, 10, 10, 2, '#c99a2e'], [7, 12, 2, 2, '#8a6614']] },
+  sinuca: { x: 31, y: 5, n: 'mesa de sinuca', d: [[-12, -22, 40, 22, '#5a3a22'], [-10, -20, 36, 18, '#1f7a4c'], [0, -12, 2, 2, '#fff'], [10, -14, 2, 2, '#e23a4e'], [14, -9, 2, 2, '#f3c655'], [6, -8, 2, 2, '#2b2b33']] },
+  piscina: { x: 32, y: 22, n: 'borda da piscina', d: [[2, 7, 12, 2, '#c9ccd4'], [12, 3, 4, 7, '#7fd0f0']] },
+  fogos: { x: 42, y: 2, n: 'caixa dos fogos', d: [[1, 6, 13, 8, '#7a4a36'], [3, 0, 2, 7, '#e23a4e'], [6, -2, 2, 9, '#f3c655'], [9, 1, 2, 6, '#4ea1ff'], [12, 3, 1, 4, '#3fd0a4']] },
+  tabua: { x: 23, y: 2, n: 'tábua de passar', d: [[1, 5, 14, 4, '#dfe6ee'], [3, 9, 1, 6, '#7c8797'], [12, 9, 1, 6, '#7c8797'], [9, 2, 4, 3, '#9aa6b5']] },
+  uvas: { x: 10, y: 2, n: 'pote de uvas', d: [[3, 6, 10, 7, '#8a6a48'], [5, 3, 2, 2, '#7a3fa0'], [7, 2, 2, 2, '#7a3fa0'], [9, 3, 2, 2, '#7a3fa0'], [6, 5, 4, 2, '#7a3fa0']] },
+  cama: { x: 3, y: 2, n: 'cama das visitas', d: [[-10, -14, 22, 26, '#f4f1e8'], [-10, -14, 22, 6, '#c9d3e0'], [-10, 2, 22, 10, '#6f8fd6']] },
+  cadeiras: { x: 2, y: 16, n: 'cadeiras dobráveis', d: [[1, 4, 6, 9, '#f4f1e8'], [9, 4, 6, 9, '#f4f1e8'], [1, 2, 6, 2, '#d9d2c0'], [9, 2, 6, 2, '#d9d2c0']] },
+  freezer: { x: 6, y: 10, n: 'freezer', d: [[0, -3, 16, 13, '#e9eef5'], [0, -3, 16, 3, '#bfc8d6'], [6, 3, 4, 1, '#7c8797']] },
+  quadro: { x: 2, y: 10, n: 'quadro de luz', d: [[4, -10, 8, 10, '#7c8797'], [6, -8, 1, 3, '#ffd166'], [9, -8, 1, 3, '#ffd166'], [5, -3, 6, 1, '#2b2b33']] },
+  lixeira: { x: 3, y: 24, n: 'lixeira do jardim', d: [[3, 3, 10, 11, '#2f6b3a'], [2, 2, 12, 2, '#3f8a4a']] },
+  pia: { x: 9, y: 13, n: 'pia', d: [[0, 2, 10, 12, '#c9d3e0'], [2, 4, 6, 6, '#7fb7e6'], [4, 1, 2, 3, '#9aa0ad']] },
+  bar: { x: 34, y: 10, n: 'bar', d: [[-2, -2, 20, 10, '#6b4a2f'], [-2, -2, 20, 2, '#8a6a48'], [2, -7, 2, 5, '#3fd0a4'], [7, -8, 2, 6, '#f3c655'], [12, -6, 2, 4, '#ff5a6e']] },
+  horta: { x: 6, y: 25, n: 'horta', d: [[0, 2, 16, 12, '#5a3a22'], [2, 4, 3, 3, '#3fd0a4'], [7, 5, 3, 3, '#3fd0a4'], [11, 4, 3, 3, '#8fd16a'], [4, 9, 3, 3, '#8fd16a'], [10, 9, 3, 3, '#3fd0a4']] },
+  toalhas: { x: 42, y: 25, n: 'pilha de toalhas', d: [[2, 3, 12, 11, '#f4f1e8'], [2, 3, 12, 3, '#ff6fa3'], [2, 9, 12, 2, '#4ea1ff']] },
+  bexigas: { x: 27, y: 2, n: 'saco de bexigas', d: [[3, 0, 5, 6, '#ff5a6e'], [8, 2, 5, 6, '#f3c655'], [5, 6, 5, 6, '#4ea1ff'], [7, 12, 1, 3, '#dddddd']] },
+  lampada: { x: 16, y: 7, n: 'lâmpada do corredor', d: [[6, -9, 4, 3, '#9aa0ad'], [5, -6, 6, 5, '#ffe9a8']] },
+  pedidos: { x: 15, y: 5, n: 'mesinha dos pedidos', d: [[2, 3, 12, 10, '#8a6a48'], [4, 5, 6, 5, '#ffffff'], [5, 6, 4, 1, '#4ea1ff'], [5, 8, 3, 1, '#4ea1ff']] },
+  malas: { x: 18, y: 5, n: 'malas', d: [[1, 4, 7, 9, '#c2512a'], [9, 6, 6, 7, '#3b6fd8'], [3, 2, 3, 2, '#7a3b1a']] },
+  roteador: { x: 28, y: 11, n: 'roteador', d: [[4, 6, 8, 4, '#e9eef5'], [5, 2, 1, 4, '#9aa0ad'], [10, 2, 1, 4, '#9aa0ad'], [6, 8, 1, 1, '#3fd0a4'], [8, 8, 1, 1, '#3fd0a4']] },
+  mangueira: { x: 1, y: 20, n: 'mangueira', d: [[3, 3, 10, 10, '#3f8a4a'], [5, 5, 6, 6, '#2f6b3a'], [7, 7, 2, 2, '#0b1f1a'], [12, 10, 3, 2, '#f3c655']] }
+};
+// sabotagens: onde conserta, se tem contagem e os textos
+const SAB = {
+  luz: { fix: ['quadro'], crit: false, botao: 'Derrubar a luz', aviso: 'A luz caiu! O quadro fica na Garagem.', titulo: 'A luz caiu.', fim: 'A luz voltou.' },
+  wifi: { fix: ['roteador'], crit: false, botao: 'Derrubar o Wi-Fi', aviso: 'O Wi-Fi caiu! Sem lista de tarefas até religarem o roteador da Sala.', titulo: 'Sem Wi-Fi: a lista de tarefas sumiu.', fim: 'O Wi-Fi voltou.' },
+  gas: { fix: ['registro', 'botijao'], crit: true, botao: 'Abrir o gás', aviso: 'Cheiro de gás! Fechem o registro (Cozinha) e o botijão (Área Gourmet).', titulo: 'Gás vazando:', fim: 'Gás fechado. Ufa.', perde: 'O gás tomou a casa. A virada foi na calçada, de pijama.' },
+  fogo: { fix: ['churras', 'mangueira'], crit: true, botao: 'Fogo na churrasqueira', aviso: 'A churrasqueira pegou fogo! Abafem lá (Área Gourmet) e abram a mangueira (Jardim).', titulo: 'Fogo na churrasqueira:', fim: 'Fogo apagado. Só o pão de alho morreu.', perde: 'O fogo tomou a área gourmet. A virada foi com os bombeiros.' }
+};
+const CLIMA = {
+  limpa: ['Noite limpa', 'Céu aberto na serra. Nada muda.'],
+  neblina: ['Neblina', 'A neblina subiu: todo mundo enxerga menos.'],
+  chuva: ['Chuva na serra', 'Choveu: no Jardim, na Piscina e no Deck se anda devagar.'],
+  ventania: ['Ventania', 'Venta forte: a luz pode cair sozinha no meio da noite.']
+};
+const PODER = {
+  cafe: ['Café forte', 'Uma vez por noite, pare ao lado de alguém capotado e toque em "Dar o café" para acordar a pessoa.'],
+  fofoca: ['Fofoca quente', 'Em cada reunião você fica sabendo, só você, de uma pessoa que com certeza é da Galera.'],
+  casca: ['Casca grossa', 'Você aguenta a primeira dose e fica sabendo quem tentou.']
+};
+for (const [k, e] of Object.entries(EST)) { e.k = k; e.px = (e.x + .5) * T; e.py = (e.y + .5) * T; e.sala = salaEm(e.px, e.py); }
+const TAREFAS = [
+  { n: 'Gelar o espumante', p: ['geladeira'], dur: 5 }, { n: 'Pôr a lentilha no fogo', p: ['fogao'], dur: 6 },
+  { n: 'Acender a churrasqueira', p: ['churras'], dur: 6 }, { n: 'Levar gelo pro cooler', p: ['freezer', 'cooler'], dur: 3.5 },
+  { n: 'Pôr a mesa da ceia', p: ['mesa'], dur: 6 }, { n: 'Pendurar as luzinhas', p: ['luzes'], dur: 5.5 },
+  { n: 'Acender a lareira', p: ['lareira'], dur: 5 }, { n: 'Montar a playlist', p: ['som'], dur: 5 },
+  { n: 'Arrumar a sinuca', p: ['sinuca'], dur: 5 }, { n: 'Peneirar a piscina', p: ['piscina'], dur: 6 },
+  { n: 'Montar os fogos', p: ['fogos'], dur: 7 }, { n: 'Passar a roupa branca', p: ['tabua'], dur: 5.5 },
+  { n: 'Separar as 12 uvas', p: ['uvas'], dur: 5 }, { n: 'Arrumar a cama das visitas', p: ['cama'], dur: 5 },
+  { n: 'Levar as cadeiras pra mesa', p: ['cadeiras', 'mesa'], dur: 3.5 }, { n: 'Tirar o lixo', p: ['lixo', 'lixeira'], dur: 3 },
+  { n: 'Lavar as taças', p: ['pia'], dur: 5.5 }, { n: 'Fazer a caipirinha', p: ['horta', 'bar'], dur: 3.5 },
+  { n: 'Dobrar as toalhas da piscina', p: ['toalhas'], dur: 5 }, { n: 'Encher as bexigas', p: ['bexigas'], dur: 6 },
+  { n: 'Trocar a lâmpada do corredor', p: ['lampada'], dur: 4.5 }, { n: 'Escrever os pedidos de 2027', p: ['pedidos'], dur: 5.5 },
+  { n: 'Guardar as malas', p: ['malas'], dur: 4.5 }
+];
+const GEN = { alto: 'm', querol: 'f', cardapio: 'm', sorvetao: 'm', suzy: 'f', pret: 'f', zelia: 'f', jorge: 'm', estag: 'f', elisa: 'f', mordomo: 'm' };
+const O = c => (GEN[c.k] === 'f' ? 'a ' : 'o ') + c.nome;          // o Alto / a Querol
+const NO = c => (GEN[c.k] === 'f' ? 'na ' : 'no ') + c.nome;
+const oa = c => GEN[c.k] === 'f' ? 'a' : 'o';
+const DIF = {
+  facil: { tempo: 450, cd: 90, cd0: 36, nTar: 7, risco: .3, lim: 37 },      // cd = espera de cada Estraga-Virada entre duas doses
+  medio: { tempo: 390, cd: 66, cd0: 30, nTar: 8, risco: .12, lim: 37 },
+  dificil: { tempo: 330, cd: 50, cd0: 24, nTar: 8, risco: .04, lim: 37 }
+};
+const AMBIENTE = ['Alguém viu o saca-rolha?', 'Quem pegou meu carregador?', 'Faltam quantos minutos?', 'Essa lentilha tá com cheiro bom.', 'Não deixa a porta aberta que entra mosquito.',
+  'Alguém bota uma música aí.', 'Quem vai pular as sete ondas na piscina?', 'Cadê a roupa branca de todo mundo?', 'Guarda uma taça pra mim.', 'A cachoeira tá linda daqui do deck.',
+  'Quem mexeu no meu banheiro?', 'Alguém viu meu outro chinelo?', 'Tem um husky na piscina, gente.', 'Bota um pagodinho aí.', 'Quem ficou de trazer o gelo?', 'Esfriou. Alguém acende a lareira.',
+  'Só não queima o arroz de novo.', 'Tô sem sinal aqui no deck.'];
+
+/* ---------- estado ---------- */
+const cfg = { k: 'alto', n: 8, dif: 'medio', papel: 'sorteio' };
+const NE = n => n >= 8 ? 2 : 1;
+let G = null, EU = null;
+
+function novoJogo() {
+  const D = DIF[cfg.dif], nE = NE(cfg.n);
+  const elenco = [cfg.k].concat(Turma.principais.filter(k => k !== cfg.k), Turma.extras.filter(k => k !== cfg.k)).slice(0, cfg.n);
+  let papeis = shuffle(elenco.map((_, i) => i < nE ? 'estraga' : 'galera'));
+  if (cfg.papel !== 'sorteio') {                                  // garante o papel pedido
+    const quer = cfg.papel, i = papeis.findIndex((p, j) => j > 0 && p === quer);
+    if (papeis[0] !== quer && i > 0) { papeis[i] = papeis[0]; papeis[0] = quer; }
+  }
+  G = { fase: 'jogo', t: 0, relogio: D.tempo, D, nE, cdK: nE === 1 ? .46 : 1, ch: [], corpos: [], sab: null, cdSab: 30, feitas: 0, total: 0, obs: 0, amb: rnd(14, 24), capotados: 0, log: [], fimDe: null, clima: qs.get('clima') || pick(['limpa', 'limpa', 'neblina', 'chuva', 'ventania']), vento: rnd(50, 140) };
+  elenco.forEach((k, i) => {
+    const c = { id: i, k, nome: Turma.curto(k), papel: papeis[i], humano: i === 0, vivo: true, preso: false, fantasma: false, x: 0, y: 0, sala: 'sa',
+      tarefas: shuffle(TAREFAS).slice(0, D.nTar).map(t => ({ t, passo: 0, prog: 0, feita: false })), alvo: null, caminho: [], espera: rnd(.5, 3), cdDose: D.cd0, comQuem: {},
+      anim: 0, vira: false, movendo: false, fazendo: null, visto: {}, hist: [], sus: {}, certeza: null, achou: null, reacao: 0, usouSino: false, ultTarefa: null, trava: 0, esp: null, espUsado: false, tentou: null };
+    c.ia = !c.humano || AUTO;
+    G.ch.push(c);
+  });
+  for (const c of G.ch) { for (const o of G.ch) if (o !== c) c.sus[o.id] = 12; if (c.papel === 'galera') G.total += c.tarefas.length; }
+  G.ch.filter(c => c.papel === 'estraga').forEach((c, i) => c.cdDose += i * D.cd / 2);   // os dois não ficam prontos juntos
+  EU = G.ch[0];
+  const tipos = shuffle(Object.keys(PODER)), gal = shuffle(G.ch.filter(c => c.papel === 'galera'));   // um ou dois poderes por noite, sorteados
+  for (let i = 0; i < (cfg.n >= 8 ? 2 : 1); i++) gal[i].esp = tipos[i];
+  if (qs.get('poder') && EU.papel === 'galera') { for (const c of G.ch) if (c.esp === qs.get('poder')) c.esp = null; EU.esp = qs.get('poder'); }
+  juntaNaSala();
+}
+function juntaNaSala() {
+  const fora = G.ch.filter(c => c.vivo && !c.preso), cx = 23 * T, cy = 14 * T;
+  fora.forEach((c, i) => { const a = i / fora.length * Math.PI * 2; c.x = cx + Math.cos(a) * 30; c.y = cy + Math.sin(a) * 22; c.sala = 'sa'; c.caminho = []; c.alvo = null; c.espera = rnd(.3, 2.5); c.achou = null; });
+}
+const vivos = () => G.ch.filter(c => c.vivo && !c.preso);
+const raioDe = c => ((G.sab && G.sab.tipo === 'luz' && c.papel === 'galera') ? RAIO_ESCURO : RAIO) * (G.clima === 'neblina' ? .78 : 1);
+const velDe = c => VEL * (G.clima === 'chuva' && !c.fantasma && (c.sala === 'ja' || c.sala === 'pi' || c.sala === 'de') ? .7 : 1);
+const semSinal = c => !!(G.sab && G.sab.tipo === 'wifi' && c.papel === 'galera');
+const ve = (a, b) => { const d = Math.hypot(a.x - b.x, a.y - b.y); return d < raioDe(a) && visao(a.x, a.y - 4, b.x, b.y - 4); };
+const perto = (c, e, r = ZONA) => Math.hypot(c.x - e.px, c.y - e.py) < r;
+function tarefaPerto(c) { return c.tarefas.find(tk => !tk.feita && perto(c, EST[tk.t.p[tk.passo]])); }
+
+/* ---------- simulação ---------- */
+function passo(dt) {
+  if (G.fase !== 'jogo') return;
+  G.t += dt; G.relogio -= dt; G.cdSab -= dt;
+  for (const c of G.ch) {
+    if (c.preso || (!c.vivo && !c.fantasma)) continue;
+    c.cdDose -= dt;
+    if (c.ia) pensa(c, dt); else moveHumano(c, dt);
+    const s = salaEm(c.x, c.y); if (s) c.sala = s;
+    if (c.movendo) c.anim += dt * 9;
+    // tarefas: parado em cima da estação certa
+    const tk = c.movendo ? null : tarefaPerto(c);
+    if (tk && !(c.fantasma && c.papel === 'estraga')) {
+      c.fazendo = tk; c.ultTarefa = tk.t.n; tk.prog += dt * (c.fantasma ? .5 : 1) * (c.ia && semSinal(c) ? .5 : 1);
+      if (tk.prog >= tk.t.dur) {
+        tk.prog = 0; tk.passo++; c.alvo = null; c.espera = tk.passo >= tk.t.p.length ? rnd(2.5, 6) : rnd(.3, 1);
+        if (tk.passo >= tk.t.p.length) { tk.feita = true; if (c.papel === 'galera') G.feitas++; if (c.humano) { toast(null, (c.papel === 'galera' ? 'Feito: ' : 'Fingiu bem: ') + tk.t.n); bip(660, .08); } }
+        else if (c.humano) { toast(null, 'Agora leve até: ' + EST[tk.t.p[tk.passo]].n + ' (' + SALAS[EST[tk.t.p[tk.passo]].sala].n + ')'); bip(520, .06); }
+      }
+    } else { if (c.fazendo && c.fazendo !== tk) c.fazendo.prog = 0; c.fazendo = null; }
+  }
+  // sabotagem
+  if (G.sab) {
+    const fixos = SAB[G.sab.tipo].fix;
+    for (const k of fixos) {
+      if (G.sab.ok[k]) continue;
+      const quem = G.ch.find(c => c.vivo && !c.preso && !c.movendo && perto(c, EST[k]));
+      if (quem) { G.sab.prog[k] = (G.sab.prog[k] || 0) + dt; if (G.sab.prog[k] >= 2.5) { G.sab.ok[k] = true; if (quem.humano) bip(700, .1); } } else G.sab.prog[k] = 0;
+    }
+    if (fixos.every(k => G.sab.ok[k])) { toast(null, SAB[G.sab.tipo].fim); G.sab = null; G.cdSab = 32; for (const c of G.ch) if (c.alvo && c.alvo.tipo === 'conserta') c.alvo = null; }
+    else if (SAB[G.sab.tipo].crit) { G.sab.t -= dt; if (G.sab.t <= 0) return fim('estraga', SAB[G.sab.tipo].perde); }
+  }
+  if (G.clima === 'ventania' && G.vento > 0) { G.vento -= dt; if (G.vento <= 0 && !G.sab) { const cd = G.cdSab; G.cdSab = 0; sabota(null, 'luz'); G.cdSab = cd; toast(null, 'Foi o vento, dessa vez.'); } }
+  // observações e corpos (4x por segundo)
+  G.obs -= dt;
+  if (G.obs <= 0) {
+    G.obs = .25;
+    const vs = vivos();
+    for (const o of vs) {
+      for (const x of vs) if (x !== o && ve(o, x)) {
+        const v = o.visto[x.id]; if (!v || v.sala !== x.sala) { o.hist.push({ t: G.t, id: x.id, sala: x.sala }); if (o.hist.length > 60) o.hist.shift(); }
+        o.visto[x.id] = { t: G.t, sala: x.sala };
+        const y = vs.find(y => y !== x && y !== o && Math.hypot(y.x - x.x, y.y - x.y) < 4 * T && ve(o, y));   // com quem x estava
+        if (y) o.comQuem[x.id] = { t: G.t, id: y.id };
+      }
+      if (o.ia && o.papel === 'galera' && !o.achou) { const b = G.corpos.find(b => Math.hypot(b.x - o.x, b.y - o.y) < raioDe(o) && visao(o.x, o.y - 4, b.x, b.y - 4)); if (b) { o.achou = b; o.reacao = rnd(.4, 1.1); } }
+    }
+  }
+  for (const o of G.ch) if (o.achou && o.vivo && !o.preso) {
+    o.reacao -= dt; if (o.reacao > 0) continue;
+    if (!G.corpos.includes(o.achou)) { o.achou = null; continue; }
+    if (o.esp === 'cafe' && !o.espUsado && Math.random() < .7) { acorda(o, o.achou); continue; }
+    return convoca(o, o.achou);
+  }
+  // conversa de fundo
+  G.amb -= dt;
+  if (G.amb <= 0) { G.amb = rnd(22, 38); const b = pick(vivos().filter(c => !c.humano)); if (b) toast(b, pick(AMBIENTE)); }
+  checa();
+}
+function moveHumano(c, dt) {
+  let dx = (teclas.d ? 1 : 0) - (teclas.a ? 1 : 0) + joy.x, dy = (teclas.s ? 1 : 0) - (teclas.w ? 1 : 0) + joy.y;
+  const m = Math.hypot(dx, dy); c.movendo = m > .15;
+  if (!c.movendo) return;
+  if (m > 1) { dx /= m; dy /= m; }
+  const vx = dx * velDe(c) * dt, vy = dy * velDe(c) * dt, ok = (x, y) => c.fantasma ? (x > T && y > T && x < (MW - 1) * T && y < (MH - 1) * T) : (livre(x - 4, y - 5) && livre(x + 4, y - 5) && livre(x - 4, y + 1) && livre(x + 4, y + 1));
+  if (ok(c.x + vx, c.y)) c.x += vx;
+  if (ok(c.x, c.y + vy)) c.y += vy;
+  if (Math.abs(dx) > .1) c.vira = dx < 0;
+}
+function segue(c, dt) {
+  const p = c.caminho[0]; if (!p) { c.movendo = false; return; }
+  const dx = p[0] - c.x, dy = p[1] - c.y, d = Math.hypot(dx, dy), st = velDe(c) * dt;
+  if (d <= st) { c.x = p[0]; c.y = p[1]; c.caminho.shift(); } else { c.x += dx / d * st; c.y += dy / d * st; if (Math.abs(dx) > .5) c.vira = dx < 0; }
+  c.movendo = true;
+}
+function vaiPara(c, px, py) { c.caminho = rota(c.x, c.y, px, py); }
+function pensa(c, dt) {
+  if (c.achou) { c.movendo = false; return; }
+  if (c.espera > 0 && !c.alvo) { c.espera -= dt; c.movendo = false; return; }
+  if (!c.alvo) escolhe(c);
+  const a = c.alvo; if (!a) { c.movendo = false; return; }
+  if (a.tipo === 'caca') {
+    const v = G.ch[a.id]; a.t -= dt; a.rep -= dt;
+    if (!v.vivo || v.preso || a.t <= 0) { c.alvo = null; return; }
+    const d = Math.hypot(v.x - c.x, v.y - c.y);
+    if (d < 18 && c.cdDose <= 0) {
+      const testemunhas = vivos().filter(o => o !== c && o !== v && o.papel === 'galera' && (ve(o, c) || ve(o, v))).length;
+      if (!testemunhas || (testemunhas === 1 && Math.random() < G.D.risco * dt)) return dose(c, v);
+    }
+    if (a.rep <= 0) { a.rep = .6; vaiPara(c, v.x, v.y); }
+    if (d > 12) segue(c, dt); else c.movendo = false;
+    return;
+  }
+  if (c.caminho.length) return segue(c, dt);
+  c.movendo = false;
+  if (a.tipo === 'finge' || a.tipo === 'passeio' || a.tipo === 'foge') { a.t -= dt; if (a.t <= 0) { c.alvo = null; c.espera = rnd(.5, 2); } }
+  else if (a.tipo === 'conserta') { if (!G.sab || G.sab.ok[a.est]) c.alvo = null; }
+  else if (a.tipo === 'tarefa') { if (!perto(c, EST[a.est])) vaiPara(c, EST[a.est].px, EST[a.est].py); }
+  else if (a.tipo === 'sino') { c.alvo = null; if (perto(c, EST.sino, 22) && !c.usouSino && !G.sab) { c.usouSino = true; return convoca(c, null); } c.espera = 2; }
+}
+function escolhe(c) {
+  const ir = (tipo, est, extra) => { c.alvo = Object.assign({ tipo, est }, extra); vaiPara(c, EST[est].px, EST[est].py); };
+  if (c.papel === 'estraga' && c.vivo) {
+    if (!G.sab && G.cdSab <= 0 && G.t > 35 && Math.random() < .35) sabota(c, pick(['luz', 'luz', 'wifi', 'wifi', 'gas', 'fogo']));
+    if (c.cdDose <= 4 && Math.random() < .8) {
+      const alvos = vivos().filter(o => o.papel === 'galera');
+      if (alvos.length) {
+        const nota = o => vivos().filter(x => x !== o && x !== c && x.papel === 'galera' && Math.hypot(x.x - o.x, x.y - o.y) < 6 * T).length * 90 + Math.hypot(o.x - c.x, o.y - c.y) * .25 + rnd(0, 40);
+        const v = alvos.sort((a, b) => nota(a) - nota(b))[0];
+        c.alvo = { tipo: 'caca', id: v.id, t: rnd(9, 14), rep: 0 }; return;
+      }
+    }
+    return ir('finge', pick(Object.keys(EST).filter(k => k !== 'sino')), { t: rnd(3, 6) });
+  }
+  if (c.vivo && c.tentou != null && c.certeza === c.tentou && !c.usouSino && !G.sab && G.ch[c.certeza].vivo && !G.ch[c.certeza].preso) return ir('sino', 'sino');   // viu quem foi: corre para o sino
+  const pend = c.tarefas.filter(tk => !tk.feita);
+  if (pend.length && !(c.fantasma && c.papel === 'estraga')) {
+    const nota = tk => { const e = EST[tk.t.p[tk.passo]]; return Math.hypot(e.px - c.x, e.py - c.y) * (tk.passo ? .3 : 1) + rnd(0, 90); };
+    const tk = pend.sort((a, b) => nota(a) - nota(b))[0];
+    return ir('tarefa', tk.t.p[tk.passo]);
+  }
+  ir('passeio', pick(['mesa', 'som', 'lareira', 'cooler', 'piscina', 'fogos', 'sinuca']), { t: rnd(3, 7) });
+}
+function foge(m) { const longe = Object.values(EST).filter(e => e.k !== 'sino').sort((a, b) => Math.hypot(b.px - m.x, b.py - m.y) - Math.hypot(a.px - m.x, a.py - m.y))[Math.floor(rnd(0, 5))]; m.alvo = { tipo: 'foge', est: longe.k, t: rnd(3, 6) }; vaiPara(m, longe.px, longe.py); }
+function acorda(c, b) {                                    // café forte: o capotado volta para a festa
+  const v = G.ch[b.id]; c.espUsado = true; G.corpos = G.corpos.filter(x => x !== b); G.capotados--;
+  v.vivo = true; v.fantasma = false; v.x = b.x; v.y = b.y; v.alvo = null; v.caminho = []; v.espera = 1.5;
+  for (const o of G.ch) if (o.achou === b) o.achou = null;
+  const lembra = Math.random() < (G.nE === 1 ? .15 : .3) && G.ch[b.por].vivo && !G.ch[b.por].preso;
+  if (lembra) { v.certeza = b.por; v.tentou = b.por; v.sus[b.por] = 100; }
+  if (v.humano) { $('#t-capotou').classList.add('hidden'); if (G.fase === 'pausa') G.fase = 'jogo'; toast(c, 'Toma esse café e levanta.'); toast(null, lembra ? 'Você acordou e lembra: quem te deu a dose foi ' + O(G.ch[b.por]) + '.' : 'Você acordou, mas não lembra quem foi.'); }
+  else toast(c, c.humano ? 'Você acordou ' + O(v) + ' com um café forte.' : 'Acordei ' + O(v) + ' com um café forte.');
+  bip(740, .15);
+}
+function dose(m, v) {
+  if (v.esp === 'casca' && !v.espUsado) {                   // casca grossa aguenta a primeira
+    v.espUsado = true; m.cdDose = G.D.cd * G.cdK * .6; if (v.humano || Math.random() < (G.nE === 1 ? .25 : .5)) { v.certeza = m.id; v.tentou = m.id; v.sus[m.id] = 100; } else v.sus[m.id] = Math.max(v.sus[m.id] || 0, 55);
+    if (v.humano) toast(null, 'Tentaram te dar a dose e você aguentou. Foi ' + O(m) + '! Corra para o sino.');
+    else if (m.humano) toast(null, v.nome + ' é casca grossa: aguentou a dose e viu que foi você.');
+    if (m.ia) foge(m);
+    return bip(300, .2);
+  }
+  v.vivo = false; v.fantasma = true; v.achou = null; m.cdDose = G.D.cd * G.cdK; G.capotados++;
+  G.corpos.push({ id: v.id, k: v.k, x: v.x, y: v.y, sala: v.sala, t: G.t, por: m.id });
+  for (const o of vivos()) if (o !== m && o.papel === 'galera' && ve(o, m) && ve(o, v)) { o.certeza = m.id; o.sus[m.id] = 100; }
+  if (m.ia) foge(m);
+  if (v.humano) { bip(140, .4); if (!AUTO) { G.fase = 'pausa'; $('#t-capotou').classList.remove('hidden'); } }
+  else if (m.humano) bip(200, .15);
+  checa();
+}
+function sabota(c, tipo) {
+  if (G.sab || G.cdSab > 0) return;
+  G.sab = { tipo, t: 42, ok: {}, prog: {} };
+  toast(null, SAB[tipo].aviso); bip(180, .3);
+  for (const k of SAB[tipo].fix) {
+    vivos().filter(o => o.ia && o.papel === 'galera' && !o.achou).sort((a, b) => Math.hypot(a.x - EST[k].px, a.y - EST[k].py) - Math.hypot(b.x - EST[k].px, b.y - EST[k].py))
+      .slice(0, 2).forEach(o => { o.alvo = { tipo: 'conserta', est: k }; o.espera = 0; vaiPara(o, EST[k].px, EST[k].py); });
+  }
+}
+function checa() {
+  if (G.fase === 'fim') return;
+  const eV = vivos().filter(c => c.papel === 'estraga').length, gV = vivos().filter(c => c.papel === 'galera').length;
+  if (!eV) fim('galera', 'Não sobrou Estraga-Virada solto pela casa.');
+  else if (eV >= gV) fim('estraga', 'Sobrou gente de menos para segurar a festa.');
+  else if (G.feitas >= G.total) fim('galera', 'Tudo pronto antes da meia-noite. Pode estourar o espumante.');
+  else if (G.relogio <= 0) fim('estraga', 'Deu meia-noite e a festa não estava pronta.');
+}
+
+/* ---------- reunião ---------- */
+let M = null;
+function convoca(quem, corpo) {
+  if (G.fase !== 'jogo') return;
+  G.fase = 'reuniao';
+  const vs = vivos(), R = corpo ? corpo.sala : null, vit = corpo ? G.ch[corpo.id] : null;
+  M = { quem, corpo, R, vit, msgs: [], decl: [], vs, falas: 0, votos: {}, etapa: 'conversa' };
+  const diz = (c, txt, tipo, alvo) => { M.msgs.push({ de: c.id, txt }); if (tipo) M.decl.push({ de: c.id, tipo, alvo }); };
+  diz(quem, corpo ? `Gente, achei ${O(vit)} capotad${oa(vit)} ${SALAS[R].em}!` : 'Toquei o sino. Reunião na sala, agora!');
+  // o que cada robô da galera viu por conta própria
+  for (const o of vs) if (o.ia && o.papel === 'galera') {
+    for (const x of vs) if (x !== o) {
+      if (corpo && x !== quem && o.hist.some(h => h.id === x.id && h.sala === R && h.t >= G.t - 25)) o.sus[x.id] += 22;
+      if (corpo && o.comQuem[vit.id] && o.comQuem[vit.id].id === x.id && G.t - o.comQuem[vit.id].t < 35) o.sus[x.id] += 20;
+      if (o.visto[x.id] && G.t - o.visto[x.id].t < 2.5 && (!corpo || o.sala !== R)) o.sus[x.id] -= 10;
+    }
+  }
+  for (const o of shuffle(vs.filter(c => c.ia && c !== quem)).concat(quem.ia ? [quem] : [])) {
+    const outros = vs.filter(x => x !== o);
+    if (o.papel === 'galera') {
+      const cz = o.certeza != null && G.ch[o.certeza].vivo && !G.ch[o.certeza].preso ? G.ch[o.certeza] : null;
+      const viu = corpo ? outros.find(x => x !== quem && o.hist.some(h => h.id === x.id && h.sala === R && h.t >= G.t - 25)) : null;
+      const junto = outros.find(x => o.visto[x.id] && G.t - o.visto[x.id].t < 2.5);
+      const cq = corpo && o.comQuem[vit.id] && G.t - o.comQuem[vit.id].t < 35 ? outros.find(x => x.id === o.comQuem[vit.id].id) : null;
+      if (cz && o.tentou === cz.id) diz(o, `${cz.nome} tentou me dar a dose! Eu vi a cara, foi el${GEN[cz.k] === 'f' ? 'a' : 'e'}!`, 'certeza', cz.id);
+      else if (cz) diz(o, `EU VI! Foi ${O(cz)} que deu a dose${vit ? ' ' + NO(vit) : ''}!`, 'certeza', cz.id);
+      else if (cq) diz(o, `A última vez que vi ${O(vit)}, tava com ${O(cq)}.`, 'viu', cq.id);
+      else if (viu && o !== quem) diz(o, pick([`Vi ${O(viu)} ${SALAS[R].em} agora há pouco.`, `${viu.nome} passou ${SALAS[R].em} pouco antes. Eu vi.`]), 'viu', viu.id);
+      else if (o !== quem) {
+        if (junto) diz(o, `Eu tava ${SALAS[o.sala].em} com ${O(junto)}.`, 'junto', junto.id);
+        else diz(o, alibi(o, o.sala, o.ultTarefa));
+      }
+    } else {
+      const acusador = M.decl.find(d => d.tipo === 'certeza' && d.alvo === o.id);
+      const inocentes = outros.filter(x => x.papel === 'galera' && x !== quem);
+      if (acusador) diz(o, `Mentira! ${G.ch[acusador.de].nome} tá querendo me queimar. Eu que vi el${GEN[G.ch[acusador.de].k] === 'f' ? 'a' : 'e'} rondando.`, 'contra', acusador.de);
+      else if (corpo && inocentes.length && Math.random() < .35 && o !== quem) { const x = pick(inocentes); diz(o, `Vi ${O(x)} ${SALAS[R].em} agora há pouco.`, 'viu', x.id); }
+      else if (o !== quem) diz(o, alibi(o, pick(Object.keys(SALAS).filter(k => k !== R && k !== 'co')), pick(TAREFAS).n));
+    }
+  }
+  for (const o of vs) if (o.esp === 'fofoca' && o.papel === 'galera') { const x = pick(vs.filter(y => y !== o && y.papel === 'galera')); if (x) { o.sus[x.id] = 0; if (o.humano) M.fofoca = x; } }
+  aplica(M.decl);
+  if (FAST || AUTO) { if (EU.vivo && !EU.preso) M.votos[EU.id] = votoRobo(EU); return apura(); }
+  abreReuniao();
+}
+function alibi(c, sala, tarefa) {
+  const em = SALAS[sala].em;
+  if (c.k === 'alto' && Math.random() < .5) return `Eu tava ${em}. Em pé, trabalhando, juro.`;
+  if (c.k === 'cardapio' && Math.random() < .5) return `Tava ${em} respondendo mensagem. Nem vi nada.`;
+  if (c.k === 'suzy' && Math.random() < .35) return `Eu tava ${em} resolvendo coisa. Alguém aqui tem que trabalhar.`;
+  if (c.k === 'sorvetao' && Math.random() < .35) return `Tava ${em}. Pergunta pra Suzy, ela me mandou ir pra lá.`;
+  if (c.k === 'querol' && Math.random() < .35) return `Eu tava ${em} arrumando tudo. De nada, viu.`;
+  return tarefa ? pick([`Eu tava ${em}. Minha tarefa era "${tarefa}".`, `Tava ${em}, ocupad${oa(c)} com "${tarefa}".`, `${em.charAt(0).toUpperCase() + em.slice(1)}. "${tarefa}" não se faz sozinha.`, `Fiquei ${em} o tempo todo, por causa de "${tarefa}".`])
+    : pick([`Eu tava ${em}, de boa.`, `Tava ${em} sem fazer nada, confesso.`, `${em.charAt(0).toUpperCase() + em.slice(1)}. Sozinh${oa(c)}, infelizmente.`]);
+}
+function aplica(decl) {                                   // o que foi dito muda a desconfiança de quem ouviu
+  for (const d of decl) for (const o of M.vs) {
+    if (!o.ia || o.papel !== 'galera' || o.id === d.de || o.id === d.alvo) continue;
+    const conf = o.sus[d.de] > 55 ? .3 : 1;
+    if (d.tipo === 'certeza') o.sus[d.alvo] += 55 * conf;
+    else if (d.tipo === 'viu') o.sus[d.alvo] += 12 * conf;
+    else if (d.tipo === 'acusa') { o.sus[d.alvo] += 16 * conf; o.sus[d.de] += 4; }
+    else if (d.tipo === 'contra') o.sus[d.alvo] += 10;
+    else if (d.tipo === 'junto' || d.tipo === 'defende') o.sus[d.alvo] -= 7 * conf;
+  }
+}
+function votoRobo(o) {
+  const cand = M.vs.filter(x => x !== o);
+  if (o.papel === 'galera') {
+    const m = cand.map(x => [x, o.sus[x.id] + rnd(0, 8)]).sort((a, b) => b[1] - a[1])[0];
+    return m && m[1] >= G.D.lim ? m[0].id : 'pular';
+  }
+  const galera = M.vs.filter(x => x.papel === 'galera'), me = M.decl.find(d => d.tipo === 'certeza' && G.ch[d.alvo].papel === 'estraga');
+  if (me && G.ch[me.de].vivo) return me.de;
+  const m = cand.filter(x => x.papel === 'galera').map(x => [x, galera.reduce((s, g) => s + (g === x || !g.ia ? 0 : g.sus[x.id]), 0) / Math.max(1, galera.length - 1)]).sort((a, b) => b[1] - a[1])[0];
+  return m && m[1] >= 26 ? m[0].id : 'pular';
+}
+function apura() {
+  for (const o of M.vs) if (o.ia && M.votos[o.id] == null) M.votos[o.id] = votoRobo(o);
+  const cont = {}; for (const v of Object.values(M.votos)) cont[v] = (cont[v] || 0) + 1;
+  const ord = Object.entries(cont).sort((a, b) => b[1] - a[1]);
+  M.cont = cont; M.fora = null;
+  if (ord.length && ord[0][0] !== 'pular' && (ord.length === 1 || ord[0][1] > ord[1][1])) M.fora = G.ch[+ord[0][0]];
+  if (M.fora) {
+    const x = M.fora; x.preso = true;
+    for (const d of M.decl) if (d.alvo === x.id && (d.tipo === 'certeza' || d.tipo === 'acusa' || d.tipo === 'viu'))
+      for (const o of G.ch) if (o.id !== d.de) o.sus[d.de] += x.papel === 'galera' ? (d.tipo === 'viu' ? 8 : 40) : -25;
+  }
+  G.log.push({ quem: M.quem.nome, vit: M.vit ? M.vit.nome : null, fora: M.fora ? M.fora.nome + (M.fora.papel === 'estraga' ? ' (era)' : ' (não era)') : 'ninguém' });
+  if (FAST || AUTO) return retoma();
+  mostraVotos();
+}
+function retoma() {
+  G.corpos = []; G.sab = null; G.cdSab = Math.max(G.cdSab, 25);
+  for (const c of G.ch) { c.cdDose = Math.max(c.cdDose, 22); c.comQuem = {}; c.certeza = c.certeza != null && G.ch[c.certeza].preso ? null : c.certeza; c.hist = []; c.visto = {}; }
+  juntaNaSala(); M = null; G.fase = 'jogo';
+  $('#t-reuniao').classList.add('hidden');
+  checa();
+}
+
+/* ---------- reunião: tela ---------- */
+const img = (k, l = 64) => `<img class="px" alt="" src="${Turma.retratoURL(k, l)}">`;
+function gente() {
+  $('#r-gente').innerHTML = G.ch.map(c => { const fora = !c.vivo || c.preso, n = M.cont && M.cont[c.id]; return `<div class="${fora ? 'fora' : ''}">${img(c.k)}${esc(c.nome)}${fora ? '<br>' + (c.preso ? 'no quarto' : 'capotou') : ''}${n ? `<b>${n}</b>` : ''}</div>`; }).join('');
+}
+function balao(c, txt, cls = '') {
+  const el = document.createElement('div');
+  if (!c) { el.className = 'msg sis ' + cls; el.innerHTML = `<p>${esc(txt)}</p>`; }
+  else { el.className = 'msg' + (c.humano ? ' eu' : ''); el.innerHTML = `${img(c.k)}<p><b style="color:${Turma.P[c.k].cor}">${esc(c.nome)}</b>${esc(txt)}</p>`; }
+  const chat = $('#r-chat'); chat.append(el); chat.scrollTop = chat.scrollHeight;
+}
+function abreReuniao() {
+  bip(880, .12); setTimeout(() => bip(660, .2), 140);
+  joy.x = joy.y = 0; for (const k in teclas) teclas[k] = false;
+  $('#t-reuniao').classList.remove('hidden');
+  $('#r-titulo').textContent = M.corpo ? 'Alguém capotou!' : 'Reunião na sala';
+  $('#r-motivo').textContent = M.corpo ? `${M.quem.nome} achou ${O(M.vit)} ${SALAS[M.R].em}.` : `${M.quem.nome} tocou o sino.`;
+  $('#r-chat').innerHTML = ''; $('#r-falar').innerHTML = '<p class="muted">A galera tá digitando...</p>'; gente();
+  let i = 0; const fila = M.msgs.slice();
+  (function prox() {
+    if (!M) return;
+    if (i < fila.length) { const m = fila[i++]; balao(G.ch[m.de], m.txt); setTimeout(prox, 850); }
+    else { if (M.fofoca && !M.fofocaDita) { M.fofocaDita = true; balao(null, 'Fofoca quente, só você sabe: ' + M.fofoca.nome + ' é da Galera.', 'forte'); } opcoes(); }
+  })();
+}
+function opcoes() {
+  const f = $('#r-falar'), ativo = EU.vivo && !EU.preso;
+  if (!ativo) { f.innerHTML = `<p class="muted">Você capotou e só assiste.</p><div class="linha"><button class="btn primary" id="r-ver">Ver a votação</button></div>`; $('#r-ver').onclick = apura; return; }
+  if (M.etapa === 'conversa') {
+    const pode = M.falas < 2;
+    f.innerHTML = `<p class="muted">${pode ? 'Fale até duas vezes ou vá direto para o voto.' : 'Você já falou. Hora de votar.'}</p><div class="linha">` +
+      (pode ? `<button class="btn" data-f="acusa">Acho que foi...</button><button class="btn" data-f="certeza">Eu vi a dose!</button>${M.corpo ? '<button class="btn" data-f="viu">Vi alguém no local</button>' : ''}<button class="btn" data-f="defende">Tava comigo</button>` : '') +
+      `<button class="btn primary" data-f="voto">Votar</button></div>`;
+    f.querySelectorAll('[data-f]').forEach(b => b.onclick = () => b.dataset.f === 'voto' ? (M.etapa = 'voto', opcoes()) : escolheAlvo(b.dataset.f));
+  } else {
+    f.innerHTML = `<p class="muted">Quem vai trancado no quarto?</p><div class="chips">${M.vs.filter(c => c !== EU).map(c => `<button data-v="${c.id}">${img(c.k)}${esc(c.nome)}</button>`).join('')}<button data-v="pular" style="padding-left:10px">Pular o voto</button></div>`;
+    f.querySelectorAll('[data-v]').forEach(b => b.onclick = () => { M.votos[EU.id] = b.dataset.v === 'pular' ? 'pular' : +b.dataset.v; apura(); });
+  }
+}
+function escolheAlvo(tipo) {
+  const f = $('#r-falar'), rot = { acusa: 'Você acha que foi quem?', certeza: 'Você viu quem dar a dose?', viu: 'Quem você viu no local?', defende: 'Quem estava com você?' }[tipo];
+  f.innerHTML = `<p class="muted">${rot}</p><div class="chips">${M.vs.filter(c => c !== EU).map(c => `<button data-v="${c.id}">${img(c.k)}${esc(c.nome)}</button>`).join('')}<button data-v="x" style="padding-left:10px">Voltar</button></div>`;
+  f.querySelectorAll('[data-v]').forEach(b => b.onclick = () => { if (b.dataset.v === 'x') return opcoes(); fala(tipo, G.ch[+b.dataset.v]); });
+}
+function fala(tipo, x) {
+  M.falas++;
+  const txt = { acusa: `Pra mim foi ${O(x)}.`, certeza: `EU VI! Foi ${O(x)} que deu a dose!`, viu: `Vi ${O(x)} ${M.R ? SALAS[M.R].em : 'por perto'} agora há pouco.`, defende: `${x.nome} tava comigo, não foi el${GEN[x.k] === 'f' ? 'a' : 'e'}.` }[tipo];
+  balao(EU, txt);
+  const d = { de: EU.id, tipo, alvo: x.id }; M.decl.push(d); aplica([d]);
+  $('#r-falar').innerHTML = '<p class="muted">...</p>';
+  const resp = [];
+  if (tipo !== 'defende') {
+    resp.push([x, x.papel === 'estraga' ? pick([`Que isso, ${EU.nome}! Tá suspeito você me acusando assim.`, `Eu?! Olha quem fala.`]) : pick([`Eu?! Tava ${SALAS[x.sala].em} o tempo todo.`, `Tá doid${oa(EU)}? Eu nem saí ${SALAS[x.sala].em.replace(/^n/, 'd')}.`])]);
+    const outro = pick(M.vs.filter(c => c.ia && c !== x && c.papel === 'galera'));
+    if (outro) resp.push([outro, outro.sus[x.id] >= 38 ? pick(['Também tô achando.', 'Faz sentido, hein.']) : pick(['Sei não...', 'Tem prova?', 'Calma, gente.'])]);
+  } else resp.push([x, pick(['Isso. Obrigad' + oa(x) + '.', 'Tava mesmo.'])]);
+  let i = 0; (function prox() { if (!M) return; if (i < resp.length) { balao(resp[i][0], resp[i][1]); i++; setTimeout(prox, 800); } else opcoes(); })();
+}
+function mostraVotos() {
+  $('#r-falar').innerHTML = '<p class="muted">Contando os votos...</p>';
+  const lista = Object.entries(M.votos); let i = 0;
+  (function prox() {
+    if (!M) return;
+    if (i < lista.length) { const [de, v] = lista[i++]; balao(null, `${G.ch[+de].nome} ${v === 'pular' ? 'pulou o voto' : 'votou em ' + G.ch[v].nome}`); const parc = {}; lista.slice(0, i).forEach(([, w]) => parc[w] = (parc[w] || 0) + 1); const c = M.cont; M.cont = parc; gente(); M.cont = c; setTimeout(prox, 420); }
+    else {
+      gente();
+      const x = M.fora;
+      balao(null, x ? `${x.nome} foi trancad${oa(x)} no quarto. ${x.papel === 'estraga' ? 'ERA Estraga-Virada!' : 'Não era Estraga-Virada.'}` : 'Ninguém foi trancado. A festa segue.', 'forte');
+      bip(x && x.papel === 'estraga' ? 880 : 240, .25);
+      $('#r-falar').innerHTML = '<div class="linha"><button class="btn primary" id="r-volta">Voltar pra festa</button></div>';
+      $('#r-volta').onclick = retoma;
+    }
+  })();
+}
+
+/* ---------- fim ---------- */
+function fim(lado, motivo) {
+  if (G.fase === 'fim') return;
+  G.fase = 'fim'; G.fimDe = lado;
+  const ganhou = EU.papel === lado;
+  if (AUTO) console.log('BOT_FIM ' + JSON.stringify({ lado, motivo, t: Math.round(G.t), feitas: G.feitas + '/' + G.total, capotados: G.capotados, reunioes: G.log.length, eu: EU.papel, euVivo: EU.vivo && !EU.preso, log: G.log }));
+  $('#t-reuniao').classList.add('hidden');
+  $('#fim-in').innerHTML = `<h2 class="${lado === 'galera' ? 'g' : 'e'}">${lado === 'galera' ? 'A virada tá salva' : 'Melaram a virada'}</h2>
+    <p><b>${ganhou ? 'Você venceu.' : 'Você perdeu.'}</b> ${esc(motivo)}</p>
+    <div class="revela">${G.ch.map(c => `<span class="ficha ${c.papel === 'estraga' ? 'e' : ''}">${img(c.k)}${esc(c.nome)}${c.papel === 'estraga' ? ' · Estraga' : ''}</span>`).join('')}</div>
+    <p class="muted">Festa ${Math.round(G.feitas / G.total * 100)}% pronta · ${G.capotados} capotad${G.capotados === 1 ? 'o' : 'os'} · ${G.log.length} reuni${G.log.length === 1 ? 'ão' : 'ões'}</p>
+    <div class="linha" style="justify-content:center"><button class="btn primary" id="b-de-novo">Jogar de novo</button><button class="btn" id="b-menu">Trocar opções</button></div>`;
+  $('#t-fim').classList.remove('hidden');
+  $('#b-de-novo').onclick = () => { $('#t-fim').classList.add('hidden'); comeca(); };
+  $('#b-menu').onclick = () => { $('#t-fim').classList.add('hidden'); $('#t-jogo').classList.add('hidden'); $('#t-inicio').classList.remove('hidden'); };
+  bip(ganhou ? 784 : 160, .4);
+}
+
+/* ---------- desenho ---------- */
+const cv = $('#cv'), ctx = cv.getContext('2d');
+let mapa = null, W = 0, H = 0, Z = 2, dpr = 1;
+function pintaMapa() {
+  const m = document.createElement('canvas'); m.width = MW * T; m.height = MH * T;
+  const g = m.getContext('2d'), h = (x, y) => { const v = Math.sin(x * 127.1 + y * 311.7) * 43758.5453; return v - Math.floor(v); };
+  g.fillStyle = '#0b1f1a'; g.fillRect(0, 0, m.width, m.height);
+  for (let y = 0; y < MH; y++) for (let x = 0; x < MW; x++) {                      // mata em volta
+    if (h(x, y) > .55) { g.fillStyle = h(y, x) > .5 ? '#123026' : '#0f2a21'; g.fillRect(x * T + 3, y * T + 2, 10, 11); g.fillStyle = '#17392c'; g.fillRect(x * T + 5, y * T + 4, 5, 4); }
+  }
+  for (let y = 0; y < MH; y++) for (let x = 0; x < MW; x++) {
+    const k = salaTile[y][x], px = x * T, py = y * T;
+    if (k === 'agua') { g.fillStyle = '#3aa6d8'; g.fillRect(px, py, T, T); g.fillStyle = '#7fd0f0'; if (h(x, y) > .4) g.fillRect(px + 3 + h(y, x) * 6, py + 5, 5, 1); if (h(x + 9, y) > .5) g.fillRect(px + 2, py + 11, 4, 1); continue; }
+    if (!k) continue;
+    const s = SALAS[k] || { chao: 'madeira', c: '#7d664b' };
+    g.fillStyle = s.c; g.fillRect(px, py, T, T);
+    if (s.chao === 'madeira') { g.fillStyle = 'rgba(0,0,0,.12)'; g.fillRect(px, py + 7, T, 1); g.fillRect(px, py + 15, T, 1); g.fillRect(px + (x % 2 ? 4 : 11), py, 1, 7); g.fillRect(px + (x % 2 ? 12 : 3), py + 8, 1, 7); }
+    else if (s.chao === 'piso') { g.fillStyle = 'rgba(40,60,90,.16)'; g.fillRect(px, py, 8, 8); g.fillRect(px + 8, py + 8, 8, 8); }
+    else if (s.chao === 'pedra') { g.fillStyle = 'rgba(255,255,255,.12)'; g.fillRect(px, py, T, 1); g.fillRect(px, py, 1, T); g.fillStyle = 'rgba(0,0,0,.08)'; if (h(x, y) > .6) g.fillRect(px + 5, py + 6, 4, 3); }
+    else if (s.chao === 'grama') { g.fillStyle = '#34703c'; for (let i = 0; i < 3; i++) g.fillRect(px + h(x + i, y) * 14, py + h(x, y + i) * 14, 2, 2); g.fillStyle = '#5a9a55'; g.fillRect(px + h(y, x) * 13, py + h(x * 3, y) * 13, 1, 2); }
+    else if (s.chao === 'cimento') { g.fillStyle = 'rgba(0,0,0,.1)'; if (h(x, y) > .5) g.fillRect(px + h(y, x) * 12, py + h(x, y * 2) * 12, 2, 1); }
+    else if (s.chao === 'carpete') { g.fillStyle = 'rgba(255,255,255,.05)'; g.fillRect(px + (x + y) % 2 * 8, py, 8, T); }
+  }
+  for (let y = 0; y < MH; y++) for (let x = 0; x < MW; x++) {                      // paredes só onde encostam em chão
+    if (!opaco[y][x]) continue;
+    let enc = false; for (let dy = -1; dy <= 1; dy++) for (let dx = -1; dx <= 1; dx++) { const r = opaco[y + dy]; if (r && r[x + dx] === false) enc = true; }
+    if (!enc) continue;
+    g.fillStyle = '#39406a'; g.fillRect(x * T, y * T, T, T); g.fillStyle = '#535b8d'; g.fillRect(x * T, y * T, T, 3);
+    if (opaco[y + 1] && opaco[y + 1][x] === false) { g.fillStyle = '#262b4d'; g.fillRect(x * T, y * T + 10, T, 6); }
+  }
+  // decoração fixa: tapete e sofá da sala, camas, espreguiçadeiras, cachoeira, árvore
+  const R = (x, y, w, hh, c) => { g.fillStyle = c; g.fillRect(x, y, w, hh); };
+  R(21 * T, 12 * T, 6 * T, 4 * T, '#7d3445'); R(21 * T + 2, 12 * T + 2, 6 * T - 4, 4 * T - 4, '#8f4254');
+  R(22 * T, 15 * T + 4, 4 * T, 12, '#6f7cb4'); R(22 * T, 15 * T + 4, 4 * T, 4, '#56629a');
+  for (const [bx, by] of [[13, 1], [19, 1]]) { R(bx * T, by * T + 2, 22, 26, '#f4f1e8'); R(bx * T, by * T + 2, 22, 6, '#c9d3e0'); R(bx * T, by * T + 18, 22, 10, '#c98a6a'); }
+  for (const bx of [34, 37, 40]) { R(bx * T, 24 * T + 4, 12, 20, '#f4f1e8'); R(bx * T, 24 * T + 4, 12, 4, '#3fd0a4'); }
+  for (let y = 1; y < 9; y++) { R(43 * T + 9, y * T, 7, T, '#7fc8ef'); R(43 * T + 11, y * T + (y % 2 ? 3 : 9), 2, 4, '#e8f6ff'); }
+  R(5 * T, 20 * T, 20, 20, '#2c6a35'); R(5 * T + 3, 20 * T + 3, 14, 12, '#3f8a4a'); R(5 * T + 8, 21 * T + 2, 4, 8, '#5a3a22');
+  R(2 * T, 12 * T + 8, 3 * T, 4 * T, '#5b6270'); R(2 * T + 3, 12 * T + 12, 3 * T - 6, 12, '#9fd0f0'); R(2 * T + 3, 15 * T, 3 * T - 6, 8, '#9fd0f0');   // carro coberto na garagem
+  for (const e of Object.values(EST)) for (const [dx, dy, w, hh, c] of e.d) R(e.x * T + dx, e.y * T + dy, w, hh, c);
+  return m;
+}
+function ajusta() {
+  dpr = Math.min(2, window.devicePixelRatio || 1); W = cv.clientWidth; H = cv.clientHeight;
+  cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr);
+  Z = Math.max(2, Math.min(5, Math.floor(Math.min(W / 260, H / 185))));
+}
+function desenha() {
+  if (!G || !W) return;
+  const zd = Z * dpr, c0 = EU, vw = cv.width / zd, vh = cv.height / zd;
+  const padT = 64 / Z, padB = (W < 700 ? 200 : 90) / Z;      // folga para o personagem não ficar embaixo do placar nem dos botões
+  const camx = Math.max(0, Math.min(MW * T - vw, c0.x - vw / 2)), camy = Math.max(-padT, Math.min(MH * T - vh + padB, c0.y - 10 - vh / 2));
+  const ox = MW * T < vw ? (vw - MW * T) / 2 : -camx, oy = MH * T + padT + padB < vh ? (vh - MH * T) / 2 : -camy;
+  const sx = x => Math.round((x + ox) * zd), sy = y => Math.round((y + oy) * zd);
+  ctx.imageSmoothingEnabled = false;
+  ctx.fillStyle = '#070b18'; ctx.fillRect(0, 0, cv.width, cv.height);
+  ctx.drawImage(mapa, sx(0), sy(0), MW * T * zd, MH * T * zd);
+  const fant = c0.fantasma || c0.preso, t = G.t;
+  // nomes dos cômodos no chão
+  ctx.textAlign = 'center'; ctx.font = `${Math.round(13 * dpr)}px "Jersey 15",monospace`; ctx.fillStyle = 'rgba(255,255,255,.34)';
+  for (const s of Object.values(SALAS)) if (s.n !== 'Corredor') ctx.fillText(s.n.toUpperCase(), sx((s.x + s.w / 2) * T), sy((s.y + s.h) * T - 3));
+  // marcadores das tarefas e consertos
+  const marca = (e, cor) => { const b = Math.sin(t * 5) * 2; ctx.fillStyle = cor; const x = sx(e.px), y = sy(e.py - 22 + b), r = 4 * zd / 2; ctx.beginPath(); ctx.moveTo(x, y - r); ctx.lineTo(x + r, y); ctx.lineTo(x, y + r); ctx.lineTo(x - r, y); ctx.fill(); ctx.strokeStyle = '#1b1202'; ctx.lineWidth = dpr; ctx.stroke(); };
+  const meus = semSinal(c0) && !fant ? [] : c0.tarefas.filter(tk => !tk.feita).map(tk => EST[tk.t.p[tk.passo]]);
+  meus.forEach(e => marca(e, '#f3c655'));
+  const cons = G.sab ? SAB[G.sab.tipo].fix.filter(k => !G.sab.ok[k]).map(k => EST[k]) : [];
+  cons.forEach(e => marca(e, '#ff5a6e'));
+  // corpos e gente, de cima para baixo
+  const vis = o => o === c0 || fant || (Math.hypot(o.x - c0.x, o.y - c0.y) < raioDe(c0) && visao(c0.x, c0.y - 4, o.x, o.y - 4));
+  const itens = [];
+  for (const b of G.corpos) if (vis(b)) itens.push({ y: b.y - 6, f: () => { Turma.boneco(ctx, b.k, sx(b.x), sy(b.y), zd, { caido: true }); ctx.font = `${Math.round(11 * dpr)}px Rubik,sans-serif`; ctx.fillStyle = '#ffd7dc'; ctx.fillText('zzz', sx(b.x + 8), sy(b.y - 12 + Math.sin(t * 3) * 2)); } });
+  for (const o of G.ch) {
+    if (o.preso || (!o.vivo && !(o === c0 || (fant && o.fantasma)))) continue;
+    if (!vis(o)) continue;
+    itens.push({ y: o.y, f: () => {
+      Turma.boneco(ctx, o.k, sx(o.x), sy(o.y), zd, { frame: o.movendo ? Math.floor(o.anim) % 4 : 0, vira: o.vira, alfa: o.fantasma ? .45 : 1 });
+      ctx.font = `600 ${Math.round(10 * dpr)}px Rubik,sans-serif`;
+      const parceiro = c0.papel === 'estraga' && o.papel === 'estraga';
+      ctx.lineWidth = 3 * dpr; ctx.strokeStyle = 'rgba(5,8,20,.8)'; ctx.strokeText(o.nome, sx(o.x), sy(o.y - 24));
+      ctx.fillStyle = parceiro ? '#ff8c9a' : (o === c0 ? '#fff1bf' : '#fff'); ctx.fillText(o.nome, sx(o.x), sy(o.y - 24));
+      if (o.fazendo && (o === c0 || o.vivo)) { const p = o.fazendo.prog / o.fazendo.t.dur, w = 18 * zd; ctx.fillStyle = 'rgba(5,8,20,.8)'; ctx.fillRect(sx(o.x) - w / 2, sy(o.y - 31), w, 3 * zd); ctx.fillStyle = '#3fd0a4'; ctx.fillRect(sx(o.x) - w / 2, sy(o.y - 31), w * p, 3 * zd); }
+    } });
+  }
+  itens.sort((a, b) => a.y - b.y).forEach(i => i.f());
+  // conserto em andamento
+  if (G.sab) for (const k of Object.keys(G.sab.prog)) if (G.sab.prog[k] > 0 && !G.sab.ok[k]) { const e = EST[k], w = 18 * zd; ctx.fillStyle = 'rgba(5,8,20,.8)'; ctx.fillRect(sx(e.px) - w / 2, sy(e.py - 14), w, 3 * zd); ctx.fillStyle = '#ff5a6e'; ctx.fillRect(sx(e.px) - w / 2, sy(e.py - 14), w * G.sab.prog[k] / 2.5, 3 * zd); }
+  // escuro em volta do que você enxerga
+  if (!fant) {
+    const r = raioDe(c0) * zd, px = sx(c0.x), py = sy(c0.y - 8), gr = ctx.createRadialGradient(px, py, r * .55, px, py, r * 1.12);
+    gr.addColorStop(0, 'rgba(6,9,22,0)'); gr.addColorStop(1, G.sab && G.sab.tipo === 'luz' && c0.papel === 'galera' ? 'rgba(3,5,12,.97)' : 'rgba(6,9,22,.84)');
+    ctx.fillStyle = gr; ctx.fillRect(0, 0, cv.width, cv.height);
+  }
+  if (G.clima === 'chuva') { ctx.strokeStyle = 'rgba(170,205,255,.28)'; ctx.lineWidth = dpr; ctx.beginPath(); for (let i = 0; i < 70; i++) { const rx = (i * 97 + t * 260) % cv.width, ry = (i * 53 + t * 620) % cv.height; ctx.moveTo(rx, ry); ctx.lineTo(rx - 4 * dpr, ry + 12 * dpr); } ctx.stroke(); }
+  if (G.clima === 'neblina') { ctx.fillStyle = 'rgba(190,205,225,.10)'; ctx.fillRect(0, 0, cv.width, cv.height); }
+  // seta para o que está fora da tela
+  const seta = (e, cor) => {
+    const x = sx(e.px), y = sy(e.py), m = 26 * dpr;
+    if (x > m && x < cv.width - m && y > m && y < cv.height - m) return;
+    const cx = cv.width / 2, cy = cv.height / 2, a = Math.atan2(y - cy, x - cx), k = Math.min((cx - m) / Math.abs(Math.cos(a) || 1e-6), (cy - m * 2.4) / Math.abs(Math.sin(a) || 1e-6));
+    ctx.save(); ctx.translate(cx + Math.cos(a) * k, cy + Math.sin(a) * k); ctx.rotate(a); ctx.fillStyle = cor; ctx.strokeStyle = '#1b1202'; ctx.lineWidth = 2 * dpr;
+    ctx.beginPath(); ctx.moveTo(11 * dpr, 0); ctx.lineTo(-7 * dpr, -8 * dpr); ctx.lineTo(-7 * dpr, 8 * dpr); ctx.closePath(); ctx.fill(); ctx.stroke(); ctx.restore();
+  };
+  if (cons.length) cons.forEach(e => seta(e, '#ff5a6e'));
+  else if (meus.length) seta(meus.slice().sort((a, b) => Math.hypot(a.px - c0.x, a.py - c0.y) - Math.hypot(b.px - c0.x, b.py - c0.y))[0], '#f3c655');
+  // manche do dedo
+  if (joy.on) { ctx.strokeStyle = 'rgba(255,255,255,.35)'; ctx.lineWidth = 2 * dpr; ctx.beginPath(); ctx.arc(joy.ox * dpr, joy.oy * dpr, 44 * dpr, 0, 7); ctx.stroke(); ctx.fillStyle = 'rgba(243,198,85,.7)'; ctx.beginPath(); ctx.arc((joy.ox + joy.x * 44) * dpr, (joy.oy + joy.y * 44) * dpr, 18 * dpr, 0, 7); ctx.fill(); }
+}
+
+/* ---------- painel por cima do jogo ---------- */
+function toast(c, txt) {
+  if (FAST) return;
+  const el = document.createElement('div'); el.className = 'toast';
+  el.innerHTML = (c ? `<b style="color:${Turma.P[c.k].cor}">${esc(c.nome)}</b> ` : '') + esc(txt);
+  const box = $('#h-toasts'); box.append(el); while (box.children.length > 3) box.firstChild.remove();
+  setTimeout(() => el.remove(), 5200);
+}
+let ac = null;
+function bip(f, d) {
+  if (FAST) return;
+  try { ac = ac || new (window.AudioContext || window.webkitAudioContext)(); const o = ac.createOscillator(), g = ac.createGain(); o.type = 'square'; o.frequency.value = f; g.gain.setValueAtTime(.05, ac.currentTime); g.gain.exponentialRampToValueAtTime(.001, ac.currentTime + d); o.connect(g).connect(ac.destination); o.start(); o.stop(ac.currentTime + d); } catch (e) { }
+}
+function hud() {
+  if (!G) return;
+  const tot = G.D.tempo, min = Math.floor(Math.max(0, 1 - G.relogio / tot) * 60), fim24 = min >= 60;
+  $('#h-relogio').textContent = fim24 ? '00:00' : '23:' + String(min).padStart(2, '0');
+  const pc = Math.round(G.feitas / G.total * 100); $('#h-barra').style.width = pc + '%'; $('#h-barra-txt').textContent = 'Festa ' + pc + '%';
+  const pend = EU.tarefas.filter(t => !t.feita).length;
+  $('#h-lista-t').textContent = (EU.papel === 'estraga' ? 'Tarefas de fachada' : 'Suas tarefas') + ' · ' + (EU.tarefas.length - pend) + '/' + EU.tarefas.length;
+  const poder = EU.esp ? `<li style="color:var(--ouro)">Poder: ${PODER[EU.esp][0]}${EU.espUsado ? ' (usado)' : ''}</li>` : '';
+  if (semSinal(EU) && EU.vivo) $('#h-tarefas').innerHTML = poder + '<li>Sem sinal.<small>Religue o roteador, na Sala.</small></li>';
+  else $('#h-tarefas').innerHTML = poder + EU.tarefas.map(tk => { const e = EST[tk.t.p[Math.min(tk.passo, tk.t.p.length - 1)]]; return `<li class="${tk.feita ? 'ok' : ''}">${esc(tk.t.n)}${tk.t.p.length > 1 && !tk.feita ? ` (${tk.passo + 1}/2)` : ''}<small>${tk.feita ? 'feito' : SALAS[e.sala].n + ': ' + e.n}</small></li>`; }).join('');
+  const al = $('#h-alerta');
+  if (G.sab) { const S = SAB[G.sab.tipo]; al.classList.remove('hidden'); al.textContent = S.titulo + (S.crit ? ' ' + Math.ceil(G.sab.t) + ' s.' : '') + ' Vá até: ' + S.fix.filter(k => !G.sab.ok[k]).map(k => EST[k].n + ' (' + SALAS[EST[k].sala].n + ')').join(' e ') + '.'; }
+  else al.classList.add('hidden');
+  const ativo = EU.vivo && !EU.preso && G.fase === 'jogo', es = ativo && EU.papel === 'estraga';
+  const corpo = ativo && G.corpos.find(b => Math.hypot(b.x - EU.x, b.y - EU.y) < 44 && visao(EU.x, EU.y - 4, b.x, b.y - 4));
+  $('#b-avisar').classList.toggle('hidden', !corpo);
+  $('#b-cafe').classList.toggle('hidden', !(corpo && EU.esp === 'cafe' && !EU.espUsado));
+  $('#b-sino').classList.toggle('hidden', !(ativo && !corpo && perto(EU, EST.sino, 22) && !EU.usouSino && !G.sab));
+  const bd = $('#b-dose'), bs = $('#b-sab');
+  bd.classList.toggle('hidden', !es); bs.classList.toggle('hidden', !es);
+  if (es) {
+    const alvo = alvoDose(); bd.disabled = EU.cdDose > 0 || !alvo;
+    bd.innerHTML = EU.cdDose > 0 ? `Dar a dose<small>espera ${Math.ceil(EU.cdDose)} s</small>` : `Dar a dose<small>${alvo ? NO(alvo) : 'chegue perto de alguém'}</small>`;
+    bs.disabled = !!G.sab || G.cdSab > 0; bs.innerHTML = G.cdSab > 0 && !G.sab ? `Sabotar<small>espera ${Math.ceil(G.cdSab)} s</small>` : 'Sabotar';
+    if (bs.disabled) $('#sabmenu').classList.add('hidden');
+  }
+  const d = $('#h-dica'), tk = ativo || EU.fantasma ? tarefaPerto(EU) : null, fx = G.sab && ativo ? SAB[G.sab.tipo].fix.find(k => !G.sab.ok[k] && perto(EU, EST[k])) : null;
+  if (fx) { d.classList.remove('hidden'); d.textContent = EU.movendo ? 'Pare aqui para consertar' : 'Consertando...'; }
+  else if (tk && G.fase === 'jogo') { d.classList.remove('hidden'); d.textContent = (EU.movendo ? 'Pare aqui: ' : (EU.papel === 'estraga' ? 'Fingindo: ' : '')) + tk.t.n; }
+  else d.classList.add('hidden');
+}
+function alvoDose() { return vivos().filter(o => o !== EU && o.papel === 'galera' && Math.hypot(o.x - EU.x, o.y - EU.y) < 22).sort((a, b) => Math.hypot(a.x - EU.x, a.y - EU.y) - Math.hypot(b.x - EU.x, b.y - EU.y))[0]; }
+function abreMapa() {
+  const m = $('#mapa-cv'), g = m.getContext('2d'); m.width = MW * T * 2; m.height = MH * T * 2; g.imageSmoothingEnabled = false;
+  g.drawImage(mapa, 0, 0, m.width, m.height);
+  g.textAlign = 'center'; g.font = '22px "Jersey 15",monospace'; g.fillStyle = 'rgba(255,255,255,.75)';
+  for (const s of Object.values(SALAS)) if (s.n !== 'Corredor') g.fillText(s.n.toUpperCase(), (s.x + s.w / 2) * T * 2, (s.y + s.h) * T * 2 - 6);
+  const p = (x, y, c, r = 9) => { g.fillStyle = c; g.strokeStyle = '#111'; g.lineWidth = 3; g.beginPath(); g.arc(x * 2, y * 2, r, 0, 7); g.fill(); g.stroke(); };
+  if (!semSinal(EU)) EU.tarefas.filter(tk => !tk.feita).forEach(tk => { const e = EST[tk.t.p[tk.passo]]; p(e.px, e.py, '#f3c655'); });
+  if (G.sab) SAB[G.sab.tipo].fix.filter(k => !G.sab.ok[k]).forEach(k => p(EST[k].px, EST[k].py, '#ff5a6e'));
+  p(EU.x, EU.y - 6, '#fff', 8);
+  $('#t-mapa').classList.remove('hidden');
+}
+
+/* ---------- comandos ---------- */
+const teclas = { w: false, a: false, s: false, d: false }, joy = { on: false, id: null, ox: 0, oy: 0, x: 0, y: 0 };
+const MAPA_T = { ArrowUp: 'w', ArrowDown: 's', ArrowLeft: 'a', ArrowRight: 'd', w: 'w', a: 'a', s: 's', d: 'd', W: 'w', A: 'a', S: 's', D: 'd' };
+addEventListener('keydown', e => {
+  if (!G || $('#t-jogo').classList.contains('hidden')) return;
+  if (MAPA_T[e.key]) { teclas[MAPA_T[e.key]] = true; e.preventDefault(); }
+  else if (G.fase === 'jogo' && (e.key === ' ' || e.key === 'e' || e.key === 'E')) { e.preventDefault(); const b = ['#b-avisar', '#b-sino'].map($).find(b => !b.classList.contains('hidden')); if (b) b.click(); }
+  else if (e.key === 'q' || e.key === 'Q') $('#b-dose').click();
+  else if (e.key === 'm' || e.key === 'M') $('#t-mapa').classList.contains('hidden') ? abreMapa() : $('#t-mapa').classList.add('hidden');
+});
+addEventListener('keyup', e => { if (MAPA_T[e.key]) teclas[MAPA_T[e.key]] = false; });
+addEventListener('blur', () => { for (const k in teclas) teclas[k] = false; });
+cv.addEventListener('pointerdown', e => { if (joy.on) return; joy.on = true; joy.id = e.pointerId; joy.ox = e.clientX; joy.oy = e.clientY; joy.x = joy.y = 0; try { cv.setPointerCapture(e.pointerId); } catch (er) { } });
+cv.addEventListener('pointermove', e => { if (!joy.on || e.pointerId !== joy.id) return; let dx = (e.clientX - joy.ox) / 44, dy = (e.clientY - joy.oy) / 44; const m = Math.hypot(dx, dy); if (m > 1) { dx /= m; dy /= m; } joy.x = dx; joy.y = dy; });
+const solta = e => { if (e.pointerId === joy.id) { joy.on = false; joy.x = joy.y = 0; } };
+cv.addEventListener('pointerup', solta); cv.addEventListener('pointercancel', solta);
+$('#b-avisar').onclick = () => { const b = G.corpos.find(b => Math.hypot(b.x - EU.x, b.y - EU.y) < 44); if (b && EU.vivo && G.fase === 'jogo') convoca(EU, b); };
+$('#b-cafe').onclick = () => { const b = G.corpos.find(b => Math.hypot(b.x - EU.x, b.y - EU.y) < 44); if (b && EU.vivo && EU.esp === 'cafe' && !EU.espUsado && G.fase === 'jogo') acorda(EU, b); };
+$('#b-sino').onclick = () => { if (EU.vivo && !EU.usouSino && G.fase === 'jogo' && perto(EU, EST.sino, 22)) { EU.usouSino = true; convoca(EU, null); } };
+$('#b-dose').onclick = () => { const v = alvoDose(); if (v && EU.vivo && EU.papel === 'estraga' && EU.cdDose <= 0 && G.fase === 'jogo') dose(EU, v); };
+$('#b-sab').onclick = () => $('#sabmenu').classList.toggle('hidden');
+document.querySelectorAll('[data-sab]').forEach(b => b.onclick = () => { $('#sabmenu').classList.add('hidden'); if (EU.vivo && EU.papel === 'estraga' && G.fase === 'jogo') sabota(EU, b.dataset.sab); });
+$('#b-mapa').onclick = abreMapa; $('#b-fecha-mapa').onclick = () => $('#t-mapa').classList.add('hidden');
+$('#b-alma').onclick = () => { $('#t-capotou').classList.add('hidden'); if (G.fase === 'pausa') { G.fase = 'jogo'; checa(); } };
+
+/* ---------- tela inicial e laço ---------- */
+function seg(id, chave) {
+  const box = $(id);
+  const pinta = () => box.querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.v) === String(cfg[chave])));
+  box.querySelectorAll('button').forEach(b => b.onclick = () => { cfg[chave] = chave === 'n' ? +b.dataset.v : b.dataset.v; pinta(); textoN(); });
+  pinta();
+}
+function textoN() { const e = NE(cfg.n); $('#o-n-txt').textContent = e + ' Estraga-Virada escondido' + (e > 1 ? 's' : ''); }
+function elenco() {
+  $('#elenco').innerHTML = Turma.todos.map(k => `<button data-k="${k}" aria-pressed="${k === cfg.k}">${img(k, 112)}${esc(Turma.curto(k))}</button>`).join('');
+  $('#elenco').querySelectorAll('button').forEach(b => b.onclick = () => { cfg.k = b.dataset.k; elenco(); });
+}
+function comeca() {
+  novoJogo();
+  $('#t-inicio').classList.add('hidden'); $('#t-jogo').classList.remove('hidden'); $('#h-toasts').innerHTML = '';
+  ajusta();
+  $('#h-papel').textContent = EU.papel === 'galera' ? 'Galera' : 'Estraga'; $('#h-papel').className = 'papel-tag' + (EU.papel === 'estraga' ? ' e' : '');
+  $('#h-lista').open = innerWidth > 700;
+  hud();
+  if (AUTO) return;
+  G.fase = 'pausa';
+  const par = G.ch.filter(c => c.papel === 'estraga' && c !== EU);
+  $('#papel-in').innerHTML = EU.papel === 'galera'
+    ? `<img class="px grande" alt="" src="${Turma.retratoURL(EU.k, 120)}"><h2 class="g">Você é da Galera</h2><p>Termine suas tarefas (losangos dourados) e fique de olho. Tem ${G.nE} Estraga-Virada entre vocês. A festa precisa estar pronta à meia-noite.</p>`
+    : `<img class="px grande" alt="" src="${Turma.retratoURL(EU.k, 120)}"><h2 class="e">Você é Estraga-Virada</h2><p>Finja que trabalha, dê a dose em quem estiver sozinho e sabote a casa. Vence se a festa não ficar pronta até a meia-noite ou se sobrar pouca gente em pé.${par.length ? ' Do seu lado: <b>' + esc(par.map(c => c.nome).join(' e ')) + '</b>.' : ''}</p>`;
+  if (EU.esp) $('#papel-in').innerHTML += `<p><b style="color:var(--ouro)">Seu poder: ${PODER[EU.esp][0]}.</b> ${PODER[EU.esp][1]}</p>`;
+  $('#papel-in').innerHTML += `<p class="muted"><b>${CLIMA[G.clima][0]}.</b> ${CLIMA[G.clima][1]}</p>`;
+  $('#papel-in').innerHTML += '<button class="btn primary" id="b-vai">Bora</button>';
+  $('#t-papel').classList.remove('hidden');
+  $('#b-vai').onclick = () => { $('#t-papel').classList.add('hidden'); G.fase = 'jogo'; bip(523, .1); };
+}
+let ult = 0, hudT = 0;
+function quadro(ts) {
+  requestAnimationFrame(quadro);
+  if (!G || $('#t-jogo').classList.contains('hidden')) return;
+  const dt = Math.min(.05, (ts - ult) / 1000 || 0); ult = ts;
+  passo(dt); desenha();
+  hudT -= dt; if (hudT <= 0) { hudT = .2; hud(); }
+}
+function rapido() {                                             // teste: robôs jogam sem parar
+  let n = 0; while (G.fase !== 'fim' && n++ < 4000) passo(.05);
+  if (G.fase !== 'fim') setTimeout(rapido, 0); else { desenha(); hud(); }
+}
+function start(d) {
+  Object.assign(cfg, d && d.cfg || {});
+  if (qs.get('n')) cfg.n = +qs.get('n'); if (qs.get('dif')) cfg.dif = qs.get('dif'); if (qs.get('papel')) cfg.papel = qs.get('papel'); if (qs.get('k')) cfg.k = qs.get('k');
+  mapa = pintaMapa();
+  elenco(); seg('#o-n', 'n'); seg('#o-dif', 'dif'); seg('#o-papel', 'papel'); textoN();
+  $('#b-comecar').onclick = comeca;
+  addEventListener('resize', () => { if (G) ajusta(); });
+  window.__ev = { get G() { return G; }, passo, convoca, dose, sabota, acorda, SAB, EST, SALAS, solido, rota, salaEm };
+  if (AUTO) { comeca(); if (FAST) return rapido(); }
+  requestAnimationFrame(quadro);
+}
+try { window.claude && window.claude.hot && window.claude.hot.snapshot && window.claude.hot.snapshot(() => ({ cfg })); } catch (e) { }
+const boot = () => (window.claude && window.claude.hot && window.claude.hot.ready) ? window.claude.hot.ready(start) : start((window.claude && window.claude.hot && window.claude.hot.data) || {});
+(document.fonts && document.fonts.ready ? document.fonts.ready : Promise.resolve()).then(boot, boot);
+</script>
+</body></html>

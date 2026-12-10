@@ -1,0 +1,1398 @@
+<!DOCTYPE html>
+<html lang="pt-BR"><head><meta name="robots" content="noindex,nofollow"><script>if(top===self&&!location.search)location.replace("../#conquista"+(location.hash.length>1?":"+location.hash.slice(1):""))</script><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Conquista da Serra</title>
+<meta name="claude:search" content="Jogo de estratégia de conquista de territórios com dados para 2 a 6 pessoas num aparelho só, contra gente ou robôs. Dois mapas à escolha: a serra inventada em volta da casa do réveillon (30 territórios em 6 regiões) ou o mapa do mundo (44 territórios em 6 continentes, com rotas de mar); cada jogador junta convidados, reforça, ataca os vizinhos nos dados e remaneja. Três modos: Relâmpago (partida curta por rodadas), Objetivos secretos e Domínio total; cartas de taça, rojão e uva, notícias que mudam a rodada e robôs em três níveis. Visual de noite na serra em pixel art.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Jersey+15&family=Rubik:wght@400;600;700&display=swap">
+<style>
+/*
+JOGOS DA VIRADA: base visual comum.
+VOICE: grupo de amigos na casa da serra esperando a meia-noite; zoação de grupo de WhatsApp.
+IDEA: noite na serra de Araras: céu azul-petróleo, morro escuro, luzinhas penduradas, tudo em pixel.
+COLOUR: azul da noite, branco de réveillon, dourado de espumante; coral dos fogos só para o que é perigo ou destaque.
+TYPE: Jersey 15 (pixel) nos títulos e números, Rubik no texto.
+LAYOUT: uma tela só por jogo; barra em cima, palco no meio, ações embaixo ao alcance do polegar.
+*/
+:root{color-scheme:dark;
+  --noite:#0c1630;--noite2:#13224b;--morro:#0a2a26;--surface:#172755;--sunk:#091026;--line:#2c3d72;
+  --ink:#f7f0e1;--muted:#a9b5d6;--ouro:#f3c655;--ouro-ink:#2a1d02;--fogo:#ff5a6e;--verde:#3fd0a4;--azul:#4ea1ff;
+  --display:"Jersey 15","Courier New",monospace;--body:"Rubik",system-ui,-apple-system,"Segoe UI",sans-serif;--r:10px}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+html{padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);background:var(--noite)}
+body{margin:0;color:var(--ink);font:16px/1.45 var(--body);overflow-x:clip;
+  background:
+    radial-gradient(1px 1px at 12% 18%,#fff 50%,transparent 51%),radial-gradient(1px 1px at 31% 9%,#fff 50%,transparent 51%),
+    radial-gradient(2px 2px at 54% 14%,#ffe9a8 50%,transparent 51%),radial-gradient(1px 1px at 73% 7%,#fff 50%,transparent 51%),
+    radial-gradient(1px 1px at 88% 21%,#fff 50%,transparent 51%),radial-gradient(2px 2px at 21% 31%,#cfe0ff 50%,transparent 51%),
+    radial-gradient(1px 1px at 64% 28%,#fff 50%,transparent 51%),radial-gradient(1px 1px at 94% 36%,#fff 50%,transparent 51%),
+    linear-gradient(180deg,var(--noite) 0%,var(--noite2) 62%,var(--morro) 100%) fixed}
+h1,h2,h3{font-family:var(--display);font-weight:400;margin:0;line-height:1;text-wrap:balance;letter-spacing:.02em}
+p{margin:0}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer;touch-action:manipulation}
+:focus-visible{outline:3px solid var(--ouro);outline-offset:2px}
+canvas,img.px{image-rendering:pixelated}
+.hidden{display:none!important}
+.muted{color:var(--muted)}
+.num{font-family:var(--display);font-variant-numeric:tabular-nums}
+.wrap{max-width:980px;margin:0 auto;padding:16px max(16px,env(safe-area-inset-left,0px)) 40px max(16px,env(safe-area-inset-right,0px));display:grid;gap:16px}
+.topo{display:flex;flex-wrap:wrap;gap:10px;align-items:end;justify-content:space-between}
+.topo h1{font-size:clamp(40px,9vw,64px);color:var(--ouro);text-shadow:0 3px 0 #7a5a10}
+.topo p{color:var(--muted);max-width:60ch}
+.painel{background:color-mix(in srgb,var(--surface) 94%,transparent);border:2px solid var(--line);border-radius:var(--r);padding:16px;display:grid;gap:12px}
+.painel h2{font-size:28px;color:var(--ouro)}
+.linha{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.btn{border:2px solid var(--line);background:var(--sunk);border-radius:var(--r);padding:9px 16px;font-weight:600;min-height:44px}
+.btn:hover{border-color:var(--muted)}
+.btn.primary{background:var(--ouro);color:var(--ouro-ink);border-color:#fff1bf;font-family:var(--display);font-size:26px;line-height:1;padding:10px 26px;box-shadow:0 4px 0 #8a6614}
+.btn.primary:active{transform:translateY(2px);box-shadow:0 2px 0 #8a6614}
+.btn.perigo{background:var(--fogo);border-color:#ffc0c8;color:#2a0509}
+.btn:disabled{opacity:.4;cursor:not-allowed}
+.btn.small{min-height:36px;padding:5px 12px;font-size:14px}
+.seg{display:inline-flex;flex-wrap:wrap;border:2px solid var(--line);border-radius:var(--r);overflow:hidden}
+.seg button{border:0;background:var(--sunk);padding:8px 14px;min-height:44px;font-weight:600}
+.seg button[aria-pressed=true]{background:var(--ouro);color:var(--ouro-ink)}
+label.f{display:grid;gap:6px;font-weight:600;font-size:14px;color:var(--muted)}
+input[type=text],textarea,select{background:var(--sunk);border:2px solid var(--line);border-radius:var(--r);padding:9px 12px;font-size:16px;width:100%}
+/* ficha de jogador: retrato em pixel + nome */
+.ficha{display:inline-flex;align-items:center;gap:8px;background:var(--sunk);border:2px solid var(--line);border-radius:var(--r);padding:4px 10px 4px 4px;font-weight:600}
+.ficha img,.ficha canvas{width:36px;height:36px;border-radius:6px;flex:none}
+.ficha.on{border-color:var(--ouro);box-shadow:0 0 0 3px color-mix(in srgb,var(--ouro) 30%,transparent)}
+.overlay{position:fixed;inset:0;background:rgba(5,9,22,.86);display:grid;place-items:center;z-index:30;padding:16px;overflow:auto}
+.overlay .painel{max-width:460px;width:100%;text-align:center;justify-items:center}
+/* luzinhas penduradas: fio de lâmpadas no topo de um bloco */
+.luzinhas{height:14px;background:
+  radial-gradient(circle at 50% 70%,var(--ouro) 0 3px,transparent 4px) 0 0/44px 14px repeat-x,
+  linear-gradient(var(--line),var(--line)) 0 3px/100% 2px no-repeat}
+@media (prefers-reduced-motion:reduce){*{animation-duration:.01ms!important;transition-duration:.01ms!important}}
+
+</style>
+<style>
+/* CONQUISTA DA SERRA. IDEA: o mapa é o palco e ocupa tudo o que sobra da tela; cada território é um bloco na cor da camisa do dono,
+   com a lotação num botão escuro no meio. Região se lê pela borda grossa. A vez inteira se resolve na barra de baixo, com o polegar:
+   Reforçar, Atacar, Remanejar, Passar. Dourado é a ação da vez; coral é só o alvo do ataque. */
+.wrap{max-width:760px}
+.topo h1 em{font-style:normal;color:var(--fogo);text-shadow:0 3px 0 #7a1622}
+.como{display:grid;gap:6px;padding:0;margin:0;list-style:none;counter-reset:c}
+.como li{counter-increment:c;display:grid;grid-template-columns:28px 1fr;gap:8px;align-items:start}
+.como li::before{content:counter(c);font:26px/1 var(--display);color:var(--ouro)}
+details.painel summary{cursor:pointer;font:28px/1 var(--display);color:var(--ouro);min-height:44px;display:flex;align-items:center}
+.jogs{display:grid;gap:8px}
+.jog{display:grid;grid-template-columns:48px minmax(0,1fr) auto 44px;gap:8px;align-items:center}
+.jog .av{width:48px;height:48px;padding:0;border:2px solid var(--line);border-radius:var(--r);background:var(--sunk);overflow:hidden}
+.jog .av img{width:100%;height:100%;display:block}
+.jog b{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.jog .x{width:44px;height:44px;border:2px solid var(--line);border-radius:var(--r);background:var(--sunk);font-weight:700}
+.jog .seg button{padding:8px 10px}
+.ops{display:grid;gap:12px}
+.ops .seg button{min-width:46px}
+.op{display:grid;gap:6px}
+.op>span{font-weight:600;font-size:14px;color:var(--muted)}
+.nota{font-size:14px;color:var(--muted)}
+.rodape{position:sticky;bottom:0;z-index:5;background:linear-gradient(transparent,#0a2a26 34%);padding:22px 0 10px;display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.eyebrow{font-size:13px;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);font-weight:700}
+/* jogo */
+#jogo{position:fixed;inset:0;display:grid;grid-template:"topo" auto "regs" auto "mapa" minmax(0,1fr) "barra" auto / minmax(0,1fr);gap:6px;
+  padding:calc(6px + env(safe-area-inset-top,0px)) 8px calc(8px + env(safe-area-inset-bottom,0px));background:#0a1127;user-select:none;-webkit-user-select:none}
+.cs-topo{grid-area:topo;display:flex;gap:4px;align-items:center}
+.placar{display:flex;gap:4px;flex:none}
+.pl{display:flex;align-items:center;gap:2px;border-bottom:3px solid transparent;border-radius:6px;background:var(--sunk);padding:2px 4px 0 2px;font:21px/1 var(--display);height:40px}
+.pl img,.pl .nt{width:22px;height:22px;border-radius:4px;flex:none}
+.pl .nt{background:#69728f}
+.pl.vez{border-bottom-color:var(--ouro);background:var(--surface)}
+.pl.fora{opacity:.35;text-decoration:line-through}
+.pl.meta span{color:var(--ouro)}
+.cs-topo .esp{flex:1}
+.cs-topo .btn{min-width:42px;padding:5px 8px;min-height:40px;font-size:14px;flex:none}
+.cs-topo #b-not{flex:0 1 auto;min-width:42px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.regs{grid-area:regs;display:flex;gap:4px}
+.regs button{flex:1 1 0;border:2px solid var(--line);background:var(--sunk);border-radius:8px;min-height:40px;padding:2px 2px;font-weight:700;font-size:12px;line-height:1.15;display:grid;justify-items:center;align-content:center}
+.regs button small{font:16px/1 var(--display);color:var(--ouro);font-weight:400}
+.regs button.dom{color:#0b1228}.regs button.dom small{color:#0b1228}
+.mapabox{grid-area:mapa;min-height:0;display:grid;place-items:center;position:relative}
+#mapa{width:100%;height:100%;display:block;touch-action:manipulation}
+#mapa .vazio rect{fill:#0d2540}
+#mapa .vazio circle{fill:#1d4a66}
+#mapa .t{cursor:pointer;shape-rendering:crispEdges;transition:opacity .15s}
+#mapa .t.apag{opacity:.46}
+#mapa .fino{stroke:#0b1228;stroke-width:.8;fill:none;opacity:.75;pointer-events:none}
+#mapa .grosso{stroke:#060a18;stroke-width:2.4;fill:none;stroke-linecap:square;pointer-events:none}
+#mapa .trilha{pointer-events:none}
+#mapa .trilha line{stroke:var(--ink);stroke-width:1.4;stroke-dasharray:2.2 2}
+#mapa .trilha circle{fill:var(--ink)}
+#mapa .trilha path{fill:none;stroke:var(--ink);stroke-width:1.4;stroke-linecap:round;stroke-linejoin:round}
+#mapa .trilha.fechada line,#mapa .trilha.fechada path{stroke:var(--fogo);opacity:.55}#mapa .trilha.fechada circle{fill:var(--fogo)}
+#mapa .mar{fill:#0d2540}
+.mapabox.rola{display:block;place-items:start;overflow:auto;scrollbar-width:none;overscroll-behavior:contain;-webkit-overflow-scrolling:touch}
+.mapabox.rola::-webkit-scrollbar{display:none}
+.mapabox.rola #mapa{max-width:none;justify-self:start;margin:0;touch-action:pan-x pan-y}
+.regs button.vis{border-bottom-color:var(--ouro);border-bottom-width:4px}
+.regs.sete button{font-size:11px;padding:2px 0;letter-spacing:-.01em}
+.regs button.gl{flex:0 0 44px;font-size:17px}.regs button.gl small{font:11px/1 var(--body);font-weight:700;color:var(--muted)}
+.regs button.gl[aria-pressed=true]{border-color:var(--ouro)}
+.alvos{display:flex;flex-wrap:wrap;gap:6px}
+.alvos .mini{min-height:40px;font-size:13px;text-align:left}
+#mapa .cont{fill:none;stroke:none;pointer-events:none;stroke-linecap:square}
+#mapa .cont.alvo{stroke:var(--ouro);stroke-width:1.8;stroke-dasharray:3 2.4}
+#mapa .cont.de{stroke:#fff;stroke-width:2.6}
+#mapa .cont.para{stroke:var(--fogo);stroke-width:3}
+#mapa .cont.pisca{stroke:var(--ouro);stroke-width:2.8;animation:pisca .45s 4 alternate}
+@keyframes pisca{to{stroke-opacity:.15}}
+#mapa .b{pointer-events:none}
+#mapa .b circle{fill:#0b1228;stroke:#fff;stroke-width:.9}
+#mapa .b text{font:10px var(--display);fill:#fff;text-anchor:middle}
+.barra{grid-area:barra;display:flex;flex-direction:column;gap:6px;min-height:208px;background:var(--surface);border:2px solid var(--line);border-radius:var(--r);padding:8px}
+.fases{display:flex;align-items:center;gap:4px;font-size:11.5px;font-weight:700;color:var(--muted);white-space:nowrap}
+.fases span.on{color:var(--ouro-ink);background:var(--ouro);border-radius:999px;padding:1px 8px}
+.fases i{font-style:normal;opacity:.6}
+.fases .esp{flex:1}
+.fases em{font-style:normal;font-weight:600}
+.mini{flex:none;border:2px solid var(--line);background:var(--sunk);border-radius:var(--r);min-width:46px;min-height:46px;padding:2px 6px;font-weight:700;font-size:14px;white-space:nowrap}
+.barra .txt{font-size:15px;line-height:1.3}
+.barra .txt small{display:block;color:var(--muted);font-size:13px}
+.barra .txt b.num{font-size:24px;line-height:.8;color:var(--ouro);font-weight:400}
+.acoes{margin-top:auto;display:grid;gap:6px}
+.barra .ln{display:flex;gap:6px;align-items:center}
+.barra .ln .btn{flex:1 1 0;padding:6px 8px;min-height:46px;font-size:15px;white-space:nowrap}
+.barra .ln .btn.primary{font-size:24px;padding:6px 10px;flex-grow:1.6}
+.barra .seg{flex:none}.barra .seg button{padding:6px 11px;min-height:42px;min-width:44px}
+.qtd{display:grid;grid-template-columns:44px 44px 44px;gap:2px;align-items:center;flex:none}
+.qtd button{min-height:46px;border:2px solid var(--line);background:var(--sunk);border-radius:var(--r);font:28px/1 var(--display)}
+.qtd b{font:34px/1 var(--display);text-align:center;color:var(--ouro);font-weight:400}
+.dados{display:flex;gap:4px 10px;align-items:center;flex-wrap:wrap;font-size:13px;color:var(--muted);font-weight:600}
+.dados span{display:inline-flex;gap:3px;align-items:center}
+.dd{font-style:normal;width:26px;height:26px;border-radius:6px;display:inline-grid;place-items:center;font:23px/1 var(--display);background:var(--fogo);color:#2a0509}
+.dd.df{background:#e9eefc;color:#0b1228}
+.dd.perdeu{opacity:.35}
+.fala{position:fixed;left:50%;top:calc(6px + env(safe-area-inset-top,0px));transform:translateX(-50%);z-index:20;display:flex;gap:8px;align-items:center;background:var(--ink);color:#1a1408;border-radius:12px;padding:6px 12px 6px 6px;font-weight:600;font-size:14px;max-width:min(92vw,420px);box-shadow:0 4px 0 rgba(0,0,0,.4);pointer-events:none}
+.fala img{width:34px;height:34px;border-radius:6px;flex:none}
+/* cartões */
+.overlay .painel{max-width:480px}
+.overlay h2{font-size:clamp(34px,9vw,52px)}
+.overlay img.gr{width:112px;height:112px;border-radius:14px;border:3px solid var(--line)}
+.noticia{background:var(--sunk);border:2px solid var(--line);border-radius:var(--r);padding:8px 12px;text-align:left;width:100%;font-size:15px}
+.noticia b{display:block;font:24px/1.1 var(--display);font-weight:400;color:var(--ouro)}
+.resumo{display:grid;gap:6px;width:100%;text-align:left;padding:0;margin:0;list-style:none;font-size:14px}
+.resumo li{display:grid;grid-template-columns:30px 1fr;gap:8px;align-items:start}
+.resumo img{width:30px;height:30px;border-radius:6px}
+.segura{width:100%;touch-action:none;-webkit-touch-callout:none}
+.objtxt{background:var(--ouro);color:var(--ouro-ink);border-radius:var(--r);padding:10px 12px;font-weight:600;width:100%}
+.cartas{display:grid;grid-template-columns:repeat(auto-fill,minmax(128px,1fr));gap:8px;width:100%}
+.carta{border:2px solid var(--line);background:var(--sunk);border-radius:var(--r);padding:8px;min-height:72px;display:grid;gap:2px;justify-items:center;font-size:13px;font-weight:600;line-height:1.2}
+.carta i{font-style:normal;font-size:26px;line-height:1}
+.carta[aria-pressed=true]{border-color:var(--ouro);background:color-mix(in srgb,var(--ouro) 22%,var(--sunk))}
+.tab{width:100%;border-collapse:collapse;font-size:14px;text-align:left}
+.tab td,.tab th{padding:5px 6px;border-bottom:1px solid var(--line)}
+.tab th{color:var(--muted);font-weight:600}
+.tab td.n,.tab th.n{text-align:right;font-variant-numeric:tabular-nums}
+.tab img{width:26px;height:26px;border-radius:5px;vertical-align:middle;margin-right:6px}
+.tab td:first-child{white-space:nowrap}
+.tab tr.gan td{color:var(--ouro);font-weight:700}
+.regras{text-align:left;display:grid;gap:8px;font-size:15px;width:100%}
+@media (max-height:760px) and (max-width:899px){
+  #jogo{grid-template:"topo topo" auto "mapa regs" minmax(0,1fr) "barra barra" auto / minmax(0,1fr) 58px}
+  .regs{flex-direction:column}
+}
+@media (min-width:900px){
+  #jogo{grid-template:"mapa topo" auto "mapa regs" auto "mapa barra" auto "mapa ." 1fr / minmax(0,1fr) 420px;gap:10px 18px;padding:18px 24px}
+  .fala{left:auto;right:36px;transform:none;top:auto;bottom:36px}
+}
+@media (max-width:380px){#jogo[data-mapa=mundo] .fases{font-size:10.8px;gap:3px}}
+/* celular deitado: o mapa fica com a altura toda e a vez se resolve numa coluna ao lado */
+@media (orientation:landscape) and (max-height:560px){
+  #jogo{grid-template:"mapa topo" auto "mapa regs" auto "mapa barra" minmax(0,1fr) / minmax(0,1fr) 300px;gap:6px 8px;
+    padding:calc(6px + env(safe-area-inset-top,0px)) max(8px,env(safe-area-inset-right,0px)) calc(6px + env(safe-area-inset-bottom,0px)) max(8px,env(safe-area-inset-left,0px))}
+  .cs-topo{flex-wrap:wrap}
+  .regs{flex-direction:row}
+  .regs button{min-height:40px;font-size:11px;padding:2px 0}
+  .barra{min-height:0;overflow-y:auto;padding:6px;gap:4px}
+  .fases span:not(.on):not(.esp),.fases i{display:none}
+  .barra .txt{font-size:14px}
+  .barra .ln .btn{font-size:13px;padding:6px 4px}
+  .barra .ln .btn.primary{font-size:22px}
+  .barra .seg button{padding:6px 4px;min-width:40px}
+  .qtd{grid-template-columns:40px 34px 40px}
+  .barra .ln .btn.primary{flex-grow:1.2}
+  .fala{left:auto;right:12px;transform:none;top:auto;bottom:12px}
+}
+</style></head>
+<body>
+
+<main class="wrap" id="inicio">
+  <header class="topo"><div><h1>Conquista <em>da Serra</em></h1><p>Cada um quer que o réveillon dele tome conta da serra, ou do mundo inteiro. Junte convidados, invada a festa do vizinho e decida nos dados.</p></div></header>
+  <div class="luzinhas" aria-hidden="true"></div>
+  <section class="painel hidden" id="p-cont">
+    <h2>Tem partida salva</h2><p class="nota" id="cont-txt"></p>
+    <div class="linha"><button class="btn primary" data-a="continuar">Continuar</button><button class="btn" data-a="apaga">Apagar</button></div>
+  </section>
+  <section class="painel">
+    <h2>Quem disputa</h2>
+    <div class="jogs" id="lug"></div>
+    <div class="linha"><button class="btn" data-a="mais">Mais um lugar</button><span class="nota">2 a 6 lugares. Um aparelho só, que passa de mão em mão. Toque no rosto para trocar de personagem.</span></div>
+  </section>
+  <section class="painel">
+    <h2>Como vai ser</h2>
+    <div class="ops">
+      <div class="op"><span>Mapa</span><div class="seg" id="o-mapa"><button data-v="serra">Serra</button><button data-v="mundo">Mundo</button></div><p class="nota" id="mapa-txt"></p></div>
+      <div class="op"><span>Modo</span><div class="seg" id="o-modo"><button data-v="relampago">Relâmpago</button><button data-v="objetivos">Objetivos secretos</button><button data-v="dominio">Domínio total</button></div><p class="nota" id="modo-txt"></p></div>
+      <div class="op" id="op-rod"><span>Rodadas do Relâmpago</span><div class="seg" id="o-rod"><button data-v="0">Sugerido</button><button data-v="5">5</button><button data-v="6">6</button><button data-v="8">8</button><button data-v="10">10</button></div></div>
+      <div class="op"><span>Robôs</span><div class="seg" id="o-nivel"><button data-v="facil">Fáceis</button><button data-v="medio">Médios</button><button data-v="dificil">Difíceis</button></div></div>
+      <div class="op"><span id="not-rot">Notícias da Serra (um imprevisto por rodada)</span><div class="seg" id="o-not"><button data-v="1">Ligadas</button><button data-v="0">Desligadas</button></div></div>
+      <div class="op"><span>Vez dos robôs</span><div class="seg" id="o-vel"><button data-v="0">Mostrando as jogadas</button><button data-v="1">Num piscar</button></div></div>
+    </div>
+  </section>
+  <details class="painel">
+    <summary>Como joga</summary>
+    <ol class="como">
+      <li>Você escolhe o mapa: a <b>Serra</b> tem 30 territórios em 6 regiões; o <b>Mundo</b> tem 44 territórios em 6 continentes. Cada bloco tem a cor de quem manda ali e o número de convidados.</li>
+      <li><b>Reforçar:</b> você recebe convidados (metade dos seus territórios, no mínimo 3, mais o bônus de cada região inteira) e toca nos seus territórios para colocar.</li>
+      <li><b>Atacar:</b> toque num território seu com 2 ou mais e depois num vizinho. Você rola até 3 dados, a defesa também. Compara o maior com o maior, e assim por diante; empate é da defesa. Zerou a defesa, o território é seu.</li>
+      <li><b>Remanejar:</b> uma mudança de convidados entre territórios seus que estejam ligados. Depois passa a vez.</li>
+      <li>Quem conquista ao menos um território na vez ganha uma carta. Três iguais ou três diferentes viram convidados extras, e cada troca vale mais que a anterior.</li>
+      <li>As linhas pontilhadas são trilhas (na Serra) ou rotas de mar (no Mundo): ligam territórios que não se encostam.</li>
+      <li>No Mundo, com o celular em pé, o mapa rola para os lados: arraste, toque num continente para ir até ele ou use 🌍 para ver tudo. Com o celular deitado, o mundo aparece inteiro.</li>
+    </ol>
+  </details>
+  <div class="rodape"><button class="btn primary" data-a="jogar">Começar</button></div>
+</main>
+
+<div id="jogo" class="hidden">
+  <div class="cs-topo"><div class="placar" id="placar"></div><span class="esp"></span><button class="btn" data-a="noticia" id="b-not"></button><button class="btn" data-a="menu" aria-label="Menu">☰</button></div>
+  <div class="regs" id="regs"></div>
+  <div class="mapabox"><svg id="mapa" viewBox="-2 -2 124 184" role="img" aria-label="Mapa da serra"></svg></div>
+  <div class="barra" id="barra" aria-live="polite"></div>
+</div>
+<div id="ov"></div>
+<div id="fala" class="fala hidden"></div>
+
+<script>
+/*
+Turma do Réveillon: personagens comuns aos Jogos da Virada, desenhados em pixel por código (sem foto).
+Uso:
+  Turma.P[chave]                       -> ficha do personagem (nome, curto, cor, ...)
+  Turma.principais / Turma.extras      -> listas de chaves
+  Turma.nome(chave) / Turma.curto(chave)
+  Turma.boneco(ctx, chave, x, y, s, o) -> desenha o boneco de corpo inteiro; (x,y) = pés, s = tamanho do pixel
+                                          o = {frame:0..3 (andar), vira:true (olha p/ esquerda), caido:true, alfa:0..1}
+  Turma.retrato(chave, lado)           -> <canvas> quadrado com rosto e ombros (para fichas, peões, placar)
+  Turma.retratoURL(chave, lado)        -> o mesmo, como data URL (para <img>)
+*/
+const Turma = (() => {
+  const P = {   // aparência igual à do jogo Réveillon na Serra: cor = camisa
+    alto:     { nome: 'Alto', cor: '#3b6fd8', pele: '#e2ae8a', cabelo: '#2a1d16', corte: 'curto', bigode: true, roupa: '#3b6fd8', calca: '#26324d', alt: 3 },
+    querol:   { nome: 'Querol', cor: '#ff5d9e', pele: '#e8b490', cabelo: '#4a2a1a', corte: 'longo', roupa: '#ff5d9e', calca: '#f7f1f4', alt: 0 },
+    cardapio: { nome: 'Cardápio', cor: '#ff8c42', pele: '#f1c6a5', cabelo: '#c2512a', corte: 'curto', sardas: true, roupa: '#ff8c42', calca: '#3a3f4b', alt: 0 },
+    sorvetao: { nome: 'Sorvetão', cor: '#22b8a5', pele: '#dba37c', cabelo: '#1e140f', corte: 'curto', barba: true, roupa: '#22b8a5', calca: '#2c3e50', alt: 1 },
+    suzy:     { nome: 'Suzy Sclaide', curto: 'Suzy', cor: '#9b5de5', pele: '#e9b995', cabelo: '#2b1810', corte: 'longo', roupa: '#9b5de5', calca: '#1f1b2e', alt: -1 },
+    pret:     { nome: 'Pretendente Misteriosa', curto: 'Pretendente', cor: '#d62839', pele: '#e6b08c', cabelo: '#1f1a24', corte: 'longo', oculos: true, roupa: '#d62839', calca: '#d62839', alt: 0 },
+    zelia:    { nome: 'Dona Zélia', curto: 'D. Zélia', cor: '#7b9e3e', pele: '#8d5a3b', cabelo: '#222222', corte: 'lenco', lenco: '#e84a5f', avental: true, roupa: '#7b9e3e', calca: '#4d5b2a', alt: 0 },
+    jorge:    { nome: 'Seu Jorge', curto: 'S. Jorge', cor: '#c9a15a', pele: '#b57a52', cabelo: '#dddddd', corte: 'chapeu', bigode: true, roupa: '#f4f4f4', calca: '#333333', alt: 1 },
+    estag:    { nome: 'A Estagiária', curto: 'Estagiária', cor: '#4cc9f0', pele: '#f0c7a0', cabelo: '#e8c46a', corte: 'coque', oculosClaro: true, roupa: '#4cc9f0', calca: '#22223b', alt: -1 },
+    elisa:    { nome: 'Elisa, a Virgem de Areal', curto: 'Elisa', cor: '#dfe6f5', pele: '#2a2a33', olho: '#ffe9a8', cabelo: '#f6f6f6', corte: 'veu', roupa: '#f6f6f6', calca: '#f6f6f6', alt: 0 },
+    mordomo:  { nome: 'O Mordomo', curto: 'Mordomo', cor: '#9aa3b5', pele: '#d8d2c4', cabelo: '#0e0e12', corte: 'curto', bigode: true, roupa: '#17171d', calca: '#17171d', gravata: true, alt: 3 }
+  };
+  const principais = ['alto', 'querol', 'cardapio', 'sorvetao', 'suzy'];
+  const extras = ['pret', 'zelia', 'jorge', 'estag', 'elisa', 'mordomo'];
+  const nome = k => (P[k] || {}).nome || k;
+  const curto = k => (P[k] || {}).curto || nome(k);
+
+  function escurece(hex, f) {
+    const n = parseInt(hex.slice(1), 16), r = n >> 16, g = (n >> 8) & 255, b = n & 255;
+    const m = v => Math.max(0, Math.min(255, Math.round(v * f)));
+    return '#' + [m(r), m(g), m(b)].map(v => v.toString(16).padStart(2, '0')).join('');
+  }
+
+  // Desenha na grade de pixels: origem nos pés, x para a direita, y para cima.
+  function boneco(ctx, k, x, y, s, o = {}) {
+    const p = P[k] || P.alto, fr = o.frame || 0;
+    ctx.save();
+    ctx.translate(Math.round(x), Math.round(y));
+    if (o.alfa != null) ctx.globalAlpha = o.alfa;
+    if (o.caido) { ctx.rotate(Math.PI / 2); ctx.translate(-s * 2, s * 4); }
+    if (o.vira) ctx.scale(-1, 1);
+    const r = (px, py, w, h, c) => { ctx.fillStyle = c; ctx.fillRect(px * s, -(py + h) * s, w * s, h * s); };
+    const perna = 4 + Math.max(-1, Math.min(2, Math.round(p.alt / 2)));  // altura da perna
+    const tronco = 6 + (p.alt >= 3 ? 1 : 0);
+    const a = fr === 1 ? 1 : 0, b = fr === 3 ? 1 : 0;                     // passo
+    const vestido = k === 'pret' || k === 'elisa';
+    // sombra
+    if (!o.semSombra) { ctx.fillStyle = 'rgba(0,0,0,.28)'; ctx.fillRect(-4 * s, -1 * s, 8 * s, 2 * s); }
+    // pernas e pés
+    if (vestido) {
+      r(-4, 1, 8, perna - 1, p.calca); r(-3, 0, 2, 1 + a, p.pele); r(1, 0, 2, 1 + b, p.pele);
+    } else {
+      r(-3, a, 2, perna - a, p.calca); r(1, b, 2, perna - b, p.calca);
+      r(-3, a, 2, 1, '#1b1b22'); r(1, b, 2, 1, '#1b1b22');
+    }
+    // tronco e braços
+    const yt = perna;
+    r(-4, yt, 8, tronco, p.roupa);
+    r(-4, yt, 8, 1, escurece(p.roupa, .86));
+    if (p.estampa) { r(-2, yt + 2, 1, 1, p.estampa); r(1, yt + 3, 1, 1, p.estampa); r(-1, yt + 4, 1, 1, p.estampa); r(2, yt + 1, 1, 1, p.estampa); }
+    if (p.avental) r(-3, yt, 6, tronco - 1, '#ffffff');
+    if (p.gravata) { r(-1, yt + 2, 2, tronco - 2, '#f4f1e8'); r(-1, yt + tronco - 2, 2, 1, '#a3162a'); }
+    r(-5, yt + 1 + b, 1, tronco - 1 - b, p.roupa); r(4, yt + 1 + a, 1, tronco - 1 - a, p.roupa);
+    r(-5, yt + b, 1, 1, p.pele); r(4, yt + a, 1, 1, p.pele);
+    // cabeça
+    const yc = yt + tronco;
+    r(-4, yc, 8, 7, p.pele);
+    r(-4, yc, 8, 1, escurece(p.pele, .88));
+    if (p.barba) { r(-4, yc, 8, 2, escurece(p.cabelo, 1.25)); r(-1, yc + 1, 2, 1, p.pele); }
+    if (p.bigode) r(-2, yc + 2, 4, 1, p.cabelo);
+    // olhos
+    if (p.oculos) { r(-4, yc + 3, 8, 2, '#0c0c12'); r(-3, yc + 4, 1, 1, '#5a5f7a'); r(1, yc + 4, 1, 1, '#5a5f7a'); }
+    else { r(-3, yc + 3, 1, 2, p.olho || '#1c1a22'); r(2, yc + 3, 1, 2, p.olho || '#1c1a22'); }
+    if (p.oculosClaro) { r(-4, yc + 5, 3, 1, '#222'); r(1, yc + 5, 3, 1, '#222'); r(-4, yc + 2, 3, 1, '#222'); r(1, yc + 2, 3, 1, '#222'); r(-1, yc + 4, 2, 1, '#222'); }
+    if (p.sardas) { r(-2, yc + 2, 1, 1, '#c8774e'); r(1, yc + 2, 1, 1, '#c8774e'); r(-4, yc + 2, 1, 1, '#c8774e'); r(3, yc + 2, 1, 1, '#c8774e'); }
+    // cabelo
+    const c = p.cabelo, cs = escurece(c, .8);
+    switch (p.corte) {
+      case 'curto': r(-4, yc + 5, 8, 2, c); r(-4, yc + 4, 1, 1, c); r(3, yc + 4, 1, 1, c); r(-4, yc + 7, 8, 1, c); break;
+      case 'topete': r(-4, yc + 5, 8, 2, c); r(-4, yc + 7, 8, 1, c); r(0, yc + 8, 4, 1, c); r(-4, yc + 4, 1, 1, c); break;
+      case 'cacheado': r(-5, yc + 5, 10, 3, c); r(-4, yc + 8, 8, 1, c); r(-5, yc + 4, 1, 1, c); r(4, yc + 4, 1, 1, c); r(-3, yc + 9, 2, 1, c); r(1, yc + 9, 2, 1, c); break;
+      case 'longo': r(-5, yc + 5, 10, 2, c); r(-4, yc + 7, 8, 1, c); r(-5, yc - 3, 1, 8, c); r(4, yc - 3, 1, 8, c); r(-5, yc - 3, 1, 1, cs); r(4, yc - 3, 1, 1, cs); break;
+      case 'coque': r(-4, yc + 5, 8, 2, c); r(-4, yc + 7, 8, 1, c); r(-2, yc + 8, 4, 2, c); break;
+      case 'rabo': r(-4, yc + 5, 8, 2, c); r(-4, yc + 7, 8, 1, c); r(4, yc + 2, 2, 5, c); r(5, yc, 1, 2, c); break;
+      case 'bone': r(-4, yc + 5, 8, 2, p.cor); r(-4, yc + 7, 8, 1, p.cor); r(-6, yc + 5, 3, 1, escurece(p.cor, .7)); r(-4, yc + 4, 1, 1, c); r(3, yc + 4, 1, 1, c); break;
+      case 'lenco': r(-4, yc + 5, 8, 2, p.lenco); r(-4, yc + 7, 8, 1, p.lenco); r(-5, yc + 3, 1, 4, p.lenco); r(4, yc + 3, 1, 4, p.lenco); r(-2, yc + 6, 1, 1, '#fff'); r(1, yc + 7, 1, 1, '#fff'); break;
+      case 'chapeu': r(-4, yc + 4, 1, 2, c); r(3, yc + 4, 1, 2, c); r(-4, yc + 6, 8, 5, '#ffffff'); r(-5, yc + 6, 10, 1, '#cfcfcf'); r(-2, yc + 7, 1, 4, '#cfcfcf'); r(1, yc + 7, 1, 4, '#cfcfcf'); break;
+      case 'veu': r(-5, yc + 5, 10, 3, c); r(-5, yc - 5, 1, 10, c); r(4, yc - 5, 1, 10, c); r(-6, yc - 6, 1, 8, '#e6ebf7'); r(5, yc - 6, 1, 8, '#e6ebf7'); r(-4, yc + 5, 8, 1, '#e9d58a'); break;
+    }
+    ctx.restore();
+  }
+
+  function retrato(k, lado = 64, fundo) {
+    const p = P[k] || P.alto, cv = document.createElement('canvas');
+    cv.width = cv.height = lado;
+    const ctx = cv.getContext('2d'), s = lado / 14;
+    ctx.imageSmoothingEnabled = false;
+    ctx.fillStyle = fundo || escurece(p.cor, .55); ctx.fillRect(0, 0, lado, lado);
+    const perna = 4 + Math.max(-1, Math.min(2, Math.round(p.alt / 2))), tronco = 6 + (p.alt >= 3 ? 1 : 0);
+    // enquadra da metade do tronco para cima
+    boneco(ctx, k, lado / 2, lado + (perna + tronco - 3) * s, s, { semSombra: true });
+    return cv;
+  }
+  const cache = {};
+  function retratoURL(k, lado = 64, fundo) {
+    const id = k + '|' + lado + '|' + (fundo || '');
+    return cache[id] || (cache[id] = retrato(k, lado, fundo).toDataURL());
+  }
+  return { P, principais, extras, todos: principais.concat(extras), nome, curto, boneco, retrato, retratoURL, escurece };
+})();
+
+</script>
+<script>
+/*
+Mapa da Conquista da Serra: serra inventada em volta da Casavô, pintada à mão numa grade de 12 x 18.
+Cada letra é um território; ponto é vazio (lago, pedra, barranco). O contorno, a vizinhança e o ponto do
+rótulo saem da grade por código, então mexer no mapa é só repintar as linhas abaixo.
+Uso: MapaSerra.T[id] = { nome, reg, cells, viz, lx, ly, area, contorno }; MapaSerra.R[reg] = { nome, curto, art, bonus, terr };
+     MapaSerra.trilhas = [{ a, b, nome, x1, y1, x2, y2 }] (ligações extras, desenhadas pontilhadas).
+*/
+const MapaSerra = (() => {
+  const GRADE = [
+    'aaabbb..eeee',
+    'aaabbbcceeee',
+    'aaddbcccffee',
+    '.dddcccfffgg',
+    '.ddd.iiffggg',
+    'jjj.iiihhggg',
+    'jjjkkiihhh..',
+    'mmkkklloohh.',
+    'mmkklllooorr',
+    'mmnnllppoorr',
+    '.nnnqqppssrr',
+    'yyyqqqqsssBB',
+    'yyzzqqAAssBB',
+    'ttzzzAAACCBB',
+    'tttuuAACCCDD',
+    'vvtuuuwwCDDD',
+    'vvvxxuwwwDD.',
+    'vvxxxxww....'
+  ];
+  const CEL = 10, W = GRADE[0].length, H = GRADE.length;
+  const R = {
+    alto:    { nome: 'Alto do Morro', curto: 'Morro', art: 'o', bonus: 2 },
+    mata:    { nome: 'Mata', curto: 'Mata', art: 'a', bonus: 3 },
+    casa:    { nome: 'Casa', curto: 'Casa', art: 'a', bonus: 4 },
+    quintal: { nome: 'Quintal', curto: 'Quintal', art: 'o', bonus: 4 },
+    vila:    { nome: 'Vila', curto: 'Vila', art: 'a', bonus: 3 },
+    estrada: { nome: 'Estrada', curto: 'Estrada', art: 'a', bonus: 5 }
+  };
+  const NOMES = {
+    a: ['Mirante', 'alto'], b: ['Antena', 'alto'], c: ['Pedra Grande', 'alto'], d: ['Rampa do Voo Livre', 'alto'],
+    e: ['Cachoeira', 'mata'], f: ['Trilha do Sapo', 'mata'], g: ['Bambuzal', 'mata'], h: ['Poço Fundo', 'mata'], i: ['Clareira', 'mata'],
+    j: ['Varanda', 'casa'], k: ['Sala da TV', 'casa'], l: ['Cozinha da Dona Zélia', 'casa'], m: ['Quartos', 'casa'], n: ['Adega', 'casa'],
+    o: ['Piscina', 'quintal'], p: ['Churrasqueira', 'quintal'], q: ['Gramado', 'quintal'], r: ['Redário', 'quintal'], s: ['Horta', 'quintal'],
+    t: ['Praça', 'vila'], u: ['Venda do Seu Jorge', 'vila'], v: ['Capela da Elisa', 'vila'], w: ['Padaria', 'vila'], x: ['Campinho', 'vila'],
+    y: ['Porteira', 'estrada'], z: ['Ponte Velha', 'estrada'], A: ['Curva do Enjoo', 'estrada'], B: ['Barraca do Pastel', 'estrada'], C: ['Mata-burro', 'estrada'], D: ['Pedágio', 'estrada']
+  };
+  // ligações extras: [território a, território b, nome, célula de saída (col,lin), célula de chegada (col,lin)]
+  const TRILHAS = [
+    ['a', 'j', 'Escadaria do Mirante', [0, 2], [0, 5]],
+    ['b', 'e', 'Tirolesa', [5, 0], [8, 0]],
+    ['g', 'r', 'Pinguela', [11, 5], [11, 8]]
+  ];
+  const em = (c, l) => (l < 0 || l >= H || c < 0 || c >= W) ? '.' : GRADE[l][c];
+  const ids = Object.keys(NOMES), T = {}, vazios = [];
+  ids.forEach(id => { T[id] = { id, nome: NOMES[id][0], reg: NOMES[id][1], cells: [], viz: [] }; });
+  Object.keys(R).forEach(r => { R[r].terr = ids.filter(id => NOMES[id][1] === r); });
+  for (let l = 0; l < H; l++) for (let c = 0; c < W; c++) { const ch = GRADE[l][c]; if (ch === '.') vazios.push([c, l]); else T[ch].cells.push([c, l]); }
+  let fino = '', grosso = '';
+  ids.forEach(id => {
+    const t = T[id]; let area = '', cont = '';
+    for (const [c, l] of t.cells) {
+      const x = c * CEL, y = l * CEL;
+      area += `M${x} ${y}h${CEL}v${CEL}h${-CEL}z`;
+      [[0, -1, `M${x} ${y}h${CEL}`], [1, 0, `M${x + CEL} ${y}v${CEL}`], [0, 1, `M${x} ${y + CEL}h${CEL}`], [-1, 0, `M${x} ${y}v${CEL}`]].forEach(([dc, dl, seg]) => {
+        const o = em(c + dc, l + dl);
+        if (o === id) return;
+        cont += seg;
+        if (o !== '.' && !t.viz.includes(o)) t.viz.push(o);
+        const fora = o === '.' || T[o].reg !== t.reg;
+        if (fora) { if (o === '.' || id < o) grosso += seg; }   // cada aresta uma vez só
+        else if (id < o) fino += seg;
+      });
+    }
+    t.area = area; t.contorno = cont;
+    // rótulo: centro do bloco 2x2 mais perto do centro do território
+    const cx = t.cells.reduce((s, p) => s + p[0], 0) / t.cells.length + .5, cy = t.cells.reduce((s, p) => s + p[1], 0) / t.cells.length + .5;
+    let best = null, bd = 1e9;
+    for (const [c, l] of t.cells) if (em(c + 1, l) === id && em(c, l + 1) === id && em(c + 1, l + 1) === id) { const d = Math.hypot(c + 1 - cx, l + 1 - cy); if (d < bd) { bd = d; best = [c + 1, l + 1]; } }
+    t.bloco = !!best;
+    if (!best) best = [cx, cy];
+    t.lx = best[0] * CEL; t.ly = best[1] * CEL;
+  });
+  const trilhas = TRILHAS.map(([a, b, nome, p, q]) => {
+    const dx = Math.sign(q[0] - p[0]), dy = Math.sign(q[1] - p[1]), m = CEL / 2;
+    return { a, b, nome, x1: p[0] * CEL + m + dx * m * .5, y1: p[1] * CEL + m + dy * m * .5, x2: q[0] * CEL + m - dx * m * .5, y2: q[1] * CEL + m - dy * m * .5 };
+  });
+  return { GRADE, CEL, W, H, R, T, ids, vazios, fino, grosso, trilhas, largura: W * CEL, altura: H * CEL };
+})();
+
+</script>
+<script>
+/*
+Mapa do mundo da Conquista da Serra: geografia real com divisão própria, pintada à mão numa grade de 36 x 22.
+Cada letra é um território; ponto é mar. O contorno, a vizinhança e o ponto do rótulo saem da grade por código,
+então mexer no mapa é só repintar as linhas abaixo. Ilhas ficam separadas por uma célula de mar e se ligam por rota.
+Uso (igual ao mapa-serra.js): MapaMundo.T[id] = { nome, reg, cells, viz, lx, ly, area, contorno }; MapaMundo.R[reg] = { nome, curto, art, bonus, terr };
+     MapaMundo.trilhas = [{ a, b, nome, segs: [[x1, y1, x2, y2]], pontos: [[x, y]] }] (rotas de mar, desenhadas pontilhadas).
+*/
+const MapaMundo = (() => {
+  const GRADE = [
+    '........ggg.iii...........BBB...KK..',
+    'aaabbbb.ggg.iii.ssslllUUUBBBBBKKKK..',
+    'aaabbbb.ggg.ii..ssslllUUUBBBBBKKKK..',
+    'aaabbbb..g.......ss.llUUUBBBBBKKK...',
+    '..bbbbbb.....uu...ffllUUUzGGGGKK....',
+    '..dddeeee....uuu.fffllzzzzGGGGGH..JJ',
+    '..dddeeee....uu..fffflzzzzzGGHHH..JJ',
+    '..dddeee.......IIIffttTTTppHHHHH.JJ.',
+    '...mmme........III.tttTTTpppHHHH.JJ.',
+    '...mmm.kk.......II.tt.TTpppjjHH.....',
+    '....mmkkk..............rrr.jjjVV....',
+    '.....kkCCCC....MMMMMEEErrr.jjjVV....',
+    '.......CCCCZ...MMMMMEEErrr..j.VVV...',
+    '.......CCCZZZN.MMnnhhEE.r...........',
+    '......PPPZZZNN.nnnnhhhh....xxxx.yyy.',
+    '......PPPZZNNN.nnnnohhh....xxxx.yyy.',
+    '......PPPSSSNN...ooooh......xx...yy.',
+    '.......PPSSS.....oooo.DD............',
+    '.......RRSSS......AAA.DDD.wwwqqq....',
+    '.......RRRS.......AAA.DD..wwwqqq..vv',
+    '.......RRR........AA......wwwqqq.vvv',
+    '.......RR..................w..q..vv.'
+  ];
+  const CEL = 10, W = GRADE[0].length, H = GRADE.length, PAD = 5;
+  const R = {
+    amnorte: { nome: 'América do Norte', curto: 'Am. N', art: 'a', bonus: 5 },
+    amsul:   { nome: 'América do Sul', curto: 'Am. S', art: 'a', bonus: 3 },
+    europa:  { nome: 'Europa', curto: 'Europa', art: 'a', bonus: 5 },
+    africa:  { nome: 'África', curto: 'África', art: 'a', bonus: 4 },
+    asia:    { nome: 'Ásia', curto: 'Ásia', art: 'a', bonus: 8 },
+    oceania: { nome: 'Oceania', curto: 'Oceania', art: 'a', bonus: 3 }
+  };
+  const NOMES = {
+    a: ['Alasca', 'amnorte'], b: ['Canadá', 'amnorte'], g: ['Groenlândia', 'amnorte'], d: ['Oeste Americano', 'amnorte'], e: ['Leste Americano', 'amnorte'], m: ['México', 'amnorte'], k: ['Caribe', 'amnorte'],
+    C: ['Colômbia', 'amsul'], P: ['Peru', 'amsul'], Z: ['Amazônia', 'amsul'], N: ['Nordeste', 'amsul'], S: ['Sudeste', 'amsul'], R: ['Argentina', 'amsul'],
+    i: ['Islândia', 'europa'], u: ['Ilhas Britânicas', 'europa'], s: ['Escandinávia', 'europa'], I: ['Ibéria', 'europa'], f: ['França e Alemanha', 'europa'], t: ['Itália e Grécia', 'europa'], l: ['Leste Europeu', 'europa'],
+    M: ['Magrebe', 'africa'], E: ['Egito', 'africa'], n: ['África Ocidental', 'africa'], h: ['Etiópia', 'africa'], o: ['Congo', 'africa'], A: ['África do Sul', 'africa'], D: ['Madagascar', 'africa'],
+    T: ['Turquia', 'asia'], r: ['Arábia', 'asia'], p: ['Irã', 'asia'], z: ['Cazaquistão', 'asia'], U: ['Urais', 'asia'], B: ['Sibéria', 'asia'], K: ['Kamchatka', 'asia'], G: ['Mongólia', 'asia'], H: ['China', 'asia'], j: ['Índia', 'asia'], V: ['Indochina', 'asia'], J: ['Japão', 'asia'],
+    x: ['Indonésia', 'oceania'], y: ['Nova Guiné', 'oceania'], w: ['Austrália Ocidental', 'oceania'], q: ['Austrália Oriental', 'oceania'], v: ['Nova Zelândia', 'oceania']
+  };
+  // rotas de mar: [território a, território b, nome, célula de saída (col,lin), célula de chegada (col,lin), 'volta' = dá a volta pela borda do mapa]
+  const ROTAS = [
+    ['a', 'K', 'Estreito de Bering', [0, 2], [33, 2], 'volta'],
+    ['b', 'g', 'Baía de Baffin', [6, 2], [8, 2]],
+    ['g', 'i', 'Estreito da Dinamarca', [10, 1], [12, 1]],
+    ['i', 'u', 'Atlântico Norte', [13, 2], [13, 4]],
+    ['i', 's', 'Mar da Noruega', [14, 1], [16, 1]],
+    ['u', 'f', 'Canal da Mancha', [15, 5], [17, 5]],
+    ['I', 'M', 'Estreito de Gibraltar', [16, 9], [16, 11]],
+    ['t', 'E', 'Travessia do Mediterrâneo', [20, 9], [20, 11]],
+    ['e', 'k', 'Estreito da Flórida', [6, 8], [7, 9]],
+    ['N', 'n', 'Travessia do Atlântico', [13, 14], [15, 14]],
+    ['A', 'D', 'Canal de Moçambique', [20, 18], [22, 18]],
+    ['H', 'J', 'Mar do Japão', [31, 7], [33, 7]],
+    ['K', 'J', 'Ilhas Curilas', [32, 3], [34, 5]],
+    ['V', 'x', 'Estreito de Malaca', [30, 12], [30, 14]],
+    ['x', 'y', 'Mar de Banda', [30, 15], [32, 15]],
+    ['x', 'w', 'Mar de Timor', [28, 16], [28, 18]],
+    ['y', 'q', 'Estreito de Torres', [33, 16], [31, 18]],
+    ['q', 'v', 'Mar da Tasmânia', [31, 20], [33, 20]]
+  ];
+  const em = (c, l) => (l < 0 || l >= H || c < 0 || c >= W) ? '.' : GRADE[l][c];
+  const ids = Object.keys(NOMES), T = {}, vazios = [];
+  ids.forEach(id => { T[id] = { id, nome: NOMES[id][0], reg: NOMES[id][1], cells: [], viz: [] }; });
+  Object.keys(R).forEach(r => { R[r].terr = ids.filter(id => NOMES[id][1] === r); });
+  for (let l = 0; l < H; l++) for (let c = 0; c < W; c++) { const ch = GRADE[l][c]; if (ch === '.') vazios.push([c, l]); else T[ch].cells.push([c, l]); }
+  let fino = '', grosso = '';
+  ids.forEach(id => {
+    const t = T[id]; let area = '', cont = '';
+    for (const [c, l] of t.cells) {
+      const x = c * CEL, y = l * CEL;
+      area += `M${x} ${y}h${CEL}v${CEL}h${-CEL}z`;
+      [[0, -1, `M${x} ${y}h${CEL}`], [1, 0, `M${x + CEL} ${y}v${CEL}`], [0, 1, `M${x} ${y + CEL}h${CEL}`], [-1, 0, `M${x} ${y}v${CEL}`]].forEach(([dc, dl, seg]) => {
+        const o = em(c + dc, l + dl);
+        if (o === id) return;
+        cont += seg;
+        if (o !== '.' && !t.viz.includes(o)) t.viz.push(o);
+        const fora = o === '.' || T[o].reg !== t.reg;
+        if (fora) { if (o === '.' || id < o) grosso += seg; }   // cada aresta uma vez só
+        else if (id < o) fino += seg;
+      });
+    }
+    t.area = area; t.contorno = cont;
+    // rótulo: centro do bloco 2x2 mais perto do centro do território
+    const cx = t.cells.reduce((s, p) => s + p[0], 0) / t.cells.length + .5, cy = t.cells.reduce((s, p) => s + p[1], 0) / t.cells.length + .5;
+    let best = null, bd = 1e9;
+    for (const [c, l] of t.cells) if (em(c + 1, l) === id && em(c, l + 1) === id && em(c + 1, l + 1) === id) { const d = Math.hypot(c + 1 - cx, l + 1 - cy); if (d < bd) { bd = d; best = [c + 1, l + 1]; } }
+    t.bloco = !!best;
+    if (!best) best = [cx, cy];
+    t.lx = best[0] * CEL; t.ly = best[1] * CEL;
+  });
+  const meio = p => [p[0] * CEL + CEL / 2, p[1] * CEL + CEL / 2];
+  const trilhas = ROTAS.map(([a, b, nome, p, q, volta]) => {
+    const [px, py] = meio(p), [qx, qy] = meio(q), m = CEL / 2;
+    if (volta) {   // sai pela borda esquerda de um lado e pela direita do outro
+      const s1 = [px - m, py, -PAD + 1, py], s2 = [qx + m, qy, W * CEL + PAD - 1, qy];
+      return { a, b, nome, volta: true, segs: [s1, s2], pontos: [[s1[0], s1[1]], [s2[0], s2[1]]], setas: [[s1[2], s1[3], -1], [s2[2], s2[3], 1]], x1: s1[0], y1: s1[1], x2: s2[0], y2: s2[1] };
+    }
+    const dx = qx - px, dy = qy - py, k = m / Math.max(Math.abs(dx), Math.abs(dy));   // ponto na borda da célula, virado para o outro lado
+    let x1 = px + dx * k, y1 = py + dy * k, x2 = qx - dx * k, y2 = qy - dy * k;
+    if (Math.hypot(x2 - x1, y2 - y1) < 2) { x1 = px + dx * .22; y1 = py + dy * .22; x2 = qx - dx * .22; y2 = qy - dy * .22; }   // células que só se tocam na quina: traço curto atravessando a quina
+    return { a, b, nome, segs: [[x1, y1, x2, y2]], pontos: [[x1, y1], [x2, y2]], x1, y1, x2, y2 };
+  });
+  return { GRADE, CEL, W, H, R, T, ids, vazios, fino, grosso, trilhas, largura: W * CEL, altura: H * CEL, pad: PAD, mar: true };
+})();
+
+</script>
+<script>
+'use strict';
+const qs = new URLSearchParams(location.search), BOT = qs.get('bot') === '1', FAST = qs.get('fast') === '1';
+const $ = (s, e = document) => e.querySelector(s), $$ = (s, e = document) => [...e.querySelectorAll(s)];
+const rnd = n => Math.floor(Math.random() * n), pick = a => a[rnd(a.length)];
+const emb = a => { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = rnd(i + 1); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+const store = {
+  get(k, d) { try { const v = localStorage.getItem(k); return v ? JSON.parse(v) : d; } catch (e) { return d; } },
+  set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) { } },
+  del(k) { try { localStorage.removeItem(k); } catch (e) { } }
+};
+const SAVE = 'conquista-da-serra-v1', CFGK = 'conquista-da-serra-cfg';
+const NEUTRO = -1;
+const pl = (n, um, mais) => n + ' ' + (n === 1 ? um : mais);
+const lista = a => a.length < 2 ? a.join('') : a.slice(0, -1).join(', ') + ' e ' + a[a.length - 1];
+
+/* ---------- tabelas ---------- */
+const TROCAS = [4, 6, 8, 10, 12, 15, 20, 25];   // a oitava troca em diante vale sempre 25
+const SIMB = ['taca', 'rojao', 'uva'], SIMB_TXT = { taca: 'Taça', rojao: 'Rojão', uva: 'Uva', trevo: 'Trevo (vale qualquer uma)' }, SIMB_ICO = { taca: '🥂', rojao: '🎆', uva: '🍇', trevo: '🍀' };
+const MODOS = {
+  relampago: ['Relâmpago', 'Partida curta. Ganha quem começar a própria vez com a meta de territórios, ou seja, quem chegar lá e segurar uma volta inteira. Se ninguém conseguir, ganha quem tiver mais pontos (territórios + bônus das regiões inteiras) quando as rodadas acabarem. Na última rodada, os pontos de cada um contam no fim da própria vez.'],
+  objetivos: ['Objetivos secretos', 'Cada um recebe um objetivo que só ele vê. Ganha quem cumprir o seu primeiro. Partida média a longa.'],
+  dominio: ['Domínio total', 'Só acaba quando sobra uma festa na serra inteira. É a partida mais longa.']
+};
+/* Cada mapa traz as suas tabelas. Notícia = [título, texto, efeito]; efeito (tudo opcional):
+   terr + q: quem manda no território recebe +q | todos: +q para cada um | menor: +q para quem tem menos territórios | rota: fecha uma ligação pontilhada
+   maxA: teto de dados do ataque | maxD + em: teto de dados da defesa nesses territórios | def + em: +1 no maior dado de quem defende ali | atk + de: +1 no maior dado de quem ataca dali | rem: remanejamentos na vez */
+const SR = MapaSerra.R, WR = MapaMundo.R;
+const MAPAS = {
+  serra: {
+    M: MapaSerra, rot: 'Serra', resumo: 'A serra em volta da Casavô: 30 territórios em 6 regiões, com 3 trilhas. Cabe inteira na tela do celular em pé.',
+    jornal: 'Notícias da Serra', tomou: 'tomou conta da serra', eDe: 'A serra é de', aria: 'Mapa da serra',
+    reg: { um: 'região', mais: 'regiões', inteiras: 'inteiras', quaisquer: 'quaisquer', cada: 'cada uma das', outra: 'mais uma região qualquer', outras: 'mais {n} regiões quaisquer' },
+    META: { 2: 16, 3: 13, 4: 11, 5: 10, 6: 9 }, RODADAS: { 2: 8, 3: 7, 4: 6, 5: 5, 6: 4 }, ROD_OP: [5, 6, 8, 10],
+    SUB_N: 16,   // objetivo reserva de quem perdeu o alvo
+    OBJ: [
+      { id: 'casa-vila', t: 'reg', regs: ['casa', 'vila'] }, { id: 'quintal-alto', t: 'reg', regs: ['quintal', 'alto'] },
+      { id: 'mata-vila', t: 'reg', regs: ['mata', 'vila'] }, { id: 'estrada-alto', t: 'reg', regs: ['estrada', 'alto'] },
+      { id: 'casa-mata', t: 'reg', regs: ['casa', 'mata'] }, { id: 'quintal-vila', t: 'reg', regs: ['quintal', 'vila'] },
+      { id: 'estrada-mais', t: 'regmais', regs: ['estrada'], mais: 1 }, { id: 'tres-regioes', t: 'nreg', n: 3 },
+      { id: 'lotacao', t: 'terr', n: 16 }, { id: 'festa-cheia', t: 'terr2', n: 13, min: 2 },
+      { id: 'presenca', t: 'presenca', por: 2, n: 13 }, { id: 'roteiro', t: 'pontos', lista: ['o', 'p', 'n', 't', 'a', 'B'], n: 11 }
+    ],   // + um "acabar com a festa de Fulano" por lugar na mesa
+    NOT: {
+      calma: ['Noite calma', 'Nada de novo na serra. Só grilo.'],
+      neblina: ['Neblina na serra', 'A trilha {trilha} fica fechada nesta rodada.', { rota: true }],
+      praca: ['Festa na praça', 'Quem manda na Praça recebe +2 convidados nesta rodada.', { terr: 't', q: 2 }],
+      churras: ['Churrasco liberado', 'Quem manda na Churrasqueira recebe +2 convidados nesta rodada.', { terr: 'p', q: 2 }],
+      pedagio: ['Pedágio em dobro', 'Quem manda no Pedágio recebe +2 convidados nesta rodada.', { terr: 'D', q: 2 }],
+      chuva: ['Chuva na Mata', 'Quem defende na Mata soma +1 no maior dado.', { def: 1, em: SR.mata.terr }],
+      fogos: ['Fogos no Mirante', 'Ataque que sai do Alto do Morro soma +1 no maior dado.', { atk: 1, de: SR.alto.terr }],
+      ressaca: ['Ressaca geral', 'Nesta rodada ninguém ataca com mais de 2 dados.', { maxA: 2 }],
+      luz: ['Faltou luz na Casa', 'Quem defende na Casa rola no máximo 2 dados.', { maxD: 2, em: SR.casa.terr }],
+      excursao: ['Chegou a excursão', 'Quem tem menos territórios recebe +3 convidados nesta rodada.', { menor: 3 }],
+      carona: ['Carona do Seu Jorge', 'Nesta rodada cada um pode remanejar duas vezes.', { rem: 2 }],
+      sopa: ['Sopa da Dona Zélia', 'Todo mundo recebe +1 convidado nesta rodada.', { todos: 1 }]
+    }
+  },
+  mundo: {
+    M: MapaMundo, rot: 'Mundo', resumo: 'O mapa do mundo: 44 territórios em 6 continentes, com 18 rotas de mar. Partida maior; no celular em pé o mapa rola para os lados, deitado aparece inteiro.',
+    jornal: 'Notícias do Mundo', tomou: 'tomou conta do mundo', eDe: 'O mundo é de', aria: 'Mapa do mundo',
+    reg: { um: 'continente', mais: 'continentes', inteiras: 'inteiros', quaisquer: 'quaisquer', cada: 'cada um dos', outra: 'mais um continente qualquer', outras: 'mais {n} continentes quaisquer' },
+    META: { 2: 25, 3: 21, 4: 16, 5: 14, 6: 12 }, RODADAS: { 2: 9, 3: 8, 4: 6, 5: 5, 6: 4 }, ROD_OP: [5, 6, 8, 10],   // calibrado com robôs: mesma duração da Serra em vezes
+    SUB_N: 22,
+    OBJ: [
+      { id: 'sul-africa', t: 'reg', regs: ['amsul', 'africa'] }, { id: 'americas', t: 'reg', regs: ['amnorte', 'amsul'] },
+      { id: 'norte-europa', t: 'reg', regs: ['amnorte', 'europa'] }, { id: 'africa-oceania', t: 'reg', regs: ['africa', 'oceania'] },
+      { id: 'asia', t: 'reg', regs: ['asia'] }, { id: 'europa-mais', t: 'regmais', regs: ['europa'], mais: 1 },
+      { id: 'oceania-mais', t: 'regmais', regs: ['oceania'], mais: 2 }, { id: 'tres-continentes', t: 'nreg', n: 3 },
+      { id: 'lotacao', t: 'terr', n: 22 }, { id: 'festa-cheia', t: 'terr2', n: 15, min: 3 },
+      { id: 'presenca', t: 'presenca', por: 2, n: 19 }, { id: 'roteiro', t: 'pontos', lista: ['S', 'e', 'u', 'E', 'J', 'q'], n: 17 }
+    ],
+    NOT: {
+      calma: ['Dia sem manchete', 'Nada de novo no mundo. Só fuso horário.'],
+      neblina: ['Tempestade no mar', 'A rota {trilha} fica fechada nesta rodada.', { rota: true }],
+      carnaval: ['Carnaval fora de época', 'Quem manda no Sudeste recebe +2 convidados nesta rodada.', { terr: 'S', q: 2 }],
+      cerveja: ['Festa da cerveja', 'Quem manda em França e Alemanha recebe +2 convidados nesta rodada.', { terr: 'f', q: 2 }],
+      primeiro: ['Primeiro réveillon do planeta', 'Quem manda na Nova Zelândia recebe +2 convidados nesta rodada.', { terr: 'v', q: 2 }],
+      inverno: ['Inverno de rachar', 'Quem defende nos Urais, na Sibéria ou em Kamchatka soma +1 no maior dado.', { def: 1, em: ['U', 'B', 'K'] }],
+      bateria: ['Bateria na avenida', 'Ataque que sai da América do Sul soma +1 no maior dado.', { atk: 1, de: WR.amsul.terr }],
+      ressaca: ['Ressaca mundial', 'Nesta rodada ninguém ataca com mais de 2 dados.', { maxA: 2 }],
+      apagao: ['Apagão na Europa', 'Quem defende na Europa rola no máximo 2 dados.', { maxD: 2, em: WR.europa.terr }],
+      excursao: ['Voo fretado', 'Quem tem menos territórios recebe +3 convidados nesta rodada.', { menor: 3 }],
+      carona: ['Milhas em dobro', 'Nesta rodada cada um pode remanejar duas vezes.', { rem: 2 }],
+      sopa: ['Brinde mundial', 'Todo mundo recebe +1 convidado nesta rodada.', { todos: 1 }]
+    }
+  }
+};
+let MP, M, IDS, META, RODADAS, SUB_N, OBJ, NOTICIAS, FECHAVEIS, MAPA = '';
+function usaMapa(k) {   // troca o mapa em uso (tabelas, vizinhança, objetivos e notícias)
+  k = MAPAS[k] ? k : 'serra'; if (k === MAPA) return;
+  MAPA = k; MP = MAPAS[k]; M = MP.M; IDS = M.ids; META = MP.META; RODADAS = MP.RODADAS; SUB_N = MP.SUB_N; OBJ = MP.OBJ; NOTICIAS = MP.NOT;
+  // ligações pontilhadas que podem fechar por uma rodada sem ilhar ninguém
+  const liga = fora => { const viz = id => { const v = M.T[id].viz.slice(); M.trilhas.forEach((t, i) => { if (i === fora) return; if (t.a === id) v.push(t.b); else if (t.b === id) v.push(t.a); }); return v; };
+    const visto = new Set([IDS[0]]), fila = [IDS[0]]; while (fila.length) for (const v of viz(fila.shift())) if (!visto.has(v)) { visto.add(v); fila.push(v); } return visto.size === IDS.length; };
+  FECHAVEIS = M.trilhas.map((t, i) => i).filter(liga);
+}
+usaMapa('serra');
+const efeito = () => (G && G.ev && NOTICIAS[G.ev.id] && NOTICIAS[G.ev.id][2]) || {};
+const rotaFechada = () => G && G.ev && G.ev.trilha != null ? G.ev.trilha : -1;
+const limRem = () => efeito().rem || 1;
+const adapta = t => MAPA === 'mundo' ? t.replace(/das regiões inteiras/g, 'dos continentes inteiros').replace(/regiões inteiras/g, 'continentes inteiros').replace('na serra inteira', 'no mundo inteiro') : t;
+const FALAS = {
+  toma: ['Pode trocar a música, agora quem manda sou eu.', 'Cheguei com o isopor. É meu.', 'Mais um endereço na minha lista.', 'Avisa que mudou a senha do Wi-Fi.', 'Essa festa estava caída mesmo.', 'Convidado meu não paga entrada.', 'Entrei de penetra e fiquei de dono.', 'Guarda meu lugar. Aliás, guarda tudo.'],
+  perde: ['Levaram até o gelo.', 'Era só uma festinha...', 'Volto antes da meia-noite.', 'Tudo bem, lá estava sem graça.', 'Anotei o nome de quem fez isso.', 'Quem deixou essa gente entrar?', 'Fui expulso da minha própria festa.'],
+  fora: ['Acabou meu réveillon. Alguém me dá carona?', 'Vou ver os fogos pela TV.', 'Ano que vem eu venho com mais gente.'],
+  por: {
+    alto: { toma: ['Daqui de cima dá para ver que é tudo meu.'], perde: ['Abaixaram a minha bola.'] },
+    querol: { toma: ['Esse lugar ficou bem melhor comigo.'], perde: ['Isso não vai ficar assim.'] },
+    cardapio: { toma: ['Pode servir, a mesa agora é minha.'], perde: ['Fiquei sem mesa. De novo.'] },
+    sorvetao: { toma: ['Derreti a defesa.'], perde: ['Derreti.'] },
+    suzy: { toma: ['Com licença, vou reorganizar tudo aqui.'], perde: ['Quem mexeu nas minhas coisas?'] },
+    mordomo: { toma: ['A casa agradece a preferência.'], perde: ['Lamentável. Vou anotar no livro.'] }
+  }
+};
+
+/* ---------- estado ---------- */
+let G = null;
+let C = Object.assign({ lug: Turma.principais.map(k => ({ k, bot: false })), mapa: 'serra', modo: 'relampago', nivel: 'medio', noticias: true, rodadas: 0, rapido: false }, store.get(CFGK, {}));
+const ui = { passo: '1', msg: '', dados: null, qtd: 1, flash: {}, botando: false, sel3: [], tudo: false };
+const J = () => G.ordem[G.iv];
+const cor = d => d === NEUTRO ? '#69728f' : Turma.P[G.jog[d].k].cor;
+const nomeJ = d => d === NEUTRO ? 'a vizinhança' : Turma.curto(G.jog[d].k);
+const salva = () => { if (!BOT && G && G.venc == null) store.set(SAVE, G); };
+const pausa = ms => FAST ? Promise.resolve() : new Promise(r => setTimeout(r, ms));
+const tBot = () => FAST ? 0 : (G.cfg.rapido ? 40 : 460);
+
+/* ---------- regras ---------- */
+const terrDe = j => IDS.filter(id => G.T[id].d === j);
+const domina = (j, r) => M.R[r].terr.every(id => G.T[id].d === j);
+const regioesDe = j => Object.keys(M.R).filter(r => domina(j, r));
+const bonusRegioes = j => regioesDe(j).reduce((s, r) => s + M.R[r].bonus, 0);
+const reforcoBase = j => Math.max(3, Math.floor(terrDe(j).length / 2));
+const convidadosDe = j => terrDe(j).reduce((s, id) => s + G.T[id].n, 0);
+function bonusNoticia(j) {
+  const e = efeito();
+  if (e.terr) return G.T[e.terr].d === j ? e.q : 0;
+  if (e.todos) return e.todos;
+  if (e.menor) { const min = Math.min(...G.jog.map((p, i) => p.vivo ? terrDe(i).length : 99)); return terrDe(j).length === min ? e.menor : 0; }
+  return 0;
+}
+const reforcoDe = j => reforcoBase(j) + bonusRegioes(j) + bonusNoticia(j);
+function vizAbertos(id) {
+  const v = M.T[id].viz.slice();
+  const f = rotaFechada(); M.trilhas.forEach((t, i) => { if (i === f) return; if (t.a === id) v.push(t.b); else if (t.b === id) v.push(t.a); });
+  return v;
+}
+const inimigos = (id, j) => vizAbertos(id).filter(v => G.T[v].d !== j);
+function ligados(de, j) {   // territórios do mesmo dono alcançáveis por dentro
+  const visto = new Set([de]), fila = [de];
+  while (fila.length) for (const v of vizAbertos(fila.shift())) if (G.T[v].d === j && !visto.has(v)) { visto.add(v); fila.push(v); }
+  visto.delete(de); return [...visto];
+}
+function modsDe(de, para) {
+  const e = efeito(), m = { maxA: 3, maxD: 3, atk: 0, def: 0 };
+  if (e.maxA) m.maxA = e.maxA;
+  if (e.maxD && e.em.includes(para)) m.maxD = e.maxD;
+  if (e.def && e.em.includes(para)) m.def = e.def;
+  if (e.atk && e.de.includes(de)) m.atk = e.atk;
+  return m;
+}
+function resolve(dA, dD, mod = {}) {   // dados já rolados -> perdas; empate é da defesa
+  const a = dA.slice().sort((x, y) => y - x), d = dD.slice().sort((x, y) => y - x);
+  const va = a.slice(), vd = d.slice(); if (mod.atk) va[0] += mod.atk; if (mod.def) vd[0] += mod.def;
+  let pa = 0, pd = 0; const ganhaA = [];
+  for (let i = 0; i < Math.min(a.length, d.length); i++) { if (va[i] > vd[i]) { pd++; ganhaA.push(true); } else { pa++; ganhaA.push(false); } }
+  return { a, d, pa, pd, ganhaA };
+}
+const dado = () => 1 + rnd(6);
+function rolada(de, para) {   // uma rolada de ataque; devolve o que houve
+  const A = G.T[de], D = G.T[para], j = A.d, m = modsDe(de, para);
+  const nA = Math.min(m.maxA, A.n - 1), nD = Math.min(m.maxD, D.n);
+  if (nA < 1) return null;
+  const r = resolve(Array.from({ length: nA }, dado), Array.from({ length: nD }, dado), m);
+  A.n -= r.pa; D.n -= r.pd; r.mod = m; r.de = de; r.para = para;
+  if (D.n <= 0) { r.conq = true; r.elim = conquista(de, para); }
+  return r;
+}
+function conquista(de, para) {   // troca o dono, entra 1 convidado; o resto fica em G.mover para decidir
+  const A = G.T[de], D = G.T[para], j = A.d, antes = D.d;
+  D.d = j; D.n = 1; A.n -= 1; G.conquistou = true;
+  G.mover = A.n > 1 ? { de, para, max: A.n } : null;   // max = quantos podem ficar no território novo (contando o que já entrou)
+  let elim = null;
+  if (antes !== NEUTRO && !terrDe(antes).length) { elimina(j, antes); elim = antes; }
+  checaVitoria(j);
+  return elim;
+}
+function elimina(vit, alvo) {
+  const P = G.jog[alvo]; P.vivo = false; P.fora = G.rodada;
+  G.jog[vit].cartas.push(...P.cartas); P.cartas = [];
+  G.jog.forEach((q, i) => { const o = q.obj; if (o && o.t === 'elim' && o.alvo === alvo && !o.feito) { if (i === vit) o.feito = true; else o.sub = true; } });
+}
+function moveConquista(q) {   // q = quantos ficam no território conquistado (1..max)
+  const m = G.mover; if (!m) return;
+  q = Math.max(1, Math.min(m.max, q)); G.T[m.de].n -= q - 1; G.T[m.para].n += q - 1; G.mover = null;
+}
+function ateOFim(de, para, parar) {   // rola até conquistar, ficar com 1 ou parar(a, d) mandar
+  const tot = { pa: 0, pd: 0, n: 0, conq: false, elim: null, ult: null };
+  do { const r = rolada(de, para); if (!r) break; tot.pa += r.pa; tot.pd += r.pd; tot.n++; tot.ult = r; if (r.conq) { tot.conq = true; tot.elim = r.elim; break; } }
+  while (G.T[de].n > 1 && !(parar && parar(G.T[de].n, G.T[para].n)));
+  return tot;
+}
+/* cartas */
+function trocaValida(cs) {
+  if (cs.length !== 3) return false;
+  const s = cs.map(c => c.s).filter(x => x !== 'trevo'), u = new Set(s).size;
+  return s.length <= 1 || u === 1 || u === s.length;
+}
+const valorTroca = k => TROCAS[Math.min(k, TROCAS.length - 1)];
+function melhorTroca(j) {   // índices de 3 cartas: prefere gastar menos trevo e usar território próprio
+  const cs = G.jog[j].cartas; let best = null, bs = -1e9;
+  for (let a = 0; a < cs.length; a++) for (let b = a + 1; b < cs.length; b++) for (let c = b + 1; c < cs.length; c++) {
+    const t = [cs[a], cs[b], cs[c]]; if (!trocaValida(t)) continue;
+    const s = -3 * t.filter(x => x.s === 'trevo').length + (t.some(x => x.t && G.T[x.t].d === j) ? 2 : 0);
+    if (s > bs) { bs = s; best = [a, b, c]; }
+  }
+  return best;
+}
+function troca(j, idx) {   // devolve { valor, bonus: território que ganhou +2 ou null }
+  const P = G.jog[j], cs = idx.map(i => P.cartas[i]);
+  if (!trocaValida(cs)) return null;
+  P.cartas = P.cartas.filter((c, i) => !idx.includes(i)); G.descarte.push(...cs);
+  const valor = valorTroca(G.trocas++); G.ref.resta += valor;
+  const meu = cs.find(c => c.t && G.T[c.t].d === j); if (meu) G.T[meu.t].n += 2;
+  return { valor, bonus: meu ? meu.t : null };
+}
+function daCarta(j) {
+  if (!G.baralho.length) { G.baralho = emb(G.descarte); G.descarte = []; }
+  if (G.baralho.length) G.jog[j].cartas.push(G.baralho.pop());
+}
+/* objetivos */
+function objetivoCumprido(j) {
+  const o = G.jog[j].obj; if (!o) return false;
+  const ts = terrDe(j), t = o.sub ? 'sub' : o.t;
+  switch (t) {
+    case 'reg': return o.regs.every(r => domina(j, r));
+    case 'regmais': return o.regs.every(r => domina(j, r)) && regioesDe(j).length >= o.regs.length + o.mais;
+    case 'nreg': return regioesDe(j).length >= o.n;
+    case 'terr': return ts.length >= o.n;
+    case 'sub': return ts.length >= SUB_N;
+    case 'terr2': return ts.filter(id => G.T[id].n >= o.min).length >= o.n;
+    case 'presenca': return ts.length >= o.n && Object.keys(M.R).every(r => M.R[r].terr.filter(id => G.T[id].d === j).length >= o.por);
+    case 'pontos': return ts.length >= o.n && o.lista.every(id => G.T[id].d === j);
+    case 'elim': return !!o.feito;
+  }
+  return false;
+}
+const regTxt = rs => lista(rs.map(r => M.R[r].art + ' ' + M.R[r].nome));
+const nRegs = () => Object.keys(M.R).length;
+function textoObj(o) {
+  if (o.sub) return `Sua festa-alvo já foi embora pelas mãos de outro. Novo objetivo: tenha ${SUB_N} territórios.`;
+  switch (o.t) {
+    case 'reg': return o.regs.length === 1 ? `Festa de arromba: domine ${regTxt(o.regs)} inteira.` : `Sua festa precisa de endereço: domine inteiras ${regTxt(o.regs)}.`;
+    case 'regmais': return `Dono da rua: domine ${regTxt(o.regs)} inteira e ${o.mais === 1 ? MP.reg.outra : MP.reg.outras.replace('{n}', o.mais)}.`;
+    case 'nreg': return `Festa em ${o.n} lugares: domine ${o.n} ${MP.reg.mais} ${MP.reg.inteiras}, ${MP.reg.quaisquer}.`;
+    case 'terr': return `Lotação esgotada: tenha ${o.n} territórios.`;
+    case 'terr2': return `Festa cheia de verdade: tenha ${o.n} territórios com pelo menos ${o.min} convidados em cada.`;
+    case 'presenca': return `Figurinha carimbada: tenha pelo menos ${o.por} territórios em ${MP.reg.cada} ${nRegs()} ${MP.reg.mais} e ${o.n} no total.`;
+    case 'pontos': return `Roteiro completo: mande em ${lista(o.lista.map(id => M.T[id].nome))}, e tenha ${o.n} territórios no total.`;
+    case 'elim': return `Acabe com a festa de ${Turma.nome(G.jog[o.alvo].k)}: tome o último território dessa festa. Se outra pessoa fizer isso antes, seu objetivo vira ter ${SUB_N} territórios.`;
+  }
+}
+function checaVitoria(j, inicio) {   // a meta do Relâmpago só vale no começo da própria vez: tem que segurar uma volta inteira
+  if (G.venc != null) return true;
+  const vivos = G.jog.filter(p => p.vivo).length;
+  if (vivos === 1) return vence(j, 'sobrou');
+  if (G.cfg.modo === 'relampago' && inicio && terrDe(j).length >= G.cfg.meta) return vence(j, 'meta');
+  if (G.cfg.modo === 'objetivos' && objetivoCumprido(j)) return vence(j, 'objetivo');
+  return false;
+}
+function vence(j, motivo) { G.venc = j; G.motivo = motivo; G.mover = null; return true; }
+const pontosAgora = j => terrDe(j).length + bonusRegioes(j);
+const pontosDe = j => G.jog[j].pf ? G.jog[j].pf[0] : pontosAgora(j);   // na última rodada do Relâmpago os pontos de cada um travam no fim da própria vez
+const desempate = j => G.jog[j].pf ? G.jog[j].pf[1] : convidadosDe(j);
+function ranking() {
+  return G.ordem.slice().sort((a, b) => (b === G.venc) - (a === G.venc) || (G.motivo === 'rodadas' ? 0 : G.jog[b].vivo - G.jog[a].vivo) || pontosDe(b) - pontosDe(a) || desempate(b) - desempate(a) || (G.jog[b].fora || 0) - (G.jog[a].fora || 0) || G.ordem.indexOf(a) - G.ordem.indexOf(b));
+}
+
+/* ---------- partida ---------- */
+function novoJogo(cfg) {
+  usaMapa(cfg.mapa || 'serra');
+  const n = cfg.lug.length;
+  const jog = cfg.lug.map(l => ({ k: l.k, bot: !!l.bot, nivel: l.nivel || cfg.nivel || 'medio', vivo: true, cartas: [], obj: null }));
+  const ordem = emb(jog.map((_, i) => i));
+  const donos = n === 2 ? [NEUTRO, ordem[1], ordem[0]] : ordem.slice().reverse();   // quem joga depois recebe território primeiro
+  const T = {}; emb(IDS).forEach((id, i) => { T[id] = { d: donos[i % donos.length], n: 1 }; });
+  const maxT = Math.ceil(IDS.length / donos.length);
+  donos.forEach(d => {
+    const ts = IDS.filter(id => T[id].d === d);
+    let extra = d === NEUTRO ? ts.length : maxT + 2 + (maxT - ts.length) * 2;
+    while (extra-- > 0) { const c = ts.filter(id => T[id].n < 4); T[pick(c.length ? c : ts)].n++; }
+  });
+  const baralho = emb(IDS.map((id, i) => ({ t: id, s: SIMB[i % 3] })).concat([{ t: null, s: 'trevo' }, { t: null, s: 'trevo' }]));
+  G = { v: 1, cfg: { mapa: MAPA, modo: cfg.modo, noticias: !!cfg.noticias, rapido: !!cfg.rapido, meta: cfg.meta || META[n], rodadas: +cfg.rodadas || RODADAS[n] },
+    jog, ordem, iv: 0, rodada: 1, turnos: 0, fase: 'ref', T, baralho, descarte: [], trocas: 0, ref: { resta: 0, postos: [] }, sel: null, mover: null,
+    ev: null, conquistou: false, remFeitos: 0, resumo: [], venc: null, motivo: null, vezAberta: false };
+  if (cfg.modo === 'objetivos') {
+    const pool = emb(OBJ.map(o => Object.assign({}, o)).concat(jog.map((p, i) => ({ id: 'elim-' + p.k, t: 'elim', alvo: i }))));
+    jog.forEach((p, i) => { const k = pool.findIndex(o => !(o.t === 'elim' && o.alvo === i)); p.obj = pool.splice(k, 1)[0]; });
+  }
+  sorteiaNoticia(); preparaVez();
+  return G;
+}
+function sorteiaNoticia() {
+  if (!G.cfg.noticias) { G.ev = null; return; }
+  const id = pick(Object.keys(NOTICIAS).filter(k => k !== (G.ev && G.ev.id)));
+  G.ev = { id }; if ((NOTICIAS[id][2] || {}).rota) { if (FECHAVEIS.length) G.ev.trilha = pick(FECHAVEIS); else G.ev = { id: 'calma' }; }
+}
+function textoNoticia(ev) {
+  const [t, d] = NOTICIAS[ev.id]; const tr = ev.trilha != null ? M.trilhas[ev.trilha] : null;
+  return [t, tr ? d.replace('{trilha}', `${tr.nome} (${M.T[tr.a].nome} ↔ ${M.T[tr.b].nome})`) : d];
+}
+function preparaVez() {
+  const j = J();
+  G.fase = 'ref'; G.conquistou = false; G.remFeitos = 0; G.sel = null; G.mover = null;
+  G.ref = { resta: reforcoDe(j), postos: [], total: 0 }; G.ref.total = G.ref.resta;
+  G.vezAberta = !G.jog[j].bot;
+  ui.dados = null; ui.msg = '';
+  checaVitoria(j, true);
+}
+function avanca() {   // fecha a vez de quem jogou e prepara a próxima
+  const j = J(); if (G.conquistou) daCarta(j);
+  if (G.cfg.modo === 'relampago' && G.rodada >= G.cfg.rodadas) G.jog[j].pf = [pontosAgora(j), convidadosDe(j), terrDe(j).length, regioesDe(j).length];
+  G.turnos++;
+  let iv = G.iv, virou = false;
+  do { iv = (iv + 1) % G.ordem.length; if (iv === 0) virou = true; } while (!G.jog[G.ordem[iv]].vivo);
+  if (virou) {
+    if (G.cfg.modo === 'relampago' && G.rodada >= G.cfg.rodadas) { G.motivo = 'rodadas'; vence(ranking()[0], 'rodadas'); return; }
+    if (BOT && G.rodada >= +(qs.get('lim') || 300)) { G.limite = true; vence(ranking().filter(x => G.jog[x].vivo)[0], 'limite'); return; }
+    G.rodada++; sorteiaNoticia();
+  }
+  G.iv = iv; preparaVez();
+}
+let rodando = false;
+async function segue() {   // toca as vezes dos robôs até parar num humano ou no fim
+  if (rodando) return; rodando = true;
+  try {
+    while (G.venc == null && G.jog[J()].bot) {
+      ui.botando = true; desenha();
+      await botVez(J());
+      if (G.venc == null) avanca();
+      if (FAST) await new Promise(r => setTimeout(r, 0));
+    }
+  } finally { rodando = false; ui.botando = false; }
+  if (G.venc != null) return fim();
+  salva(); desenha(); mostraVez();
+}
+function fim() {
+  store.del(SAVE);
+  const v = G.venc, P = G.jog[v];
+  if (BOT) console.log('BOT_FIM ' + JSON.stringify({ mapa: G.cfg.mapa, modo: G.cfg.modo, n: G.jog.length, vencedor: P.k, assento: G.ordem.indexOf(v), nivel: P.nivel, rodadas: G.rodada, turnos: G.turnos, motivo: G.motivo, obj: P.obj ? (P.obj.sub ? 'sub' : P.obj.id) : null, trocas: G.trocas, limite: !!G.limite, terr: terrDe(v).length, estado: G.limite ? G.jog.map((p, i) => [p.k, p.nivel, p.vivo, terrDe(i).map(id => id + G.T[id].n).join(' ')]) : undefined }));
+  desenha(); mostraFim();
+}
+
+/* ---------- robôs ---------- */
+function notaAtaque(j, de, para, nv) {
+  const a = G.T[de].n, d = G.T[para].n, dono = G.T[para].d;
+  if (a < 2) return -99;
+  let s = (a - 1) - d * 1.15;
+  const naMeta = G.cfg.modo === 'relampago' && dono !== NEUTRO && terrDe(dono).length >= G.cfg.meta;   // alguém vai ganhar se ninguém tirar território dele
+  if (nv !== 'dificil') return s + (G.conquistou ? 0 : .8) + (naMeta && nv === 'medio' ? 2.5 : 0) + (nv === 'medio' && G.cfg.modo === 'relampago' && G.rodada >= G.cfg.rodadas ? 1 : 0);
+  const r = M.T[para].reg, o = G.jog[j].obj, ts = M.R[r].terr;
+  const meus = ts.filter(id => G.T[id].d === j).length, ntDono = dono === NEUTRO ? 99 : terrDe(dono).length;
+  const critico = meus === ts.length - 1 || naMeta || ntDono <= 1 || (o && !o.sub && o.t === 'elim' && o.alvo === dono && ntDono <= 2);
+  if (a - 1 < (critico ? d * .75 : d + .5)) return -99;   // só entra em briga que dá para ganhar; arrisca mais quando vale muito
+  s += 1;
+  s += meus / ts.length * 2.5;
+  if (meus === ts.length - 1) s += 4 + M.R[r].bonus * .4;
+  if (dono !== NEUTRO && ts.every(id => G.T[id].d === dono)) s += 2.5 + M.R[r].bonus * .5;
+  if (dono !== NEUTRO) { if (ntDono <= 2) s += 1.5 + G.jog[dono].cartas.length; if (ntDono >= Math.max(...G.jog.map((p, i) => p.vivo ? terrDe(i).length : 0))) s += 1.2; } else s -= .8;
+  if (!G.conquistou) s += 1.5;
+  if (o && !o.sub) {
+    if (o.regs && o.regs.includes(r)) s += 3;
+    if (o.t === 'elim' && o.alvo === dono) s += 3;
+    if (o.t === 'pontos' && o.lista.includes(para)) s += 3;
+  }
+  if (G.cfg.modo === 'relampago') {
+    const falta = G.cfg.meta - terrDe(j).length; if (falta <= 3) s += 3 - falta * .5;
+    if (naMeta) s += 6; else if (dono !== NEUTRO && terrDe(dono).length >= G.cfg.meta - 2) s += 1.5;
+    if (G.rodada >= G.cfg.rodadas) s += 2;   // última rodada: vale arriscar
+  }
+  return s;
+}
+function botReforca(j, nv) {
+  let r = G.ref.resta; G.ref.resta = 0; if (r <= 0) return;
+  const meus = terrDe(j), poe = (id, q) => { if (q <= 0) return; G.T[id].n += q; r -= q; ui.flash[id] = 1; };
+  const front = meus.filter(id => inimigos(id, j).length);
+  if (!front.length) return poe(pick(meus), r);
+  if (nv === 'facil') { while (r > 0) poe(pick(front), 1); return; }
+  const ameaca = id => Math.max(0, ...inimigos(id, j).map(e => G.T[e].n)) - G.T[id].n;
+  if (nv === 'dificil') {
+    const mr = regioesDe(j); let teto = Math.ceil(r * .4);
+    for (const id of front.filter(id => mr.includes(M.T[id].reg)).sort((a, b) => ameaca(b) - ameaca(a))) { const q = Math.min(teto, r, ameaca(id) + 1); if (q > 0) { poe(id, q); teto -= q; } }
+    if (r <= 0) return;
+    let best = front[0], bs = -1e9;
+    for (const id of front) for (const e of inimigos(id, j)) { G.T[id].n += r; const s = notaAtaque(j, id, e, nv); G.T[id].n -= r; if (s > bs) { bs = s; best = id; } }
+    return poe(best, r);
+  }
+  const folga = id => G.T[id].n - Math.min(...inimigos(id, j).map(e => G.T[e].n));
+  poe(front.slice().sort((a, b) => folga(b) - folga(a))[0], Math.ceil(r * .67));
+  if (r > 0) poe(front.slice().sort((a, b) => ameaca(b) - ameaca(a))[0], r);
+}
+function botMove(j, nv) {
+  const m = G.mover; if (!m) return;
+  const de = m.de, temIni = inimigos(de, j).length > 0;
+  let q;
+  if (nv === 'facil') q = m.max >= 8 ? Math.ceil(m.max / 2) : 1 + rnd(2);
+  else if (!temIni) q = m.max;
+  else if (nv === 'medio') q = Math.ceil(m.max / 2);
+  else if (!inimigos(m.para, j).length) q = 1;   // o território novo ficou no miolo
+  else { const maior = Math.max(...inimigos(de, j).map(e => G.T[e].n)), fica = Math.min(m.max, Math.max(1, Math.ceil(maior * .6))); q = m.max + 1 - fica; }
+  moveConquista(q);
+}
+async function botAtaca(j, nv, R) {
+  let tent = 0, conq = 0; const maxConq = nv === 'facil' ? 1 + rnd(3) : 99;
+  while (tent++ < 80 && G.venc == null) {
+    let best = null, bs = nv === 'dificil' ? 0 : .5; const cand = [];
+    for (const de of terrDe(j)) {
+      if (G.T[de].n < 2) continue;
+      for (const para of inimigos(de, j)) {
+        if (nv === 'facil') { if (G.T[de].n > G.T[para].n) cand.push([de, para]); continue; }
+        const s = notaAtaque(j, de, para, nv); if (s > bs) { bs = s; best = [de, para]; }
+      }
+    }
+    if (nv === 'facil') { if (!cand.length || conq >= maxConq || Math.random() < .2) break; best = pick(cand); }
+    if (!best) break;
+    const [de, para] = best, dono = G.T[para].d;
+    ui.flash = {}; G.sel = { de, para };
+    if (!FAST) { foca([de, para]); desenha(); await pausa(tBot() * .6); }
+    const res = ateOFim(de, para, (a, d) => nv === 'facil' ? a <= d : a - 1 < d);
+    R.perdeu += res.pa;
+    if (res.conq) { conq++; R.tomou.push([para, dono]); if (res.elim != null) R.elim.push(res.elim); if (G.venc == null) botMove(j, nv); ui.flash[para] = 1; if (!FAST && dono !== NEUTRO && !G.jog[dono].bot && Math.random() < .5) fala(j, 'toma'); }
+    G.sel = null;
+    if (!FAST) { desenha(); await pausa(tBot()); }
+  }
+}
+function botRemaneja(j, nv) {
+  if (nv === 'facil' && Math.random() < .6) return null;
+  const meus = terrDe(j), dentro = meus.filter(id => G.T[id].n > 1 && !inimigos(id, j).length).sort((a, b) => G.T[b].n - G.T[a].n);
+  if (!dentro.length) return null;
+  const de = dentro[0], dest = ligados(de, j).filter(id => inimigos(id, j).length);
+  if (!dest.length) return null;
+  const ameaca = id => Math.max(...inimigos(id, j).map(e => G.T[e].n)) - G.T[id].n;
+  const para = nv === 'dificil' ? dest.sort((a, b) => ameaca(b) - ameaca(a))[0] : pick(dest), q = G.T[de].n - 1;
+  G.T[de].n -= q; G.T[para].n += q; G.remFeitos++; ui.flash[para] = 1;
+  return [de, para, q];
+}
+async function botVez(j) {
+  const P = G.jog[j], nv = P.nivel, R = { j, ref: 0, tomou: [], perdeu: 0, elim: [], rem: null };
+  ui.flash = {};
+  let g = 0; while (g++ < 6) { const tr = melhorTroca(j); if (!tr) break; if (P.cartas.length < 5 && nv === 'facil' && Math.random() < .5) break; troca(j, tr); R.trocou = true; }
+  R.ref = G.ref.resta; botReforca(j, nv);
+  if (!FAST) { foca(Object.keys(ui.flash).slice(0, 1)); desenha(); await pausa(tBot() * 1.4); }
+  G.fase = 'atk'; await botAtaca(j, nv, R);
+  if (G.venc == null) { G.fase = 'rem'; ui.flash = {}; R.rem = botRemaneja(j, nv); if (!FAST) { desenha(); await pausa(tBot() * .8); } }
+  G.resumo.push(R); if (G.resumo.length > 8) G.resumo.shift();
+  return R;
+}
+function resumoTxt(R) {
+  const a = [`recebeu ${pl(R.ref, 'convidado', 'convidados')}${R.trocou ? ' (trocou cartas)' : ''}`];
+  if (R.tomou.length) a.push('tomou ' + lista(R.tomou.map(([id, d]) => `${M.T[id].nome}${d === NEUTRO ? '' : ' (de ' + nomeJ(d) + ')'}`)));
+  else a.push('não conquistou nada');
+  if (R.elim.length) a.push('acabou com a festa de ' + lista(R.elim.map(nomeJ)));
+  return a.join('; ') + '.';
+}
+
+/* ---------- tela inicial ---------- */
+const PREF = ['alto', 'querol', 'cardapio', 'sorvetao', 'suzy', 'zelia', 'jorge', 'elisa', 'pret', 'estag', 'mordomo'];   // lugar novo pega a cor que mais se distingue no mapa
+function livre() { return PREF.find(k => !C.lug.some(l => l.k === k)); }
+function desenhaInicio() {
+  $('#lug').innerHTML = C.lug.map((l, i) => `<div class="jog"><button class="av" data-a="troca-p" data-i="${i}" aria-label="Trocar personagem de ${Turma.nome(l.k)}"><img class="px" src="${Turma.retratoURL(l.k, 96)}" alt=""></button><b>${Turma.curto(l.k)}</b>
+    <div class="seg"><button data-a="tipo" data-i="${i}" data-v="0" aria-pressed="${!l.bot}">Gente</button><button data-a="tipo" data-i="${i}" data-v="1" aria-pressed="${!!l.bot}">Robô</button></div>
+    <button class="x" data-a="tira" data-i="${i}" aria-label="Tirar ${Turma.nome(l.k)}" ${C.lug.length <= 2 ? 'disabled' : ''}>×</button></div>`).join('');
+  $('[data-a=mais]').disabled = C.lug.length >= 6;
+  const seg = (id, v) => $$(id + ' button').forEach(b => b.setAttribute('aria-pressed', b.dataset.v === String(v)));
+  if (!MAPAS[C.mapa]) C.mapa = 'serra';
+  usaMapa(C.mapa);
+  if (C.rodadas && !MP.ROD_OP.includes(C.rodadas)) C.rodadas = 0;
+  $('#o-rod').innerHTML = '<button data-v="0">Sugerido</button>' + MP.ROD_OP.map(v => `<button data-v="${v}">${v}</button>`).join('');
+  $('#mapa-txt').textContent = MP.resumo; $('#not-rot').textContent = MP.jornal + ' (um imprevisto por rodada)';
+  seg('#o-mapa', C.mapa); seg('#o-modo', C.modo); seg('#o-rod', C.rodadas); seg('#o-nivel', C.nivel); seg('#o-not', C.noticias ? 1 : 0); seg('#o-vel', C.rapido ? 1 : 0);
+  const n = C.lug.length;
+  $('#modo-txt').textContent = adapta(MODOS[C.modo][1]) + (C.modo === 'relampago' ? ` Com ${n} lugares: meta de ${META[n]} territórios em até ${C.rodadas || RODADAS[n]} rodadas.` : '') + (n === 2 ? ' Com 2 lugares, um terço do mapa começa com a vizinhança, que só se defende.' : '');
+  $('#op-rod').classList.toggle('hidden', C.modo !== 'relampago');
+  const s = store.get(SAVE, null);
+  $('#p-cont').classList.toggle('hidden', !s || s.venc != null);
+  if (s) $('#cont-txt').textContent = `Mapa ${(MAPAS[s.cfg.mapa] || MAPAS.serra).rot}, ${MODOS[s.cfg.modo][0]}, rodada ${s.rodada}, vez de ${Turma.nome(s.jog[s.ordem[s.iv]].k)}.`;
+  store.set(CFGK, C);
+}
+function abreJogo() {
+  usaMapa(G.cfg.mapa || 'serra'); ui.tudo = false; $('#jogo').dataset.mapa = MAPA;
+  $('#inicio').classList.add('hidden'); $('#jogo').classList.remove('hidden'); $('#ov').innerHTML = '';
+  montaMapa(); olhaMapa(true); desenha(); segue();
+  if (G.venc == null && !G.jog[J()].bot) focaMeu();
+}
+function voltaInicio() { $('#jogo').classList.add('hidden'); $('#inicio').classList.remove('hidden'); $('#ov').innerHTML = ''; desenhaInicio(); scrollTo(0, 0); }
+
+/* ---------- mapa ---------- */
+const el = { t: {}, c: {}, b: {}, tr: [] };
+function montaMapa() {
+  const cel = M.CEL, pad = M.pad || 2, svg = $('#mapa');
+  svg.setAttribute('viewBox', `${-pad} ${-pad} ${M.largura + 2 * pad} ${M.altura + 2 * pad}`); svg.setAttribute('aria-label', MP.aria);
+  let h = M.mar ? `<rect class="mar" x="${-pad}" y="${-pad}" width="${M.largura + 2 * pad}" height="${M.altura + 2 * pad}"/>` : '';
+  h += '<g class="vazio">';
+  M.vazios.forEach(([c, l]) => { h += (M.mar ? '' : `<rect x="${c * cel}" y="${l * cel}" width="${cel}" height="${cel}"/>`) + (M.mar && (c + l) % 2 ? '' : `<circle cx="${c * cel + 3 + (c * 7 + l * 3) % 5}" cy="${l * cel + 3 + (c * 5 + l) % 5}" r=".9"/>`); });
+  h += '</g>';
+  for (const id of IDS) h += `<path class="t" data-id="${id}" d="${M.T[id].area}"><title>${M.T[id].nome}</title></path>`;
+  h += `<path class="fino" d="${M.fino}"/><path class="grosso" d="${M.grosso}"/>`;
+  M.trilhas.forEach((t, i) => {
+    const segs = t.segs || [[t.x1, t.y1, t.x2, t.y2]], pts = t.pontos || [[t.x1, t.y1], [t.x2, t.y2]];
+    h += `<g class="trilha" data-i="${i}"><title>${t.nome}</title>` + segs.map(s => `<line x1="${s[0]}" y1="${s[1]}" x2="${s[2]}" y2="${s[3]}"/>`).join('') + pts.map(q => `<circle cx="${q[0]}" cy="${q[1]}" r="1.6"/>`).join('')
+      + (t.setas || []).map(([x, y, d]) => `<path d="M${x - d * 2.6} ${y - 2.4}L${x} ${y}L${x - d * 2.6} ${y + 2.4}"/>`).join('') + '</g>';
+  });
+  for (const id of IDS) h += `<path class="cont" data-c="${id}" d="${M.T[id].contorno}"/>`;
+  for (const id of IDS) h += `<g class="b" transform="translate(${M.T[id].lx} ${M.T[id].ly})"><circle r="6.4"/><text y="3.3" data-b="${id}">1</text></g>`;
+  svg.innerHTML = h; el.t = {}; el.c = {}; el.b = {};
+  for (const id of IDS) { el.t[id] = $(`[data-id="${id}"]`, svg); el.c[id] = $(`[data-c="${id}"]`, svg); el.b[id] = $(`[data-b="${id}"]`, svg); }
+  el.tr = $$('.trilha', svg);
+}
+/* A vista do mapa. O Mundo é deitado: quando inteiro na tela um território ficaria menor que um dedo (celular em pé),
+   o mapa ganha a altura toda e rola para os lados; os botões de continente e o 🌍 levam a vista. */
+const vista = { esc: 1, precisa: false, zoom: false, chave: '', alvoU: null, alvoT: 0 };
+function ajustaMapa() {
+  const b = $('.mapabox'), svg = $('#mapa'), pad = M.pad || 2, vw = M.largura + 2 * pad, vh = M.altura + 2 * pad;
+  // guarda o meio da vista (ou o destino de uma rolagem que ainda está a caminho) para devolver depois de refazer o tamanho
+  const meioU = !vista.zoom ? null : vista.alvoU != null && Date.now() - vista.alvoT < 900 ? vista.alvoU : (b.scrollLeft + b.clientWidth / 2) / vista.esc;
+  b.classList.remove('rola'); svg.style.width = svg.style.height = '';
+  const bw = b.clientWidth, bh = b.clientHeight, cabe = Math.min(bw / vw, bh / vh);
+  vista.precisa = !!M.mar && cabe * M.CEL * 3 < 40;
+  vista.zoom = vista.precisa && !ui.tudo;
+  if (vista.zoom) {
+    vista.esc = Math.max(bh / vh, 44 / (3 * M.CEL));
+    b.classList.add('rola'); svg.style.width = vw * vista.esc + 'px'; svg.style.height = vh * vista.esc + 'px';
+    if (meioU != null) b.scrollLeft = meioU * vista.esc - bw / 2;
+  } else vista.esc = cabe;
+}
+function olhaMapa(forca) {   // refaz a vista quando a caixa do mapa muda de tamanho (girou o aparelho, a barra cresceu)
+  if (!G || $('#jogo').classList.contains('hidden')) return;
+  const b = $('.mapabox'), k = [b.clientWidth, b.clientHeight, MAPA, ui.tudo].join(), antes = vista.precisa + '|' + vista.zoom;
+  if (!forca && k === vista.chave) return;
+  vista.chave = k; ajustaMapa(); marcaVis();
+  if (!forca && antes !== vista.precisa + '|' + vista.zoom) desenha();
+}
+function faixaX(ids) {
+  let a = 1e9, z = -1e9; for (const id of ids) for (const [c] of M.T[id].cells) { a = Math.min(a, c); z = Math.max(z, c + 1); }
+  const pad = M.pad || 2; return [(a * M.CEL + pad) * vista.esc, (z * M.CEL + pad) * vista.esc];
+}
+function foca(ids, forca) {   // leva a vista até esses territórios; se não couberem todos, fica com o último
+  ids = (ids || []).filter(id => M.T[id]); if (!vista.zoom || !ids.length) return;
+  const b = $('.mapabox'), bw = b.clientWidth, m = 10; let [a, z] = faixaX(ids);
+  if (z - a > bw - 2 * m) [a, z] = faixaX(ids.slice(-1));
+  if (!forca && a >= b.scrollLeft + m && z <= b.scrollLeft + bw - m) return;
+  const left = Math.max(0, Math.min(b.scrollWidth - bw, (a + z) / 2 - bw / 2));
+  vista.alvoU = (left + bw / 2) / vista.esc; vista.alvoT = Date.now();
+  b.scrollTo({ left, behavior: FAST ? 'auto' : 'smooth' });
+}
+function focaMeu() { const j = J(), ts = terrDe(j), fr = ts.filter(id => inimigos(id, j).length); const c = (fr.length ? fr : ts).sort((a, b) => G.T[b].n - G.T[a].n); if (c.length) foca([c[0]], true); }
+function marcaVis() {
+  const b = $('.mapabox'), bw = b.clientWidth;
+  $$('#regs button[data-r]').forEach(bt => { let on = false; if (vista.zoom) { const [a, z] = faixaX(M.R[bt.dataset.r].terr), c = (a + z) / 2; on = c >= b.scrollLeft && c <= b.scrollLeft + bw; } bt.classList.toggle('vis', on); });
+}
+function desenhaMapa() {
+  const j = J(), hum = !G.jog[j].bot && G.venc == null && !ui.botando;
+  let alvos = [], apag = null;
+  const s = G.mover || G.sel;
+  if (G.mover) apag = id => id !== G.mover.de && id !== G.mover.para;
+  else if (hum) {
+    if (G.fase === 'ref') apag = id => G.T[id].d !== j;
+    else if (G.sel) { alvos = G.sel.para ? [] : G.fase === 'atk' ? inimigos(G.sel.de, j) : ligados(G.sel.de, j); apag = id => id !== G.sel.de && id !== G.sel.para && !alvos.includes(id); }
+    else if (G.fase === 'rem') apag = id => G.T[id].d !== j;
+  }
+  for (const id of IDS) {
+    const t = G.T[id];
+    el.t[id].setAttribute('fill', cor(t.d)); el.t[id].setAttribute('class', 't' + (apag && apag(id) ? ' apag' : ''));
+    el.b[id].textContent = t.n;
+    el.c[id].setAttribute('class', 'cont' + (s && s.de === id ? ' de' : s && s.para === id ? ' para' : alvos.includes(id) ? ' alvo' : ui.flash[id] ? ' pisca' : ''));
+  }
+  const fech = rotaFechada(); el.tr.forEach((g, i) => g.setAttribute('class', 'trilha' + (fech === i ? ' fechada' : '')));
+}
+
+/* ---------- desenho geral ---------- */
+function desenha() {
+  if (!G || $('#jogo').classList.contains('hidden')) return;
+  const j = J();
+  let h = G.ordem.map(i => { const p = G.jog[i]; return `<div class="pl${i === j && G.venc == null ? ' vez' : ''}${p.vivo ? '' : ' fora'}${G.cfg.modo === 'relampago' && terrDe(i).length >= G.cfg.meta ? ' meta' : ''}" title="${Turma.nome(p.k)}"><img class="px" src="${Turma.retratoURL(p.k, 48)}" alt="${Turma.curto(p.k)}"><span>${terrDe(i).length}</span></div>`; }).join('');
+  const nt = terrDe(NEUTRO).length; if (nt) h += `<div class="pl" title="Vizinhança (não ataca)"><span class="nt"></span><span>${nt}</span></div>`;
+  $('#placar').innerHTML = h;
+  const bn = $('#b-not'); bn.classList.toggle('hidden', !G.ev);
+  if (G.ev) { bn.textContent = '📰 ' + NOTICIAS[G.ev.id][0]; bn.setAttribute('aria-label', 'Notícia da rodada: ' + NOTICIAS[G.ev.id][0]); }
+  $('#regs').innerHTML = Object.keys(M.R).map(r => { const d = G.T[M.R[r].terr[0]].d, dom = d !== NEUTRO && domina(d, r); return `<button data-a="reg" data-r="${r}" class="${dom ? 'dom' : ''}" style="${dom ? 'background:' + cor(d) + ';border-color:#fff' : ''}" aria-label="${M.R[r].nome}, bônus ${M.R[r].bonus}${dom ? ', de ' + nomeJ(d) : ''}">${M.R[r].curto}<small>+${M.R[r].bonus}</small></button>`; }).join('')
+    + (vista.precisa ? `<button data-a="tudo" class="gl" aria-pressed="${ui.tudo}" aria-label="${ui.tudo ? 'Aproximar o mapa' : 'Ver o mapa inteiro'}">🌍<small>${ui.tudo ? 'zoom' : 'tudo'}</small></button>` : '');
+  $('#regs').classList.toggle('sete', vista.precisa);
+  marcaVis();
+  desenhaMapa();
+  $('#barra').innerHTML = barra();
+}
+const tNome = id => `<b>${M.T[id].nome}</b>`;
+function dadosHTML() {
+  const d = ui.dados; if (!d) return '';
+  const u = d.ult, fa = u.a.map((v, i) => `<i class="dd${i < u.ganhaA.length && !u.ganhaA[i] ? ' perdeu' : ''}">${v}</i>`).join(''), fd = u.d.map((v, i) => `<i class="dd df${i < u.ganhaA.length && u.ganhaA[i] ? ' perdeu' : ''}">${v}</i>`).join('');
+  const mod = (u.mod.atk ? ' · +1 no ataque' : '') + (u.mod.def ? ' · +1 na defesa' : '');
+  return `<span class="dados"><span>Ataque ${fa}</span><span>Defesa ${fd}</span><span>${d.n > 1 ? d.n + ' roladas · ' : ''}você −${d.pa} · defesa −${d.pd}${mod}</span></span>`;
+}
+function barra() {
+  if (G.venc != null) return `<p class="txt"><b>${Turma.nome(G.jog[G.venc].k)}</b> ${MP.tomou}.</p><div class="acoes"><div class="ln"><button class="btn primary" data-a="ver-fim">Ver o placar</button></div></div>`;
+  const j = J(), P = G.jog[j], rot = { ref: 'Reforçar', atk: 'Atacar', rem: 'Remanejar' }, m = G.cfg.modo;
+  const h = `<div class="fases">${['ref', 'atk', 'rem'].map(f => `<span class="${G.fase === f ? 'on' : ''}">${rot[f]}</span>`).join('<i>›</i>')}<i>›</i><span>Passar</span><span class="esp"></span><em>Rod. ${G.rodada}${m === 'relampago' ? '/' + G.cfg.rodadas + ' · meta ' + G.cfg.meta : ''}</em></div>`;
+  const hum = !P.bot && !ui.botando;
+  if (!hum) return h + `<p class="txt"><b>${Turma.curto(P.k)}</b> está jogando…<small>${ui.msg || ''}</small></p>`;
+  const nt = G.ev && G.ev.id !== 'calma' ? textoNoticia(G.ev) : null;
+  const msg = ui.msg ? `<small>${ui.msg}</small>` : nt && !ui.dados ? `<small>📰 ${nt[0]}: ${nt[1]}</small>` : '';
+  const meus = `<button class="mini" data-a="cartas" aria-label="Minhas cartas: ${P.cartas.length}">🃏 ${P.cartas.length}</button>` + (m === 'objetivos' ? `<button class="mini" data-a="obj" aria-label="Ver meu objetivo">🎯</button>` : '');
+  if (G.mover) {
+    const mv = G.mover; ui.qtd = Math.max(1, Math.min(mv.max, ui.qtd));
+    return h + `<p class="txt">Você tomou ${tNome(mv.para)}. Quantos convidados ficam lá?</p>${dadosHTML()}
+      <div class="acoes"><div class="ln"><div class="qtd"><button data-a="q-" aria-label="Menos">−</button><b id="qtd">${ui.qtd}</b><button data-a="q+" aria-label="Mais">+</button></div><button class="btn" data-a="q-max">Todos (${mv.max})</button><button class="btn primary" data-a="mover">Mover</button></div></div>`;
+  }
+  if (G.fase === 'ref') {
+    const r = G.ref, det = [`${reforcoBase(j)} dos territórios`]; const br = bonusRegioes(j), bn = bonusNoticia(j);
+    if (br) det.push(`${br} de ${MP.reg.um}`); if (bn) det.push(`${bn} da notícia`);
+    const precisa = P.cartas.length >= 5;
+    return h + `<p class="txt">${r.resta ? `Coloque <b class="num">${r.resta}</b> ${r.resta === 1 ? 'convidado' : 'convidados'} tocando nos seus territórios.` : 'Tudo colocado. Agora é atacar.'}<small>${ui.msg || (precisa ? 'Você está com 5 cartas ou mais: troque uma trinca antes de seguir.' : 'Recebeu ' + det.join(' + ') + '.')}</small></p>
+      <div class="acoes"><div class="ln"><div class="seg" role="group" aria-label="Quantos por toque">${[['1', '+1'], ['3', '+3'], ['99', 'Tudo']].map(([v, t]) => `<button data-a="passo" data-v="${v}" aria-pressed="${ui.passo === v}">${t}</button>`).join('')}</div><button class="btn" data-a="desfaz" ${r.postos.length ? '' : 'disabled'}>Desfazer</button><button class="btn" data-a="auto" ${r.resta ? '' : 'disabled'}>Sozinho</button></div>
+      <div class="ln">${meus}<button class="btn primary" data-a="conf-ref" ${r.resta || precisa ? 'disabled' : ''}>Atacar ›</button></div></div>`;
+  }
+  if (G.fase === 'atk') {
+    const s = G.sel;
+    if (s && s.para) {
+      const A = G.T[s.de], D = G.T[s.para], pode = A.n > 1 && D.d !== j;
+      return h + `<p class="txt">${tNome(s.de)} (${A.n}) ataca ${tNome(s.para)} (${D.n}), de ${nomeJ(D.d)}.${msg}</p>${dadosHTML()}
+        <div class="acoes"><div class="ln"><button class="btn primary" data-a="rola" ${pode ? '' : 'disabled'}>Rolar</button><button class="btn" data-a="blitz" ${pode ? '' : 'disabled'}>Até o fim</button><button class="btn" data-a="solta">Voltar</button></div></div>`;
+    }
+    const porMar = M.mar && s ? inimigos(s.de, j).filter(v => !M.T[s.de].viz.includes(v)) : [];   // alvos do outro lado de uma rota podem estar fora da tela
+    const chips = porMar.length ? `<div class="alvos">${porMar.map(v => `<button class="mini" data-a="alvo" data-id="${v}" style="border-color:${cor(G.T[v].d)}">⚓ ${M.T[v].nome} (${G.T[v].n})</button>`).join('')}</div>` : '';
+    return h + `<p class="txt">${s ? `${tNome(s.de)} tem ${pl(G.T[s.de].n, 'convidado', 'convidados')}. Toque num vizinho tracejado para invadir${porMar.length ? ', ou vá por mar:' : '.'}` : 'Toque num território seu (com 2 ou mais) e depois no vizinho que quer invadir.'}${msg}</p>${chips}${dadosHTML()}
+      <div class="acoes"><div class="ln">${meus}${s ? '<button class="btn" data-a="solta">Soltar</button>' : ''}<button class="btn primary" data-a="fim-atk">Parar ›</button></div></div>`;
+  }
+  const s = G.sel, lim = limRem(), resta = lim - G.remFeitos;
+  if (s && s.para) {
+    const max = G.T[s.de].n - 1; ui.qtd = Math.max(1, Math.min(max, ui.qtd));
+    return h + `<p class="txt">De ${tNome(s.de)} para ${tNome(s.para)}: quantos convidados vão?</p>
+      <div class="acoes"><div class="ln"><div class="qtd"><button data-a="q-" aria-label="Menos">−</button><b id="qtd">${ui.qtd}</b><button data-a="q+" aria-label="Mais">+</button></div><button class="btn" data-a="q-max">Todos (${max})</button><button class="btn" data-a="solta">Voltar</button></div>
+      <div class="ln"><button class="btn primary" data-a="remaneja">${resta > 1 ? 'Mover' : 'Mover e passar a vez'}</button></div></div>`;
+  }
+  return h + `<p class="txt">${s ? `Para onde vão os convidados de ${tNome(s.de)}? Toque num território seu tracejado.` : `Remanejar (${resta > 1 ? 'pode duas vezes' : 'uma vez só'}): toque de onde saem os convidados, ou passe a vez.`}${msg}</p>
+    <div class="acoes"><div class="ln">${meus}${s ? '<button class="btn" data-a="solta">Soltar</button>' : ''}<button class="btn primary" data-a="passa">Passar a vez ›</button></div></div>`;
+}
+let falaT = 0;
+function fala(j, tipo) {
+  if (FAST || BOT) return;
+  const k = G.jog[j].k, esp = (FALAS.por[k] || {})[tipo] || [], txt = esp.length && Math.random() < .4 ? pick(esp) : pick(FALAS[tipo]);
+  const f = $('#fala'); f.innerHTML = `<img class="px" src="${Turma.retratoURL(k, 68)}" alt=""><span><b>${Turma.curto(k)}:</b> ${txt}</span>`; f.classList.remove('hidden');
+  clearTimeout(falaT); falaT = setTimeout(() => f.classList.add('hidden'), 2600);
+}
+
+/* ---------- cartões ---------- */
+const ov = h => { $('#ov').innerHTML = h ? `<div class="overlay"><div class="painel">${h}</div></div>` : ''; };
+const noticiaHTML = () => { if (!G.ev) return ''; const [t, d] = textoNoticia(G.ev); return `<div class="noticia"><span class="eyebrow">${MP.jornal}</span><b>${t}</b>${d}</div>`; };
+const seguraHTML = j => G.jog[j].obj ? `<button class="btn segura" data-segura>🎯 Segure para ver seu objetivo</button><p class="objtxt hidden">${textoObj(G.jog[j].obj)}</p>` : '';
+function mostraVez() {
+  if (G.venc != null || G.jog[J()].bot) return;
+  if (!G.vezAberta) return ov('');
+  $('#fala').classList.add('hidden');
+  const j = J(), P = G.jog[j], humanos = G.jog.filter(p => !p.bot && p.vivo).length;
+  const res = G.resumo.map(R => `<li><img class="px" src="${Turma.retratoURL(G.jog[R.j].k, 60)}" alt=""><span><b>${Turma.curto(G.jog[R.j].k)}</b> ${resumoTxt(R)}</span></li>`).join('');
+  ov(`<p class="eyebrow">Rodada ${G.rodada}${G.cfg.modo === 'relampago' ? ' de ' + G.cfg.rodadas : ''}${humanos > 1 ? ' · passe o aparelho' : ''}</p>
+    <img class="gr px" src="${Turma.retratoURL(P.k, 224)}" alt=""><h2>Vez de ${Turma.curto(P.k)}</h2>
+    ${noticiaHTML()}${res ? `<ul class="resumo">${res}</ul>` : ''}
+    <p>Você tem ${pl(terrDe(j).length, 'território', 'territórios')} e recebe <b>${pl(G.ref.resta, 'convidado', 'convidados')}</b>.${G.cfg.modo === 'relampago' ? ` Faltam ${Math.max(0, G.cfg.meta - terrDe(j).length)} territórios para a meta.` : ''}</p>
+    ${seguraHTML(j)}<button class="btn primary" data-a="comeca">Jogar</button>`);
+}
+function mostraCartas() {
+  const j = J(), P = G.jog[j], pode = G.fase === 'ref' && !G.mover;
+  ui.sel3 = ui.sel3.filter(i => i < P.cartas.length);
+  const sel = ui.sel3.map(i => P.cartas[i]), ok = pode && trocaValida(sel);
+  ov(`<h2>Cartas de ${Turma.curto(P.k)}</h2>
+    <p class="nota">Três iguais ou três diferentes viram convidados. A próxima troca vale <b>${valorTroca(G.trocas)}</b>. Carta de território seu ainda põe +2 lá.${pode ? '' : ' Troca só na hora de reforçar.'}</p>
+    ${P.cartas.length ? `<div class="cartas">${P.cartas.map((c, i) => `<button class="carta" data-a="carta" data-i="${i}" aria-pressed="${ui.sel3.includes(i)}"><i>${SIMB_ICO[c.s]}</i>${SIMB_TXT[c.s]}<span class="muted">${c.t ? M.T[c.t].nome : 'coringa'}</span></button>`).join('')}</div>` : '<p>Nenhuma carta ainda. Conquiste um território na sua vez para ganhar uma.</p>'}
+    <div class="linha" style="justify-content:center">${pode && melhorTroca(j) ? `<button class="btn" data-a="sugere">Sugerir trinca</button>` : ''}${pode ? `<button class="btn primary" data-a="troca" ${ok ? '' : 'disabled'}>Trocar</button>` : ''}<button class="btn" data-a="fecha">Fechar</button></div>`);
+}
+function mostraMenu() {
+  ov(`<h2>Menu</h2>
+    <div class="regras"><p><b>Reforço:</b> ${adapta('metade dos seus territórios (mínimo 3) + bônus das regiões inteiras.')}</p><p><b>Dados:</b> até 3 de cada lado; maior contra maior; empate é da defesa.</p><p><b>Trocas de cartas:</b> ${TROCAS.join(', ')} e daí em diante sempre 25.</p>
+    <p><b>${MODOS[G.cfg.modo][0]}:</b> ${adapta(MODOS[G.cfg.modo][1])}${G.cfg.modo === 'relampago' ? ` Meta: ${G.cfg.meta} territórios; ${G.cfg.rodadas} rodadas.` : ''}</p></div>
+    <button class="btn" data-a="fecha">Voltar ao jogo</button><button class="btn" data-a="sair">Sair para o início (a partida fica salva)</button><button class="btn perigo" data-a="recomeca">Recomeçar do zero</button>`);
+}
+function mostraFim() {
+  if (BOT && FAST) return;
+  const v = G.venc, P = G.jog[v], mot = { meta: `segurou ${G.cfg.meta} territórios ou mais por uma volta inteira`, rodadas: `tinha mais pontos quando as ${G.cfg.rodadas} rodadas acabaram`, objetivo: 'cumpriu o objetivo secreto', sobrou: 'foi a última festa de pé', limite: 'liderava quando o tempo acabou' }[G.motivo];
+  ov(`<p class="eyebrow">Fim de jogo · rodada ${G.rodada}</p><img class="gr px" src="${Turma.retratoURL(P.k, 224)}" alt=""><h2>${MP.eDe} ${Turma.curto(P.k)}</h2>
+    <p>${Turma.nome(P.k)} ${mot}.${P.obj ? ' Objetivo: ' + textoObj(P.obj) : ''}</p>
+    ${G.motivo === 'rodadas' ? `<p class="nota">${adapta('Na última rodada vale o que cada um tinha ao terminar a própria vez. Pontos = territórios + bônus das regiões inteiras.')}</p>` : ''}
+    <table class="tab"><tr><th>Festa</th><th class="n">Territ.</th><th class="n">${MAPA === 'mundo' ? 'Contin.' : 'Regiões'}</th><th class="n">Convid.</th>${G.cfg.modo === 'relampago' ? '<th class="n">Pontos</th>' : ''}</tr>
+    ${ranking().map(i => { const p = G.jog[i], f = G.motivo === 'rodadas' && p.pf; return `<tr class="${i === v ? 'gan' : ''}"><td><img class="px" src="${Turma.retratoURL(p.k, 52)}" alt="">${Turma.curto(p.k)}${p.bot ? ' 🤖' : ''}</td><td class="n">${f ? f[2] : terrDe(i).length}</td><td class="n">${f ? f[3] : regioesDe(i).length}</td><td class="n">${f ? f[1] : convidadosDe(i)}</td>${G.cfg.modo === 'relampago' ? `<td class="n">${pontosDe(i)}</td>` : ''}</tr>`; }).join('')}</table>
+    ${G.cfg.modo === 'objetivos' ? `<details class="regras"><summary>Os objetivos de cada um</summary>${G.jog.map(p => `<p><b>${Turma.curto(p.k)}:</b> ${textoObj(p.obj)}</p>`).join('')}</details>` : ''}
+    <button class="btn primary" data-a="de-novo">Jogar de novo</button><button class="btn" data-a="ver-mapa">Ver o mapa</button><button class="btn" data-a="inicio">Mudar a mesa</button>`);
+}
+
+/* ---------- ações de quem joga ---------- */
+function tocaTerr(id) {
+  if (!G || G.venc != null || ui.botando || G.jog[J()].bot || G.mover) return;
+  const j = J(), t = G.T[id]; ui.msg = '';
+  const info = () => { ui.msg = `${M.T[id].nome} (${M.R[M.T[id].reg].nome}): ${pl(t.n, 'convidado', 'convidados')} de ${nomeJ(t.d)}.`; };
+  if (G.fase === 'ref') {
+    if (t.d !== j) info();
+    else if (!G.ref.resta) ui.msg = 'Você já colocou todos. Use Desfazer se quiser mudar.';
+    else { const q = Math.min(G.ref.resta, +ui.passo); t.n += q; G.ref.resta -= q; for (let i = 0; i < q; i++) G.ref.postos.push(id); }
+  } else if (G.fase === 'atk') {
+    ui.dados = null;
+    if (t.d === j) { if (t.n < 2) ui.msg = `${M.T[id].nome} só tem 1 convidado: não dá para atacar daí.`; else G.sel = G.sel && G.sel.de === id && !G.sel.para ? null : { de: id }; }
+    else if (G.sel && vizAbertos(G.sel.de).includes(id)) G.sel = { de: G.sel.de, para: id };
+    else { info(); if (G.sel) ui.msg += ' Não encosta em ' + M.T[G.sel.de].nome + '.'; }
+  } else {
+    if (t.d !== j) info();
+    else if (G.sel && !G.sel.para && id !== G.sel.de && ligados(G.sel.de, j).includes(id)) { G.sel = { de: G.sel.de, para: id }; ui.qtd = G.T[G.sel.de].n - 1; }
+    else if (G.sel && G.sel.de === id) G.sel = null;
+    else if (t.n < 2) ui.msg = `${M.T[id].nome} só tem 1 convidado: ninguém pode sair de lá.`;
+    else G.sel = { de: id };
+  }
+  salva(); desenha();
+  if (G.sel) foca(G.sel.para ? [G.sel.de, G.sel.para] : G.fase === 'atk' ? M.T[G.sel.de].viz.filter(v => G.T[v].d !== j).concat(G.sel.de) : [G.sel.de]);
+}
+function depoisDeRolar(tot) {
+  const j = J(), s = G.sel;
+  ui.dados = tot;
+  if (tot.conq) {
+    ui.flash = { [s.para]: 1 }; ui.qtd = G.mover ? G.mover.max : 1; G.sel = null; foca([s.de, s.para]);
+    if (Math.random() < .5) fala(j, 'toma');
+    if (tot.elim != null) setTimeout(() => fala(tot.elim, 'fora'), 1400);
+    if (G.venc != null) return fim();
+  } else if (G.T[s.de].n < 2) { ui.msg = `${M.T[s.de].nome} ficou com 1 convidado. O ataque parou.`; G.sel = null; }
+  salva(); desenha();
+}
+function passaVez() { ui.dados = null; avanca(); if (G.venc != null) return fim(); salva(); desenha(); segue(); }
+const ACOES = {
+  mais() { const k = livre(); if (k && C.lug.length < 6) C.lug.push({ k, bot: true }); desenhaInicio(); },
+  tira(b) { if (C.lug.length > 2) C.lug.splice(+b.dataset.i, 1); desenhaInicio(); },
+  tipo(b) { C.lug[+b.dataset.i].bot = b.dataset.v === '1'; desenhaInicio(); },
+  'troca-p'(b) { const l = C.lug[+b.dataset.i], i0 = Turma.todos.indexOf(l.k); for (let d = 1; d <= Turma.todos.length; d++) { const k = Turma.todos[(i0 + d) % Turma.todos.length]; if (!C.lug.some(x => x.k === k)) { l.k = k; break; } } desenhaInicio(); },
+  jogar() { ui.sel3 = []; novoJogo(C); abreJogo(); },
+  continuar() { G = store.get(SAVE, null); if (G) abreJogo(); },
+  apaga() { store.del(SAVE); desenhaInicio(); },
+  comeca() { G.vezAberta = false; G.resumo = []; ui.flash = {}; salva(); ov(''); desenha(); focaMeu(); },
+  noticia() { ov(noticiaHTML() + '<button class="btn primary" data-a="fecha">Entendi</button>'); },
+  tudo() { ui.tudo = !ui.tudo; olhaMapa(true); ui.msg = ui.tudo ? 'Mapa inteiro: toque num lugar para aproximar ali.' : ''; desenha(); },
+  alvo(b) { tocaTerr(b.dataset.id); },
+  reg(b) { const r = b.dataset.r; if (ui.tudo) { ui.tudo = false; olhaMapa(true); } foca(M.R[r].terr, true); ui.flash = {}; M.R[r].terr.forEach(id => ui.flash[id] = 1); const d = G.T[M.R[r].terr[0]].d; ui.msg = `${M.R[r].nome}: ${M.R[r].terr.length} territórios, vale +${M.R[r].bonus} por vez para quem tiver todos.`; desenha(); ui.flash = {}; },
+  menu() { mostraMenu(); },
+  fecha() { ov(''); mostraVez(); desenha(); },
+  sair() { salva(); voltaInicio(); },
+  recomeca() { store.del(SAVE); novoJogo(Object.assign({}, C, { mapa: G.cfg.mapa })); abreJogo(); },
+  inicio() { voltaInicio(); },
+  'de-novo'() { novoJogo(Object.assign({}, C, { mapa: G.cfg.mapa })); abreJogo(); },
+  'ver-mapa'() { ov(''); }, 'ver-fim'() { mostraFim(); },
+  obj() { ov(`<h2>Seu objetivo</h2><p class="nota">Só ${Turma.curto(G.jog[J()].k)} olha.</p>${seguraHTML(J())}<button class="btn" data-a="fecha">Fechar</button>`); },
+  cartas() { mostraCartas(); },
+  carta(b) { const i = +b.dataset.i; ui.sel3 = ui.sel3.includes(i) ? ui.sel3.filter(x => x !== i) : ui.sel3.concat(i).slice(-3); mostraCartas(); },
+  sugere() { ui.sel3 = melhorTroca(J()) || []; mostraCartas(); },
+  troca() { const r = troca(J(), ui.sel3); if (!r) return; ui.sel3 = []; ui.msg = `Troca feita: +${r.valor} convidados para colocar${r.bonus ? ' e +2 direto em ' + M.T[r.bonus].nome : ''}.`; salva(); ov(''); desenha(); },
+  passo(b) { ui.passo = b.dataset.v; desenha(); },
+  desfaz() { const id = G.ref.postos.pop(); if (id) { G.T[id].n--; G.ref.resta++; } ui.msg = ''; salva(); desenha(); },
+  auto() { const j = J(), antes = Object.fromEntries(IDS.map(id => [id, G.T[id].n])); botReforca(j, 'medio'); IDS.forEach(id => { for (let i = antes[id]; i < G.T[id].n; i++) G.ref.postos.push(id); }); ui.msg = 'Distribuído nas fronteiras. Dá para desfazer.'; salva(); desenha(); ui.flash = {}; },
+  'conf-ref'() { if (G.ref.resta || G.jog[J()].cartas.length >= 5) return; G.fase = 'atk'; G.sel = null; ui.msg = ''; ui.flash = {}; salva(); desenha(); },
+  solta() { G.sel = null; ui.dados = null; ui.msg = ''; desenha(); },
+  rola() { const s = G.sel; if (!s || !s.para) return; const r = rolada(s.de, s.para); if (!r) return; depoisDeRolar({ pa: r.pa, pd: r.pd, n: 1, conq: !!r.conq, elim: r.elim, ult: r }); },
+  blitz() { const s = G.sel; if (!s || !s.para) return; const t = ateOFim(s.de, s.para); if (t.n) depoisDeRolar(t); },
+  'q-'() { ui.qtd--; desenha(); }, 'q+'() { ui.qtd++; desenha(); }, 'q-max'() { ui.qtd = 99; desenha(); },
+  mover() { const m = G.mover; if (!m) return; const para = m.para; moveConquista(ui.qtd); ui.dados = null; G.sel = G.T[para].n > 1 && inimigos(para, J()).length ? { de: para } : null; salva(); desenha(); },
+  'fim-atk'() { G.fase = 'rem'; G.sel = null; ui.dados = null; ui.msg = ''; ui.flash = {}; salva(); desenha(); },
+  remaneja() { const s = G.sel; if (!s || !s.para) return; const q = Math.max(1, Math.min(G.T[s.de].n - 1, ui.qtd)); G.T[s.de].n -= q; G.T[s.para].n += q; G.remFeitos++; G.sel = null; const lim = limRem(); if (G.remFeitos >= lim) return passaVez(); salva(); desenha(); },
+  passa() { passaVez(); }
+};
+document.addEventListener('click', e => {
+  const t = e.target.closest('[data-id]');
+  if (t && t.closest('#mapa')) {
+    if (vista.precisa && ui.tudo) { ui.tudo = false; ui.msg = ''; olhaMapa(true); desenha(); return foca([t.dataset.id], true); }   // no mapa inteiro o toque só aproxima
+    return tocaTerr(t.dataset.id);
+  }
+  const b = e.target.closest('[data-a]'); if (b && !b.disabled && ACOES[b.dataset.a]) return ACOES[b.dataset.a](b);
+  const s = e.target.closest('.seg button[data-v]'); if (!s) return;
+  const id = s.parentElement.id, v = s.dataset.v;
+  if (id === 'o-mapa') { C.mapa = v; C.rodadas = 0; } else if (id === 'o-modo') C.modo = v; else if (id === 'o-rod') C.rodadas = +v; else if (id === 'o-nivel') C.nivel = v; else if (id === 'o-not') C.noticias = v === '1'; else if (id === 'o-vel') C.rapido = v === '1'; else return;
+  desenhaInicio();
+});
+// segure para ver
+const mostraObj = (b, on) => { const p = b && b.nextElementSibling; if (p) p.classList.toggle('hidden', !on); };
+document.addEventListener('pointerdown', e => { const b = e.target.closest('[data-segura]'); if (b) { e.preventDefault(); mostraObj(b, true); } });
+['pointerup', 'pointercancel'].forEach(ev => document.addEventListener(ev, () => $$('[data-segura]').forEach(b => mostraObj(b, false))));
+document.addEventListener('contextmenu', e => { if (e.target.closest('[data-segura]')) e.preventDefault(); });
+document.addEventListener('keydown', e => { if ((e.key === ' ' || e.key === 'Enter') && e.target.matches && e.target.matches('[data-segura]')) { e.preventDefault(); mostraObj(e.target, true); } });
+document.addEventListener('keyup', e => { if (e.target.matches && e.target.matches('[data-segura]')) mostraObj(e.target, false); });
+// a vista do mapa acompanha o tamanho da caixa e a rolagem
+if (window.ResizeObserver) new ResizeObserver(() => olhaMapa()).observe($('.mapabox')); else addEventListener('resize', () => olhaMapa());
+let rafVis = 0; $('.mapabox').addEventListener('scroll', () => { if (!rafVis) rafVis = requestAnimationFrame(() => { rafVis = 0; marcaVis(); }); }, { passive: true });
+
+/* ---------- partida ---------- */
+window.__cs = { get G() { return G; }, set G(v) { G = v; }, get M() { return M; }, get OBJ() { return OBJ; }, get NOTICIAS() { return NOTICIAS; }, get META() { return META; }, get RODADAS() { return RODADAS; }, get SUB_N() { return SUB_N; }, get mapa() { return MAPA; }, get FECHAVEIS() { return FECHAVEIS; }, MAPAS, usaMapa, vista, foca, olhaMapa, efeito, C, ui, novoJogo, abreJogo, desenha, segue, avanca, preparaVez, terrDe, regioesDe, bonusRegioes, bonusNoticia, reforcoBase, reforcoDe, vizAbertos, ligados, modsDe, resolve, rolada, ateOFim, conquista, elimina, moveConquista,
+  trocaValida, valorTroca, melhorTroca, troca, daCarta, objetivoCumprido, textoObj, checaVitoria, ranking, pontosDe, botVez, tocaTerr, TROCAS, NEUTRO };
+if (BOT) {
+  const n = Math.max(2, Math.min(6, +(qs.get('n') || 5))), nv = qs.get('nivel') || 'medio', lista = (qs.get('niveis') || '').split(',').filter(Boolean);
+  const NV = ['facil', 'medio', 'dificil'];
+  C = { mapa: qs.get('mapa') || 'serra', lug: Turma.todos.slice(0, n).map((k, i) => ({ k, bot: true, nivel: lista[i] || (nv === 'misto' ? pick(NV) : nv) })), modo: qs.get('modo') || 'relampago', nivel: nv === 'misto' ? 'medio' : nv, noticias: qs.get('noticias') !== '0', rodadas: +(qs.get('rodadas') || 0), meta: +(qs.get('meta') || 0), rapido: true };
+  novoJogo(C); $('#inicio').classList.add('hidden'); $('#jogo').classList.remove('hidden'); $('#jogo').dataset.mapa = MAPA; montaMapa(); olhaMapa(true); desenha(); segue();
+} else desenhaInicio();
+</script>
+</body></html>
