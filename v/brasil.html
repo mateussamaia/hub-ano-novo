@@ -1,0 +1,1603 @@
+<!DOCTYPE html>
+<html lang="pt-BR"><head><meta name="robots" content="noindex,nofollow"><script>if(top===self&&!location.search)location.replace("../#brasil"+(location.hash.length>1?":"+location.hash.slice(1):""))</script><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Quiz de Brasilidades</title>
+<meta name="claude:search" content="Quiz de festa sobre o Brasil para a mesa toda jogar num aparelho só, inspirado no quadro Quiz de brasilidades do Aculturados. Seis formatos que se revezam: múltipla escolha, verdadeiro ou falso, qual estado (com mapa do Brasil na revelação), põe em ordem, complete o ditado e quanto vale (chute numérico, ganha quem chegar mais perto). Categorias de história, geografia, cultura e música, comida, expressões e ditados, esporte, folclore e festas e curiosidades; nível misto ou mais difícil; individual ou times sorteados; cronômetro; rodada final do Hino valendo o dobro; pódio com Brasileiro raiz e Turista no próprio país. Visual de festa junina, azulejo português e calçadão de Copacabana em pixel.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Jersey+15&family=Rubik:wght@400;600;700&display=swap">
+<link rel="icon" href="data:,">
+<style>
+/*
+JOGOS DA VIRADA: base visual comum.
+VOICE: grupo de amigos na casa da serra esperando a meia-noite; zoação de grupo de WhatsApp.
+IDEA: noite na serra de Araras: céu azul-petróleo, morro escuro, luzinhas penduradas, tudo em pixel.
+COLOUR: azul da noite, branco de réveillon, dourado de espumante; coral dos fogos só para o que é perigo ou destaque.
+TYPE: Jersey 15 (pixel) nos títulos e números, Rubik no texto.
+LAYOUT: uma tela só por jogo; barra em cima, palco no meio, ações embaixo ao alcance do polegar.
+*/
+:root{color-scheme:dark;
+  --noite:#0c1630;--noite2:#13224b;--morro:#0a2a26;--surface:#172755;--sunk:#091026;--line:#2c3d72;
+  --ink:#f7f0e1;--muted:#a9b5d6;--ouro:#f3c655;--ouro-ink:#2a1d02;--fogo:#ff5a6e;--verde:#3fd0a4;--azul:#4ea1ff;
+  --display:"Jersey 15","Courier New",monospace;--body:"Rubik",system-ui,-apple-system,"Segoe UI",sans-serif;--r:10px}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+html{padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);background:var(--noite)}
+body{margin:0;color:var(--ink);font:16px/1.45 var(--body);overflow-x:clip;
+  background:
+    radial-gradient(1px 1px at 12% 18%,#fff 50%,transparent 51%),radial-gradient(1px 1px at 31% 9%,#fff 50%,transparent 51%),
+    radial-gradient(2px 2px at 54% 14%,#ffe9a8 50%,transparent 51%),radial-gradient(1px 1px at 73% 7%,#fff 50%,transparent 51%),
+    radial-gradient(1px 1px at 88% 21%,#fff 50%,transparent 51%),radial-gradient(2px 2px at 21% 31%,#cfe0ff 50%,transparent 51%),
+    radial-gradient(1px 1px at 64% 28%,#fff 50%,transparent 51%),radial-gradient(1px 1px at 94% 36%,#fff 50%,transparent 51%),
+    linear-gradient(180deg,var(--noite) 0%,var(--noite2) 62%,var(--morro) 100%) fixed}
+h1,h2,h3{font-family:var(--display);font-weight:400;margin:0;line-height:1;text-wrap:balance;letter-spacing:.02em}
+p{margin:0}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer;touch-action:manipulation}
+:focus-visible{outline:3px solid var(--ouro);outline-offset:2px}
+canvas,img.px{image-rendering:pixelated}
+.hidden{display:none!important}
+.muted{color:var(--muted)}
+.num{font-family:var(--display);font-variant-numeric:tabular-nums}
+.wrap{max-width:980px;margin:0 auto;padding:16px max(16px,env(safe-area-inset-left,0px)) 40px max(16px,env(safe-area-inset-right,0px));display:grid;gap:16px}
+.topo{display:flex;flex-wrap:wrap;gap:10px;align-items:end;justify-content:space-between}
+.topo h1{font-size:clamp(40px,9vw,64px);color:var(--ouro);text-shadow:0 3px 0 #7a5a10}
+.topo p{color:var(--muted);max-width:60ch}
+.painel{background:color-mix(in srgb,var(--surface) 94%,transparent);border:2px solid var(--line);border-radius:var(--r);padding:16px;display:grid;gap:12px}
+.painel h2{font-size:28px;color:var(--ouro)}
+.linha{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.btn{border:2px solid var(--line);background:var(--sunk);border-radius:var(--r);padding:9px 16px;font-weight:600;min-height:44px}
+.btn:hover{border-color:var(--muted)}
+.btn.primary{background:var(--ouro);color:var(--ouro-ink);border-color:#fff1bf;font-family:var(--display);font-size:26px;line-height:1;padding:10px 26px;box-shadow:0 4px 0 #8a6614}
+.btn.primary:active{transform:translateY(2px);box-shadow:0 2px 0 #8a6614}
+.btn.perigo{background:var(--fogo);border-color:#ffc0c8;color:#2a0509}
+.btn:disabled{opacity:.4;cursor:not-allowed}
+.btn.small{min-height:36px;padding:5px 12px;font-size:14px}
+.seg{display:inline-flex;flex-wrap:wrap;border:2px solid var(--line);border-radius:var(--r);overflow:hidden}
+.seg button{border:0;background:var(--sunk);padding:8px 14px;min-height:44px;font-weight:600}
+.seg button[aria-pressed=true]{background:var(--ouro);color:var(--ouro-ink)}
+label.f{display:grid;gap:6px;font-weight:600;font-size:14px;color:var(--muted)}
+input[type=text],textarea,select{background:var(--sunk);border:2px solid var(--line);border-radius:var(--r);padding:9px 12px;font-size:16px;width:100%}
+/* ficha de jogador: retrato em pixel + nome */
+.ficha{display:inline-flex;align-items:center;gap:8px;background:var(--sunk);border:2px solid var(--line);border-radius:var(--r);padding:4px 10px 4px 4px;font-weight:600}
+.ficha img,.ficha canvas{width:36px;height:36px;border-radius:6px;flex:none}
+.ficha.on{border-color:var(--ouro);box-shadow:0 0 0 3px color-mix(in srgb,var(--ouro) 30%,transparent)}
+.overlay{position:fixed;inset:0;background:rgba(5,9,22,.86);display:grid;place-items:center;z-index:30;padding:16px;overflow:auto}
+.overlay .painel{max-width:460px;width:100%;text-align:center;justify-items:center}
+/* luzinhas penduradas: fio de lâmpadas no topo de um bloco */
+.luzinhas{height:14px;background:
+  radial-gradient(circle at 50% 70%,var(--ouro) 0 3px,transparent 4px) 0 0/44px 14px repeat-x,
+  linear-gradient(var(--line),var(--line)) 0 3px/100% 2px no-repeat}
+@media (prefers-reduced-motion:reduce){*{animation-duration:.01ms!important;transition-duration:.01ms!important}}
+
+</style>
+<style>
+/* QUIZ DE BRASILIDADES. IDEA: arraial na varanda da serra. Bandeirinhas de festa junina no alto,
+   o título num painel de azulejo português, o calçadão de Copacabana como chão, verde e amarelo só nos
+   detalhes (faixa do cartão, ingresso, acerto). Cada formato tem uma etiqueta e um jeito próprio de revelar. */
+:root{--verde-br:#1fa463;--verde-esc:#0f5c38;--azulejo:#2152b8;--azulejo-cl:#eef2fb;--emoji:"Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji",sans-serif;
+  --azulejo-img:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='32' height='32' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%23eef2fb'/%3E%3Cpath d='M16 4Q19 13 28 16Q19 19 16 28Q13 19 4 16Q13 13 16 4Z' fill='%232152b8'/%3E%3Ccircle cx='16' cy='16' r='3.2' fill='%23eef2fb'/%3E%3Ccircle cx='16' cy='16' r='1.6' fill='%23f3c655'/%3E%3Cpath d='M0 0h6v2H2v4H0zM32 0h-6v2h4v4h2zM0 32h6v-2H2v-4H0zM32 32h-6v-2h4v-4h2z' fill='%232152b8'/%3E%3Cpath d='M16 0v3M16 29v3M0 16h3M29 16h3' stroke='%237b9ee6' stroke-width='1.6'/%3E%3C/svg%3E");
+  --calcadao-img:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='96' height='24' viewBox='0 0 96 24'%3E%3Crect width='96' height='24' fill='%23efe6cf'/%3E%3Cg fill='%23141414'%3E%3Cpath id='o' d='M0 4C24 4 24 16 48 16S72 4 96 4V12C72 12 72 24 48 24S24 12 0 12Z'/%3E%3Cpath d='M0 -20C24 -20 24 -8 48 -8S72 -20 96 -20V-12C72 -12 72 0 48 0S24 -12 0 -12Z'/%3E%3Cpath d='M0 28C24 28 24 40 48 40S72 28 96 28V36C72 36 72 48 48 48S24 36 0 36Z'/%3E%3C/g%3E%3C/svg%3E");
+  --fitas-img:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='40' viewBox='0 0 220 40'%3E%3Cpath d='M0 2Q110 22 220 2' fill='none' stroke='%23c9b98f' stroke-width='1.5'/%3E%3Cpath d='M13 5.6h18v20l-9-6-9 6z' fill='%231fa463'/%3E%3Cpath d='M57 10.4h18v20l-9-6-9 6z' fill='%23f3c655'/%3E%3Cpath d='M101 12h18v20l-9-6-9 6z' fill='%233b6fd8'/%3E%3Cpath d='M145 10.4h18v20l-9-6-9 6z' fill='%23ff5a6e'/%3E%3Cpath d='M189 5.6h18v20l-9-6-9 6z' fill='%23f7f0e1'/%3E%3C/svg%3E")}
+.wrap{max-width:860px;position:relative;z-index:1}
+/* calçadão: faixa fixa no pé da página, bem discreta */
+.chao{position:fixed;left:0;right:0;bottom:0;height:22vh;z-index:0;pointer-events:none;background:var(--calcadao-img) 0 0/96px 24px;opacity:.09;
+  -webkit-mask:linear-gradient(transparent,#000 80%);mask:linear-gradient(transparent,#000 80%)}
+/* bandeirinhas */
+.fitas{height:34px;background:var(--fitas-img) 0 0/220px 40px repeat-x;transform-origin:50% 0;animation:balanca 4s ease-in-out infinite alternate}
+@keyframes balanca{from{transform:rotate(-.4deg)}to{transform:rotate(.4deg)}}
+/* cartaz de azulejo */
+.cartaz{position:relative;padding:9px;border-radius:14px;background:var(--azulejo-img) 0 0/32px 32px;box-shadow:0 10px 30px rgba(0,0,0,.45)}
+.cartaz-in{position:relative;border-radius:8px;background:radial-gradient(120% 100% at 50% 0%,#1c3170 0%,#0f1b44 60%,#0a1230 100%);padding:16px 16px 0;text-align:center;overflow:hidden;
+  box-shadow:inset 0 0 0 2px #0b1638,inset 0 0 30px rgba(0,0,0,.4)}
+.cartaz .fitas{position:absolute;left:0;right:0;top:0}
+.cartaz h1{font-size:clamp(46px,12.5vw,88px);line-height:.88;color:var(--ouro);text-shadow:0 3px 0 var(--verde-esc),0 0 18px rgba(243,198,85,.35);margin-top:22px}
+.cartaz h1 .de{display:block;font-size:.42em;color:#bfe8cf;text-shadow:0 2px 0 var(--verde-esc);letter-spacing:.12em;margin:6px 0 2px}
+.cartaz .sub{font:700 11px/1.2 var(--body);letter-spacing:.3em;text-transform:uppercase;color:#9fd8b7;margin-top:26px}
+.cartaz .sub2{color:#dfe6fb;margin:10px auto 14px;max-width:44ch;font-size:15px}
+.cartaz .calc{height:18px;margin:0 -16px;background:var(--calcadao-img) 0 0/96px 24px;border-top:3px solid var(--ouro)}
+.cartaz.mini{padding:5px;border-radius:10px;flex:1;box-shadow:none}
+.cartaz.mini .cartaz-in{padding:8px 8px 9px;border-radius:6px}
+.cartaz.mini h1{font-size:clamp(24px,6.6vw,34px);margin:0;white-space:nowrap;text-shadow:0 2px 0 var(--verde-esc)}
+/* início */
+.como{display:grid;gap:8px;padding:0;margin:0;list-style:none;counter-reset:c}
+.como li{counter-increment:c;display:grid;grid-template-columns:28px 1fr;gap:8px;align-items:start}
+.como li::before{content:counter(c);font:26px/1 var(--display);color:var(--ouro)}
+.formatos{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,210px),1fr));gap:6px;margin:0;padding:0;list-style:none}
+.formatos li{display:flex;gap:8px;align-items:center;background:var(--sunk);border:1px solid var(--line);border-radius:var(--r);padding:6px 10px;font-size:14px;font-weight:600}
+.formatos li i{font-style:normal;font-family:var(--emoji)}
+.formatos li small{margin-left:auto;font:20px/1 var(--display);color:var(--ouro)}
+.jogs{display:grid;gap:8px}
+.jog{display:grid;grid-template-columns:48px 1fr 44px;gap:8px;align-items:center}
+.jog .av{width:48px;height:48px;padding:0;border:2px solid var(--line);border-radius:var(--r);background:var(--sunk);overflow:hidden}
+.jog .av img{width:100%;height:100%;display:block}
+.jog .tira{min-height:44px;border:2px solid var(--line);background:var(--sunk);border-radius:var(--r);font-weight:700;color:var(--muted)}
+.jog .membros{grid-column:2/4;font-size:13px;color:var(--muted);margin-top:-4px}
+.jog .membros b{color:var(--ink);font-weight:600}
+.ops{display:grid;gap:16px;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr))}
+.op{display:grid;gap:6px;align-content:start}
+.op>span{font-weight:600;font-size:14px;color:var(--muted)}
+.op .seg{display:flex}
+.op .seg button{flex:1 1 auto;padding-inline:10px}
+.op.larga{grid-column:1/-1}
+.op small{font-size:13px;line-height:1.35}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{min-height:44px;padding:6px 14px;border-radius:999px;border:2px solid var(--cc);background:color-mix(in srgb,var(--cc) 20%,var(--sunk));font-weight:600;display:inline-flex;gap:8px;align-items:center}
+.chip b{font:24px/1 var(--display);font-weight:400;color:var(--cc)}
+.chip i{font-style:normal;font-family:var(--emoji)}
+.chip[aria-pressed=false]{border-color:var(--line);background:var(--sunk);color:var(--muted);text-decoration:line-through}
+.chip[aria-pressed=false] b{color:var(--muted)}
+.inicio-acoes{display:flex;flex-wrap:wrap;gap:12px;align-items:center}
+.inicio-acoes .btn.primary{flex:1 1 220px;font-size:30px;padding-block:14px;background:linear-gradient(180deg,#ffd970,var(--ouro));box-shadow:0 4px 0 var(--verde-esc)}
+.estoque{display:flex;flex-wrap:wrap;gap:8px;align-items:center;font-size:14px;color:var(--muted)}
+.estoque b{font:22px/1 var(--display);font-weight:400;color:var(--ouro)}
+textarea{min-height:76px;resize:vertical}
+/* jogo */
+.barra{display:flex;gap:8px;align-items:center}
+.ic{min-width:44px;padding:6px 10px;font-family:var(--emoji);font-size:20px}
+.placar{display:grid;grid-template-columns:repeat(auto-fit,minmax(104px,1fr));gap:6px}
+.pl{display:flex;align-items:center;gap:6px;background:var(--sunk);border:2px solid var(--line);border-radius:var(--r);padding:3px 8px 3px 3px}
+.pl img{width:30px;height:30px;border-radius:6px;flex:none}
+.pl span{flex:1;font-size:13px;font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.pl b{font:24px/1 var(--display);font-weight:400;color:var(--ouro)}
+.pl.lider{border-color:var(--ouro)}
+.pl.pop{animation:pop .7s ease}
+.progresso{display:flex;align-items:center;gap:10px;font-size:13px;font-weight:600;color:var(--muted)}
+.trilho{flex:1;height:6px;background:var(--sunk);border-radius:3px;overflow:hidden}
+.trilho i{display:block;height:100%;background:linear-gradient(90deg,var(--verde-br),var(--ouro));border-radius:3px;transition:width .4s}
+.toast{display:flex;align-items:center;gap:10px;background:#123a2a;border:2px solid var(--verde-br);border-radius:var(--r);padding:5px 5px 5px 6px;font-weight:600;animation:entra .35s both}
+.toast img{width:32px;height:32px;border-radius:6px}
+.toast img+img{margin-left:-18px}
+.toast span{flex:1}
+.toast.zero{background:#2a1d2c;border-color:var(--line)}
+.aviso{font-size:14px;color:#ffe3a0;background:rgba(243,198,85,.1);border:1px dashed var(--ouro);border-radius:var(--r);padding:8px 12px}
+/* o cartão da pergunta */
+.tela{position:relative;border-radius:14px;padding:18px 14px 14px;display:grid;gap:12px;align-content:start;overflow:hidden;
+  background:radial-gradient(120% 70% at 50% 0%,#20367a 0%,#13214f 55%,#0b1433 100%);border:2px solid #31478c;box-shadow:0 12px 34px rgba(0,0,0,.4)}
+.tela::before{content:"";position:absolute;left:0;right:0;top:0;height:5px;background:linear-gradient(90deg,var(--verde-br) 0 33%,var(--ouro) 33% 66%,var(--azul) 66%)}
+.tela.nova{animation:entra .4s both}
+.tela.hino{background:radial-gradient(120% 70% at 50% 0%,#1c5a3c 0%,#103522 55%,#081a11 100%);border-color:var(--ouro);box-shadow:0 0 0 3px color-mix(in srgb,var(--ouro) 40%,transparent),0 0 46px rgba(243,198,85,.25)}
+.cab{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.tipo{flex:0 1 auto;overflow:hidden;white-space:nowrap;display:inline-flex;gap:7px;align-items:center;font:700 12px/1 var(--body);letter-spacing:.1em;text-transform:uppercase;color:#d8e4ff;background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.16);padding:7px 11px;border-radius:999px}
+.tipo i{font-style:normal;font-family:var(--emoji);font-size:15px;letter-spacing:0}
+.tipo.hn{color:#2a1d02;background:var(--ouro);border-color:#fff1bf}
+.ingresso{flex:none;display:inline-flex;align-items:center;gap:7px;padding:5px 16px;background:var(--ouro);color:var(--ouro-ink);font:700 11px/1 var(--body);letter-spacing:.14em;text-transform:uppercase;
+  -webkit-mask:radial-gradient(circle at 0 50%,transparent 6px,#000 6.5px) left/51% 100% no-repeat,radial-gradient(circle at 100% 50%,transparent 6px,#000 6.5px) right/51% 100% no-repeat;
+  mask:radial-gradient(circle at 0 50%,transparent 6px,#000 6.5px) left/51% 100% no-repeat,radial-gradient(circle at 100% 50%,transparent 6px,#000 6.5px) right/51% 100% no-repeat}
+.ingresso b{font:30px/1 var(--display);font-weight:400;letter-spacing:0;border-left:2px dashed rgba(42,29,2,.45);padding-left:8px}
+.ingresso.x2{background:var(--verde-br);color:#04170d}
+.relogio{display:flex;align-items:center;gap:8px}
+.relogio .t{flex:1;height:8px;border-radius:4px;background:rgba(0,0,0,.35);overflow:hidden}
+.relogio .t i{display:block;height:100%;background:var(--verde);transform-origin:left center}
+.relogio b{font:26px/1 var(--display);font-weight:400;min-width:30px;text-align:right}
+.relogio.fim .t i{background:var(--fogo)}
+.relogio.fim b{color:var(--fogo)}
+.palco{display:grid;place-items:center;align-content:center;gap:12px;text-align:center;min-height:min(30vh,230px);padding:6px 2px}
+.palco.compacto{min-height:0}
+.rotulo{font:700 11px/1.4 var(--body);letter-spacing:.2em;text-transform:uppercase;color:#9fb2e0;text-wrap:balance}
+.rotulo .cg{display:block;color:var(--cc);letter-spacing:.14em;margin-top:2px}
+.pergunta{font-size:clamp(21px,5.6vw,32px);font-weight:600;line-height:1.28;text-wrap:balance;margin:0}
+.afirma{font-size:clamp(22px,6vw,34px);font-weight:600;line-height:1.28;text-wrap:balance;margin:0}
+.afirma .q{font-family:Georgia,'Times New Roman',serif;font-weight:700;color:var(--ouro);font-size:1.5em;line-height:0;vertical-align:-.28em;margin:0 .04em}
+.pista{font-size:clamp(23px,6.4vw,36px);font-weight:600;line-height:1.25;text-wrap:balance;margin:0}
+.kind{font:700 12px/1 var(--body);letter-spacing:.12em;text-transform:uppercase;color:#04170d;background:var(--verde-br);padding:6px 10px;border-radius:6px}
+.ditado{font-size:clamp(23px,6.4vw,36px);font-weight:600;line-height:1.35;text-wrap:balance;margin:0}
+.lacuna{display:inline-block;min-width:3.2em;border-bottom:4px dotted var(--ouro);line-height:1;color:transparent;vertical-align:baseline}
+.lacuna.cheia{color:var(--ouro);border-bottom-style:solid;min-width:0;animation:salta .5s both}
+.unid{font-weight:600;color:#bfe8cf;font-size:15px}
+.dica{background:rgba(243,198,85,.12);border:1px dashed var(--ouro);border-radius:var(--r);padding:8px 12px;font-weight:600;color:#ffe3a0;animation:entra .3s both}
+/* alternativas e V/F */
+.alts{display:grid;gap:8px;grid-template-columns:1fr}
+.alt{display:grid;grid-template-columns:30px 1fr;gap:10px;align-items:center;text-align:left;min-height:54px;padding:8px 12px;border:2px solid #3a4d8a;background:rgba(9,16,38,.8);border-radius:var(--r);font-weight:600;font-size:17px;line-height:1.25}
+.alt b{font:28px/1 var(--display);font-weight:400;color:var(--ouro);text-align:center}
+.alt:not(:disabled):active{transform:translateY(1px)}
+.alt:disabled{cursor:default}
+.alt.certa{border-color:var(--verde-br);background:color-mix(in srgb,var(--verde-br) 28%,#091026)}
+.alt.certa b{color:#7cf0b6}
+.alt.errada{border-color:var(--fogo);background:color-mix(in srgb,var(--fogo) 24%,#091026)}
+.alt.errada b{color:var(--fogo)}
+.alt.apaga{opacity:.42}
+.vf{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.vfb{min-height:64px;border-radius:var(--r);border:2px solid;font:clamp(26px,7vw,34px)/1 var(--display);letter-spacing:.03em;display:flex;align-items:center;justify-content:center;gap:8px}
+.vfb.v{border-color:var(--verde-br);background:color-mix(in srgb,var(--verde-br) 18%,#091026);color:#9af2c4}
+.vfb.f{border-color:var(--fogo);background:color-mix(in srgb,var(--fogo) 16%,#091026);color:#ffb3bd}
+.vfb:disabled{cursor:default}
+.vfb.apaga{opacity:.3}
+.vfb.errou{opacity:.6;text-decoration:line-through;text-decoration-thickness:3px}
+.vfb.certo{box-shadow:0 0 0 3px currentColor,0 0 22px color-mix(in srgb,currentColor 45%,transparent);animation:pop .6s ease}
+.vfb.certo::before{content:"✓";font-family:var(--body);font-weight:700;font-size:.8em}
+/* põe em ordem */
+.ordem{list-style:none;margin:0;padding:0;display:grid;gap:8px;width:100%;--h:58px}
+.oi{height:var(--h);display:grid;grid-template-columns:34px 1fr auto;gap:10px;align-items:center;text-align:left;padding:0 12px 0 8px;border:2px solid #3a4d8a;background:rgba(9,16,38,.8);border-radius:var(--r);font-weight:600;font-size:16px;line-height:1.2}
+.oi b{font:28px/1 var(--display);font-weight:400;color:var(--ouro);text-align:center}
+.oi span{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.oi em{font-style:normal;font:22px/1 var(--display);color:#9af2c4;white-space:nowrap}
+.oi .pos{font:28px/1 var(--display);color:#04170d;background:var(--verde-br);border-radius:6px;width:30px;height:30px;display:grid;place-items:center}
+.oi.primeiro{border-color:var(--ouro)}
+.oi.primeiro small{font:700 10px/1 var(--body);letter-spacing:.1em;text-transform:uppercase;color:#2a1d02;background:var(--ouro);border-radius:4px;padding:4px 6px}
+.ordem.certa .oi{border-color:color-mix(in srgb,var(--verde-br) 70%,#3a4d8a);animation:desliza .75s cubic-bezier(.3,1.3,.5,1) both;animation-delay:calc(var(--k) * 70ms)}
+@keyframes desliza{from{transform:translateY(calc(var(--de) * (var(--h) + 8px)))}}
+.seq{font:clamp(34px,9vw,52px)/1 var(--display);color:var(--ouro);letter-spacing:.08em}
+/* quanto vale */
+.palpites{display:grid;gap:6px;width:100%}
+.pp{display:grid;grid-template-columns:36px 1fr minmax(90px,140px);gap:8px;align-items:center;background:rgba(9,16,38,.6);border:1px solid #3a4d8a;border-radius:var(--r);padding:4px 6px}
+.pp img{width:36px;height:36px;border-radius:6px}
+.pp span{font-weight:600;font-size:14px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;text-align:left}
+.pp input{background:var(--sunk);border:2px solid var(--line);border-radius:8px;padding:8px 10px;font:22px/1 var(--display);width:100%;text-align:right;min-height:44px}
+.ranking{display:grid;gap:5px;width:100%;margin:0;padding:0;list-style:none}
+.ranking li{display:grid;grid-template-columns:32px 1fr auto auto;gap:8px;align-items:center;text-align:left;background:rgba(0,0,0,.25);border:1px solid transparent;border-radius:8px;padding:3px 10px 3px 3px;font-weight:600;font-size:14px}
+.ranking li img{width:32px;height:32px;border-radius:6px}
+.ranking li b{font:22px/1 var(--display);font-weight:400}
+.ranking li small{color:var(--muted);font-size:12px;font-weight:400}
+.ranking li.perto{border-color:var(--verde-br);background:color-mix(in srgb,var(--verde-br) 20%,transparent)}
+.ranking li .mosca{font:700 10px/1 var(--body);letter-spacing:.08em;text-transform:uppercase;color:#04170d;background:var(--ouro);padding:4px 6px;border-radius:4px}
+/* mapa */
+.mapa{width:min(100%,250px);height:auto;display:block;margin:0 auto}
+.mapa rect{rx:5px;transition:opacity .3s}
+.mapa text{font:17px var(--display);fill:#f7f0e1;text-anchor:middle;dominant-baseline:central;pointer-events:none}
+.mapa .apaga rect{opacity:.28}
+.mapa .apaga text{opacity:.4}
+.mapa .alvo rect{fill:var(--ouro);stroke:#fff;stroke-width:2.5;animation:pisca 1s ease-in-out 3}
+.mapa .alvo text{fill:#2a1d02}
+@keyframes pisca{50%{transform:scale(1.12)}}
+.mapa .alvo{transform-box:fill-box;transform-origin:center}
+.mapa .alvo rect{transform-box:fill-box;transform-origin:center}
+.legenda{display:flex;flex-wrap:wrap;gap:6px 12px;justify-content:center;font-size:12px;color:var(--muted)}
+.legenda i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:4px;vertical-align:-1px}
+/* revelação */
+.revela{display:grid;gap:8px;justify-items:center;text-align:center;padding-top:12px;border-top:2px dashed rgba(255,255,255,.16);animation:entra .45s both}
+.revela .titulo{font:clamp(36px,10vw,62px)/.95 var(--display);color:var(--ouro);text-shadow:0 0 16px rgba(243,198,85,.35),0 3px 0 var(--verde-esc);overflow-wrap:anywhere;text-wrap:balance}
+.revela .titulo.verd{color:#7cf0b6;text-shadow:0 3px 0 var(--verde-esc)}
+.revela .titulo.fals{color:var(--fogo);text-shadow:0 3px 0 #6b1020}
+.revela .meta{color:#d8e4ff;font-weight:600;font-size:14px}
+.revela .cur{font-size:15px;line-height:1.4;background:rgba(0,0,0,.28);border-radius:var(--r);padding:9px 12px;text-align:left;display:grid;grid-template-columns:auto 1fr;gap:8px;max-width:58ch}
+.revela .cur i{font-style:normal;font-family:var(--emoji)}
+.esgotou{color:#fff;background:var(--fogo);border-radius:999px;padding:4px 12px;font:700 12px/1.2 var(--body);letter-spacing:.1em;text-transform:uppercase}
+.acoes{display:flex;flex-wrap:wrap;gap:10px}
+.acoes .btn{flex:1 1 140px}
+.acoes .btn.primary{flex:2 1 180px}
+.acoes .dicab{display:grid;gap:2px;justify-items:center;line-height:1.15;padding-block:8px}
+.acoes .dicab small{font-weight:400;font-size:12px;color:var(--muted)}
+.acoes .pular{flex:0 0 auto;margin-left:auto;background:transparent;border-color:transparent;color:var(--muted);text-decoration:underline;text-underline-offset:3px}
+.quem{display:grid;gap:10px}
+.quem h2{font-size:28px;color:var(--ouro)}
+.quem-grade{display:grid;grid-template-columns:repeat(auto-fill,minmax(96px,1fr));gap:8px}
+.qb{position:relative;display:grid;justify-items:center;align-content:center;gap:3px;padding:8px 4px;min-height:96px;border:2px solid var(--line);background:var(--sunk);border-radius:var(--r);font-weight:600;font-size:14px}
+.qb:hover{border-color:var(--ouro)}
+.qb:active{transform:scale(.97)}
+.qb img{width:48px;height:48px;border-radius:8px}
+.qb span,.qb small{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.qb small{color:var(--muted);font-size:11px;font-weight:400}
+.qb.perto{border-color:var(--verde-br);box-shadow:0 0 0 3px color-mix(in srgb,var(--verde-br) 35%,transparent)}
+.qb.perto::after{content:"mais perto";position:absolute;top:-9px;left:50%;transform:translateX(-50%);font:700 10px/1 var(--body);letter-spacing:.06em;text-transform:uppercase;background:var(--verde-br);color:#04170d;padding:3px 6px;border-radius:4px;white-space:nowrap}
+.btn.ninguem{width:100%}
+.btn.perto{width:100%;background:var(--verde-br);border-color:#a8f0c9;color:#04170d;font-weight:700}
+.anuncio{text-align:center;justify-items:center;align-content:center;padding-block:26px}
+.anuncio .verso{font-family:Georgia,'Times New Roman',serif;font-style:italic;font-size:clamp(20px,5.4vw,28px);color:#fff3cf;line-height:1.3;max-width:24ch}
+.anuncio h2{font-size:clamp(40px,11vw,64px);color:var(--ouro);text-shadow:0 3px 0 var(--verde-esc)}
+.anuncio .ic-g{font-family:var(--emoji);font-size:54px;line-height:1}
+/* fim */
+.fim{display:grid;gap:16px}
+.podio3{display:grid;grid-template-columns:repeat(3,1fr);align-items:end;gap:8px;padding:8px 4px 0}
+.degrau{display:grid;justify-items:center;gap:6px;text-align:center}
+.degrau img{width:clamp(52px,15vw,80px);height:clamp(52px,15vw,80px);border-radius:10px;border:3px solid var(--ouro)}
+.degrau .nm{font-weight:700;font-size:15px;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.degrau .pt{font:28px/1 var(--display);color:var(--ouro)}
+.degrau .bloco{width:100%;border-radius:8px 8px 0 0;display:grid;place-items:start center;padding-top:6px;font:36px/1 var(--display);color:#2a1d02;background:linear-gradient(#f3c655,#9a7418)}
+.d1 .bloco{height:120px}.d2 .bloco{height:86px;background:linear-gradient(#dfe5f2,#808aa0)}.d3 .bloco{height:62px;background:linear-gradient(#eaa977,#8d5530)}
+.d2 img{border-color:#dfe5f2}.d3 img{border-color:#eaa977}
+.vazio{visibility:hidden}
+.ord{font:700 .5em/1 var(--body);position:relative;top:-.55em;margin-left:1px}
+.lista{display:grid;gap:6px;margin:0;padding:0;list-style:none}
+.lista li{display:grid;grid-template-columns:40px 36px 1fr auto;gap:10px;align-items:center;background:var(--sunk);border:2px solid var(--line);border-radius:var(--r);padding:5px 12px 5px 8px}
+.lista img{width:36px;height:36px;border-radius:6px}
+.lista .pos,.lista .pt{font:26px/1 var(--display);color:var(--ouro)}
+.lista .pos{white-space:nowrap}
+.lista small{display:block;color:var(--muted);font-size:12px}
+.destaques{display:grid;gap:8px;grid-template-columns:repeat(auto-fill,minmax(min(100%,240px),1fr))}
+.dest{display:grid;grid-template-columns:auto 1fr;gap:10px;align-items:center;background:var(--sunk);border:2px solid var(--line);border-radius:var(--r);padding:8px 10px}
+.dest.raiz{border-color:var(--verde-br);background:color-mix(in srgb,var(--verde-br) 14%,var(--sunk))}
+.dest.turista{border-style:dashed}
+.dest .avs{display:flex}
+.dest .avs img{width:40px;height:40px;border-radius:8px;border:2px solid var(--sunk)}
+.dest .avs img+img{margin-left:-14px}
+.dest small{display:block;color:var(--ouro);font-weight:700;font-size:12px;letter-spacing:.06em;text-transform:uppercase}
+.dest small i{font-style:normal;font-family:var(--emoji);letter-spacing:0}
+.dest span{font-weight:600}
+.dest em{display:block;font-style:normal;color:var(--muted);font-size:13px}
+.confete{position:fixed;top:-24px;width:9px;height:12px;z-index:40;pointer-events:none;animation:cai linear forwards;clip-path:polygon(0 0,100% 0,100% 100%,50% 70%,0 100%)}
+@keyframes cai{to{transform:translateY(112vh) rotate(760deg)}}
+@keyframes entra{from{opacity:0;transform:translateY(8px)}}
+@keyframes salta{from{opacity:0;transform:translateY(10px) scale(.7)}60%{transform:translateY(-3px) scale(1.05)}}
+@keyframes pop{35%{transform:scale(1.14);border-color:var(--ouro)}}
+@media (min-width:620px){.alts{grid-template-columns:1fr 1fr}.palpites{grid-template-columns:1fr 1fr}}
+@media (min-width:900px){.tela.lado{grid-template-columns:1fr 260px;column-gap:18px}.tela.lado>.cab,.tela.lado>.relogio,.tela.lado>.revela{grid-column:1/-1}}
+@media (prefers-reduced-motion:reduce){.fitas{animation:none}.confete{display:none}}
+</style></head><body>
+<div class="chao" aria-hidden="true"></div>
+<div class="wrap" id="app"></div>
+<script>
+/*
+Turma do Réveillon: personagens comuns aos Jogos da Virada, desenhados em pixel por código (sem foto).
+Uso:
+  Turma.P[chave]                       -> ficha do personagem (nome, curto, cor, ...)
+  Turma.principais / Turma.extras      -> listas de chaves
+  Turma.nome(chave) / Turma.curto(chave)
+  Turma.boneco(ctx, chave, x, y, s, o) -> desenha o boneco de corpo inteiro; (x,y) = pés, s = tamanho do pixel
+                                          o = {frame:0..3 (andar), vira:true (olha p/ esquerda), caido:true, alfa:0..1}
+  Turma.retrato(chave, lado)           -> <canvas> quadrado com rosto e ombros (para fichas, peões, placar)
+  Turma.retratoURL(chave, lado)        -> o mesmo, como data URL (para <img>)
+*/
+const Turma = (() => {
+  const P = {   // aparência igual à do jogo Réveillon na Serra: cor = camisa
+    alto:     { nome: 'Alto', cor: '#3b6fd8', pele: '#e2ae8a', cabelo: '#2a1d16', corte: 'curto', bigode: true, roupa: '#3b6fd8', calca: '#26324d', alt: 3 },
+    querol:   { nome: 'Querol', cor: '#ff5d9e', pele: '#e8b490', cabelo: '#4a2a1a', corte: 'longo', roupa: '#ff5d9e', calca: '#f7f1f4', alt: 0 },
+    cardapio: { nome: 'Cardápio', cor: '#ff8c42', pele: '#f1c6a5', cabelo: '#c2512a', corte: 'curto', sardas: true, roupa: '#ff8c42', calca: '#3a3f4b', alt: 0 },
+    sorvetao: { nome: 'Sorvetão', cor: '#22b8a5', pele: '#dba37c', cabelo: '#1e140f', corte: 'curto', barba: true, roupa: '#22b8a5', calca: '#2c3e50', alt: 1 },
+    suzy:     { nome: 'Suzy Sclaide', curto: 'Suzy', cor: '#9b5de5', pele: '#e9b995', cabelo: '#2b1810', corte: 'longo', roupa: '#9b5de5', calca: '#1f1b2e', alt: -1 },
+    pret:     { nome: 'Pretendente Misteriosa', curto: 'Pretendente', cor: '#d62839', pele: '#e6b08c', cabelo: '#1f1a24', corte: 'longo', oculos: true, roupa: '#d62839', calca: '#d62839', alt: 0 },
+    zelia:    { nome: 'Dona Zélia', curto: 'D. Zélia', cor: '#7b9e3e', pele: '#8d5a3b', cabelo: '#222222', corte: 'lenco', lenco: '#e84a5f', avental: true, roupa: '#7b9e3e', calca: '#4d5b2a', alt: 0 },
+    jorge:    { nome: 'Seu Jorge', curto: 'S. Jorge', cor: '#c9a15a', pele: '#b57a52', cabelo: '#dddddd', corte: 'chapeu', bigode: true, roupa: '#f4f4f4', calca: '#333333', alt: 1 },
+    estag:    { nome: 'A Estagiária', curto: 'Estagiária', cor: '#4cc9f0', pele: '#f0c7a0', cabelo: '#e8c46a', corte: 'coque', oculosClaro: true, roupa: '#4cc9f0', calca: '#22223b', alt: -1 },
+    elisa:    { nome: 'Elisa, a Virgem de Areal', curto: 'Elisa', cor: '#dfe6f5', pele: '#2a2a33', olho: '#ffe9a8', cabelo: '#f6f6f6', corte: 'veu', roupa: '#f6f6f6', calca: '#f6f6f6', alt: 0 },
+    mordomo:  { nome: 'O Mordomo', curto: 'Mordomo', cor: '#9aa3b5', pele: '#d8d2c4', cabelo: '#0e0e12', corte: 'curto', bigode: true, roupa: '#17171d', calca: '#17171d', gravata: true, alt: 3 }
+  };
+  const principais = ['alto', 'querol', 'cardapio', 'sorvetao', 'suzy'];
+  const extras = ['pret', 'zelia', 'jorge', 'estag', 'elisa', 'mordomo'];
+  const nome = k => (P[k] || {}).nome || k;
+  const curto = k => (P[k] || {}).curto || nome(k);
+
+  function escurece(hex, f) {
+    const n = parseInt(hex.slice(1), 16), r = n >> 16, g = (n >> 8) & 255, b = n & 255;
+    const m = v => Math.max(0, Math.min(255, Math.round(v * f)));
+    return '#' + [m(r), m(g), m(b)].map(v => v.toString(16).padStart(2, '0')).join('');
+  }
+
+  // Desenha na grade de pixels: origem nos pés, x para a direita, y para cima.
+  function boneco(ctx, k, x, y, s, o = {}) {
+    const p = P[k] || P.alto, fr = o.frame || 0;
+    ctx.save();
+    ctx.translate(Math.round(x), Math.round(y));
+    if (o.alfa != null) ctx.globalAlpha = o.alfa;
+    if (o.caido) { ctx.rotate(Math.PI / 2); ctx.translate(-s * 2, s * 4); }
+    if (o.vira) ctx.scale(-1, 1);
+    const r = (px, py, w, h, c) => { ctx.fillStyle = c; ctx.fillRect(px * s, -(py + h) * s, w * s, h * s); };
+    const perna = 4 + Math.max(-1, Math.min(2, Math.round(p.alt / 2)));  // altura da perna
+    const tronco = 6 + (p.alt >= 3 ? 1 : 0);
+    const a = fr === 1 ? 1 : 0, b = fr === 3 ? 1 : 0;                     // passo
+    const vestido = k === 'pret' || k === 'elisa';
+    // sombra
+    if (!o.semSombra) { ctx.fillStyle = 'rgba(0,0,0,.28)'; ctx.fillRect(-4 * s, -1 * s, 8 * s, 2 * s); }
+    // pernas e pés
+    if (vestido) {
+      r(-4, 1, 8, perna - 1, p.calca); r(-3, 0, 2, 1 + a, p.pele); r(1, 0, 2, 1 + b, p.pele);
+    } else {
+      r(-3, a, 2, perna - a, p.calca); r(1, b, 2, perna - b, p.calca);
+      r(-3, a, 2, 1, '#1b1b22'); r(1, b, 2, 1, '#1b1b22');
+    }
+    // tronco e braços
+    const yt = perna;
+    r(-4, yt, 8, tronco, p.roupa);
+    r(-4, yt, 8, 1, escurece(p.roupa, .86));
+    if (p.estampa) { r(-2, yt + 2, 1, 1, p.estampa); r(1, yt + 3, 1, 1, p.estampa); r(-1, yt + 4, 1, 1, p.estampa); r(2, yt + 1, 1, 1, p.estampa); }
+    if (p.avental) r(-3, yt, 6, tronco - 1, '#ffffff');
+    if (p.gravata) { r(-1, yt + 2, 2, tronco - 2, '#f4f1e8'); r(-1, yt + tronco - 2, 2, 1, '#a3162a'); }
+    r(-5, yt + 1 + b, 1, tronco - 1 - b, p.roupa); r(4, yt + 1 + a, 1, tronco - 1 - a, p.roupa);
+    r(-5, yt + b, 1, 1, p.pele); r(4, yt + a, 1, 1, p.pele);
+    // cabeça
+    const yc = yt + tronco;
+    r(-4, yc, 8, 7, p.pele);
+    r(-4, yc, 8, 1, escurece(p.pele, .88));
+    if (p.barba) { r(-4, yc, 8, 2, escurece(p.cabelo, 1.25)); r(-1, yc + 1, 2, 1, p.pele); }
+    if (p.bigode) r(-2, yc + 2, 4, 1, p.cabelo);
+    // olhos
+    if (p.oculos) { r(-4, yc + 3, 8, 2, '#0c0c12'); r(-3, yc + 4, 1, 1, '#5a5f7a'); r(1, yc + 4, 1, 1, '#5a5f7a'); }
+    else { r(-3, yc + 3, 1, 2, p.olho || '#1c1a22'); r(2, yc + 3, 1, 2, p.olho || '#1c1a22'); }
+    if (p.oculosClaro) { r(-4, yc + 5, 3, 1, '#222'); r(1, yc + 5, 3, 1, '#222'); r(-4, yc + 2, 3, 1, '#222'); r(1, yc + 2, 3, 1, '#222'); r(-1, yc + 4, 2, 1, '#222'); }
+    if (p.sardas) { r(-2, yc + 2, 1, 1, '#c8774e'); r(1, yc + 2, 1, 1, '#c8774e'); r(-4, yc + 2, 1, 1, '#c8774e'); r(3, yc + 2, 1, 1, '#c8774e'); }
+    // cabelo
+    const c = p.cabelo, cs = escurece(c, .8);
+    switch (p.corte) {
+      case 'curto': r(-4, yc + 5, 8, 2, c); r(-4, yc + 4, 1, 1, c); r(3, yc + 4, 1, 1, c); r(-4, yc + 7, 8, 1, c); break;
+      case 'topete': r(-4, yc + 5, 8, 2, c); r(-4, yc + 7, 8, 1, c); r(0, yc + 8, 4, 1, c); r(-4, yc + 4, 1, 1, c); break;
+      case 'cacheado': r(-5, yc + 5, 10, 3, c); r(-4, yc + 8, 8, 1, c); r(-5, yc + 4, 1, 1, c); r(4, yc + 4, 1, 1, c); r(-3, yc + 9, 2, 1, c); r(1, yc + 9, 2, 1, c); break;
+      case 'longo': r(-5, yc + 5, 10, 2, c); r(-4, yc + 7, 8, 1, c); r(-5, yc - 3, 1, 8, c); r(4, yc - 3, 1, 8, c); r(-5, yc - 3, 1, 1, cs); r(4, yc - 3, 1, 1, cs); break;
+      case 'coque': r(-4, yc + 5, 8, 2, c); r(-4, yc + 7, 8, 1, c); r(-2, yc + 8, 4, 2, c); break;
+      case 'rabo': r(-4, yc + 5, 8, 2, c); r(-4, yc + 7, 8, 1, c); r(4, yc + 2, 2, 5, c); r(5, yc, 1, 2, c); break;
+      case 'bone': r(-4, yc + 5, 8, 2, p.cor); r(-4, yc + 7, 8, 1, p.cor); r(-6, yc + 5, 3, 1, escurece(p.cor, .7)); r(-4, yc + 4, 1, 1, c); r(3, yc + 4, 1, 1, c); break;
+      case 'lenco': r(-4, yc + 5, 8, 2, p.lenco); r(-4, yc + 7, 8, 1, p.lenco); r(-5, yc + 3, 1, 4, p.lenco); r(4, yc + 3, 1, 4, p.lenco); r(-2, yc + 6, 1, 1, '#fff'); r(1, yc + 7, 1, 1, '#fff'); break;
+      case 'chapeu': r(-4, yc + 4, 1, 2, c); r(3, yc + 4, 1, 2, c); r(-4, yc + 6, 8, 5, '#ffffff'); r(-5, yc + 6, 10, 1, '#cfcfcf'); r(-2, yc + 7, 1, 4, '#cfcfcf'); r(1, yc + 7, 1, 4, '#cfcfcf'); break;
+      case 'veu': r(-5, yc + 5, 10, 3, c); r(-5, yc - 5, 1, 10, c); r(4, yc - 5, 1, 10, c); r(-6, yc - 6, 1, 8, '#e6ebf7'); r(5, yc - 6, 1, 8, '#e6ebf7'); r(-4, yc + 5, 8, 1, '#e9d58a'); break;
+    }
+    ctx.restore();
+  }
+
+  function retrato(k, lado = 64, fundo) {
+    const p = P[k] || P.alto, cv = document.createElement('canvas');
+    cv.width = cv.height = lado;
+    const ctx = cv.getContext('2d'), s = lado / 14;
+    ctx.imageSmoothingEnabled = false;
+    ctx.fillStyle = fundo || escurece(p.cor, .55); ctx.fillRect(0, 0, lado, lado);
+    const perna = 4 + Math.max(-1, Math.min(2, Math.round(p.alt / 2))), tronco = 6 + (p.alt >= 3 ? 1 : 0);
+    // enquadra da metade do tronco para cima
+    boneco(ctx, k, lado / 2, lado + (perna + tronco - 3) * s, s, { semSombra: true });
+    return cv;
+  }
+  const cache = {};
+  function retratoURL(k, lado = 64, fundo) {
+    const id = k + '|' + lado + '|' + (fundo || '');
+    return cache[id] || (cache[id] = retrato(k, lado, fundo).toDataURL());
+  }
+  return { P, principais, extras, todos: principais.concat(extras), nome, curto, boneco, retrato, retratoURL, escurece };
+})();
+
+</script>
+<script>
+/*
+QUIZ DE BRASILIDADES. Banco de perguntas (Jogos da Virada).
+
+Formato: BRASIL tem seis listas, uma por formato de pergunta. Todo item tem:
+  c   categoria: historia | geografia | cultura | comida | expressoes | esporte | folclore | curiosidades
+  n   nível: 1 = de mesa (a maioria sabe ou chuta bem), 2 = mais difícil (entra mais no modo "Mais difícil")
+  cur curiosidade curta, mostrada na revelação
+Campos próprios de cada formato:
+  multipla  p = pergunta;  r = resposta certa;  x = 3 alternativas erradas
+  vf        p = afirmação;  v = true (verdadeira) ou false (falsa). Em falsas, cur traz o certo.
+  estado    p = pista (prato, sotaque, ponto turístico, festa, clássico do futebol, história);  uf = sigla do estado;
+            k = tipo da pista (aparece como etiqueta)
+  ordem     p = critério da ordem;  i = itens JÁ NA ORDEM CERTA, cada um [texto, rótulo mostrado na revelação]
+            (o jogo embaralha; rótulo vazio vira 1º, 2º...)
+  ditado    p = frase com ___ no lugar da lacuna;  r = o que completa;  x = 3 alternativas erradas
+  quanto    p = pergunta;  r = número certo;  u = unidade ('ano' = ano, mostrado sem ponto de milhar);
+            m = margem que ainda conta como "na mosca"
+Regra do banco: só fatos certos e estáveis; nada que mude com o tempo (população exata, quem governa,
+último campeão, recordes), nada depois de 2024, nada politicamente controverso. "Qual estado?" só com
+associações clássicas e sem dono duplo.
+*/
+const BRASIL = {
+multipla: [
+// ---------- História do Brasil
+{ p: 'Em que ano a esquadra de Pedro Álvares Cabral chegou ao Brasil?', r: '1500', x: ['1492', '1498', '1530'], c: 'historia', n: 1, cur: 'O primeiro pedaço de terra avistado foi o Monte Pascoal, no sul da Bahia, em 22 de abril.' },
+{ p: 'Qual foi a primeira capital do Brasil?', r: 'Salvador', x: ['Rio de Janeiro', 'Recife', 'São Vicente'], c: 'historia', n: 1, cur: 'Salvador foi capital de 1549 a 1763. Depois a sede foi para o Rio de Janeiro.' },
+{ p: 'Quem proclamou a Independência do Brasil?', r: 'Dom Pedro I', x: ['Dom João VI', 'Dom Pedro II', 'Tiradentes'], c: 'historia', n: 1, cur: 'Foi às margens do riacho Ipiranga, em São Paulo, no dia 7 de setembro de 1822.' },
+{ p: 'Quem assinou a Lei Áurea, que aboliu a escravidão em 1888?', r: 'Princesa Isabel', x: ['Imperatriz Leopoldina', 'Carlota Joaquina', 'Dona Maria I'], c: 'historia', n: 1, cur: 'Ela assinou como regente, em 13 de maio de 1888, enquanto Dom Pedro II estava na Europa.' },
+{ p: 'Quem foi o primeiro presidente do Brasil?', r: 'Deodoro da Fonseca', x: ['Floriano Peixoto', 'Prudente de Morais', 'Getúlio Vargas'], c: 'historia', n: 1, cur: 'O marechal Deodoro proclamou a República em 15 de novembro de 1889.' },
+{ p: 'Qual presidente construiu Brasília?', r: 'Juscelino Kubitschek', x: ['Getúlio Vargas', 'Jânio Quadros', 'Eurico Dutra'], c: 'historia', n: 1, cur: 'O lema de JK era fazer “50 anos em 5”. Brasília foi inaugurada em 21 de abril de 1960.' },
+{ p: 'Tiradentes foi o líder mais famoso de qual movimento?', r: 'Inconfidência Mineira', x: ['Revolução Farroupilha', 'Cabanagem', 'Balaiada'], c: 'historia', n: 1, cur: 'Ele foi enforcado em 21 de abril de 1792, data que hoje é feriado nacional.' },
+{ p: 'Em 1808, a família real portuguesa veio para o Brasil fugindo das tropas de quem?', r: 'Napoleão Bonaparte', x: ['Rainha Vitória', 'Felipe II', 'Luís XVI'], c: 'historia', n: 1, cur: 'No mesmo ano, Dom João abriu os portos do Brasil às nações amigas.' },
+{ p: 'Como se chamava o quilombo liderado por Zumbi?', r: 'Palmares', x: ['Canudos', 'Ambrósio', 'Quariterê'], c: 'historia', n: 1, cur: 'Ficava na Serra da Barriga, em Alagoas. Zumbi morreu em 20 de novembro de 1695, hoje Dia da Consciência Negra.' },
+{ p: 'Quem liderou o arraial de Canudos, no sertão da Bahia?', r: 'Antônio Conselheiro', x: ['Lampião', 'Padre Cícero', 'Frei Caneca'], c: 'historia', n: 2, cur: 'A Guerra de Canudos (1896–1897) foi contada por Euclides da Cunha no livro “Os Sertões”.' },
+{ p: 'Virgulino Ferreira da Silva, o Rei do Cangaço, era mais conhecido como…', r: 'Lampião', x: ['Corisco', 'Antônio Silvino', 'Volta Seca'], c: 'historia', n: 1, cur: 'Lampião andava pelo sertão nordestino ao lado de Maria Bonita.' },
+{ p: 'Qual imperador governou o Brasil por quase 50 anos?', r: 'Dom Pedro II', x: ['Dom Pedro I', 'Dom João VI', 'Dom Miguel'], c: 'historia', n: 1, cur: 'Assumiu em 1840, com só 14 anos, e governou até a Proclamação da República, em 1889.' },
+{ p: 'Que tratado de 1494 dividiu as terras novas entre Portugal e Espanha?', r: 'Tratado de Tordesilhas', x: ['Tratado de Madri', 'Tratado de Utrecht', 'Tratado de Santo Ildefonso'], c: 'historia', n: 1, cur: 'A linha imaginária ficava 370 léguas a oeste das ilhas de Cabo Verde.' },
+{ p: 'Qual foi o primeiro nome que os portugueses deram à nova terra, em 1500?', r: 'Ilha de Vera Cruz', x: ['Nova Lisboa', 'Terra Nova', 'Nova Portugal'], c: 'historia', n: 2, cur: 'Depois virou Terra de Santa Cruz e, por causa do pau-brasil, Brasil.' },
+{ p: 'Quem escreveu a carta que contou ao rei de Portugal a chegada ao Brasil?', r: 'Pero Vaz de Caminha', x: ['Pedro Álvares Cabral', 'Américo Vespúcio', 'José de Anchieta'], c: 'historia', n: 1, cur: 'A carta é chamada de “certidão de nascimento” do Brasil.' },
+{ p: 'Que padre jesuíta, ao lado de Manuel da Nóbrega, participou da fundação de São Paulo em 1554?', r: 'José de Anchieta', x: ['Antônio Vieira', 'Padre Cícero', 'Frei Galvão'], c: 'historia', n: 2, cur: 'A cidade nasceu em volta de um colégio jesuíta, no Pátio do Colégio, em 25 de janeiro de 1554.' },
+{ p: 'O “Dia do Fico”, em janeiro de 1822, foi quando Dom Pedro decidiu…', r: 'Ficar no Brasil', x: ['Voltar para Portugal', 'Abolir a escravidão', 'Mudar a capital'], c: 'historia', n: 1, cur: 'As Cortes de Lisboa exigiam a volta dele para Portugal. Oito meses depois, veio a Independência.' },
+{ p: 'Em que ano o voto feminino passou a valer no Brasil?', r: '1932', x: ['1889', '1946', '1962'], c: 'historia', n: 2, cur: 'Veio no Código Eleitoral de 1932.' },
+{ p: 'Na Segunda Guerra Mundial, a Força Expedicionária Brasileira lutou em qual país?', r: 'Itália', x: ['França', 'Alemanha', 'Egito'], c: 'historia', n: 2, cur: 'O símbolo da FEB era uma cobra fumando. A vitória mais lembrada é a de Monte Castelo, em 1945.' },
+{ p: 'Qual cidade foi a capital do Brasil logo antes de Brasília?', r: 'Rio de Janeiro', x: ['Salvador', 'São Paulo', 'Petrópolis'], c: 'historia', n: 1, cur: 'O Rio foi capital de 1763 a 1960, por quase 200 anos.' },
+// ---------- Geografia e estados
+{ p: 'Qual é o maior estado do Brasil em área?', r: 'Amazonas', x: ['Pará', 'Mato Grosso', 'Minas Gerais'], c: 'geografia', n: 1, cur: 'O Amazonas tem mais de 1,5 milhão de km². Caberiam nele uns 70 estados de Sergipe.' },
+{ p: 'Qual é o menor estado do Brasil em área?', r: 'Sergipe', x: ['Alagoas', 'Rio de Janeiro', 'Espírito Santo'], c: 'geografia', n: 1, cur: 'O Distrito Federal é menor, mas não é estado.' },
+{ p: 'Qual é o ponto mais alto do Brasil?', r: 'Pico da Neblina', x: ['Pico da Bandeira', 'Monte Roraima', 'Pico 31 de Março'], c: 'geografia', n: 1, cur: 'Fica no Amazonas, na fronteira com a Venezuela, com quase 3 mil metros.' },
+{ p: 'Quantos estados tem o Brasil, sem contar o Distrito Federal?', r: '26', x: ['24', '27', '28'], c: 'geografia', n: 1, cur: 'São 26 estados mais o Distrito Federal: 27 unidades da federação.' },
+{ p: 'Qual é a capital do Tocantins?', r: 'Palmas', x: ['Araguaína', 'Gurupi', 'Porto Nacional'], c: 'geografia', n: 1, cur: 'O Tocantins é o estado mais novo, de 1988. Palmas foi fundada em 1989.' },
+{ p: 'Qual é a capital de Roraima?', r: 'Boa Vista', x: ['Macapá', 'Porto Velho', 'Rio Branco'], c: 'geografia', n: 1, cur: 'É a capital mais ao norte do Brasil, toda acima da linha do Equador.' },
+{ p: 'Qual rio é chamado de “Velho Chico”?', r: 'São Francisco', x: ['Paraná', 'Tocantins', 'Parnaíba'], c: 'geografia', n: 1, cur: 'Nasce na Serra da Canastra, em Minas, e deságua no mar entre Sergipe e Alagoas.' },
+{ p: 'Qual destes países NÃO faz fronteira com o Brasil?', r: 'Chile', x: ['Peru', 'Bolívia', 'Paraguai'], c: 'geografia', n: 1, cur: 'Chile e Equador são os únicos países da América do Sul sem fronteira com o Brasil.' },
+{ p: 'Qual bioma ocupa a maior parte do território brasileiro?', r: 'Amazônia', x: ['Cerrado', 'Mata Atlântica', 'Caatinga'], c: 'geografia', n: 1, cur: 'A Amazônia cobre quase metade do país. O segundo maior é o Cerrado.' },
+{ p: 'Qual é o único bioma que só existe no Brasil?', r: 'Caatinga', x: ['Pantanal', 'Pampa', 'Amazônia'], c: 'geografia', n: 2, cur: 'A Caatinga, do sertão nordestino, não existe em nenhum outro país.' },
+{ p: 'O arquipélago de Fernando de Noronha pertence a qual estado?', r: 'Pernambuco', x: ['Rio Grande do Norte', 'Paraíba', 'Ceará'], c: 'geografia', n: 1, cur: 'Fica a mais de 500 km do Recife e é um distrito estadual de Pernambuco.' },
+{ p: 'No Encontro das Águas, perto de Manaus, o Rio Negro corre ao lado de qual rio sem se misturar?', r: 'Solimões', x: ['Madeira', 'Tapajós', 'Xingu'], c: 'geografia', n: 1, cur: 'Os dois têm temperatura, velocidade e cor diferentes e seguem lado a lado por quilômetros.' },
+{ p: 'Em que cidade fica a Ponta do Seixas, o ponto mais a leste das Américas?', r: 'João Pessoa', x: ['Natal', 'Recife', 'Fortaleza'], c: 'geografia', n: 2, cur: 'Por isso João Pessoa se apresenta como a cidade onde o sol nasce primeiro nas Américas.' },
+{ p: 'O Brasil é dividido em quantas regiões?', r: '5', x: ['4', '6', '7'], c: 'geografia', n: 1, cur: 'Norte, Nordeste, Centro-Oeste, Sudeste e Sul.' },
+{ p: 'O Brasil é o ___ maior país do mundo em área.', r: '5º', x: ['3º', '4º', '6º'], c: 'geografia', n: 2, cur: 'Só Rússia, Canadá, China e Estados Unidos são maiores.' },
+{ p: 'Qual é a capital do Acre?', r: 'Rio Branco', x: ['Porto Velho', 'Cruzeiro do Sul', 'Boa Vista'], c: 'geografia', n: 1, cur: 'O Acre foi comprado da Bolívia pelo Tratado de Petrópolis, em 1903.' },
+{ p: 'Que capital nordestina é a única que não fica no litoral?', r: 'Teresina', x: ['Campina Grande', 'Natal', 'São Luís'], c: 'geografia', n: 2, cur: 'Teresina, no Piauí, fica entre os rios Parnaíba e Poti.' },
+{ p: 'Que rio brasileiro tem o maior volume de água do mundo?', r: 'Amazonas', x: ['São Francisco', 'Paraná', 'Negro'], c: 'geografia', n: 1, cur: 'Ele nasce nos Andes do Peru. Na foz, a água doce empurra o mar por quilômetros.' },
+// ---------- Cultura e música
+{ p: 'Quem escreveu “Dom Casmurro”?', r: 'Machado de Assis', x: ['José de Alencar', 'Aluísio Azevedo', 'Lima Barreto'], c: 'cultura', n: 1, cur: 'Até hoje se discute se Capitu traiu ou não traiu Bentinho.' },
+{ p: 'Quem compôs “Garota de Ipanema” com Vinicius de Moraes?', r: 'Tom Jobim', x: ['João Gilberto', 'Toquinho', 'Chico Buarque'], c: 'cultura', n: 1, cur: 'A música é de 1962 e virou uma das canções mais gravadas do mundo.' },
+{ p: 'Que movimento musical teve Caetano Veloso e Gilberto Gil à frente no fim dos anos 1960?', r: 'Tropicália', x: ['Bossa Nova', 'Jovem Guarda', 'Clube da Esquina'], c: 'cultura', n: 1, cur: 'O disco-manifesto “Tropicália ou Panis et Circencis” saiu em 1968.' },
+{ p: 'Quem era o “Rei” da Jovem Guarda?', r: 'Roberto Carlos', x: ['Erasmo Carlos', 'Ronnie Von', 'Wanderley Cardoso'], c: 'cultura', n: 1, cur: 'Erasmo era o Tremendão, e Wanderléa, a Ternurinha.' },
+{ p: 'Quem pintou o “Abaporu”?', r: 'Tarsila do Amaral', x: ['Anita Malfatti', 'Djanira', 'Lygia Clark'], c: 'cultura', n: 1, cur: 'O quadro de 1928 inspirou o Movimento Antropofágico. O nome, em tupi, quer dizer “homem que come gente”.' },
+{ p: 'Quem escreveu “Grande Sertão: Veredas”?', r: 'Guimarães Rosa', x: ['Graciliano Ramos', 'Jorge Amado', 'Rachel de Queiroz'], c: 'cultura', n: 2, cur: 'O livro de 1956 é narrado por Riobaldo, um ex-jagunço do sertão mineiro.' },
+{ p: 'Quem escreveu “O Auto da Compadecida”?', r: 'Ariano Suassuna', x: ['Dias Gomes', 'Nelson Rodrigues', 'João Cabral de Melo Neto'], c: 'cultura', n: 1, cur: 'A peça de 1955 tem João Grilo e Chicó: “Não sei, só sei que foi assim.”' },
+{ p: 'Quem escreveu “Macunaíma”, o herói sem nenhum caráter?', r: 'Mário de Andrade', x: ['Oswald de Andrade', 'Monteiro Lobato', 'Manuel Bandeira'], c: 'cultura', n: 2, cur: 'O livro saiu em 1928, no auge do modernismo.' },
+{ p: 'Quem criou a boneca Emília, do Sítio do Picapau Amarelo?', r: 'Monteiro Lobato', x: ['Ziraldo', 'Mauricio de Sousa', 'Ruth Rocha'], c: 'cultura', n: 1, cur: 'A Emília nasceu como uma boneca de pano feita por Tia Nastácia.' },
+{ p: 'Na Turma da Mônica, quem tem pavor de água e não toma banho?', r: 'Cascão', x: ['Cebolinha', 'Chico Bento', 'Franjinha'], c: 'cultura', n: 1, cur: 'A turma foi criada por Mauricio de Sousa. A Mônica estreou nas tirinhas em 1963.' },
+{ p: 'Quem criou “O Menino Maluquinho”?', r: 'Ziraldo', x: ['Mauricio de Sousa', 'Monteiro Lobato', 'Ruth Rocha'], c: 'cultura', n: 1, cur: 'O livro é de 1980. O menino tinha uma panela na cabeça.' },
+{ p: 'Que adereço deixou Carmen Miranda famosa no mundo todo?', r: 'Turbante de frutas', x: ['Chapéu de palha', 'Coroa de flores', 'Cocar de penas'], c: 'cultura', n: 1, cur: 'Carmen Miranda nasceu em Portugal e foi criada no Rio. Virou estrela em Hollywood.' },
+{ p: 'Quem compôs “Aquarela do Brasil”?', r: 'Ary Barroso', x: ['Noel Rosa', 'Pixinguinha', 'Cartola'], c: 'cultura', n: 2, cur: 'É de 1939 e abriu o caminho do samba-exaltação.' },
+{ p: 'Quem é o “Rei do Baião”?', r: 'Luiz Gonzaga', x: ['Dominguinhos', 'Jackson do Pandeiro', 'Gonzaguinha'], c: 'cultura', n: 1, cur: 'Nasceu em Exu, Pernambuco, e eternizou “Asa Branca”, de 1947.' },
+{ p: 'Que poeta escreveu “No meio do caminho tinha uma pedra”?', r: 'Carlos Drummond de Andrade', x: ['Manuel Bandeira', 'Vinicius de Moraes', 'Cecília Meireles'], c: 'cultura', n: 1, cur: 'O poema saiu em 1928 e causou polêmica pela repetição.' },
+{ p: 'Quem escreveu “Minha terra tem palmeiras, onde canta o sabiá”?', r: 'Gonçalves Dias', x: ['Castro Alves', 'Olavo Bilac', 'Álvares de Azevedo'], c: 'cultura', n: 2, cur: 'É a “Canção do Exílio”, escrita em Portugal, de saudade do Brasil.' },
+{ p: 'Em que filme brasileiro aparece o personagem Zé Pequeno?', r: 'Cidade de Deus', x: ['Tropa de Elite', 'Central do Brasil', 'Carandiru'], c: 'cultura', n: 1, cur: 'O filme de 2002 teve quatro indicações ao Oscar.' },
+{ p: 'Por qual filme Fernanda Montenegro foi indicada ao Oscar de melhor atriz?', r: 'Central do Brasil', x: ['Cidade de Deus', 'O Auto da Compadecida', 'Eu, Tu, Eles'], c: 'cultura', n: 2, cur: 'Foi a primeira atriz brasileira indicada ao Oscar, pelo filme de 1998.' },
+{ p: 'Em que cidade aconteceu a Semana de Arte Moderna de 1922?', r: 'São Paulo', x: ['Rio de Janeiro', 'Belo Horizonte', 'Recife'], c: 'cultura', n: 1, cur: 'Foi no Theatro Municipal, em fevereiro de 1922, no centenário da Independência.' },
+{ p: 'Quem projetou os principais prédios de Brasília, como o Congresso?', r: 'Oscar Niemeyer', x: ['Lúcio Costa', 'Burle Marx', 'Lina Bo Bardi'], c: 'cultura', n: 1, cur: 'O plano da cidade é de Lúcio Costa. Niemeyer desenhou os prédios.' },
+// ---------- Comida
+{ p: 'Qual é a massa do acarajé?', r: 'Feijão-fradinho', x: ['Feijão-preto', 'Mandioca', 'Milho'], c: 'comida', n: 1, cur: 'O bolinho é frito no azeite de dendê. O ofício das baianas de acarajé é patrimônio do Brasil.' },
+{ p: 'Que folha do tacacá deixa a boca formigando?', r: 'Jambu', x: ['Coentro', 'Chicória', 'Alfavaca'], c: 'comida', n: 1, cur: 'O jambu dá uma leve dormência na língua. O tacacá leva ainda tucupi, goma e camarão.' },
+{ p: 'O tucupi, caldo amarelo da cozinha paraense, vem de qual planta?', r: 'Mandioca brava', x: ['Milho', 'Açaí', 'Cupuaçu'], c: 'comida', n: 2, cur: 'O caldo precisa ferver por horas para perder o veneno natural da mandioca brava.' },
+{ p: 'Que ingrediente faz a massa do pão de queijo?', r: 'Polvilho (de mandioca)', x: ['Farinha de trigo', 'Fubá de milho', 'Farinha de rosca'], c: 'comida', n: 1, cur: 'É por isso que o pão de queijo não leva glúten.' },
+{ p: 'Que dupla de sobremesa é chamada de “Romeu e Julieta”?', r: 'Goiabada com queijo', x: ['Doce de leite com queijo', 'Cocada com queijo', 'Marmelada com queijo'], c: 'comida', n: 1, cur: 'A dupla de doce com salgado é tão clássica que ganhou nome de casal de Shakespeare.' },
+{ p: 'A caipirinha clássica é feita com qual bebida?', r: 'Cachaça', x: ['Vodca', 'Rum', 'Conhaque'], c: 'comida', n: 1, cur: 'Com vodca vira caipiroska. Com saquê, caipisaquê.' },
+{ p: 'O chimarrão é feito com qual erva?', r: 'Erva-mate', x: ['Boldo', 'Camomila', 'Capim-santo'], c: 'comida', n: 1, cur: 'É tomado quente, na cuia, com a bomba. A versão gelada é o tereré.' },
+{ p: 'O baião de dois junta arroz e…', r: 'Feijão', x: ['Carne de sol', 'Lentilha', 'Milho'], c: 'comida', n: 1, cur: 'O feijão costuma ser o de corda, e o queijo coalho entra no final.' },
+{ p: 'O que a moqueca capixaba NÃO leva e a baiana leva?', r: 'Dendê e leite de coco', x: ['Peixe', 'Tomate', 'Coentro'], c: 'comida', n: 2, cur: 'A capixaba é feita na panela de barro das paneleiras de Goiabeiras, em Vitória.' },
+{ p: 'No Rio Grande do Sul, o brigadeiro também é chamado de…', r: 'Negrinho', x: ['Cajuzinho', 'Beijinho', 'Bicho de pé'], c: 'comida', n: 2, cur: 'O mesmo docinho muda de nome conforme a região.' },
+{ p: 'Que doce amarelinho leva gema, açúcar e coco?', r: 'Quindim', x: ['Cocada', 'Pudim', 'Ambrosia'], c: 'comida', n: 1, cur: 'É herança dos doces de convento portugueses, feitos com muita gema.' },
+{ p: 'Qual destes NÃO vai no brigadeiro tradicional?', r: 'Farinha de trigo', x: ['Leite condensado', 'Chocolate em pó', 'Manteiga'], c: 'comida', n: 1, cur: 'Brigadeiro de verdade leva só leite condensado, chocolate e manteiga, e granulado por fora.' },
+{ p: 'O açaí nasce em que tipo de planta?', r: 'Palmeira', x: ['Arbusto', 'Cipó', 'Cacto'], c: 'comida', n: 1, cur: 'No Pará, o açaí é comida de almoço: vem sem açúcar, com farinha e peixe frito.' },
+{ p: 'Com que farinha se faz a tapioca?', r: 'Goma de mandioca', x: ['Fubá de milho', 'Farinha de arroz', 'Farinha de trigo'], c: 'comida', n: 1, cur: 'A goma é o polvilho hidratado. Na frigideira quente, ela gruda sozinha e vira disco.' },
+// ---------- Esporte brasileiro
+{ p: 'Em que ano o Brasil ganhou sua primeira Copa do Mundo?', r: '1958', x: ['1950', '1962', '1970'], c: 'esporte', n: 1, cur: 'Foi na Suécia, com Pelé de apenas 17 anos.' },
+{ p: 'Qual é o nome de batismo de Pelé?', r: 'Edson Arantes do Nascimento', x: ['Edson Alves da Silva', 'Manoel Francisco dos Santos', 'Arthur Antunes Coimbra'], c: 'esporte', n: 1, cur: 'Manoel Francisco dos Santos era o Garrincha, e Arthur Antunes Coimbra, o Zico.' },
+{ p: 'Quantos títulos mundiais de Fórmula 1 Ayrton Senna ganhou?', r: '3', x: ['2', '4', '5'], c: 'esporte', n: 1, cur: 'Foram em 1988, 1990 e 1991, todos pela McLaren.' },
+{ p: 'Em qual clube brasileiro Pelé jogou quase toda a carreira?', r: 'Santos', x: ['Vasco', 'Corinthians', 'Botafogo'], c: 'esporte', n: 1, cur: 'Depois do Santos, ele ainda jogou no New York Cosmos, nos Estados Unidos.' },
+{ p: 'Que seleção venceu o Brasil no jogo decisivo da Copa de 1950, no Maracanã?', r: 'Uruguai', x: ['Argentina', 'Itália', 'Suécia'], c: 'esporte', n: 1, cur: 'O 2 a 1 ficou conhecido como Maracanaço.' },
+{ p: 'Na Copa de 2014, o Brasil perdeu de 7 a 1 para qual seleção?', r: 'Alemanha', x: ['Holanda', 'Argentina', 'França'], c: 'esporte', n: 1, cur: 'Foi na semifinal, no Mineirão, em Belo Horizonte.' },
+{ p: 'Quem foi o primeiro brasileiro campeão mundial de Fórmula 1?', r: 'Emerson Fittipaldi', x: ['Nelson Piquet', 'Ayrton Senna', 'Rubens Barrichello'], c: 'esporte', n: 1, cur: 'Emerson foi campeão em 1972 e em 1974.' },
+{ p: 'Em que torneio Gustavo Kuerten, o Guga, foi campeão três vezes?', r: 'Roland Garros', x: ['Wimbledon', 'US Open', 'Australian Open'], c: 'esporte', n: 1, cur: 'Em 2001, ele desenhou um coração no saibro de Paris.' },
+{ p: 'De que cor era a camisa principal da Seleção antes da Copa de 1950?', r: 'Branca', x: ['Azul', 'Verde', 'Listrada'], c: 'esporte', n: 2, cur: 'Depois do Maracanaço, um concurso de jornal escolheu a camisa amarela, desenhada por Aldyr Garcia Schlee.' },
+{ p: 'Que craque era chamado de “Anjo de Pernas Tortas”?', r: 'Garrincha', x: ['Didi', 'Zagallo', 'Nilton Santos'], c: 'esporte', n: 1, cur: 'Também era a “Alegria do Povo”. Foi bicampeão mundial em 1958 e 1962.' },
+{ p: 'O “Majestoso” é o clássico entre quais times?', r: 'São Paulo e Corinthians', x: ['Palmeiras e Corinthians', 'Santos e São Paulo', 'Palmeiras e São Paulo'], c: 'esporte', n: 2, cur: 'Palmeiras x Corinthians é o Derby; Palmeiras x São Paulo, o Choque-Rei.' },
+{ p: 'Em que esporte o Brasil ganhou sua primeira medalha de ouro olímpica, em 1920?', r: 'Tiro', x: ['Natação', 'Atletismo', 'Vela'], c: 'esporte', n: 2, cur: 'O ouro foi de Guilherme Paraense, na pistola, nos Jogos da Antuérpia.' },
+{ p: 'Oscar Schmidt, o “Mão Santa”, foi craque de qual esporte?', r: 'Basquete', x: ['Vôlei', 'Handebol', 'Futsal'], c: 'esporte', n: 1, cur: 'É dono de um dos maiores números de pontos da história do basquete.' },
+{ p: 'O Gre-Nal é o clássico entre o Grêmio e qual time?', r: 'Internacional', x: ['Juventude', 'Caxias', 'Brasil de Pelotas'], c: 'esporte', n: 1, cur: 'O primeiro Gre-Nal foi em 1909, e o Grêmio venceu por 10 a 0.' },
+{ p: 'Que cidade brasileira recebeu os Jogos Olímpicos de 2016?', r: 'Rio de Janeiro', x: ['São Paulo', 'Brasília', 'Belo Horizonte'], c: 'esporte', n: 1, cur: 'Foram os primeiros Jogos Olímpicos da América do Sul.' },
+// ---------- Folclore e festas
+{ p: 'O que o Saci-Pererê usa na cabeça?', r: 'Gorro vermelho', x: ['Chapéu de palha', 'Coroa de flores', 'Lenço azul'], c: 'folclore', n: 1, cur: 'Diz a lenda que o gorro dá poderes ao Saci. Quem pega o gorro manda nele.' },
+{ p: 'Que personagem do folclore tem os pés virados para trás?', r: 'Curupira', x: ['Saci', 'Boto', 'Caipora'], c: 'folclore', n: 1, cur: 'As pegadas ao contrário confundem caçadores, e o Curupira protege a mata.' },
+{ p: 'Quem é a sereia dos rios que encanta os pescadores?', r: 'Iara', x: ['Cuca', 'Mula sem cabeça', 'Comadre Fulozinha'], c: 'folclore', n: 1, cur: 'Também é chamada de Mãe-d’Água.' },
+{ p: 'O Boitatá é uma…', r: 'Cobra de fogo', x: ['Onça encantada', 'Ave gigante', 'Mula sem cabeça'], c: 'folclore', n: 1, cur: 'O nome vem do tupi: “mboi” é cobra e “tatá” é fogo.' },
+{ p: 'Quais são os dois bois do Festival de Parintins?', r: 'Garantido e Caprichoso', x: ['Garantido e Estrela', 'Malhadinho e Caprichoso', 'Bumbá e Garantido'], c: 'folclore', n: 1, cur: 'O Garantido é vermelho, e o Caprichoso, azul. A festa é na ilha de Parintins, no Amazonas.' },
+{ p: 'Qual destes santos NÃO é um dos três das festas juninas?', r: 'São Jorge', x: ['Santo Antônio', 'São João', 'São Pedro'], c: 'folclore', n: 1, cur: 'Santo Antônio é em 13 de junho, São João em 24 e São Pedro em 29.' },
+{ p: 'No Sítio do Picapau Amarelo da TV, a Cuca tem forma de…', r: 'Jacaré', x: ['Cobra', 'Coruja', 'Sapo'], c: 'folclore', n: 1, cur: 'No folclore, a Cuca é uma velha bruxa que pega criança que não dorme.' },
+{ p: 'Em que dia é a festa de Iemanjá no Rio Vermelho, em Salvador?', r: '2 de fevereiro', x: ['31 de dezembro', '24 de junho', '13 de maio'], c: 'folclore', n: 2, cur: 'Pescadores e devotos levam presentes para o mar em barcos.' },
+{ p: 'Na virada do ano, quantas ondas se pula para dar sorte?', r: '7', x: ['3', '5', '12'], c: 'folclore', n: 1, cur: 'A tradição pede um desejo a cada onda, e o pedido é para Iemanjá.' },
+{ p: 'Que instrumento de corda comanda a roda de capoeira?', r: 'Berimbau', x: ['Cavaquinho', 'Viola', 'Bandolim'], c: 'folclore', n: 1, cur: 'O berimbau tem uma cabaça que funciona como caixa de som.' },
+{ p: 'Qual destes ritmos nasceu em Pernambuco?', r: 'Frevo', x: ['Axé', 'Carimbó', 'Vanerão'], c: 'folclore', n: 1, cur: 'O nome vem de “ferver”. O frevo é Patrimônio Imaterial da Humanidade desde 2012.' },
+// ---------- Curiosidades
+{ p: 'Que lema está escrito na bandeira do Brasil?', r: 'Ordem e Progresso', x: ['Independência ou Morte', 'Liberdade ainda que tardia', 'Pátria Amada'], c: 'curiosidades', n: 1, cur: '“Liberdade ainda que tardia” está na bandeira de Minas Gerais.' },
+{ p: 'A única estrela acima da faixa branca da bandeira representa qual estado?', r: 'Pará', x: ['Amazonas', 'Acre', 'Roraima'], c: 'curiosidades', n: 2, cur: 'É a estrela Espiga (Spica), da constelação de Virgem. O céu da bandeira é o do Rio na manhã de 15 de novembro de 1889.' },
+{ p: 'Quem escreveu a letra do Hino Nacional?', r: 'Osório Duque-Estrada', x: ['Olavo Bilac', 'Francisco Manuel da Silva', 'Carlos Gomes'], c: 'curiosidades', n: 2, cur: 'A música, de Francisco Manuel da Silva, é bem mais antiga que a letra. Bilac escreveu o Hino à Bandeira.' },
+{ p: 'Que animal aparece na nota de 20 reais?', r: 'Mico-leão-dourado', x: ['Onça-pintada', 'Arara', 'Garoupa'], c: 'curiosidades', n: 1, cur: 'A onça está na de 50, a arara na de 10, e a garoupa na de 100.' },
+{ p: 'Que animal estampa a nota de 200 reais, lançada em 2020?', r: 'Lobo-guará', x: ['Tamanduá-bandeira', 'Onça-pintada', 'Capivara'], c: 'curiosidades', n: 1, cur: 'O lobo-guará vive no Cerrado e, apesar do nome, não é lobo.' },
+{ p: 'Qual ave virou símbolo nacional do Brasil por decreto, em 2002?', r: 'Sabiá-laranjeira', x: ['Tucano', 'Arara-azul', 'Bem-te-vi'], c: 'curiosidades', n: 2, cur: 'É o sabiá da “Canção do Exílio”: “onde canta o sabiá”.' },
+{ p: 'Que cidade é chamada de “Veneza brasileira” por causa dos rios e pontes?', r: 'Recife', x: ['Belém', 'Manaus', 'Florianópolis'], c: 'curiosidades', n: 1, cur: 'O Recife é cortado pelos rios Capibaribe e Beberibe.' },
+{ p: 'O desenho de ondas do calçadão de Copacabana veio de qual cidade?', r: 'Lisboa', x: ['Porto', 'Barcelona', 'Veneza'], c: 'curiosidades', n: 2, cur: 'Imita o “mar largo” do Rossio. Em 1970, Burle Marx redesenhou a orla da Avenida Atlântica.' },
+{ p: 'Que inventor brasileiro voou com o 14-Bis em Paris, em 1906?', r: 'Santos Dumont', x: ['Bartolomeu de Gusmão', 'Augusto Severo', 'Ozires Silva'], c: 'curiosidades', n: 1, cur: 'O voo foi diante de público e juízes, no campo de Bagatelle.' },
+{ p: 'Quem projetou o orelhão, o telefone público brasileiro de 1971?', r: 'Chu Ming Silveira', x: ['Lina Bo Bardi', 'Oscar Niemeyer', 'Burle Marx'], c: 'curiosidades', n: 2, cur: 'A arquiteta, nascida em Xangai, desenhou a cúpula pensando na acústica e no custo.' },
+{ p: 'Que cidade é conhecida como “Terra da Garoa”?', r: 'São Paulo', x: ['Curitiba', 'Petrópolis', 'Porto Alegre'], c: 'curiosidades', n: 1, cur: 'O apelido vem da chuvinha fina que era comum na cidade.' },
+{ p: 'Qual é a árvore nacional do Brasil?', r: 'Pau-brasil', x: ['Ipê-amarelo', 'Jacarandá', 'Araucária'], c: 'curiosidades', n: 1, cur: 'A madeira dava um corante vermelho cor de brasa, e daí vem o nome do país.' },
+// ---------- Expressões
+{ p: 'Fazer algo “para inglês ver” é fazer…', r: 'Só de fachada, sem valer', x: ['Com muito capricho', 'Em outra língua', 'Escondido'], c: 'expressoes', n: 1, cur: 'Vem de leis contra o tráfico de escravizados, feitas para agradar a Inglaterra e que ninguém cumpria.' },
+{ p: '“Santo do pau oco” é a pessoa que…', r: 'Parece boazinha, mas é falsa', x: ['É muito religiosa', 'Não fala nada', 'Trabalha com madeira'], c: 'expressoes', n: 1, cur: 'A explicação mais contada: santos ocos eram usados para esconder ouro contrabandeado no Brasil colônia.' },
+{ p: 'Quem “dá uma de João sem braço”…', r: 'Finge que não é com ele', x: ['Trabalha dobrado', 'Pede ajuda a todos', 'Faz graça para a mesa'], c: 'expressoes', n: 1, cur: 'É fingir-se de desentendido para escapar de uma tarefa.' },
+{ p: '“Chorar as pitangas” é…', r: 'Reclamar e se lamentar muito', x: ['Comer fruta azeda', 'Rir até chorar', 'Fazer as pazes'], c: 'expressoes', n: 1, cur: 'As lágrimas seriam vermelhas como pitangas.' },
+{ p: '“Rodar a baiana” quer dizer…', r: 'Fazer um escândalo', x: ['Dançar muito bem', 'Viajar para a Bahia', 'Mudar de ideia'], c: 'expressoes', n: 1, cur: 'É perder a paciência em público e botar a boca no trombone.' },
+{ p: 'Quem tem “dor de cotovelo” está…', r: 'Com ciúme ou sofrendo por amor', x: ['Machucado no braço', 'Com preguiça', 'Cansado de trabalhar'], c: 'expressoes', n: 1, cur: 'A imagem é a da pessoa debruçada no balcão do bar, apoiada nos cotovelos.' },
+{ p: '“Puxar o saco” de alguém é…', r: 'Bajular', x: ['Roubar', 'Ajudar na mudança', 'Provocar'], c: 'expressoes', n: 1, cur: 'O puxa-saco elogia demais para ganhar favores.' },
+{ p: 'Uma coisa que “não é nenhum bicho de sete cabeças” é…', r: 'Mais fácil do que parece', x: ['Assustadora', 'Muito cara', 'Proibida'], c: 'expressoes', n: 1, cur: 'A expressão compara a dificuldade a um monstro de muitas cabeças, como a Hidra da mitologia grega.' }
+],
+
+vf: [
+// ---------- verdadeiras
+{ p: 'O Brasil faz fronteira com todos os países da América do Sul, menos Chile e Equador.', v: true, c: 'geografia', n: 1, cur: 'São dez vizinhos, contando a Guiana Francesa, que é território da França.' },
+{ p: 'O Rio de Janeiro já foi a capital de todo o Império Português.', v: true, c: 'historia', n: 2, cur: 'De 1808 a 1821, com a família real aqui, Lisboa deixou de ser a sede do império.' },
+{ p: 'Dom Pedro I também foi rei de Portugal.', v: true, c: 'historia', n: 2, cur: 'Em 1826 virou Dom Pedro IV de Portugal e logo passou a coroa para a filha, Dona Maria II.' },
+{ p: 'A Lei Áurea, que aboliu a escravidão, tinha só dois artigos.', v: true, c: 'historia', n: 2, cur: 'O primeiro declarava extinta a escravidão; o segundo revogava as disposições em contrário.' },
+{ p: 'O Brasil foi o último país das Américas a abolir a escravidão.', v: true, c: 'historia', n: 1, cur: 'A Lei Áurea é de 13 de maio de 1888.' },
+{ p: 'O apelido de Tiradentes vem de ele também trabalhar arrancando dentes.', v: true, c: 'historia', n: 1, cur: 'Joaquim José da Silva Xavier foi alferes, tropeiro, minerador e dentista prático.' },
+{ p: 'Os holandeses governaram o Recife no século XVII.', v: true, c: 'historia', n: 1, cur: 'Maurício de Nassau governou o Brasil holandês de 1637 a 1644.' },
+{ p: 'O Brasil já teve dois imperadores.', v: true, c: 'historia', n: 1, cur: 'Dom Pedro I e Dom Pedro II, pai e filho.' },
+{ p: 'O Brasil sediou duas Copas do Mundo masculinas: em 1950 e em 2014.', v: true, c: 'esporte', n: 1, cur: 'E perdeu as duas em casa, com o Maracanaço e o 7 a 1.' },
+{ p: 'O primeiro título mundial do Brasil foi conquistado na Suécia.', v: true, c: 'esporte', n: 1, cur: 'Em 1958, na final contra os donos da casa: 5 a 2.' },
+{ p: 'Pelé marcou seu milésimo gol de pênalti, no Maracanã.', v: true, c: 'esporte', n: 2, cur: 'Foi contra o Vasco, em 19 de novembro de 1969.' },
+{ p: 'Ayrton Senna venceu o GP do Brasil de 1991 com o carro preso na sexta marcha.', v: true, c: 'esporte', n: 2, cur: 'Ele terminou exausto e mal conseguiu levantar o troféu em Interlagos.' },
+{ p: 'O Amapá é cortado pela linha do Equador.', v: true, c: 'geografia', n: 1, cur: 'Em Macapá, o estádio Zerão tem o meio de campo bem em cima da linha do Equador.' },
+{ p: 'O Monte Roraima fica na fronteira de Brasil, Venezuela e Guiana.', v: true, c: 'geografia', n: 2, cur: 'O topo é uma mesa de pedra que inspirou o livro “O Mundo Perdido”.' },
+{ p: 'A Ilha de Marajó, no Pará, é maior que o estado de Sergipe.', v: true, c: 'geografia', n: 2, cur: 'Marajó tem uns 40 mil km², quase o dobro de Sergipe.' },
+{ p: 'O Rio São Francisco nasce em Minas Gerais.', v: true, c: 'geografia', n: 1, cur: 'Nasce na Serra da Canastra e corre por cinco estados até o mar.' },
+{ p: 'Florianópolis fica quase toda numa ilha.', v: true, c: 'geografia', n: 1, cur: 'A Ilha de Santa Catarina tem mais de 40 praias.' },
+{ p: 'O Brasil tem mais de 7 mil quilômetros de litoral.', v: true, c: 'geografia', n: 1, cur: 'São cerca de 7.400 km em linha reta, do Amapá ao Rio Grande do Sul.' },
+{ p: 'A capoeira é Patrimônio Cultural Imaterial da Humanidade, pela Unesco.', v: true, c: 'folclore', n: 1, cur: 'A roda de capoeira entrou na lista da Unesco em 2014.' },
+{ p: 'A semente do guaraná lembra um olho.', v: true, c: 'folclore', n: 1, cur: 'Numa lenda do povo Sateré-Mawé, o guaraná nasceu dos olhos de um menino.' },
+{ p: 'Na quadrilha junina, “anarriê” vem do francês “en arrière”, que quer dizer “para trás”.', v: true, c: 'folclore', n: 2, cur: '“Anavã” vem de “en avant”, para a frente. A quadrilha veio dos salões franceses.' },
+{ p: 'O Círio de Nazaré, em Belém, reúne mais de um milhão de pessoas.', v: true, c: 'folclore', n: 1, cur: 'A procissão acontece no segundo domingo de outubro, e a corda dos promesseiros é o símbolo da festa.' },
+{ p: 'O Cristo Redentor foi eleito uma das Sete Novas Maravilhas do Mundo.', v: true, c: 'curiosidades', n: 1, cur: 'A votação foi em 2007, junto com Machu Picchu, o Coliseu e a Muralha da China.' },
+{ p: 'Machado de Assis foi o primeiro presidente da Academia Brasileira de Letras.', v: true, c: 'cultura', n: 2, cur: 'A Academia foi fundada em 1897 e também é chamada de Casa de Machado de Assis.' },
+{ p: '“Garota de Ipanema” foi inspirada numa moça real que passava a caminho da praia.', v: true, c: 'cultura', n: 1, cur: 'Era Helô Pinheiro. Tom e Vinicius a viam passar do bar Veloso, que depois mudou de nome para Garota de Ipanema.' },
+{ p: 'A jabuticaba nasce grudada no tronco da árvore.', v: true, c: 'comida', n: 1, cur: 'O nome vem do tupi e lembra o jabuti, que gosta das frutas que caem no chão.' },
+{ p: 'O beijinho é o docinho de coco.', v: true, c: 'comida', n: 1, cur: 'Leva leite condensado, coco ralado e um cravo-da-índia em cima.' },
+{ p: 'O ofício das baianas de acarajé é patrimônio cultural do Brasil.', v: true, c: 'comida', n: 1, cur: 'Foi registrado pelo Iphan em 2005.' },
+{ p: 'O Brasil é o maior produtor de café do mundo.', v: true, c: 'comida', n: 1, cur: 'O café chegou ao Brasil pelo Pará, em 1727.' },
+{ p: 'Visto de cima, o Plano Piloto de Brasília lembra um avião.', v: true, c: 'curiosidades', n: 1, cur: 'Lúcio Costa partiu de dois eixos que se cruzam. As “asas” são a Asa Sul e a Asa Norte.' },
+{ p: 'Belém é chamada de “Cidade das Mangueiras”.', v: true, c: 'curiosidades', n: 1, cur: 'As ruas do centro têm túneis de mangueiras plantadas há mais de cem anos.' },
+{ p: 'A Cartier criou um relógio de pulso para Santos Dumont, que queria ver as horas sem soltar os comandos.', v: true, c: 'curiosidades', n: 2, cur: 'O modelo, de 1904, se chama Santos até hoje.' },
+{ p: 'O Tocantins é o estado mais novo do Brasil.', v: true, c: 'geografia', n: 1, cur: 'Foi criado pela Constituição de 1988, separado de Goiás.' },
+{ p: 'Na expressão “Do Oiapoque ao Chuí”, o Oiapoque fica no Amapá.', v: true, c: 'expressoes', n: 1, cur: 'O ponto mais ao norte, na verdade, é o Monte Caburaí, em Roraima.' },
+// ---------- falsas
+{ p: 'Antes de Brasília, a capital do Brasil era São Paulo.', v: false, c: 'historia', n: 1, cur: 'Era o Rio de Janeiro, de 1763 a 1960. Antes dele, Salvador.' },
+{ p: 'Cabral chegou ao Brasil em 1492.', v: false, c: 'historia', n: 1, cur: 'Foi em 1500. Em 1492 foi Colombo quem chegou à América.' },
+{ p: 'A Independência foi proclamada no Rio de Janeiro.', v: false, c: 'historia', n: 1, cur: 'Foi em São Paulo, às margens do riacho Ipiranga.' },
+{ p: 'A Lei Áurea foi assinada por Dom Pedro II.', v: false, c: 'historia', n: 1, cur: 'Foi a Princesa Isabel, regente enquanto o pai estava na Europa.' },
+{ p: 'Tiradentes foi enforcado em Minas Gerais.', v: false, c: 'historia', n: 2, cur: 'Foi no Rio de Janeiro. Partes do corpo foram expostas no caminho para Minas.' },
+{ p: 'A cidade de Salvador foi fundada pelos holandeses.', v: false, c: 'historia', n: 1, cur: 'Foi fundada pelos portugueses, com Tomé de Sousa, em 1549.' },
+{ p: 'O pau-brasil era usado pelos portugueses para fazer papel.', v: false, c: 'historia', n: 1, cur: 'Era usado para tirar um corante vermelho para tingir tecidos.' },
+{ p: 'O Brasil sempre teve a mesma moeda desde a Independência.', v: false, c: 'historia', n: 1, cur: 'Teve réis, cruzeiro, cruzado, cruzado novo, cruzeiro real e, desde 1994, o real.' },
+{ p: 'O Pico da Bandeira é o ponto mais alto do Brasil.', v: false, c: 'geografia', n: 1, cur: 'O mais alto é o Pico da Neblina, no Amazonas. O da Bandeira é o terceiro.' },
+{ p: 'O Brasil tem 27 estados.', v: false, c: 'geografia', n: 1, cur: 'São 26 estados e o Distrito Federal.' },
+{ p: 'Brasília fica dentro do estado de Goiás.', v: false, c: 'geografia', n: 1, cur: 'Fica no Distrito Federal, que é uma unidade à parte, cercada por Goiás e Minas.' },
+{ p: 'O Rio Amazonas nasce no Brasil.', v: false, c: 'geografia', n: 1, cur: 'Nasce nos Andes do Peru e entra no Brasil com o nome de Solimões.' },
+{ p: 'O Brasil é o terceiro maior país do mundo em área.', v: false, c: 'geografia', n: 1, cur: 'É o quinto, depois de Rússia, Canadá, China e Estados Unidos.' },
+{ p: 'O bioma Amazônia fica todo dentro do estado do Amazonas.', v: false, c: 'geografia', n: 1, cur: 'Cobre vários estados, como Pará, Acre e Rondônia, e se estende por outros oito países.' },
+{ p: 'Sergipe é o maior estado do Nordeste.', v: false, c: 'geografia', n: 1, cur: 'O maior do Nordeste é a Bahia. Sergipe é o menor estado do país.' },
+{ p: 'Os Lençóis Maranhenses são um deserto onde quase não chove.', v: false, c: 'geografia', n: 2, cur: 'Chove bastante lá. É a chuva que enche as lagoas entre as dunas.' },
+{ p: 'O Cristo Redentor fica no alto do Pão de Açúcar.', v: false, c: 'curiosidades', n: 1, cur: 'Fica no Corcovado. O Pão de Açúcar é o morro do bondinho.' },
+{ p: 'O Tocantins é um dos estados mais antigos do Brasil.', v: false, c: 'geografia', n: 1, cur: 'É o mais novo, criado em 1988.' },
+{ p: 'O Maracanã foi construído para a Copa de 2014.', v: false, c: 'esporte', n: 1, cur: 'Foi inaugurado em 1950, para a primeira Copa no Brasil. Em 2014 foi reformado.' },
+{ p: 'Pelé nasceu em Santos.', v: false, c: 'esporte', n: 1, cur: 'Nasceu em Três Corações, Minas Gerais, em 1940.' },
+{ p: 'Ayrton Senna foi campeão mundial de Fórmula 1 quatro vezes.', v: false, c: 'esporte', n: 1, cur: 'Foram três títulos: 1988, 1990 e 1991.' },
+{ p: 'A Seleção Brasileira sempre jogou de camisa amarela.', v: false, c: 'esporte', n: 1, cur: 'Até a Copa de 1950, a camisa principal era branca.' },
+{ p: 'O Boitatá é um boto que vira gente nas festas.', v: false, c: 'folclore', n: 1, cur: 'O Boitatá é uma cobra de fogo. Quem vira moço bonito é o Boto.' },
+{ p: 'O Festival de Parintins acontece na Bahia.', v: false, c: 'folclore', n: 1, cur: 'Acontece na ilha de Parintins, no Amazonas, no fim de junho.' },
+{ p: 'O ritmo principal do carnaval de Recife e Olinda é o axé.', v: false, c: 'folclore', n: 1, cur: 'É o frevo, junto com o maracatu. O axé é da Bahia.' },
+{ p: 'O pão de queijo leva farinha de trigo.', v: false, c: 'comida', n: 1, cur: 'Leva polvilho, da mandioca, por isso não tem glúten.' },
+{ p: 'A caipirinha tradicional é feita com rum.', v: false, c: 'comida', n: 1, cur: 'É com cachaça. Com rum já seria outra bebida.' },
+{ p: 'O chimarrão é tomado gelado.', v: false, c: 'comida', n: 1, cur: 'É quente. A versão gelada é o tereré, comum no Mato Grosso do Sul.' },
+{ p: 'O açaí é uma fruta nativa do sertão nordestino.', v: false, c: 'comida', n: 1, cur: 'É da Amazônia. O Pará é o maior produtor.' },
+{ p: '“Os Sertões” foi escrito por Machado de Assis.', v: false, c: 'cultura', n: 1, cur: 'É de Euclides da Cunha, que cobriu a Guerra de Canudos como jornalista.' },
+{ p: 'Carmen Miranda nasceu no Brasil.', v: false, c: 'cultura', n: 2, cur: 'Nasceu em Portugal, em 1909, e veio para o Rio ainda bebê.' },
+{ p: 'O “Abaporu” foi pintado por Anita Malfatti.', v: false, c: 'cultura', n: 1, cur: 'É de Tarsila do Amaral, de 1928.' },
+{ p: 'A música do Hino Nacional é de Carlos Gomes.', v: false, c: 'curiosidades', n: 2, cur: 'É de Francisco Manuel da Silva. Carlos Gomes é o autor da ópera “O Guarani”.' },
+{ p: 'A nota de 50 reais tem uma arara.', v: false, c: 'curiosidades', n: 1, cur: 'A de 50 tem a onça-pintada. A arara está na de 10.' }
+],
+
+estado: [
+// ---------- Comida
+{ p: 'Acarajé no tabuleiro da baiana, com vatapá e camarão', uf: 'BA', k: 'Prato', c: 'comida', n: 1, cur: 'O acarajé é frito no dendê, e o ofício das baianas é patrimônio do Brasil.' },
+{ p: 'Pato no tucupi no almoço do Círio', uf: 'PA', k: 'Prato', c: 'comida', n: 1, cur: 'É o prato da festa do Círio de Nazaré, em outubro, em Belém.' },
+{ p: 'Pão de queijo quentinho com café coado', uf: 'MG', k: 'Prato', c: 'comida', n: 1, cur: 'O queijo canastra e o queijo do Serro são do mesmo estado.' },
+{ p: 'Moqueca na panela de barro, sem dendê', uf: 'ES', k: 'Prato', c: 'comida', n: 1, cur: '“Moqueca é capixaba, o resto é peixada”, diz o ditado de lá.' },
+{ p: 'Barreado cozido por horas na panela de barro, servido com farinha e banana', uf: 'PR', k: 'Prato', c: 'comida', n: 2, cur: 'É o prato do litoral paranaense, de Morretes e Antonina.' },
+{ p: 'Arroz com pequi e galinhada (cuidado com o espinho!)', uf: 'GO', k: 'Prato', c: 'comida', n: 1, cur: 'O pequi não se morde: rói-se devagar, porque o caroço tem espinhos.' },
+{ p: 'Sobá, a sopa de macarrão que virou patrimônio de Campo Grande', uf: 'MS', k: 'Prato', c: 'comida', n: 2, cur: 'Veio com os imigrantes de Okinawa e é vendido na feira central da cidade.' },
+{ p: 'Bolo de rolo, de camadas finas com goiabada', uf: 'PE', k: 'Doce', c: 'comida', n: 1, cur: 'O bolo de rolo é patrimônio cultural e imaterial de Pernambuco.' },
+{ p: 'Arroz de cuxá, com folha de vinagreira', uf: 'MA', k: 'Prato', c: 'comida', n: 2, cur: 'É o acompanhamento clássico da cozinha de São Luís.' },
+{ p: 'X-caboquinho: pão com tucumã e queijo coalho', uf: 'AM', k: 'Lanche', c: 'comida', n: 2, cur: 'O tucumã é fruto de palmeira e é o café da manhã de Manaus.' },
+{ p: 'Sururu de capote, o mexilhão da Lagoa Mundaú', uf: 'AL', k: 'Prato', c: 'comida', n: 2, cur: 'O sururu é patrimônio imaterial de Alagoas.' },
+{ p: 'Biscoito Globo e mate gelado na areia da praia', uf: 'RJ', k: 'Lanche', c: 'comida', n: 1, cur: 'O biscoito nasceu em São Paulo, mas virou símbolo das praias cariocas.' },
+{ p: 'Virado à paulista na segunda-feira', uf: 'SP', k: 'Prato', c: 'comida', n: 1, cur: 'Feijão com farinha, couve, bisteca, ovo e banana: é tradição dos restaurantes paulistanos.' },
+{ p: 'Cajuína gelada, a bebida de caju clarificada', uf: 'PI', k: 'Bebida', c: 'comida', n: 1, cur: 'A cajuína do Piauí é patrimônio cultural do Brasil, e Caetano tem uma música com o nome dela.' },
+{ p: 'Maria Isabel: arroz com carne de sol picadinha', uf: 'PI', k: 'Prato', c: 'comida', n: 2, cur: 'É um dos pratos mais típicos de Teresina.' },
+{ p: 'Rubacão: arroz, feijão-verde, queijo coalho e nata', uf: 'PB', k: 'Prato', c: 'comida', n: 2, cur: 'É parente do baião de dois, mas cremoso.' },
+{ p: 'Quinta-feira é dia de caranguejo na Praia do Futuro', uf: 'CE', k: 'Tradição', c: 'comida', n: 2, cur: 'Toda quinta, as barracas de Fortaleza enchem para comer caranguejo com música ao vivo.' },
+{ p: 'Ostras frescas no Ribeirão da Ilha', uf: 'SC', k: 'Prato', c: 'comida', n: 2, cur: 'O estado é o maior produtor de ostras do Brasil, quase tudo em Florianópolis.' },
+{ p: 'Arroz carreteiro, churrasco de fogo de chão e chimarrão na cuia', uf: 'RS', k: 'Prato', c: 'comida', n: 1, cur: 'O carreteiro era a comida dos tropeiros que levavam gado nas carretas.' },
+{ p: 'Mojica de pintado, o caldo de peixe com mandioca', uf: 'MT', k: 'Prato', c: 'comida', n: 2, cur: 'É prato típico de Cuiabá, feito com peixe dos rios pantaneiros.' },
+{ p: 'Caranguejo na Passarela do Caranguejo, na Orla de Atalaia', uf: 'SE', k: 'Prato', c: 'comida', n: 2, cur: 'A passarela fica em Aracaju e é cheia de restaurantes de frutos do mar.' },
+{ p: 'Baixaria no café da manhã: cuscuz com carne moída e ovo frito', uf: 'AC', k: 'Prato', c: 'comida', n: 2, cur: 'É o café reforçado vendido nos mercados de Rio Branco.' },
+// ---------- Sotaques e expressões
+{ p: '“Bah, tchê! Mas que barbaridade!”', uf: 'RS', k: 'Sotaque', c: 'expressoes', n: 1, cur: 'O “tchê” vem de um jeito de chamar comum no Pampa, também usado no Uruguai e na Argentina.' },
+{ p: '“Uai, sô! Esse trem é bão demais!”', uf: 'MG', k: 'Sotaque', c: 'expressoes', n: 1, cur: '“Trem”, para o mineiro, serve para qualquer coisa.' },
+{ p: '“Ó paí, ó!”', uf: 'BA', k: 'Expressão', c: 'expressoes', n: 1, cur: 'É “olha pra isso, olha”, bem soteropolitano. Virou nome de peça e de filme.' },
+{ p: '“Égua, mano! Tá muito pai d’égua!”', uf: 'PA', k: 'Sotaque', c: 'expressoes', n: 1, cur: '“Pai d’égua”, em Belém, quer dizer muito bom.' },
+{ p: '“Ô, meu, vamo tomá uma no barzinho?” (com o R da capital)', uf: 'SP', k: 'Sotaque', c: 'expressoes', n: 1, cur: 'O “meu” no lugar de “cara” é a marca do paulistano.' },
+{ p: '“Aquele piá comprou vina para o cachorro-quente”', uf: 'PR', k: 'Sotaque', c: 'expressoes', n: 2, cur: 'Em Curitiba, piá é menino e vina é salsicha.' },
+{ p: '“Qual é, mermão? Isso aí é caô!” (com o S chiado)', uf: 'RJ', k: 'Sotaque', c: 'expressoes', n: 1, cur: 'Caô é mentira, conversa fiada, no Rio.' },
+{ p: '“Macho, deixa de ser abestado!”', uf: 'CE', k: 'Sotaque', c: 'expressoes', n: 2, cur: 'No Ceará, “macho” vale para qualquer um, homem ou mulher.' },
+{ p: 'Quem nasce na Ilha é “manezinho”', uf: 'SC', k: 'Apelido', c: 'expressoes', n: 2, cur: 'É o nativo de Florianópolis, de fala rápida e herança açoriana.' },
+// ---------- Pontos turísticos
+{ p: 'Lençóis Maranhenses: dunas brancas com lagoas azuis', uf: 'MA', k: 'Ponto turístico', c: 'geografia', n: 1, cur: 'As lagoas se formam com a chuva e ficam mais cheias no meio do ano.' },
+{ p: 'Jericoacoara e o pôr do sol na Duna do Pôr do Sol', uf: 'CE', k: 'Ponto turístico', c: 'geografia', n: 1, cur: 'A vila de Jeri fica dentro de um parque nacional, no litoral oeste.' },
+{ p: 'Chapada Diamantina e a Cachoeira da Fumaça', uf: 'BA', k: 'Ponto turístico', c: 'geografia', n: 1, cur: 'O nome vem dos diamantes garimpados ali no século XIX.' },
+{ p: 'Chapada dos Veadeiros e o Vale da Lua', uf: 'GO', k: 'Ponto turístico', c: 'geografia', n: 1, cur: 'O parque fica perto de Alto Paraíso, a pouco mais de 200 km de Brasília.' },
+{ p: 'Chapada dos Guimarães e o Véu de Noiva', uf: 'MT', k: 'Ponto turístico', c: 'geografia', n: 2, cur: 'Fica pertinho de Cuiabá. A cachoeira Véu de Noiva cai de 86 metros.' },
+{ p: 'Bonito e seus rios de água cristalina para flutuar', uf: 'MS', k: 'Ponto turístico', c: 'geografia', n: 1, cur: 'O calcário do solo deixa a água tão transparente que dá para ver os peixes de longe.' },
+{ p: 'Jalapão: dunas laranja e fervedouros onde não se afunda', uf: 'TO', k: 'Ponto turístico', c: 'geografia', n: 1, cur: 'Nos fervedouros, a água que brota do chão empurra o corpo para cima.' },
+{ p: 'Cataratas do Iguaçu e a Garganta do Diabo', uf: 'PR', k: 'Ponto turístico', c: 'geografia', n: 1, cur: 'As cataratas ficam na fronteira com a Argentina, em Foz do Iguaçu.' },
+{ p: 'Fernando de Noronha e a Baía do Sancho', uf: 'PE', k: 'Ponto turístico', c: 'geografia', n: 1, cur: 'O arquipélago é um distrito estadual, e visitante paga taxa por dia.' },
+{ p: 'Ouro Preto, a antiga Vila Rica, com igrejas de Aleijadinho', uf: 'MG', k: 'Ponto turístico', c: 'geografia', n: 1, cur: 'Foi a primeira cidade brasileira a virar Patrimônio da Humanidade, em 1980.' },
+{ p: 'Gramado e Canela, com fondue e Natal Luz', uf: 'RS', k: 'Ponto turístico', c: 'geografia', n: 1, cur: 'As duas cidades ficam na Serra Gaúcha.' },
+{ p: 'Beto Carrero World, em Penha', uf: 'SC', k: 'Ponto turístico', c: 'geografia', n: 1, cur: 'É um dos maiores parques temáticos da América Latina.' },
+{ p: 'Monte Roraima, a montanha de topo achatado', uf: 'RR', k: 'Ponto turístico', c: 'geografia', n: 1, cur: 'O monte fica na tríplice fronteira com Venezuela e Guiana.' },
+{ p: 'Teatro Amazonas, com a cúpula de telhas coloridas', uf: 'AM', k: 'Ponto turístico', c: 'geografia', n: 1, cur: 'Foi inaugurado em 1896, no auge da borracha, em Manaus.' },
+{ p: 'Mercado Ver-o-Peso, à beira da Baía do Guajará', uf: 'PA', k: 'Ponto turístico', c: 'geografia', n: 1, cur: 'É uma das feiras mais antigas do Brasil, em Belém.' },
+{ p: 'Pão de Açúcar e o bondinho', uf: 'RJ', k: 'Ponto turístico', c: 'geografia', n: 1, cur: 'O bondinho começou a funcionar em 1912.' },
+{ p: 'Avenida Paulista e o vão livre do MASP', uf: 'SP', k: 'Ponto turístico', c: 'geografia', n: 1, cur: 'O prédio do MASP, de Lina Bo Bardi, tem um vão livre de 74 metros.' },
+{ p: 'Marco Zero do Equador, com um pé em cada hemisfério', uf: 'AP', k: 'Ponto turístico', c: 'geografia', n: 1, cur: 'Fica em Macapá, a única capital cortada pela linha do Equador.' },
+{ p: 'Praia da Pipa e as dunas de Genipabu com passeio de buggy', uf: 'RN', k: 'Ponto turístico', c: 'geografia', n: 1, cur: 'O passeio de buggy “com emoção ou sem emoção?” é marca de Natal.' },
+{ p: 'Piscinas naturais de Maragogi', uf: 'AL', k: 'Ponto turístico', c: 'geografia', n: 1, cur: 'As galés aparecem na maré baixa, a alguns quilômetros da costa.' },
+{ p: 'Serra da Capivara, com pinturas rupestres de milhares de anos', uf: 'PI', k: 'Ponto turístico', c: 'geografia', n: 2, cur: 'O parque é Patrimônio da Humanidade e tem a maior concentração de sítios pré-históricos das Américas.' },
+{ p: 'Ponta do Seixas, onde o sol nasce primeiro nas Américas', uf: 'PB', k: 'Ponto turístico', c: 'geografia', n: 2, cur: 'Fica em João Pessoa, no ponto mais a leste do continente.' },
+{ p: 'Convento da Penha, no alto do morro, em Vila Velha', uf: 'ES', k: 'Ponto turístico', c: 'geografia', n: 2, cur: 'É um dos santuários mais antigos do Brasil, do século XVI.' },
+{ p: 'Estrada de Ferro Madeira-Mamoré, a “ferrovia do diabo”', uf: 'RO', k: 'História', c: 'historia', n: 2, cur: 'Foi construída no início do século XX, em Porto Velho, e custou milhares de vidas.' },
+{ p: 'Congresso Nacional, com as duas cúpulas e as torres gêmeas', uf: 'DF', k: 'Ponto turístico', c: 'geografia', n: 1, cur: 'A cúpula virada para baixo é do Senado; a virada para cima, da Câmara.' },
+{ p: 'Ilha do Bananal, a maior ilha fluvial do mundo', uf: 'TO', k: 'Ponto turístico', c: 'geografia', n: 2, cur: 'Fica no rio Araguaia e é maior que alguns países.' },
+{ p: 'Vale dos Vinhedos e as vinícolas de Bento Gonçalves', uf: 'RS', k: 'Ponto turístico', c: 'geografia', n: 2, cur: 'Foi a primeira região do Brasil com indicação de procedência para vinhos.' },
+// ---------- Festas
+{ p: 'Festival de Parintins: Garantido contra Caprichoso', uf: 'AM', k: 'Festa', c: 'folclore', n: 1, cur: 'A disputa acontece no Bumbódromo, no fim de junho.' },
+{ p: 'Círio de Nazaré, com a corda dos promesseiros', uf: 'PA', k: 'Festa', c: 'folclore', n: 1, cur: 'Acontece no segundo domingo de outubro, em Belém.' },
+{ p: 'Bumba meu boi com sotaque de matraca, em São Luís', uf: 'MA', k: 'Festa', c: 'folclore', n: 1, cur: 'O Bumba meu boi do Maranhão é Patrimônio Imaterial da Humanidade desde 2019.' },
+{ p: '“O Maior São João do Mundo”, em Campina Grande', uf: 'PB', k: 'Festa', c: 'folclore', n: 1, cur: 'A festa dura o mês de junho inteiro no Parque do Povo.' },
+{ p: 'São João de Caruaru, a “Capital do Forró”', uf: 'PE', k: 'Festa', c: 'folclore', n: 1, cur: 'Caruaru disputa com Campina Grande o título de maior São João.' },
+{ p: 'Oktoberfest de Blumenau, com chope e trajes alemães', uf: 'SC', k: 'Festa', c: 'folclore', n: 1, cur: 'É a maior festa alemã das Américas, desde 1984.' },
+{ p: 'Lavagem das escadarias do Bonfim', uf: 'BA', k: 'Festa', c: 'folclore', n: 1, cur: 'As baianas lavam a escadaria da igreja com água de cheiro, em janeiro, em Salvador.' },
+{ p: 'Festa do Peão de Barretos', uf: 'SP', k: 'Festa', c: 'folclore', n: 1, cur: 'É o maior rodeio da América Latina, realizado em agosto.' },
+{ p: 'Cavalhadas de Pirenópolis, mouros contra cristãos', uf: 'GO', k: 'Festa', c: 'folclore', n: 2, cur: 'Fazem parte da Festa do Divino, com cavaleiros mascarados.' },
+{ p: 'Carnaval de Olinda com os bonecos gigantes', uf: 'PE', k: 'Festa', c: 'folclore', n: 1, cur: 'O Homem da Meia-Noite é um dos bonecos mais antigos, de 1932.' },
+{ p: 'Festa da Uva de Caxias do Sul', uf: 'RS', k: 'Festa', c: 'folclore', n: 2, cur: 'Celebra a imigração italiana na Serra Gaúcha desde 1931.' },
+{ p: 'Carimbó, a dança de saia rodada ao som do curimbó', uf: 'PA', k: 'Ritmo', c: 'folclore', n: 1, cur: 'O carimbó é patrimônio cultural do Brasil desde 2014.' },
+{ p: 'Tambor de crioula, dança de roda com punga', uf: 'MA', k: 'Ritmo', c: 'folclore', n: 2, cur: 'A punga é a umbigada que passa a vez para a próxima dançarina.' },
+{ p: 'Siriri e cururu, as danças da beira do rio Cuiabá', uf: 'MT', k: 'Ritmo', c: 'folclore', n: 2, cur: 'O cururu é cantado por homens com a viola de cocho, feita de um tronco só.' },
+{ p: 'Festa Literária Internacional de Paraty, a Flip', uf: 'RJ', k: 'Festa', c: 'cultura', n: 2, cur: 'Acontece desde 2003 no centro histórico de Paraty.' },
+{ p: 'Fenadoce, a festa dos doces finos de Pelotas', uf: 'RS', k: 'Festa', c: 'comida', n: 2, cur: 'Os doces de Pelotas vêm da tradição portuguesa e são patrimônio do Brasil.' },
+// ---------- Clássicos do futebol
+{ p: 'Ba-Vi: Bahia contra Vitória', uf: 'BA', k: 'Clássico', c: 'esporte', n: 1, cur: 'O Bahia foi o primeiro campeão brasileiro, na Taça Brasil de 1959.' },
+{ p: 'Clássico das Multidões: Sport contra Santa Cruz', uf: 'PE', k: 'Clássico', c: 'esporte', n: 1, cur: 'O Náutico completa o trio de grandes do Recife.' },
+{ p: 'Clássico-Rei: Fortaleza contra Ceará', uf: 'CE', k: 'Clássico', c: 'esporte', n: 1, cur: 'O jogo lota a Arena Castelão.' },
+{ p: 'Re-Pa: Remo contra Paysandu', uf: 'PA', k: 'Clássico', c: 'esporte', n: 1, cur: 'É um dos clássicos mais jogados do mundo, desde 1914.' },
+{ p: 'Clássico entre Atlético e Cruzeiro', uf: 'MG', k: 'Clássico', c: 'esporte', n: 1, cur: 'O Mineirão é a casa dos dois.' },
+{ p: 'Gre-Nal: Grêmio contra Internacional', uf: 'RS', k: 'Clássico', c: 'esporte', n: 1, cur: 'O primeiro Gre-Nal foi em 1909.' },
+{ p: 'Atletiba: Athletico contra Coritiba', uf: 'PR', k: 'Clássico', c: 'esporte', n: 1, cur: 'O primeiro Atletiba foi em 1924.' },
+{ p: 'Clássico entre Avaí e Figueirense', uf: 'SC', k: 'Clássico', c: 'esporte', n: 2, cur: 'É o clássico da capital Florianópolis.' },
+{ p: 'Clássico das Multidões alagoano: CSA contra CRB', uf: 'AL', k: 'Clássico', c: 'esporte', n: 2, cur: 'Os dois são de Maceió.' },
+{ p: 'Clássico-Rei potiguar: ABC contra América', uf: 'RN', k: 'Clássico', c: 'esporte', n: 2, cur: 'É o clássico de Natal.' },
+{ p: 'Clássico dos Maiorais: Treze contra Campinense', uf: 'PB', k: 'Clássico', c: 'esporte', n: 2, cur: 'Os dois times são de Campina Grande.' },
+{ p: 'Clássico entre Goiás e Vila Nova', uf: 'GO', k: 'Clássico', c: 'esporte', n: 2, cur: 'É o maior clássico de Goiânia.' },
+{ p: 'Clássico entre Sampaio Corrêa e Moto Club', uf: 'MA', k: 'Clássico', c: 'esporte', n: 2, cur: 'É o clássico de São Luís.' },
+{ p: 'Fla-Flu, Clássico dos Milhões e Clássico Vovô no mesmo estado', uf: 'RJ', k: 'Clássico', c: 'esporte', n: 1, cur: 'O Clássico dos Milhões é Flamengo x Vasco; o Vovô, Botafogo x Fluminense.' },
+{ p: 'Derby, Choque-Rei, Majestoso e San-São', uf: 'SP', k: 'Clássico', c: 'esporte', n: 1, cur: 'São os clássicos entre Corinthians, Palmeiras, São Paulo e Santos.' },
+// ---------- História e curiosidades
+{ p: 'Inconfidência Mineira em Vila Rica', uf: 'MG', k: 'História', c: 'historia', n: 1, cur: 'Vila Rica é a atual Ouro Preto.' },
+{ p: 'Revolução Farroupilha, de 1835 a 1845', uf: 'RS', k: 'História', c: 'historia', n: 1, cur: 'O 20 de setembro, início da revolta, é o feriado mais importante do estado.' },
+{ p: 'O Quilombo dos Palmares, na Serra da Barriga', uf: 'AL', k: 'História', c: 'historia', n: 2, cur: 'A Serra da Barriga fica em União dos Palmares.' },
+{ p: 'A Cabanagem, revolta popular de 1835', uf: 'PA', k: 'História', c: 'historia', n: 2, cur: 'Os cabanos chegaram a tomar o governo em Belém.' },
+{ p: 'Chico Mendes, defensor da floresta, nasceu e viveu em Xapuri', uf: 'AC', k: 'História', c: 'historia', n: 2, cur: 'Ele era seringueiro e lutava pela preservação da floresta.' },
+{ p: 'Revolução Constitucionalista de 1932', uf: 'SP', k: 'História', c: 'historia', n: 2, cur: 'O 9 de julho, data do início, é feriado no estado.' },
+{ p: 'Quem nasce aqui é capixaba', uf: 'ES', k: 'Gentílico', c: 'curiosidades', n: 1, cur: 'Capixaba vem do tupi e quer dizer “roça” ou “terra limpa para plantar”.' },
+{ p: 'Quem nasce aqui é potiguar', uf: 'RN', k: 'Gentílico', c: 'curiosidades', n: 1, cur: 'Potiguar vem do nome do povo indígena que vivia no litoral, os potiguaras.' },
+{ p: 'Os operários que construíram a capital ficaram conhecidos como candangos', uf: 'DF', k: 'Apelido', c: 'curiosidades', n: 1, cur: 'Vieram de todo o país, principalmente do Nordeste, de Goiás e de Minas.' },
+{ p: 'O estado que leva o nome do Marechal Rondon', uf: 'RO', k: 'Curiosidade', c: 'curiosidades', n: 1, cur: 'Rondon levou linhas de telégrafo pelo interior e criou o lema “morrer se preciso for, matar nunca”.' },
+{ p: 'O menor estado do Brasil', uf: 'SE', k: 'Curiosidade', c: 'curiosidades', n: 1, cur: 'Sergipe tem cerca de 22 mil km².' },
+{ p: 'O estado com o ponto mais ao norte do Brasil, o Monte Caburaí', uf: 'RR', k: 'Curiosidade', c: 'curiosidades', n: 2, cur: 'O Caburaí fica mais ao norte que o Oiapoque, do famoso “do Oiapoque ao Chuí”.' },
+{ p: 'O estado criado pela Constituição de 1988', uf: 'TO', k: 'Curiosidade', c: 'curiosidades', n: 1, cur: 'O Tocantins era o norte de Goiás.' },
+{ p: 'Terra natal de Luiz Gonzaga, em Exu', uf: 'PE', k: 'Curiosidade', c: 'cultura', n: 2, cur: 'Exu fica no sertão do Araripe, na divisa com o Ceará.' },
+{ p: 'Terra de Jorge Amado e de Dorival Caymmi', uf: 'BA', k: 'Curiosidade', c: 'cultura', n: 2, cur: 'Jorge Amado nasceu perto de Itabuna; Caymmi, em Salvador.' }
+],
+
+ordem: [
+// ---------- História
+{ p: 'Do mais antigo para o mais recente', i: [['Chegada de Cabral', '1500'], ['Independência', '1822'], ['Lei Áurea', '1888'], ['Proclamação da República', '1889']], c: 'historia', n: 1, cur: 'Entre a Lei Áurea e a República passou só um ano e meio.' },
+{ p: 'Do mais antigo para o mais recente: fundação das cidades', i: [['Salvador', '1549'], ['São Paulo', '1554'], ['Rio de Janeiro', '1565'], ['Belém', '1616']], c: 'historia', n: 2, cur: 'Belém nasceu como o Forte do Presépio, na foz do Amazonas.' },
+{ p: 'Na ordem em que foram capitais do Brasil', i: [['Salvador', '1549'], ['Rio de Janeiro', '1763'], ['Brasília', '1960']], c: 'historia', n: 1, cur: 'O Rio foi capital por quase 200 anos.' },
+{ p: 'Do mais antigo para o mais recente', i: [['Inconfidência Mineira', '1789'], ['Chegada da família real', '1808'], ['Independência', '1822'], ['Começo da Guerra do Paraguai', '1864']], c: 'historia', n: 2, cur: 'A Guerra do Paraguai durou até 1870 e foi a maior guerra da América do Sul.' },
+{ p: 'Leis contra a escravidão, da primeira à última', i: [['Lei Eusébio de Queirós (fim do tráfico)', '1850'], ['Lei do Ventre Livre', '1871'], ['Lei dos Sexagenários', '1885'], ['Lei Áurea', '1888']], c: 'historia', n: 2, cur: 'A Lei do Ventre Livre declarava livres os filhos de escravizadas nascidos dali em diante.' },
+{ p: 'Do mais antigo para o mais recente', i: [['Inauguração de Brasília', '1960'], ['Plano Real', '1994'], ['Copa do Mundo no Brasil', '2014'], ['Olimpíada do Rio', '2016']], c: 'historia', n: 1, cur: 'Em dois anos seguidos, o Brasil recebeu os dois maiores eventos esportivos do mundo.' },
+{ p: 'Do mais antigo para o mais recente', i: [['Chegada da família real', '1808'], ['Dom Pedro I vira imperador', '1822'], ['Dom Pedro II assume o trono', '1840'], ['Fim do Império', '1889']], c: 'historia', n: 1, cur: 'Entre 1831 e 1840, o país foi governado por regentes, porque Pedro II era criança.' },
+{ p: 'Os primeiros presidentes, na ordem', i: [['Deodoro da Fonseca', '1889'], ['Floriano Peixoto', '1891'], ['Prudente de Morais', '1894'], ['Campos Sales', '1898']], c: 'historia', n: 2, cur: 'Prudente de Morais foi o primeiro presidente civil.' },
+{ p: 'Na ordem em que viraram estados', i: [['Acre', '1962'], ['Mato Grosso do Sul', '1977'], ['Rondônia', '1981'], ['Tocantins', '1988']], c: 'historia', n: 2, cur: 'Antes disso, Acre e Rondônia eram territórios federais.' },
+{ p: 'Moedas do Brasil, da mais antiga à mais recente', i: [['Réis', 'até 1942'], ['Cruzeiro', '1942'], ['Cruzado', '1986'], ['Real', '1994']], c: 'historia', n: 1, cur: 'O real lembra o nome da moeda do tempo da colônia, o real, cujo plural era réis.' },
+{ p: 'Capitais planejadas, da mais antiga à mais nova', i: [['Belo Horizonte', '1897'], ['Goiânia', '1933'], ['Brasília', '1960'], ['Palmas', '1989']], c: 'historia', n: 2, cur: 'Palmas é a capital mais nova do Brasil.' },
+{ p: 'Da primeira à mais recente fundação', i: [['São Vicente, a primeira vila', '1532'], ['Rio de Janeiro', '1565'], ['Belo Horizonte', '1897'], ['Brasília', '1960']], c: 'historia', n: 1, cur: 'São Vicente, no litoral paulista, foi fundada por Martim Afonso de Sousa.' },
+// ---------- Geografia
+{ p: 'Do maior para o menor em área', i: [['Amazonas', '1,56 mi km²'], ['Pará', '1,25 mi km²'], ['Mato Grosso', '903 mil km²'], ['Minas Gerais', '587 mil km²']], c: 'geografia', n: 1, cur: 'Minas é o maior estado fora do Norte e do Centro-Oeste.' },
+{ p: 'Do menor para o maior em área', i: [['Sergipe', '22 mil km²'], ['Alagoas', '28 mil km²'], ['Rio de Janeiro', '44 mil km²'], ['Espírito Santo', '46 mil km²']], c: 'geografia', n: 2, cur: 'São os quatro menores estados do Brasil.' },
+{ p: 'Do norte para o sul', i: [['Belém', 'perto do Equador'], ['Salvador', ''], ['Rio de Janeiro', ''], ['Porto Alegre', 'mais ao sul']], c: 'geografia', n: 1, cur: 'De Belém a Porto Alegre são quase 30 graus de latitude.' },
+{ p: 'Do oeste para o leste', i: [['Rio Branco', 'mais a oeste'], ['Cuiabá', ''], ['Brasília', ''], ['Salvador', 'mais a leste']], c: 'geografia', n: 1, cur: 'De Rio Branco a Salvador são mais de 3 mil km em linha reta.' },
+{ p: 'Do mais alto para o mais baixo', i: [['Pico da Neblina', '2.995 m'], ['Pico 31 de Março', '2.974 m'], ['Pico da Bandeira', '2.891 m'], ['Pedra da Mina', '2.798 m']], c: 'geografia', n: 2, cur: 'Os dois mais altos ficam lado a lado, no Amazonas.' },
+{ p: 'Regiões, da maior para a menor em área', i: [['Norte', '45% do país'], ['Nordeste', '18%'], ['Sudeste', '11%'], ['Sul', '7%']], c: 'geografia', n: 1, cur: 'O Norte sozinho é quase metade do Brasil.' },
+{ p: 'Regiões, da mais populosa para a menos populosa', i: [['Sudeste', '1º'], ['Nordeste', '2º'], ['Sul', '3º'], ['Norte', '4º']], c: 'geografia', n: 1, cur: 'A região menos populosa é o Centro-Oeste, mas por pouco.' },
+{ p: 'Estados, do mais populoso para o menos', i: [['São Paulo', '1º'], ['Minas Gerais', '2º'], ['Rio de Janeiro', '3º'], ['Bahia', '4º']], c: 'geografia', n: 1, cur: 'São Paulo tem mais do que o dobro de gente de Minas.' },
+{ p: 'Cidades, da mais populosa para a menos', i: [['São Paulo', '11,4 mi'], ['Rio de Janeiro', '6,2 mi'], ['Brasília', '2,8 mi'], ['Curitiba', '1,8 mi']], c: 'geografia', n: 1, cur: 'Números do Censo 2022. Brasília já é a terceira maior cidade do país.' },
+{ p: 'Rios, do mais comprido para o mais curto', i: [['Amazonas', '~6.900 km'], ['São Francisco', '~2.800 km'], ['Parnaíba', '~1.400 km'], ['Tietê', '~1.100 km']], c: 'geografia', n: 2, cur: 'O Tietê corre para o interior, ao contrário da maioria dos rios.' },
+{ p: 'Capitais, da mais alta para a mais baixa', i: [['Brasília', '~1.170 m'], ['Curitiba', '~930 m'], ['Belo Horizonte', '~850 m'], ['São Paulo', '~760 m']], c: 'geografia', n: 2, cur: 'Por isso Brasília e Curitiba têm noites tão frias.' },
+{ p: 'Biomas, do maior para o menor', i: [['Amazônia', '~49%'], ['Cerrado', '~24%'], ['Mata Atlântica', '~13%'], ['Caatinga', '~10%']], c: 'geografia', n: 1, cur: 'Os menores são o Pampa e o Pantanal.' },
+{ p: 'Do mais ao norte para o mais ao sul', i: [['Roraima', ''], ['Tocantins', ''], ['Paraná', ''], ['Rio Grande do Sul', '']], c: 'geografia', n: 1, cur: 'Roraima fica quase todo acima da linha do Equador.' },
+{ p: 'Regiões, da que tem mais estados para a que tem menos', i: [['Nordeste', '9'], ['Norte', '7'], ['Sudeste', '4'], ['Sul', '3']], c: 'geografia', n: 1, cur: 'O Centro-Oeste tem três estados mais o Distrito Federal.' },
+// ---------- Cultura
+{ p: 'Do mais antigo para o mais recente', i: [['Voo do 14-Bis', '1906'], ['Semana de Arte Moderna', '1922'], ['Cristo Redentor', '1931'], ['Maracanã', '1950']], c: 'cultura', n: 1, cur: 'O Cristo levou nove anos para ficar pronto.' },
+{ p: 'Do mais antigo para o mais recente', i: [['“Chega de Saudade” e a Bossa Nova', '1958'], ['Programa Jovem Guarda na TV', '1965'], ['Disco “Tropicália”', '1968'], ['Primeiro Rock in Rio', '1985']], c: 'cultura', n: 2, cur: 'O primeiro Rock in Rio foi em janeiro de 1985.' },
+{ p: 'Livros, do mais antigo para o mais recente', i: [['O Guarani', '1857'], ['Dom Casmurro', '1899'], ['Os Sertões', '1902'], ['Macunaíma', '1928']], c: 'cultura', n: 2, cur: '“O Guarani”, de José de Alencar, virou ópera de Carlos Gomes.' },
+{ p: 'Personagens, do mais antigo para o mais novo', i: [['Emília', '1920'], ['Mônica', '1963'], ['Menino Maluquinho', '1980']], c: 'cultura', n: 1, cur: 'A Emília apareceu no livro “A Menina do Narizinho Arrebitado”.' },
+{ p: 'Obras, da mais antiga para a mais recente', i: [['Cristo Redentor', '1931'], ['MASP na Avenida Paulista', '1968'], ['Ponte Rio-Niterói', '1974'], ['Sambódromo do Rio', '1984']], c: 'cultura', n: 2, cur: 'O Sambódromo foi construído em poucos meses, a tempo do carnaval de 1984.' },
+{ p: 'Teatros, do mais antigo para o mais novo', i: [['Teatro Amazonas', '1896'], ['Theatro Municipal do Rio', '1909'], ['Theatro Municipal de São Paulo', '1911']], c: 'cultura', n: 2, cur: 'O de Manaus foi pago com o dinheiro da borracha.' },
+{ p: 'Músicos, do que nasceu primeiro ao mais novo', i: [['Pixinguinha', '1897'], ['Carmen Miranda', '1909'], ['Tom Jobim', '1927'], ['Elis Regina', '1945']], c: 'cultura', n: 2, cur: 'O aniversário de Pixinguinha, 23 de abril, é o Dia Nacional do Choro.' },
+{ p: 'Ponha os versos do Hino Nacional na ordem', i: [['Ouviram do Ipiranga as margens plácidas', ''], ['De um povo heroico o brado retumbante,', ''], ['E o sol da liberdade, em raios fúlgidos,', ''], ['Brilhou no céu da pátria nesse instante.', '']], c: 'cultura', n: 1, cur: 'Quem ouviu foram as margens do Ipiranga: o grito do povo heroico.' },
+{ p: 'Ponha os versos do Hino Nacional na ordem', i: [['Gigante pela própria natureza,', ''], ['És belo, és forte, impávido colosso,', ''], ['E o teu futuro espelha essa grandeza.', ''], ['Terra adorada,', '']], c: 'cultura', n: 1, cur: 'Logo depois vem: “Entre outras mil, és tu, Brasil, ó Pátria amada!”.' },
+{ p: 'Ponha os versos do Hino Nacional na ordem', i: [['Deitado eternamente em berço esplêndido,', ''], ['Ao som do mar e à luz do céu profundo,', ''], ['Fulguras, ó Brasil, florão da América,', ''], ['Iluminado ao sol do Novo Mundo!', '']], c: 'cultura', n: 2, cur: 'É o começo da segunda parte do hino, que quase ninguém canta.' },
+// ---------- Esporte
+{ p: 'Copas que o Brasil ganhou, na ordem: onde foi cada uma', i: [['Suécia', '1958'], ['Chile', '1962'], ['México', '1970'], ['Estados Unidos', '1994']], c: 'esporte', n: 1, cur: 'A quinta foi em 2002, na Coreia do Sul e no Japão.' },
+{ p: 'Campeões brasileiros de Fórmula 1, do primeiro título ao mais recente', i: [['Emerson Fittipaldi', '1972'], ['Nelson Piquet', '1981'], ['Ayrton Senna', '1988']], c: 'esporte', n: 1, cur: 'Juntos, os três somam oito títulos mundiais.' },
+{ p: 'Clubes, do mais antigo para o mais novo', i: [['Flamengo', '1895'], ['Fluminense', '1902'], ['Corinthians', '1910'], ['Palmeiras', '1914']], c: 'esporte', n: 2, cur: 'O Flamengo começou como clube de remo. O Palmeiras nasceu como Palestra Itália.' },
+{ p: 'Do mais antigo para o mais recente', i: [['Primeiro ouro olímpico do Brasil', '1920'], ['Maracanaço', '1950'], ['Pelé campeão do mundo aos 17 anos', '1958'], ['Tri no México', '1970']], c: 'esporte', n: 1, cur: 'O primeiro ouro foi no tiro, com Guilherme Paraense.' },
+// ---------- Folclore e festas
+{ p: 'Santos juninos, na ordem do calendário', i: [['Santo Antônio', '13 de junho'], ['São João', '24 de junho'], ['São Pedro', '29 de junho']], c: 'folclore', n: 1, cur: 'Santo Antônio é o santo casamenteiro.' },
+{ p: 'Datas, na ordem do calendário', i: [['Tiradentes', '21 de abril'], ['São João', '24 de junho'], ['Dia do Folclore', '22 de agosto'], ['Consciência Negra', '20 de novembro']], c: 'folclore', n: 1, cur: 'O Dia do Folclore lembra a data em que a palavra “folklore” foi usada pela primeira vez, em 1846.' },
+{ p: 'Festas, na ordem do calendário', i: [['Iemanjá no Rio Vermelho', '2 de fevereiro'], ['São João', '24 de junho'], ['Independência', '7 de setembro'], ['Círio de Nazaré', 'outubro']], c: 'folclore', n: 1, cur: 'O Círio acontece no segundo domingo de outubro.' },
+// ---------- Curiosidades
+{ p: 'Animais das notas, da nota de menor valor para a de maior', i: [['Tartaruga-marinha', 'R$ 2'], ['Garça', 'R$ 5'], ['Arara', 'R$ 10'], ['Mico-leão-dourado', 'R$ 20']], c: 'curiosidades', n: 2, cur: 'A nota de 1 real, com o beija-flor, deixou de ser fabricada.' },
+{ p: 'Animais das notas, da nota de menor valor para a de maior', i: [['Mico-leão-dourado', 'R$ 20'], ['Onça-pintada', 'R$ 50'], ['Garoupa', 'R$ 100'], ['Lobo-guará', 'R$ 200']], c: 'curiosidades', n: 1, cur: 'A de 200 reais, com o lobo-guará, é de 2020.' },
+{ p: 'Altura, do mais alto para o mais baixo', i: [['Pão de Açúcar', '396 m'], ['Estátua do Cristo Redentor', '30 m'], ['Uma girafa adulta', '~5 m']], c: 'curiosidades', n: 1, cur: 'O Cristo tem 30 metros, mais 8 de pedestal.' }
+],
+
+ditado: [
+// ---------- Ditados
+{ p: 'Quem não tem cão, caça com ___', r: 'gato', x: ['rede', 'lança', 'cavalo'], c: 'expressoes', n: 1, cur: 'Dizem que a forma antiga era “caça como gato”, ou seja, sozinho e de mansinho.' },
+{ p: 'Água mole em pedra dura, tanto bate até que ___', r: 'fura', x: ['quebra', 'racha', 'cansa'], c: 'expressoes', n: 1, cur: 'Quer dizer que insistência vence qualquer resistência.' },
+{ p: 'De grão em grão, a galinha enche o ___', r: 'papo', x: ['ninho', 'bico', 'prato'], c: 'expressoes', n: 1, cur: 'Pouquinho por vez também junta muito.' },
+{ p: 'Em boca fechada não entra ___', r: 'mosca', x: ['comida', 'vento', 'abelha'], c: 'expressoes', n: 1, cur: 'Um conselho para quem fala demais.' },
+{ p: 'Mais vale um pássaro na mão do que dois ___', r: 'voando', x: ['na gaiola', 'no ninho', 'cantando'], c: 'expressoes', n: 1, cur: 'Melhor o certo e pequeno do que o grande incerto.' },
+{ p: 'Cavalo dado não se olham os ___', r: 'dentes', x: ['cascos', 'olhos', 'pelos'], c: 'expressoes', n: 1, cur: 'É pelos dentes que se descobre a idade do cavalo.' },
+{ p: 'Deus ajuda quem cedo ___', r: 'madruga', x: ['trabalha', 'reza', 'acorda'], c: 'expressoes', n: 1, cur: 'E tem quem responda: “mas quem cedo madruga dorme à tarde”.' },
+{ p: 'A pressa é inimiga da ___', r: 'perfeição', x: ['paciência', 'amizade', 'verdade'], c: 'expressoes', n: 1, cur: 'Coisa feita correndo costuma sair mal feita.' },
+{ p: 'Filho de peixe, ___ é', r: 'peixinho', x: ['tubarão', 'pescador', 'sardinha'], c: 'expressoes', n: 1, cur: 'Puxou ao pai ou à mãe.' },
+{ p: 'Quem semeia vento colhe ___', r: 'tempestade', x: ['poeira', 'furacão', 'chuva'], c: 'expressoes', n: 1, cur: 'Quem provoca confusão recebe confusão maior de volta.' },
+{ p: 'Cão que ladra não ___', r: 'morde', x: ['dorme', 'come', 'corre'], c: 'expressoes', n: 1, cur: 'Quem ameaça muito costuma não fazer nada.' },
+{ p: 'Casa de ferreiro, espeto de ___', r: 'pau', x: ['ferro', 'prata', 'bambu'], c: 'expressoes', n: 1, cur: 'Justo onde se esperava o melhor, falta.' },
+{ p: 'O que os olhos não veem, o coração não ___', r: 'sente', x: ['esquece', 'perdoa', 'deseja'], c: 'expressoes', n: 1, cur: 'O que a gente não fica sabendo não machuca.' },
+{ p: 'Quem vê cara não vê ___', r: 'coração', x: ['caráter', 'bolso', 'alma'], c: 'expressoes', n: 1, cur: 'Aparência engana.' },
+{ p: 'Antes só do que mal ___', r: 'acompanhado', x: ['casado', 'amado', 'servido'], c: 'expressoes', n: 1, cur: 'Melhor estar sozinho do que com quem faz mal.' },
+{ p: 'Gato escaldado tem medo de água ___', r: 'fria', x: ['quente', 'parada', 'salgada'], c: 'expressoes', n: 1, cur: 'Quem já se deu mal fica desconfiado até do que não faz mal.' },
+{ p: 'Macaco velho não mete a mão em ___', r: 'cumbuca', x: ['buraco', 'colmeia', 'panela'], c: 'expressoes', n: 1, cur: 'Vem da armadilha de pôr comida numa cumbuca de boca estreita: o macaco não solta e fica preso.' },
+{ p: 'Quem tem boca vai a ___', r: 'Roma', x: ['Lisboa', 'Paris', 'Meca'], c: 'expressoes', n: 1, cur: 'Quem pergunta chega aonde quer.' },
+{ p: 'Rapadura é doce, mas não é ___', r: 'mole', x: ['barata', 'leve', 'gostosa'], c: 'expressoes', n: 1, cur: 'Nem tudo que é bom é fácil.' },
+{ p: 'Em terra de cego, quem tem um olho é ___', r: 'rei', x: ['guia', 'feliz', 'dono'], c: 'expressoes', n: 1, cur: 'Onde ninguém sabe nada, quem sabe pouco já se destaca.' },
+{ p: 'Uma andorinha só não faz ___', r: 'verão', x: ['ninho', 'primavera', 'festa'], c: 'expressoes', n: 1, cur: 'Ninguém faz nada grande sozinho.' },
+{ p: 'Depois da tempestade vem a ___', r: 'bonança', x: ['calmaria', 'enchente', 'colheita'], c: 'expressoes', n: 2, cur: 'Bonança é o tempo bom, de mar calmo.' },
+{ p: 'Quem não chora não ___', r: 'mama', x: ['ganha', 'come', 'dorme'], c: 'expressoes', n: 1, cur: 'Quem não reclama não é atendido.' },
+{ p: 'Para bom entendedor, meia palavra ___', r: 'basta', x: ['sobra', 'serve', 'chega'], c: 'expressoes', n: 1, cur: 'Quem é esperto entende sem precisar de explicação.' },
+{ p: 'Devagar se vai ao ___', r: 'longe', x: ['topo', 'fim', 'céu'], c: 'expressoes', n: 1, cur: 'Com calma e constância se chega mais longe.' },
+{ p: 'Mentira tem perna ___', r: 'curta', x: ['fina', 'torta', 'quebrada'], c: 'expressoes', n: 1, cur: 'A mentira não vai longe: logo é descoberta.' },
+{ p: 'Ladrão que rouba ladrão tem cem anos de ___', r: 'perdão', x: ['cadeia', 'sorte', 'fama'], c: 'expressoes', n: 1, cur: 'Um ditado para quando o espertalhão é passado para trás.' },
+{ p: 'Cada macaco no seu ___', r: 'galho', x: ['canto', 'cacho', 'tronco'], c: 'expressoes', n: 1, cur: 'Cada um cuidando do que é seu.' },
+{ p: 'Os cães ladram e a caravana ___', r: 'passa', x: ['para', 'foge', 'volta'], c: 'expressoes', n: 2, cur: 'Quem segue em frente não liga para a falação.' },
+{ p: 'Santo de casa não faz ___', r: 'milagre', x: ['promessa', 'festa', 'sermão'], c: 'expressoes', n: 1, cur: 'O talento de quem está perto costuma ser menos valorizado.' },
+{ p: 'Quem tudo quer, tudo ___', r: 'perde', x: ['ganha', 'tem', 'pede'], c: 'expressoes', n: 1, cur: 'Ganância demais acaba em nada.' },
+{ p: 'Pau que nasce torto ___', r: 'morre torto', x: ['cresce reto', 'vira lenha', 'dá sombra'], c: 'expressoes', n: 1, cur: 'Também se diz “nunca se endireita”.' },
+// ---------- Ditados de comida
+{ p: 'Farinha pouca, meu pirão ___', r: 'primeiro', x: ['sozinho', 'maior', 'quentinho'], c: 'comida', n: 1, cur: 'Quando falta, cada um pensa em si.' },
+{ p: 'Onde come um, comem ___', r: 'dois', x: ['todos', 'três', 'muitos'], c: 'comida', n: 1, cur: 'Frase de mãe e de avó para quem chega na hora do almoço.' },
+{ p: 'Saco vazio não para em ___', r: 'pé', x: ['casa', 'mesa', 'cima'], c: 'comida', n: 1, cur: 'Ninguém trabalha direito com fome.' },
+{ p: 'Pimenta nos olhos dos outros é ___', r: 'refresco', x: ['remédio', 'tempero', 'colírio'], c: 'comida', n: 1, cur: 'O problema dos outros sempre parece pequeno.' },
+{ p: 'Panela velha é que faz comida ___', r: 'boa', x: ['quente', 'farta', 'gostosa'], c: 'comida', n: 1, cur: 'Experiência conta.' },
+{ p: 'Quem nunca comeu melado, quando come se ___', r: 'lambuza', x: ['engasga', 'enjoa', 'vicia'], c: 'comida', n: 1, cur: 'Quem não está acostumado com algo bom exagera.' },
+// ---------- Expressões
+{ p: 'Passar vergonha é “pagar ___”', r: 'mico', x: ['pato', 'sapo', 'gato'], c: 'expressoes', n: 1, cur: 'Vem do jogo de cartas Mico, em que perde quem fica com a carta do mico.' },
+{ p: 'Levar a culpa ou o prejuízo pelos outros é “pagar o ___”', r: 'pato', x: ['mico', 'pão', 'pacote'], c: 'expressoes', n: 1, cur: 'Quem paga o pato arca com o que não fez.' },
+{ p: 'Aguentar calado uma coisa ruim é “engolir ___”', r: 'sapo', x: ['seco', 'mosca', 'espinho'], c: 'expressoes', n: 1, cur: 'Imagine engolir um sapo sem reclamar.' },
+{ p: 'Ser deixado esperando à toa é “ficar a ver ___”', r: 'navios', x: ['estrelas', 'nuvens', 'trens'], c: 'expressoes', n: 1, cur: 'A história mais contada fala dos portugueses que esperavam a volta do rei Dom Sebastião olhando o mar.' },
+{ p: 'Desistir de algo é “tirar o cavalo da ___”', r: 'chuva', x: ['estrada', 'corrida', 'cocheira'], c: 'expressoes', n: 1, cur: 'Quem amarrava o cavalo do lado de fora era quem ia demorar.' },
+{ p: 'Juntar dinheiro entre amigos é “fazer uma ___”', r: 'vaquinha', x: ['rodinha', 'caixinha', 'galinha'], c: 'expressoes', n: 1, cur: 'Uma explicação conhecida: torcedores juntavam 25 mil-réis de prêmio para os jogadores, e 25 é a vaca no jogo do bicho.' },
+{ p: 'Uma coisa que nunca vai acontecer: “nem que a vaca ___”', r: 'tussa', x: ['voe', 'cante', 'dance'], c: 'expressoes', n: 1, cur: 'Vaca tossindo é sinal de algo impossível.' },
+{ p: 'Um lugar muito longe é “onde Judas perdeu as ___”', r: 'botas', x: ['meias', 'chaves', 'moedas'], c: 'expressoes', n: 1, cur: 'Um lugar tão remoto que nem Judas achou o caminho de volta.' },
+{ p: 'Errar feio é “pisar na ___”', r: 'bola', x: ['jaca', 'casca', 'lama'], c: 'expressoes', n: 1, cur: 'Pisar na bola é tropeçar no próprio lance.' },
+{ p: 'Se dar mal no fim é “dar com os burros n’___”', r: 'água', x: ['estrada', 'areia', 'porteira'], c: 'expressoes', n: 2, cur: 'Vem dos tropeiros: atravessar o rio com os burros carregados podia perder tudo.' },
+{ p: 'Arrumar problema à toa é “arrumar sarna para se ___”', r: 'coçar', x: ['curar', 'lavar', 'queixar'], c: 'expressoes', n: 1, cur: 'É procurar incômodo sem necessidade.' },
+{ p: 'Desconfiado fica “com a pulga atrás da ___”', r: 'orelha', x: ['porta', 'cadeira', 'nuca'], c: 'expressoes', n: 1, cur: 'A coceira atrás da orelha não deixa a pessoa sossegar.' },
+{ p: 'Exagerar na festa é “enfiar o pé na ___”', r: 'jaca', x: ['lama', 'jaqueira', 'poça'], c: 'expressoes', n: 1, cur: 'A jaca madura que cai no chão vira uma lambança.' },
+{ p: 'Muito pobre, sem nada, é viver “sem eira nem ___”', r: 'beira', x: ['terra', 'casa', 'teto'], c: 'expressoes', n: 2, cur: 'A eira era o terreiro de secar grãos; a beira, o beiral do telhado. Quem não tinha nenhum dos dois era pobre.' },
+{ p: 'O Brasil inteiro, de ponta a ponta: “do Oiapoque ao ___”', r: 'Chuí', x: ['Arroio', 'Pampa', 'Prata'], c: 'geografia', n: 1, cur: 'O Oiapoque fica no Amapá; o Chuí, no Rio Grande do Sul.' },
+// ---------- Parlendas e cantigas
+{ p: 'Hoje é domingo, pé de ___', r: 'cachimbo', x: ['moleque', 'cachorro', 'sapato'], c: 'folclore', n: 1, cur: 'A parlenda segue: “o cachimbo é de barro, bate no jarro…”.' },
+{ p: 'Cadê o toucinho que estava aqui? O gato ___', r: 'comeu', x: ['levou', 'escondeu', 'roubou'], c: 'folclore', n: 1, cur: 'É a parlenda de brincar com a mão das crianças.' },
+{ p: 'Batatinha quando nasce, espalha a rama pelo ___', r: 'chão', x: ['quintal', 'mato', 'jardim'], c: 'folclore', n: 1, cur: 'Muita gente canta “se esparrama pelo chão”.' },
+{ p: 'Corre, cutia, na casa da ___', r: 'tia', x: ['vó', 'vizinha', 'madrinha'], c: 'folclore', n: 1, cur: 'É a cantiga da brincadeira do lenço atrás.' },
+{ p: 'Boi, boi, boi, boi da cara ___', r: 'preta', x: ['branca', 'feia', 'pintada'], c: 'folclore', n: 1, cur: 'A cantiga de ninar pede para o boi pegar a criança que tem medo de careta.' },
+{ p: 'Ciranda, cirandinha, vamos todos ___', r: 'cirandar', x: ['dançar', 'brincar', 'rodar'], c: 'folclore', n: 1, cur: 'A ciranda veio de Portugal e virou dança de praia em Pernambuco.' },
+{ p: 'Marcha, soldado, cabeça de ___', r: 'papel', x: ['papelão', 'madeira', 'vento'], c: 'folclore', n: 1, cur: 'E segue: “se não marchar direito, vai preso no quartel”.' },
+{ p: 'Se essa rua fosse minha, eu mandava ___', r: 'ladrilhar', x: ['asfaltar', 'enfeitar', 'limpar'], c: 'folclore', n: 1, cur: 'Com pedrinhas de brilhante, para o meu amor passar.' },
+{ p: 'Na quadrilha junina: “Olha a cobra!” E a turma responde: “É ___!”', r: 'mentira', x: ['verdade', 'cascavel', 'jiboia'], c: 'folclore', n: 1, cur: 'Logo depois vem “Olha a chuva!”, “É mentira!”.' },
+// ---------- História e símbolos
+{ p: 'Hino Nacional: “Ouviram do Ipiranga as margens ___”', r: 'plácidas', x: ['serenas', 'sagradas', 'distantes'], c: 'cultura', n: 1, cur: 'Plácidas quer dizer calmas, tranquilas.' },
+{ p: 'O grito do Ipiranga: “Independência ou ___!”', r: 'Morte', x: ['Guerra', 'Glória', 'Liberdade'], c: 'historia', n: 1, cur: 'Dom Pedro teria dito a frase em 7 de setembro de 1822.' },
+{ p: 'Lema da bandeira: “Ordem e ___”', r: 'Progresso', x: ['Justiça', 'Liberdade', 'Trabalho'], c: 'curiosidades', n: 1, cur: 'O lema vem das ideias do filósofo francês Auguste Comte.' },
+{ p: 'Lema da Inconfidência, na bandeira de Minas: “Liberdade ainda que ___”', r: 'tardia', x: ['custosa', 'pequena', 'perigosa'], c: 'historia', n: 1, cur: 'Em latim: “Libertas quae sera tamen”.' },
+{ p: 'Dia do Fico: “Se é para o bem de todos e felicidade geral da nação, diga ao povo que ___”', r: 'fico', x: ['vou', 'volto', 'mando'], c: 'historia', n: 1, cur: 'Dom Pedro disse isso em 9 de janeiro de 1822.' },
+// ---------- Esporte
+{ p: 'A frase famosa do boleiro: “Clássico é clássico e vice-___”', r: 'versa', x: ['verso', 'campeão', 'versão'], c: 'esporte', n: 1, cur: 'A frase é atribuída ao atacante Jardel.' },
+// ---------- Títulos de música
+{ p: 'Complete o título da música de Tom e Vinicius: “Garota de ___”', r: 'Ipanema', x: ['Copacabana', 'Botafogo', 'Niterói'], c: 'cultura', n: 1, cur: 'Em inglês, virou “The Girl from Ipanema”.' },
+{ p: 'Complete o título da música de Luiz Gonzaga: “Asa ___”', r: 'Branca', x: ['Negra', 'Dourada', 'Ligeira'], c: 'cultura', n: 1, cur: 'A asa-branca é uma pomba que vai embora do sertão na seca.' },
+{ p: 'Complete o título que marcou o início da Bossa Nova: “Chega de ___”', r: 'Saudade', x: ['Tristeza', 'Promessa', 'Mentira'], c: 'cultura', n: 1, cur: 'A gravação de João Gilberto, de 1958, mudou o jeito de tocar violão.' },
+{ p: 'Complete o título da música de Ary Barroso: “Aquarela do ___”', r: 'Brasil', x: ['Rio', 'Morro', 'Samba'], c: 'cultura', n: 1, cur: 'Ficou famosa no mundo com o filme “Alô, Amigos”, da Disney.' },
+{ p: 'Complete o título da música de Jorge Ben: “País ___”', r: 'Tropical', x: ['do Futebol', 'Abençoado', 'Bonito'], c: 'cultura', n: 1, cur: 'É aquela do “Moro num país tropical, abençoado por Deus”.' }
+],
+
+quanto: [
+{ p: 'Quantas estrelas tem a bandeira do Brasil?', r: 27, u: 'estrelas', m: 0, c: 'curiosidades', n: 1, cur: 'Uma para cada estado e uma para o Distrito Federal.' },
+{ p: 'Em que ano foi assinada a Lei Áurea?', r: 1888, u: 'ano', m: 2, c: 'historia', n: 1, cur: 'Foi em 13 de maio de 1888.' },
+{ p: 'Em que ano foi proclamada a Independência do Brasil?', r: 1822, u: 'ano', m: 2, c: 'historia', n: 1, cur: 'Em 2022, o Brasil comemorou 200 anos de Independência.' },
+{ p: 'Em que ano o Cristo Redentor foi inaugurado?', r: 1931, u: 'ano', m: 5, c: 'curiosidades', n: 1, cur: 'Foi em 12 de outubro de 1931, Dia de Nossa Senhora Aparecida.' },
+{ p: 'Em que ano Brasília foi inaugurada?', r: 1960, u: 'ano', m: 3, c: 'historia', n: 1, cur: 'Foi construída em uns 41 meses.' },
+{ p: 'Quantos metros tem o Pico da Neblina, o ponto mais alto do Brasil?', r: 2995, u: 'metros', m: 100, c: 'geografia', n: 2, cur: 'A medição de 2016 chegou a 2.995 metros.' },
+{ p: 'Quantos metros tem a estátua do Cristo Redentor, sem o pedestal?', r: 30, u: 'metros', m: 3, c: 'curiosidades', n: 1, cur: 'Com o pedestal de 8 metros, são 38.' },
+{ p: 'Quantos metros de altura tem o Pão de Açúcar?', r: 396, u: 'metros', m: 30, c: 'geografia', n: 2, cur: 'O bondinho sobe em duas etapas, passando pelo Morro da Urca.' },
+{ p: 'Quantos quilômetros tem a Ponte Rio-Niterói?', r: 13, u: 'km', m: 1, c: 'curiosidades', n: 2, cur: 'São 13,3 km. Foi inaugurada em 1974.' },
+{ p: 'Em que ano foi fundada a cidade de São Paulo?', r: 1554, u: 'ano', m: 10, c: 'historia', n: 2, cur: 'O aniversário da cidade é 25 de janeiro.' },
+{ p: 'Em que ano foi fundada a cidade do Rio de Janeiro?', r: 1565, u: 'ano', m: 10, c: 'historia', n: 2, cur: 'Foi fundada por Estácio de Sá, em 1º de março.' },
+{ p: 'Quantos estados tem a região Nordeste?', r: 9, u: 'estados', m: 0, c: 'geografia', n: 1, cur: 'MA, PI, CE, RN, PB, PE, AL, SE e BA.' },
+{ p: 'Com quantos países o Brasil faz fronteira?', r: 10, u: 'países', m: 0, c: 'geografia', n: 2, cur: 'Contando a França, por causa da Guiana Francesa.' },
+{ p: 'Quantos quilômetros tem o litoral brasileiro, em linha reta?', r: 7367, u: 'km', m: 500, c: 'geografia', n: 2, cur: 'Contando todas as reentrâncias, passa de 8 mil km.' },
+{ p: 'Em que ano Santos Dumont voou com o 14-Bis, em Paris?', r: 1906, u: 'ano', m: 3, c: 'curiosidades', n: 1, cur: 'Foi em 23 de outubro de 1906.' },
+{ p: 'Em que ano aconteceu a Semana de Arte Moderna?', r: 1922, u: 'ano', m: 3, c: 'cultura', n: 1, cur: 'Foi no centenário da Independência.' },
+{ p: 'Quantos anos durou a Guerra dos Farrapos?', r: 10, u: 'anos', m: 1, c: 'historia', n: 1, cur: 'De 1835 a 1845. É a revolta mais longa da história do Brasil.' },
+{ p: 'Em que ano a família real portuguesa chegou ao Brasil?', r: 1808, u: 'ano', m: 3, c: 'historia', n: 1, cur: 'Desembarcou primeiro em Salvador e depois seguiu para o Rio.' },
+{ p: 'Qual é a área do Brasil, em milhões de km²?', r: 8.5, u: 'milhões de km²', m: 0.3, c: 'geografia', n: 2, cur: 'São cerca de 8,5 milhões de km², quase metade da América do Sul.' },
+{ p: 'Quantos metros de altitude tem Brasília?', r: 1172, u: 'metros', m: 100, c: 'geografia', n: 2, cur: 'Brasília fica no Planalto Central, por isso o clima seco e as noites frescas.' },
+{ p: 'Em que ano Tiradentes foi executado?', r: 1792, u: 'ano', m: 5, c: 'historia', n: 2, cur: 'Foi em 21 de abril de 1792, no Rio de Janeiro.' },
+{ p: 'Por quantos anos durou o Império do Brasil?', r: 67, u: 'anos', m: 3, c: 'historia', n: 2, cur: 'De 1822 a 1889.' },
+{ p: 'Em que ano Pelé marcou o milésimo gol?', r: 1969, u: 'ano', m: 2, c: 'esporte', n: 2, cur: 'Foi de pênalti, contra o Vasco, no Maracanã.' },
+{ p: 'Em que ano Ayrton Senna ganhou seu primeiro título mundial?', r: 1988, u: 'ano', m: 2, c: 'esporte', n: 1, cur: 'Pela McLaren, tendo Alain Prost como colega de equipe.' },
+{ p: 'Em que ano a capital do Brasil passou de Salvador para o Rio?', r: 1763, u: 'ano', m: 15, c: 'historia', n: 2, cur: 'O ouro de Minas saía pelo porto do Rio, e a capital foi para mais perto dele.' },
+{ p: 'Quantos artigos tinha a Lei Áurea?', r: 2, u: 'artigos', m: 0, c: 'historia', n: 1, cur: 'Curtinha: um artigo abolia a escravidão, o outro revogava o contrário.' },
+{ p: 'Quantos degraus tem a Escadaria Selarón, na Lapa?', r: 215, u: 'degraus', m: 20, c: 'curiosidades', n: 2, cur: 'O artista chileno Jorge Selarón cobriu os degraus com azulejos do mundo inteiro.' },
+{ p: 'Em que ano o Teatro Amazonas foi inaugurado?', r: 1896, u: 'ano', m: 10, c: 'cultura', n: 2, cur: 'Foi no auge do ciclo da borracha, em Manaus.' },
+{ p: 'Em que ano Pelé nasceu?', r: 1940, u: 'ano', m: 3, c: 'esporte', n: 1, cur: 'Nasceu em 23 de outubro de 1940, em Três Corações.' },
+{ p: 'Por quantos anos Salvador foi a capital do Brasil?', r: 214, u: 'anos', m: 15, c: 'historia', n: 2, cur: 'De 1549 a 1763.' },
+{ p: 'Quantos estados fazem parte da Amazônia Legal?', r: 9, u: 'estados', m: 0, c: 'geografia', n: 2, cur: 'Os sete do Norte, mais Mato Grosso e parte do Maranhão.' },
+{ p: 'Em que ano o Brasil ganhou o tri, no México?', r: 1970, u: 'ano', m: 2, c: 'esporte', n: 1, cur: 'Com Pelé, Jairzinho, Tostão, Rivellino e Gérson.' },
+{ p: 'Na virada do ano, quantas uvas manda a simpatia comer à meia-noite?', r: 12, u: 'uvas', m: 0, c: 'folclore', n: 1, cur: 'Uma para cada mês do ano que começa. A simpatia veio da Espanha.' },
+{ p: 'Quantos metros de comprimento tem o vão livre do MASP?', r: 74, u: 'metros', m: 8, c: 'cultura', n: 2, cur: 'O prédio de Lina Bo Bardi fica pendurado em quatro pilares vermelhos.' }
+]
+};
+
+</script>
+<script>
+{
+const app = document.getElementById('app');
+const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const Q = new URLSearchParams(location.search), BOT = Q.get('bot') === '1', FAST = Q.get('fast') === '1';
+const MOVE = !matchMedia('(prefers-reduced-motion: reduce)').matches;
+const rnd = n => Math.floor(Math.random() * n);
+const emb = a => { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = rnd(i + 1); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+const store = {
+  get(k, d) { try { const v = localStorage.getItem(k); return v ? JSON.parse(v) : d; } catch (e) { return d; } },
+  set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} },
+  del(k) { try { localStorage.removeItem(k); } catch (e) {} }
+};
+// formatos: nome, ícone, plural, destaque no fim, valor base, ajuda (o que derruba o valor para 1)
+const FMT = {
+  multipla: { nome: 'Múltipla escolha', curto: 'Múltipla', ic: '🧠', pl: 'perguntas', dest: 'Enciclopédia ambulante', base: 2, ajuda: 'alts' },
+  vf: { nome: 'Verdadeiro ou falso', curto: 'V ou F', ic: '⚖️', pl: 'verdadeiro ou falso', dest: 'Detector de lorota', base: 1, ajuda: null },
+  estado: { nome: 'Qual estado?', curto: 'Qual estado?', ic: '🗺️', pl: 'qual estado', dest: 'Conhece cada canto', base: 2, ajuda: 'regiao' },
+  ordem: { nome: 'Põe em ordem', curto: 'Põe em ordem', ic: '🔢', pl: 'põe em ordem', dest: 'Linha do tempo humana', base: 2, ajuda: 'primeiro' },
+  ditado: { nome: 'Complete o ditado', curto: 'Ditado', ic: '💬', pl: 'ditados', dest: 'Boca de vó', base: 2, ajuda: 'alts' },
+  quanto: { nome: 'Quanto vale?', curto: 'Quanto vale?', ic: '🎯', pl: 'chutes', dest: 'Chute calibrado', base: 2, ajuda: null }
+};
+const CATS = {
+  historia: ['História do Brasil', '#f3c655'], geografia: ['Geografia e estados', '#3fd0a4'], cultura: ['Cultura e música', '#ff7ac8'],
+  comida: ['Comida', '#ff9a4c'], expressoes: ['Expressões e ditados', '#6fb3ff'], esporte: ['Esporte brasileiro', '#9be15d'],
+  folclore: ['Folclore e festas', '#c58cff'], curiosidades: ['Curiosidades', '#ffe08a']
+};
+const TIMES = ['Time Jabuticaba', 'Time Caipirinha', 'Time Pão de Queijo', 'Time Brigadeiro'];
+const MAXJ = 10;
+// mapa esquemático: cada estado é um quadrado numa grade (coluna, linha), arrumado como o Brasil
+const REG = { N: ['Norte', '#2e9e6a'], NE: ['Nordeste', '#d9822b'], CO: ['Centro-Oeste', '#b8962a'], SE: ['Sudeste', '#3b6fd8'], S: ['Sul', '#9b5de5'] };
+const UF = {
+  RR: ['Roraima', 'N', 1, 0], AP: ['Amapá', 'N', 2, 0],
+  AM: ['Amazonas', 'N', 1, 1], PA: ['Pará', 'N', 2, 1], MA: ['Maranhão', 'NE', 3, 1], CE: ['Ceará', 'NE', 4, 1], RN: ['Rio Grande do Norte', 'NE', 5, 1],
+  AC: ['Acre', 'N', 0, 2], RO: ['Rondônia', 'N', 1, 2], MT: ['Mato Grosso', 'CO', 2, 2], TO: ['Tocantins', 'N', 3, 2], PI: ['Piauí', 'NE', 4, 2], PE: ['Pernambuco', 'NE', 5, 2], PB: ['Paraíba', 'NE', 6, 2],
+  MS: ['Mato Grosso do Sul', 'CO', 2, 3], GO: ['Goiás', 'CO', 3, 3], BA: ['Bahia', 'NE', 4, 3], SE: ['Sergipe', 'NE', 5, 3], AL: ['Alagoas', 'NE', 6, 3],
+  SP: ['São Paulo', 'SE', 2, 4], DF: ['Distrito Federal', 'CO', 3, 4], MG: ['Minas Gerais', 'SE', 4, 4], ES: ['Espírito Santo', 'SE', 5, 4],
+  PR: ['Paraná', 'S', 2, 5], RJ: ['Rio de Janeiro', 'SE', 3, 5],
+  SC: ['Santa Catarina', 'S', 2, 6],
+  RS: ['Rio Grande do Sul', 'S', 2, 7]
+};
+
+// índice de todos os itens, com id estável (formato + hash do enunciado)
+function hash(s) { let h = 5381; for (const ch of s) h = ((h << 5) + h + ch.codePointAt(0)) | 0; return (h >>> 0).toString(36); }
+const ITENS = [], porId = {};
+Object.keys(FMT).forEach(t => BRASIL[t].forEach((x, i) => {
+  const it = { t, i, c: x.c, n: x.n || 1, id: t.slice(0, 2) + hash(x.p + (t === 'ordem' ? x.i.map(a => a[0]).join('|') : '')) };
+  ITENS.push(it); porId[it.id] = it;
+}));
+const dado = d => BRASIL[porId[d.id].t][porId[d.id].i];
+
+// itens já vistos em partidas anteriores (não repetem até acabar o estoque)
+const K_VISTOS = 'qb-vistos-1', K_JOGO = 'qb-jogo-1', K_MUDO = 'qb-mudo';
+const vistos = new Set(BOT ? [] : store.get(K_VISTOS, []));
+const salvaVistos = () => { if (!BOT) store.set(K_VISTOS, [...vistos]); };
+
+// ---------- som (WebAudio, curtinho)
+let ac = null, mudo = store.get(K_MUDO, false);
+function tom(f, d, o = {}) {
+  if (mudo || FAST || BOT) return;
+  try {
+    ac = ac || new (window.AudioContext || window.webkitAudioContext)();
+    if (ac.state === 'suspended') ac.resume();
+    const t0 = ac.currentTime + (o.em || 0), osc = ac.createOscillator(), g = ac.createGain();
+    osc.type = o.tipo || 'square'; osc.frequency.setValueAtTime(f, t0);
+    if (o.ate) osc.frequency.exponentialRampToValueAtTime(o.ate, t0 + d);
+    g.gain.setValueAtTime(.0001, t0); g.gain.exponentialRampToValueAtTime(o.v || .05, t0 + .012); g.gain.exponentialRampToValueAtTime(.0001, t0 + d);
+    osc.connect(g); g.connect(ac.destination); osc.start(t0); osc.stop(t0 + d + .03);
+  } catch (e) {}
+}
+const SOM = {
+  clique: () => tom(520, .05, { v: .03 }),
+  dica: () => { tom(700, .08, { tipo: 'triangle', v: .07 }); tom(1050, .12, { em: .07, tipo: 'triangle', v: .07 }); },
+  revela: () => [392, 523, 659, 784].forEach((f, i) => tom(f, .16, { em: i * .06, tipo: 'triangle', v: .08 })),
+  // acerto: um tamborim de samba (síncope curta) e um acorde
+  ponto: () => { [0, .1, .2, .36].forEach((t, i) => tom(i === 3 ? 1320 : 990, .05, { em: t, v: .05 })); [523, 659, 784].forEach(f => tom(f, .3, { em: .45, tipo: 'triangle', v: .06 })); },
+  nada: () => tom(320, .4, { tipo: 'sawtooth', v: .035, ate: 110 }),
+  tic: () => tom(1400, .035, { v: .03 }),
+  tempo: () => { tom(240, .18, { tipo: 'sawtooth', v: .05 }); tom(170, .34, { tipo: 'sawtooth', v: .05, em: .2 }); },
+  ordem: n => { for (let i = 0; i < n; i++) tom(440 * Math.pow(1.26, i), .12, { em: .15 + i * .09, tipo: 'triangle', v: .07 }); },
+  hino: () => [392, 392, 523, 523, 659, 784, 659, 523, 784].forEach((f, i) => tom(f, i === 8 ? .7 : .2, { em: i * .2, tipo: 'triangle', v: .09 })),
+  fim: () => [523, 523, 523, 698, 880, 784, 1047].forEach((f, i) => tom(f, i === 6 ? .5 : .14, { em: [0, .14, .28, .42, .62, .82, 1][i], v: .05 }))
+};
+
+// ---------- estado
+let S, salvo = null, zerarArmado = false;
+const zeraFmt = () => Object.fromEntries(Object.keys(FMT).map(t => [t, 0]));
+function jogador(k, nome) { return { k, nome, pts: 0, ac: 0, af: zeraFmt(), sd: 0, hn: 0, membros: [] }; }
+function turmaToda() { return Turma.principais.map(k => jogador(k, Turma.curto(k))); }
+function timesVazios(n) { return Array.from({ length: n }, (_, i) => jogador(Turma.principais[i], TIMES[i])); }
+function novoEstado() {
+  return { v: 1, tela: 'inicio', cfg: { modo: 'ind', fmts: Object.keys(FMT), cats: Object.keys(CATS), nivel: 'misto', alts: false, tempo: 0, fim: 'rodadas', meta: 15, rodadas: 24, hino: true, nTimes: 2 },
+    nomes: '', jog: turmaToda(), rod: 0, d: null, fase: 'desafio', usados: [], cont: zeraFmt(), ult: null, ant: null, ninguem: 0, aviso: null };
+}
+const filtra = () => ITENS.filter(it => S.cfg.fmts.includes(it.t) && S.cfg.cats.includes(it.c));
+const ineditos = () => filtra().filter(it => !vistos.has(it.id)).length;
+const nomeDe = j => (j.nome || '').trim() || Turma.curto(j.k);
+const eLista = l => l.length > 1 ? l.slice(0, -1).join(', ') + ' e ' + l[l.length - 1] : (l[0] || '');
+
+function sorteia(hino) {
+  S.aviso = null;
+  const usados = new Set(S.usados), pool = filtra();
+  let livres = pool.filter(it => !vistos.has(it.id) && !usados.has(it.id));
+  if (!livres.length) {   // acabou o estoque inédito: recomeça só o que está nos filtros
+    pool.forEach(it => vistos.delete(it.id)); salvaVistos();
+    livres = pool.filter(it => !usados.has(it.id));
+    if (!livres.length) { S.usados = []; livres = pool; }
+    S.aviso = 'As perguntas inéditas destes filtros acabaram. O banco recomeçou do zero.';
+  }
+  // os formatos se revezam: sai o que menos apareceu na partida, nunca o mesmo da anterior
+  const ant = S.d, tipos = [...new Set(livres.map(it => it.t))];
+  let tps = tipos.filter(t => !ant || t !== ant.t); if (!tps.length) tps = tipos;
+  const menor = Math.min(...tps.map(t => S.cont[t] || 0));
+  tps = tps.filter(t => (S.cont[t] || 0) === menor);
+  const t = tps[rnd(tps.length)];
+  let cand = livres.filter(it => it.t === t);
+  const outra = cand.filter(it => !ant || it.c !== ant.c); if (outra.length) cand = outra;
+  if (S.cfg.nivel === 'dificil') { const dif = cand.filter(it => it.n >= 2); if (dif.length && Math.random() < .8) cand = dif; }
+  else { const fac = cand.filter(it => it.n < 2); if (fac.length && Math.random() < .6) cand = fac; }
+  const it = cand[rnd(cand.length)], x = BRASIL[it.t][it.i];
+  vistos.add(it.id); salvaVistos(); S.usados.push(it.id); S.cont[it.t] = (S.cont[it.t] || 0) + 1;
+  let ops = null;
+  if (it.t === 'multipla' || it.t === 'ditado') ops = emb([x.r].concat(x.x));
+  if (it.t === 'ordem') { const idx = x.i.map((_, k) => k); do ops = emb(idx); while (ops.every((v, k) => v === k)); }
+  S.d = { t: it.t, id: it.id, c: it.c, ajuda: false, esc: null, hino: !!hino, tempo: false, ops, palp: {}, anota: false,
+    alts: it.t === 'multipla' && S.cfg.alts };
+  S.rod++; S.fase = 'desafio';
+}
+// valor: 2 pontos (V ou F vale 1); usar a ajuda (alternativas, região, o primeiro da ordem) derruba para 1; o Hino dobra
+const valorBase = d => (d.ajuda || d.alts) ? 1 : FMT[d.t].base;
+const valor = (d = S.d) => valorBase(d) * (d.hino ? 2 : 1);
+const lider = () => Math.max(0, ...S.jog.map(j => j.pts));
+
+// ---------- números do "Quanto vale?"
+const fmtNum = (n, u) => u === 'ano' ? String(n) : Number(n).toLocaleString('pt-BR');
+const unidade = u => u === 'ano' ? '' : ' ' + u;
+function lerNum(s) {
+  s = String(s || '').trim().replace(/\s/g, '');
+  if (!s) return null;
+  if (/^\d{1,3}(\.\d{3})+$/.test(s)) s = s.replace(/\./g, '');
+  s = s.replace(',', '.');
+  const v = parseFloat(s);
+  return isFinite(v) ? v : null;
+}
+function palpites(d, x) {   // [{i, v, dist}] em ordem de distância
+  return Object.keys(d.palp).map(i => ({ i: +i, v: lerNum(d.palp[i]) })).filter(p => p.v != null && S.jog[p.i])
+    .map(p => Object.assign(p, { dist: Math.abs(p.v - x.r) })).sort((a, b) => a.dist - b.dist);
+}
+const maisPerto = ps => ps.length ? ps.filter(p => p.dist === ps[0].dist).map(p => p.i) : [];
+
+// ---------- cronômetro
+let tick = null, tFim = 0, tTot = 0, ultSeg = -1, timerDe = null;
+function paraTimer() { clearInterval(tick); tick = null; }
+const segundos = () => +Q.get('tempo') || S.cfg.tempo;
+function ligaTimer() {
+  paraTimer();
+  const seg = segundos();
+  if (!seg || (FAST && !Q.get('tempo'))) return;
+  tTot = seg * 1000; tFim = Date.now() + tTot; ultSeg = -1;
+  tick = setInterval(passo, 100); passo();
+}
+function passo() {
+  if (S.tela !== 'jogo' || S.fase !== 'desafio') { paraTimer(); return; }
+  const resta = tFim - Date.now(), s = Math.max(0, Math.ceil(resta / 1000)), el = document.getElementById('relogio');
+  if (el) { el.querySelector('i').style.transform = `scaleX(${Math.max(0, resta / tTot).toFixed(3)})`; el.querySelector('b').textContent = s; el.classList.toggle('fim', s <= 5); }
+  if (s !== ultSeg) { ultSeg = s; if (s <= 5 && s > 0) SOM.tic(); }
+  if (resta <= 0) { paraTimer(); S.d.tempo = true; SOM.tempo(); revelar(null, true); }
+}
+function syncTimer() {
+  if (S.tela !== 'jogo' || S.fase !== 'desafio') { paraTimer(); return; }
+  const chave = S.rod + '|' + S.d.id;
+  if (timerDe !== chave) { timerDe = chave; ligaTimer(); } else if (tick) passo();
+}
+
+// ---------- jogadas
+function ajuda() {
+  const d = S.d;
+  if (S.fase !== 'desafio' || d.ajuda || d.alts || !FMT[d.t].ajuda) return;
+  d.ajuda = true; if (FMT[d.t].ajuda === 'alts') d.alts = true;
+  SOM.dica(); render();
+}
+function revelar(esc, porTempo) {
+  if (S.fase !== 'desafio') return;
+  paraTimer(); S.d.esc = esc == null ? null : esc; S.fase = 'revelado'; revelouAgora = true;
+  if (!porTempo) { if (S.d.t === 'ordem') SOM.ordem(dado(S.d).i.length); else SOM.revela(); }
+  render();
+}
+function pontua(lista) {   // lista de índices de quem leva os pontos; vazia = ninguém
+  if (S.fase !== 'revelado') return;
+  S.ant = JSON.stringify(Object.assign({}, S, { ant: null }));
+  lista = [...new Set(lista)].filter(i => S.jog[i]);
+  const v = valor();
+  if (lista.length) {
+    lista.forEach(i => { const j = S.jog[i]; j.pts += v; j.ac++; j.af[S.d.t]++; if (!S.d.ajuda && !S.d.alts) j.sd++; if (S.d.hino) j.hn++; });
+    S.ult = { is: lista, v }; SOM.ponto();
+  } else { S.ninguem++; S.ult = { is: [], v: 0 }; SOM.nada(); }
+  if (S.d.hino) return acabar();
+  if (S.cfg.fim === 'rodadas') {
+    if (S.rod >= S.cfg.rodadas) return acabar();
+    if (S.cfg.hino && S.rod === S.cfg.rodadas - 1) { S.fase = 'anuncio'; SOM.hino(); return render(); }
+  } else if (lider() >= S.cfg.meta) {
+    if (S.cfg.hino) { S.fase = 'anuncio'; SOM.hino(); return render(); }
+    return acabar();
+  }
+  sorteia(false); render();
+}
+function desfazer() {
+  if (!S.ant) return;
+  const agora = S.d ? S.d.id : null, volta = JSON.parse(S.ant);
+  if (agora && volta.d && agora !== volta.d.id) { vistos.delete(agora); salvaVistos(); }
+  S = volta; S.ant = null; S.ult = null; timerDe = null; render();
+}
+function pular() {
+  if (S.fase !== 'desafio') return;
+  paraTimer(); S.rod--; S.cont[S.d.t]--; const h = S.d.hino; sorteia(h); render();
+}
+function acabar() { paraTimer(); S.tela = 'fim'; S.fase = 'fim'; store.del(K_JOGO); SOM.fim(); render(); }
+function comecar() {
+  if (!filtra().length) return;
+  S.jog.forEach((j, i) => { j.nome = (j.nome || '').trim() || (S.cfg.modo === 'times' ? TIMES[i] : Turma.curto(j.k)); Object.assign(j, { pts: 0, ac: 0, af: zeraFmt(), sd: 0, hn: 0 }); });
+  Object.assign(S, { tela: 'jogo', rod: 0, d: null, usados: [], cont: zeraFmt(), ult: null, ant: null, ninguem: 0, aviso: null });
+  timerDe = null; sorteia(false); render();
+}
+// times: divide os nomes digitados entre os times, em ordem sorteada
+function nomesDigitados() { return S.nomes.split(/[,;\n]+/).map(s => s.trim()).filter(Boolean).slice(0, 40); }
+function montaTimes(sortear) {
+  const n = S.cfg.nTimes, velhos = S.jog;
+  S.jog = Array.from({ length: n }, (_, i) => velhos[i] ? Object.assign(velhos[i], { membros: [] }) : jogador(Turma.principais[i] || Turma.todos[i], TIMES[i]));
+  const nomes = sortear ? emb(nomesDigitados()) : [];
+  nomes.forEach((nm, i) => S.jog[i % n].membros.push(nm));
+}
+
+// ---------- desenhos
+const ret = (k, l = 64) => `<img class="px" alt="" src="${Turma.retratoURL(k, l)}">`;
+const seg = (nome, atual, ops) => `<div class="seg" role="group">${ops.map(([v, t]) => `<button type="button" data-a="cfg" data-c="${nome}" data-v="${v}" aria-pressed="${String(atual) === String(v)}">${t}</button>`).join('')}</div>`;
+function mapa(alvo, regiao) {   // alvo = sigla em destaque; regiao = só a região acesa (dica)
+  const L = 40, G = 4, P = L + G;
+  const cel = Object.keys(UF).map(s => {
+    const [nm, r, c, l] = UF[s], cor = REG[r][1];
+    const cl = alvo ? (s === alvo ? 'alvo' : 'apaga') : regiao ? (r === regiao ? '' : 'apaga') : '';
+    return `<g class="${cl}"><title>${nm}</title><rect x="${c * P}" y="${l * P}" width="${L}" height="${L}" fill="${cor}"/><text x="${c * P + L / 2}" y="${l * P + L / 2 + 1}">${s}</text></g>`;
+  }).join('');
+  const lab = alvo ? `Mapa esquemático do Brasil com ${UF[alvo][0]} em destaque` : `Mapa esquemático do Brasil com a região ${REG[regiao][0]} acesa`;
+  return `<svg class="mapa" viewBox="-2 -2 ${7 * P} ${8 * P}" role="img" aria-label="${esc(lab)}">${cel}</svg>`;
+}
+const legenda = () => `<p class="legenda">${Object.keys(REG).map(r => `<span><i style="background:${REG[r][1]}"></i>${REG[r][0]}</span>`).join('')}</p>`;
+
+// ---------- telas
+function telaInicio() {
+  const times = S.cfg.modo === 'times', total = filtra().length, ined = ineditos();
+  const lista = S.jog.map((j, i) => `
+      <div class="jog"><button type="button" class="av" data-a="troca" data-i="${i}" aria-label="Trocar personagem de ${esc(nomeDe(j))}">${ret(j.k, 96)}</button>
+        <input type="text" id="nome-${i}" data-i="${i}" maxlength="20" value="${esc(j.nome)}" aria-label="Nome ${i + 1}" autocomplete="off">
+        ${times ? '<span></span>' : `<button type="button" class="tira" data-a="tira" data-i="${i}" aria-label="Tirar ${esc(nomeDe(j))}" ${S.jog.length <= 2 ? 'disabled' : ''}>×</button>`}
+        ${times ? `<p class="membros">${j.membros.length ? j.membros.map(esc).map(m => `<b>${m}</b>`).join(', ') : 'Ninguém sorteado ainda.'}</p>` : ''}</div>`).join('');
+  return `
+  <header class="cartaz"><div class="cartaz-in"><div class="fitas" aria-hidden="true"></div>
+    <p class="sub">Arraial da virada apresenta</p>
+    <h1>Quiz<span class="de">de</span>Brasilidades</h1>
+    <p class="sub2">A mesa contra o Brasil: história, comida, ditado de vó, mapa e muito chute.</p>
+    <div class="calc" aria-hidden="true"></div></div></header>
+  <section class="painel"><h2>Como joga</h2>
+    <ol class="como">
+      <li><span>Quem segura o aparelho lê a pergunta em voz alta ou vira a tela para a mesa.</span></li>
+      <li><span>Quem responder certo primeiro leva. Toque em <b>Revelar</b> e depois no retrato de quem acertou.</span></li>
+      <li><span>Vale 2 (verdadeiro ou falso vale 1). Pedir ajuda derruba para 1. A rodada do Hino, no fim, vale o dobro.</span></li>
+    </ol>
+    <ul class="formatos">${Object.keys(FMT).map(t => `<li><i>${FMT[t].ic}</i>${FMT[t].nome}<small>${BRASIL[t].length}</small></li>`).join('')}</ul></section>
+  <section class="painel"><h2>${times ? 'Times' : 'Jogadores'}</h2>
+    <div class="linha">${seg('modo', S.cfg.modo, [['ind', 'Cada um por si'], ['times', 'Times']])}
+      ${times ? '' : '<button type="button" class="btn small" data-a="turma">A turma toda</button>'}</div>
+    ${times ? `<label class="f">Quem está na mesa (separe por vírgula ou linha)<textarea id="nomes" placeholder="Ana, Beto, Carla, Duda…" autocomplete="off">${esc(S.nomes)}</textarea></label>
+      <div class="linha"><span class="muted">Times:</span>${seg('nTimes', S.cfg.nTimes, [[2, '2'], [3, '3'], [4, '4']])}<button type="button" class="btn" data-a="sortear">🎲 Sortear times</button></div>` : ''}
+    <div class="jogs">${lista}</div>
+    ${times ? '<p class="muted">Toque no retrato para trocar o mascote do time. Dá para jogar sem digitar nomes.</p>'
+      : `<div class="linha"><button type="button" class="btn small" data-a="mais" ${S.jog.length >= MAXJ ? 'disabled' : ''}>Adicionar jogador</button>
+      <span class="muted">Toque no retrato para trocar de personagem. De 2 a ${MAXJ}.</span></div>`}</section>
+  <section class="painel"><h2>Partida</h2>
+    <div class="ops">
+      <div class="op larga"><span>Formatos (eles se revezam)</span><div class="chips" role="group" aria-label="Formatos">${Object.keys(FMT).map(t => `<button type="button" class="chip" data-a="fmt" data-c="${t}" aria-pressed="${S.cfg.fmts.includes(t)}" style="--cc:var(--ouro)"><i>${FMT[t].ic}</i>${FMT[t].nome}</button>`).join('')}</div></div>
+      <div class="op larga"><span>Categorias</span><div class="chips" role="group" aria-label="Categorias">${Object.keys(CATS).map(c => `<button type="button" class="chip" data-a="cat" data-c="${c}" aria-pressed="${S.cfg.cats.includes(c)}" style="--cc:${CATS[c][1]}">${CATS[c][0]} <b>${ITENS.filter(it => it.c === c && S.cfg.fmts.includes(it.t)).length}</b></button>`).join('')}</div>
+        <small class="muted">Toque para tirar ou devolver. O número é quantas perguntas a categoria tem nos formatos ligados.</small></div>
+      <div class="op"><span>Nível</span>${seg('nivel', S.cfg.nivel, [['misto', 'Misto'], ['dificil', 'Mais difícil']])}<small class="muted">${S.cfg.nivel === 'dificil' ? 'Puxa as perguntas mais cabeludas sempre que der.' : 'Mistura as de mesa com algumas cabeludas.'}</small></div>
+      <div class="op"><span>Múltipla escolha</span>${seg('alts', S.cfg.alts, [[false, 'Aberta'], [true, 'Com 4 opções']])}<small class="muted">${S.cfg.alts ? 'Com as opções à vista, vale 1.' : 'Aberta vale 2; mostrar as opções derruba para 1.'}</small></div>
+      <div class="op"><span>Cronômetro</span>${seg('tempo', S.cfg.tempo, [[0, 'Sem'], [15, '15 s'], [30, '30 s'], [45, '45 s']])}</div>
+      <div class="op"><span>Fim da partida</span>${seg('fim', S.cfg.fim, [['rodadas', 'Por perguntas'], ['pontos', 'Por pontos']])}
+        ${S.cfg.fim === 'rodadas' ? seg('rodadas', S.cfg.rodadas, [[12, '12'], [24, '24'], [36, '36']]) : seg('meta', S.cfg.meta, [[10, '10 pts'], [15, '15 pts'], [25, '25 pts']])}</div>
+      <div class="op"><span>Rodada do Hino</span>${seg('hino', S.cfg.hino, [[true, 'Ligada'], [false, 'Desligada']])}<small class="muted">${S.cfg.fim === 'rodadas' ? 'A última pergunta vale o dobro.' : 'Quando alguém bater a meta, uma última pergunta vale o dobro e pode virar o jogo.'}</small></div>
+    </div></section>
+  <div class="inicio-acoes"><button type="button" class="btn primary" data-a="comecar" ${total ? '' : 'disabled'}>🎉 Começar o quiz</button>
+    ${salvo ? '<button type="button" class="btn" data-a="continuar">Continuar a partida salva</button>' : ''}</div>
+  <div class="estoque">${total ? `<span><b>${ined}</b> perguntas inéditas de <b>${total}</b> com estes filtros.</span>` : '<span>Nenhuma pergunta com esses filtros. Ligue outro formato ou categoria.</span>'}
+    <button type="button" class="btn small" data-a="zerar">${zerarArmado ? 'Toque de novo para zerar' : 'Zerar histórico'}</button></div>`;
+}
+
+function placar() {
+  const l = lider(), pop = S.ult && S.fase !== 'revelado' ? S.ult.is : [];
+  return `<div class="placar" aria-label="Placar">${S.jog.map((j, i) => `<div class="pl${l > 0 && j.pts === l ? ' lider' : ''}${pop.includes(i) ? ' pop' : ''}">${ret(j.k, 52)}<span>${esc(nomeDe(j))}</span><b>${j.pts}</b></div>`).join('')}</div>`;
+}
+function progresso() {
+  const hn = S.d && S.d.hino;
+  const txt = S.cfg.fim === 'rodadas' ? `Pergunta ${S.rod} de ${S.cfg.rodadas}` : `Pergunta ${S.rod} · meta ${S.cfg.meta} pontos`;
+  const p = S.cfg.fim === 'rodadas' ? S.rod / S.cfg.rodadas : Math.min(1, lider() / S.cfg.meta);
+  return `<div class="progresso"><span>${hn ? 'Rodada do Hino' : txt}</span><div class="trilho"><i style="width:${(hn ? 100 : p * 100).toFixed(1)}%"></i></div></div>`;
+}
+function toast() {
+  if (!S.ant || !S.ult || (S.fase !== 'desafio' && S.fase !== 'anuncio')) return '';
+  const u = S.ult, js = u.is.map(i => S.jog[i]).filter(Boolean);
+  return `<div class="toast${js.length ? '' : ' zero'}" aria-live="polite">${js.slice(0, 3).map(j => ret(j.k, 52)).join('')}<span>${js.length ? `+${u.v} para ${esc(eLista(js.map(nomeDe)))}` : 'Ninguém acertou a anterior.'}</span><button type="button" class="btn small" data-a="desfazer">Desfazer</button></div>`;
+}
+function fraseDitado(x, cheia) {
+  const [a, b] = x.p.split('___');
+  return `${esc(a)}<span class="lacuna${cheia ? ' cheia' : ''}">${cheia ? esc(x.r) : '___'}</span>${esc(b || '')}`;
+}
+function conteudo(d, x, rev) {
+  const rot = t => `<p class="rotulo">${t}<span class="cg" style="--cc:${CATS[x.c][1]}">${CATS[x.c][0]}</span></p>`;
+  switch (d.t) {
+    case 'multipla': return `${rot('Pergunta')}<p class="pergunta">${esc(x.p)}</p>`;
+    case 'vf': return `${rot('Verdadeiro ou falso?')}<p class="afirma"><span class="q">“</span>${esc(x.p)}<span class="q">”</span></p>`;
+    case 'estado': return `${rot('De que estado é?')}<span class="kind">${esc(x.k)}</span><p class="pista">${esc(x.p)}</p>
+      ${d.ajuda && !rev ? `<p class="dica">💡 Fica na região ${REG[UF[x.uf][1]][0]}</p>${mapa(null, UF[x.uf][1])}` : ''}`;
+    case 'ordem': return `${rot('Põe em ordem')}<p class="pergunta">${esc(x.p)}</p>${ordemLista(d, x, rev)}`;
+    case 'ditado': return `${rot('Complete')}<p class="ditado">${fraseDitado(x, rev)}</p>`;
+    case 'quanto': return `${rot('Chute: ganha o mais perto')}<p class="pergunta">${esc(x.p)}</p>
+      <p class="unid">${x.u === 'ano' ? 'Responda com um ano' : `Responda em ${esc(x.u)}`}</p>${!rev && d.anota ? palpiteiros(d) : ''}`;
+  }
+}
+function ordemLista(d, x, rev) {
+  const L = 'ABCD';
+  if (!rev) return `<ol class="ordem" aria-label="Itens fora de ordem">${d.ops.map((k, pos) => `<li class="oi${d.ajuda && k === 0 ? ' primeiro' : ''}"><b>${L[pos]}</b><span>${esc(x.i[k][0])}</span>${d.ajuda && k === 0 ? '<small>é o 1º</small>' : ''}</li>`).join('')}</ol>`;
+  // revelado: na ordem certa, cada item desliza a partir de onde estava
+  return `<ol class="ordem certa" aria-label="Ordem certa">${x.i.map((it, k) => { const pos = d.ops.indexOf(k);
+    return `<li class="oi" style="--de:${pos - k};--k:${k}"><span class="pos">${k + 1}</span><span>${esc(it[0])} <small class="muted">(${L[pos]})</small></span>${it[1] ? `<em>${esc(it[1])}</em>` : '<em></em>'}</li>`; }).join('')}</ol>`;
+}
+function palpiteiros(d) {
+  return `<div class="palpites" role="group" aria-label="Palpites">${S.jog.map((j, i) => `<label class="pp">${ret(j.k, 52)}<span>${esc(nomeDe(j))}</span><input type="text" inputmode="decimal" data-p="${i}" value="${esc(d.palp[i] || '')}" placeholder="palpite" autocomplete="off" aria-label="Palpite de ${esc(nomeDe(j))}"></label>`).join('')}</div>`;
+}
+function alternativas(d, x, rev) {
+  if (!d.alts) return '';
+  return `<div class="alts" role="group" aria-label="Alternativas">${d.ops.map((o, i) => {
+    let cl = '';
+    if (rev) cl = o === x.r ? ' certa' : d.esc === i ? ' errada' : ' apaga';
+    return `<button type="button" class="alt${cl}" data-a="alt" data-i="${i}" ${rev ? 'disabled' : ''}><b>${'ABCD'[i]}</b><span>${esc(o)}</span></button>`;
+  }).join('')}</div>`;
+}
+function botoesVF(d, x, rev) {
+  const b = (v, txt, cl) => { let c = cl; if (rev) c += v === x.v ? ' certo' : d.esc === (v ? 1 : 0) ? ' errou' : ' apaga'; return `<button type="button" class="vfb ${c}" data-a="vf" data-i="${v ? 1 : 0}" ${rev ? 'disabled' : ''}>${txt}</button>`; };
+  return `<div class="vf" role="group" aria-label="A mesa disse">${b(true, 'Verdadeiro', 'v')}${b(false, 'Falso', 'f')}</div>`;
+}
+function revelacao(d, x) {
+  let topo = '', titulo = '', extra = '', meta = '';
+  if (d.t === 'multipla' || d.t === 'ditado') titulo = `<p class="titulo">${esc(x.r)}</p>`;
+  if (d.t === 'vf') titulo = `<p class="titulo ${x.v ? 'verd' : 'fals'}">${x.v ? 'Verdadeiro' : 'Falso'}</p>`;
+  if (d.t === 'estado') { titulo = `<p class="titulo">${esc(UF[x.uf][0])}</p>`; meta = `${x.uf} · região ${REG[UF[x.uf][1]][0]}`; extra = mapa(x.uf) + legenda(); }
+  if (d.t === 'ordem') titulo = `<p class="seq" aria-label="Ordem certa das letras">${x.i.map((_, k) => 'ABCD'[d.ops.indexOf(k)]).join(' · ')}</p>`;
+  if (d.t === 'quanto') {
+    titulo = `<p class="titulo">${fmtNum(x.r, x.u)}<small style="font-size:.45em">${esc(unidade(x.u))}</small></p>`;
+    const ps = palpites(d, x), perto = maisPerto(ps);
+    if (ps.length) extra = `<ol class="ranking" aria-label="Palpites, do mais perto ao mais longe">${ps.map(p => `<li class="${perto.includes(p.i) ? 'perto' : ''}">${ret(S.jog[p.i].k, 52)}<span>${esc(nomeDe(S.jog[p.i]))}${p.dist <= x.m ? ' <span class="mosca">na mosca</span>' : ''}</span><b>${fmtNum(p.v, x.u)}</b><small>${p.dist === 0 ? 'exato' : (p.v > x.r ? '+' : '−') + fmtNum(Math.round(p.dist * 10) / 10, x.u === 'ano' ? '' : x.u)}</small></li>`).join('')}</ol>`;
+    meta = x.m ? `Na mosca: até ${fmtNum(x.m, x.u)}${x.u === 'ano' ? (x.m === 1 ? ' ano' : ' anos') : unidade(x.u)} de diferença` : 'Na mosca só com o número exato';
+  }
+  topo = d.tempo ? '<span class="esgotou">Tempo esgotado</span>' : `<p class="rotulo">${d.t === 'ordem' ? 'A ordem certa' : d.t === 'estado' ? 'É…' : 'Resposta'}</p>`;
+  return `<div class="revela" aria-live="polite">${topo}${titulo}${meta ? `<p class="meta">${meta}</p>` : ''}${extra}<p class="cur"><i>${d.t === 'estado' ? '📍' : '💡'}</i><span>${esc(x.cur)}</span></p></div>`;
+}
+function telaJogo() {
+  const barra = `<div class="barra"><div class="cartaz mini"><div class="cartaz-in"><h1>Quiz de Brasilidades</h1></div></div>
+    <button type="button" class="btn ic" data-a="som" aria-label="${mudo ? 'Ligar o som' : 'Silenciar'}" aria-pressed="${!mudo}">${mudo ? '🔇' : '🔊'}</button>
+    <button type="button" class="btn small" data-a="menu">Menu</button></div>`;
+  if (S.fase === 'anuncio') {
+    const ls = S.jog.filter(j => j.pts === lider());
+    return `${barra}${placar()}${toast()}
+    <section class="tela hino nova anuncio"><p class="ic-g" aria-hidden="true">🎺</p><h2>Rodada do Hino</h2>
+      <p class="verso">“Ouviram do Ipiranga as margens plácidas…”</p>
+      <p class="pergunta" style="font-size:18px;font-weight:400">${S.cfg.fim === 'pontos' ? `${esc(eLista(ls.map(nomeDe)))} ${ls.length > 1 ? 'bateram' : 'bateu'} a meta. ` : ''}Mão no peito: a última pergunta vale o dobro e dá para virar o jogo.</p>
+      <button type="button" class="btn primary" data-a="rodar">Valendo!</button></section>`;
+  }
+  const d = S.d, x = dado(d), rev = S.fase === 'revelado', v = valor(d), aj = FMT[d.t].ajuda;
+  const podeAjuda = aj && !d.ajuda && !d.alts && !rev;
+  const relogio = segundos() && !(FAST && !Q.get('tempo')) && !rev ? `<div class="relogio" id="relogio" aria-label="Tempo restante"><div class="t"><i></i></div><b>${segundos()}</b></div>` : '';
+  let acoes;
+  if (!rev) {
+    const txtAj = { alts: '🔤 Ver opções', regiao: '🗺️ Ver região', primeiro: '💡 Ver o 1º' }[aj];
+    const ajBtn = podeAjuda ? `<button type="button" class="btn dicab" data-a="ajuda"><span>${txtAj}</span><small>passa a valer ${v / 2}</small></button>` : '';
+    const anotaBtn = d.t === 'quanto' && !d.anota ? '<button type="button" class="btn dicab" data-a="anota"><span>✍️ Palpites</span><small>o jogo acha o mais perto</small></button>' : '';
+    const prim = d.alts || d.t === 'vf' ? '' : ' primary';
+    acoes = `<div class="acoes">${ajBtn}${anotaBtn}<button type="button" class="btn${prim}" data-a="revelar">${d.alts || d.t === 'vf' ? 'Revelar sem escolher' : 'Revelar'}</button><button type="button" class="btn small pular" data-a="pular">Pular</button></div>`;
+  } else {
+    const perto = d.t === 'quanto' ? maisPerto(palpites(d, x)) : [];
+    acoes = `<section class="quem"><h2>${d.t === 'quanto' ? 'Quem chegou mais perto?' : 'Quem acertou primeiro?'}</h2>
+      ${perto.length ? `<button type="button" class="btn perto" data-a="perto">Ponto para ${esc(eLista(perto.map(i => nomeDe(S.jog[i]))))} (+${v}${perto.length > 1 ? ' cada' : ''})</button>` : ''}
+      <div class="quem-grade">${S.jog.map((j, i) => `<button type="button" class="qb${perto.includes(i) ? ' perto' : ''}" data-a="quem" data-i="${i}">${ret(j.k, 96)}<span>${esc(nomeDe(j))}</span>${j.membros.length ? `<small>${esc(j.membros.join(', '))}</small>` : `<small>${j.pts} pts</small>`}</button>`).join('')}</div>
+      <button type="button" class="btn ninguem" data-a="quem" data-i="-1">🙈 Ninguém acertou</button></section>`;
+  }
+  const extras = d.t === 'vf' ? botoesVF(d, x, rev) : alternativas(d, x, rev);
+  return `${barra}${placar()}${progresso()}${toast()}${S.aviso ? `<p class="aviso">${esc(S.aviso)}</p>` : ''}
+  <section class="tela${d.hino ? ' hino' : ''}${rev ? '' : ' nova'}" aria-label="Pergunta">
+    <div class="cab"><span class="tipo${d.hino ? ' hn' : ''}"><i>${d.hino ? '🎺' : FMT[d.t].ic}</i>${d.hino ? 'Hino · ' + FMT[d.t].curto : FMT[d.t].nome}</span>
+      <span class="ingresso${d.hino ? ' x2' : ''}">vale <b>${v}</b></span></div>
+    ${relogio}
+    <div class="palco${d.alts || rev || d.t === 'ordem' || (d.t === 'quanto' && d.anota) ? ' compacto' : ''}">${conteudo(d, x, rev)}</div>
+    ${extras}
+    ${rev ? revelacao(d, x) : ''}
+  </section>
+  ${acoes}`;
+}
+
+function ranking() {
+  const ord = S.jog.map((j, i) => ({ j, i })).sort((a, b) => b.j.pts - a.j.pts);
+  ord.forEach(o => { o.pos = 1 + ord.filter(p => p.j.pts > o.j.pts).length; });
+  return ord;
+}
+function destaques() {
+  const out = [];
+  const add = (tit, ic, campo, fmt, cl) => {
+    const vals = S.jog.map(campo), m = Math.max(...vals);
+    if (m <= 0) return;
+    out.push({ tit, ic, js: S.jog.filter((_, i) => vals[i] === m), txt: fmt(m), cl: cl || '' });
+  };
+  add('Brasileiro raiz', '🌴', j => j.ac, m => `${m} ${m === 1 ? 'acerto' : 'acertos'} na partida`, 'raiz');
+  Object.keys(FMT).filter(t => S.cfg.fmts.includes(t) && Math.max(...S.jog.map(j => j.af[t])) >= 2).forEach(t => add(FMT[t].dest, FMT[t].ic, j => j.af[t], m => `${m} acertos em ${FMT[t].pl}`));
+  add('Nem precisou de ajuda', '✨', j => j.sd, m => `${m} ${m === 1 ? 'acerto' : 'acertos'} sem dica nem opções`);
+  add('Dono do Hino', '🎺', j => j.hn, () => 'levou a rodada que vale o dobro');
+  // carinhoso: quem menos acertou (só se houver diferença e mais de dois na mesa)
+  const acs = S.jog.map(j => j.ac), mn = Math.min(...acs), mx = Math.max(...acs);
+  if (S.jog.length > 2 && mx > mn) out.push({ tit: 'Turista no próprio país', ic: '🧳', js: S.jog.filter(j => j.ac === mn), txt: `${mn} ${mn === 1 ? 'acerto' : 'acertos'}. O Brasil é grande e ainda dá tempo de conhecer (com carinho)`, cl: 'turista' });
+  return out;
+}
+function telaFim() {
+  const ord = ranking(), top = ord.slice(0, 3), v = ord.filter(o => o.pos === 1);
+  const deg = (o, n) => o ? `<div class="degrau d${n}">${ret(o.j.k, 96)}<span class="nm">${esc(nomeDe(o.j))}</span><span class="pt">${o.j.pts}</span><div class="bloco"><span>${o.pos}<small class="ord">º</small></span></div></div>` : '<div class="degrau vazio"></div>';
+  const vencedor = v.length > 1 ? `Empate no topo: ${esc(eLista(v.map(o => nomeDe(o.j))))}, com ${v[0].j.pts} pontos.` : `${esc(nomeDe(v[0].j))} levou com ${v[0].j.pts} pontos.`;
+  const ds = destaques();
+  return `<header class="cartaz"><div class="cartaz-in"><div class="fitas" aria-hidden="true"></div><p class="sub">Fim de quiz</p><h1>Pódio da<span class="de">nossa</span>Brasilidade</h1><p class="sub2">${vencedor}</p><div class="calc" aria-hidden="true"></div></div></header>
+  <section class="painel fim">
+    <div class="podio3">${deg(top[1], 2)}${deg(top[0], 1)}${deg(top[2], 3)}</div>
+    <ol class="lista">${ord.map(o => `<li><span class="pos">${o.pos}<small class="ord">º</small></span>${ret(o.j.k, 72)}<span>${esc(nomeDe(o.j))}${o.j.membros.length ? `<small>${esc(o.j.membros.join(', '))}</small>` : ''}</span><span class="pt">${o.j.pts}</span></li>`).join('')}</ol>
+  </section>
+  ${ds.length ? `<section class="painel"><h2>Prêmios da noite</h2><div class="destaques">${ds.map(d => `<div class="dest ${d.cl}"><div class="avs">${d.js.slice(0, 3).map(j => ret(j.k, 80)).join('')}</div><div><small><i>${d.ic}</i> ${d.tit}</small><span>${esc(eLista(d.js.map(nomeDe)))}</span><em>${d.txt}</em></div></div>`).join('')}</div></section>` : ''}
+  <p class="muted" style="text-align:center">${S.rod} perguntas · a mesa travou em ${S.ninguem} · ${ineditos()} inéditas ainda no banco</p>
+  <div class="linha" style="justify-content:center"><button type="button" class="btn primary" data-a="denovo">🎉 Jogar de novo</button><button type="button" class="btn" data-a="trocar">Trocar jogadores</button></div>`;
+}
+function confete() {
+  if (BOT || FAST || !MOVE) return;
+  const cores = ['#1fa463', '#f3c655', '#3b6fd8', '#ff5a6e', '#f7f0e1'];
+  for (let i = 0; i < 50; i++) {
+    const c = document.createElement('i');
+    c.className = 'confete';
+    c.style.cssText = `left:${Math.random() * 100}vw;background:${cores[i % cores.length]};animation-duration:${2.4 + Math.random() * 2.2}s;animation-delay:${Math.random() * .9}s`;
+    document.body.appendChild(c); setTimeout(() => c.remove(), 6000);
+  }
+}
+
+let BOT_PAUSA = false, botT = null, telaAnt = null;
+function render() {
+  if (BOT_PAUSA) return;
+  app.innerHTML = S.tela === 'jogo' ? telaJogo() : S.tela === 'fim' ? telaFim() : telaInicio();
+  if (S.tela === 'jogo' && !BOT) store.set(K_JOGO, S);
+  if (S.tela !== telaAnt) { window.scrollTo(0, 0); if (S.tela === 'fim') confete(); telaAnt = S.tela; }
+  syncTimer();
+  if (S.tela === 'jogo' && S.fase === 'revelado' && revelouAgora) {
+    revelouAgora = false;
+    const r = app.querySelector(S.d.t === 'ordem' ? '.ordem' : '.revela');
+    if (r && !BOT) r.scrollIntoView({ block: 'start', behavior: MOVE ? 'smooth' : 'auto' });
+  } else if (S.tela === 'jogo' && S.fase !== 'revelado' && novoDesafio()) window.scrollTo(0, 0);
+  bot();
+}
+let revelouAgora = false, ultDes = null;
+function novoDesafio() { const k = S.fase + '|' + S.rod + '|' + (S.d && S.d.id); if (k === ultDes) return false; ultDes = k; return true; }
+
+// ---------- ações
+function proxLivre(de) {
+  const usados = new Set(S.jog.map(j => j.k)), l = Turma.todos, i0 = l.indexOf(de);
+  for (let d = 1; d <= l.length; d++) { const k = l[(i0 + d) % l.length]; if (!usados.has(k)) return k; }
+  return l[(i0 + 1) % l.length];
+}
+function acao(a, el) {
+  const i = +el.dataset.i;
+  if (a !== 'zerar') zerarArmado = false;
+  switch (a) {
+    case 'cfg': {
+      const c = el.dataset.c, v = el.dataset.v;
+      if (c === 'modo') { if (v !== S.cfg.modo) { S.cfg.modo = v; S.jog = v === 'times' ? timesVazios(S.cfg.nTimes) : turmaToda(); if (v === 'times' && nomesDigitados().length) montaTimes(true); } }
+      else if (c === 'nTimes') { S.cfg.nTimes = +v; montaTimes(nomesDigitados().length > 0); }
+      else if (c === 'fim' || c === 'nivel') S.cfg[c] = v;
+      else if (c === 'alts' || c === 'hino') S.cfg[c] = v === 'true';
+      else S.cfg[c] = +v;
+      SOM.clique(); render(); break;
+    }
+    case 'fmt': case 'cat': {
+      const lista = a === 'fmt' ? S.cfg.fmts : S.cfg.cats, k = el.dataset.c;
+      if (lista.includes(k)) { if (lista.length > 1) lista.splice(lista.indexOf(k), 1); }
+      else lista.push(k);
+      SOM.clique(); render(); break;
+    }
+    case 'turma': S.jog = turmaToda(); render(); break;
+    case 'troca': {
+      const j = S.jog[i], k = proxLivre(j.k);
+      if (S.cfg.modo !== 'times' && (!j.nome.trim() || j.nome === Turma.curto(j.k))) j.nome = Turma.curto(k);
+      j.k = k; render(); break;
+    }
+    case 'tira': if (S.jog.length > 2) { S.jog.splice(i, 1); render(); } break;
+    case 'mais': {
+      if (S.jog.length >= MAXJ) break;
+      const k = proxLivre(S.jog[S.jog.length - 1].k);
+      S.jog.push(jogador(k, Turma.curto(k))); render(); break;
+    }
+    case 'sortear': montaTimes(true); SOM.dica(); render(); break;
+    case 'zerar':
+      if (!zerarArmado) { zerarArmado = true; render(); break; }
+      zerarArmado = false; vistos.clear(); salvaVistos(); render(); break;
+    case 'comecar': case 'denovo': comecar(); break;
+    case 'continuar': if (salvo) { S = salvo; salvo = null; timerDe = null; render(); } break;
+    case 'som': mudo = !mudo; store.set(K_MUDO, mudo); if (!mudo) SOM.clique(); render(); break;
+    case 'menu':
+      paraTimer(); salvo = S;
+      S = Object.assign(novoEstado(), { cfg: JSON.parse(JSON.stringify(S.cfg)), nomes: S.nomes, jog: S.jog.map(j => Object.assign(jogador(j.k, j.nome), { membros: j.membros.slice() })) });
+      render(); break;
+    case 'ajuda': ajuda(); break;
+    case 'anota': if (S.fase === 'desafio') { S.d.anota = true; SOM.clique(); render(); const p = app.querySelector('[data-p]'); if (p && !BOT) p.focus(); } break;
+    case 'alt': revelar(i); break;
+    case 'vf': revelar(i); break;
+    case 'revelar': revelar(null); break;
+    case 'pular': pular(); break;
+    case 'quem': pontua(i >= 0 ? [i] : []); break;
+    case 'perto': pontua(maisPerto(palpites(S.d, dado(S.d)))); break;
+    case 'desfazer': desfazer(); break;
+    case 'rodar': if (S.fase === 'anuncio') { sorteia(true); render(); } break;
+    case 'trocar': S.tela = 'inicio'; S.jog.forEach(j => { j.pts = 0; }); render(); break;
+  }
+}
+app.addEventListener('click', e => { const el = e.target.closest('[data-a]'); if (el && !el.disabled) acao(el.dataset.a, el); });
+app.addEventListener('input', e => {
+  const el = e.target;
+  if (el.id && el.id.startsWith('nome-')) S.jog[+el.dataset.i].nome = el.value;
+  if (el.id === 'nomes') S.nomes = el.value;
+  if (el.dataset.p != null && S.d) { S.d.palp[el.dataset.p] = el.value; if (!BOT) store.set(K_JOGO, S); }
+});
+app.addEventListener('keydown', e => {   // Enter num palpite pula para o próximo; no último, revela
+  const el = e.target; if (e.key !== 'Enter' || el.dataset.p == null) return;
+  e.preventDefault();
+  const prox = app.querySelector(`[data-p="${+el.dataset.p + 1}"]`);
+  if (prox) prox.focus(); else revelar(null);
+});
+
+// ---------- robô de teste: ?bot=1&fast=1 (&modo=times&times=3&n=6&fim=pontos&meta=10&rodadas=12&alts=1&hino=0&nivel=dificil&fmts=vf,ordem&cats=comida&tempo=2)
+const bs = { fmts: {}, cats: {}, ajudas: 0, alts: 0, palpites: 0, empates: 0, ninguem: 0, desfeitos: 0, pulos: 0, hino: 0, pontos: 0, passos: 0 };
+const vistoBot = new Set(), saiu = new Set();
+function bot() {
+  if (!BOT) return;
+  clearTimeout(botT);
+  botT = setTimeout(() => {
+    try {
+      if (++bs.passos > 20000) { console.log('BOT_TRAVOU'); return; }
+      if (S.tela === 'inicio') {
+        BOT_PAUSA = true;
+        if (Q.get('modo') === 'times') {
+          S.cfg.nTimes = Math.min(4, Math.max(2, +Q.get('times') || 3));
+          acao('cfg', { dataset: { c: 'modo', v: 'times' } });
+          S.nomes = Q.get('nomes') || 'Ana, Beto, Carla, Duda, Edu, Fê, Gui, Helô, Iara';
+          acao('sortear', { dataset: {} });
+        } else {
+          const n = Math.min(MAXJ, +Q.get('n') || S.jog.length);
+          while (S.jog.length < n) acao('mais', { dataset: {} });
+          while (S.jog.length > n) S.jog.pop();
+        }
+        if (Q.get('fim')) S.cfg.fim = Q.get('fim');
+        if (Q.get('meta')) S.cfg.meta = +Q.get('meta');
+        if (Q.get('rodadas')) S.cfg.rodadas = +Q.get('rodadas');
+        if (Q.get('alts')) S.cfg.alts = Q.get('alts') === '1';
+        if (Q.get('hino')) S.cfg.hino = Q.get('hino') === '1';
+        if (Q.get('nivel')) S.cfg.nivel = Q.get('nivel');
+        if (Q.get('fmts')) S.cfg.fmts = Q.get('fmts').split(',').filter(t => FMT[t]);
+        if (Q.get('cats')) S.cfg.cats = Q.get('cats').split(',').filter(c => CATS[c]);
+        BOT_PAUSA = false; return comecar();
+      }
+      if (S.tela === 'fim') {
+        const soma = S.jog.reduce((s, j) => s + j.pts, 0);
+        if (soma !== bs.pontos) console.error('ERRO soma de pontos ' + soma + ' x ' + bs.pontos);
+        if (S.cfg.fim === 'rodadas' && S.rod !== S.cfg.rodadas) console.error('ERRO rodadas ' + S.rod);
+        if (S.cfg.fim === 'pontos' && lider() < S.cfg.meta) console.error('ERRO meta não batida');
+        if (!document.querySelector('.podio3')) console.error('ERRO sem pódio');
+        if (document.documentElement.scrollWidth > innerWidth + 1) console.error('ERRO rolagem lateral no fim');
+        console.log('BOT_FIM ' + JSON.stringify({ modo: S.cfg.modo, placar: ranking().map(o => [o.pos, nomeDe(o.j), o.j.pts, o.j.membros.join('/')]), rodadas: S.rod,
+          cfg: { fim: S.cfg.fim, meta: S.cfg.meta, rodadas: S.cfg.rodadas, hino: S.cfg.hino, alts: S.cfg.alts, nivel: S.cfg.nivel, fmts: S.cfg.fmts.length, cats: S.cfg.cats.length },
+          stats: bs, destaques: destaques().map(d => d.tit + ': ' + eLista(d.js.map(nomeDe))) }));
+        return;
+      }
+      if (S.fase === 'anuncio') { if (!document.querySelector('.anuncio')) console.error('ERRO sem anúncio do Hino'); return acao('rodar', { dataset: {} }); }
+      const d = S.d, x = dado(d);
+      if (S.fase === 'desafio') {
+        const k = S.rod + '|' + d.id;
+        if (!vistoBot.has(k)) {
+          vistoBot.add(k);
+          if (S.aviso) saiu.clear();
+          if (!S.cfg.fmts.includes(d.t) || !S.cfg.cats.includes(d.c)) console.error('ERRO pergunta fora do filtro ' + d.id);
+          if (saiu.has(d.id)) console.error('ERRO pergunta repetida na partida ' + d.id);
+          saiu.add(d.id);
+          bs.fmts[d.t] = (bs.fmts[d.t] || 0) + 1; bs.cats[d.c] = (bs.cats[d.c] || 0) + 1; if (d.hino) bs.hino++;
+          if (!document.querySelector('.tela')) console.error('ERRO sem cartão');
+          if (d.alts && document.querySelectorAll('.alt').length !== 4) console.error('ERRO alternativas');
+          if (d.ops && d.t !== 'ordem' && new Set(d.ops).size !== 4) console.error('ERRO alternativas repetidas ' + d.id);
+          if (d.t === 'vf' && document.querySelectorAll('.vfb').length !== 2) console.error('ERRO botões V/F');
+          if (d.t === 'ordem' && document.querySelectorAll('.oi').length !== x.i.length) console.error('ERRO itens da ordem');
+          if (d.t === 'ditado' && !document.querySelector('.lacuna')) console.error('ERRO sem lacuna');
+          if (d.t === 'estado' && !UF[x.uf]) console.error('ERRO UF ' + x.uf);
+          if (document.documentElement.scrollWidth > innerWidth + 1) console.error('ERRO rolagem lateral ' + document.documentElement.scrollWidth + ' em ' + d.t);
+        }
+        const r = Math.random();
+        if (S.ant && S.ult && bs.desfeitos < 3 && r < .05) { bs.desfeitos++; bs.pontos -= S.ult.v * S.ult.is.length; saiu.delete(d.id); return desfazer(); }
+        if (r < .08 && bs.pulos < 3) { bs.pulos++; return pular(); }
+        if (FMT[d.t].ajuda && !d.ajuda && !d.alts && r < .35) { bs.ajudas++; return ajuda(); }
+        if (d.t === 'quanto' && !d.anota && r < .7) { bs.palpites++; acao('anota', { dataset: {} }); return; }
+        if (d.t === 'quanto' && d.anota && !Object.keys(d.palp).length) {
+          S.jog.forEach((_, i) => { if (Math.random() < .85) d.palp[i] = String(x.u === 'ano' ? x.r + rnd(21) - 10 : Math.round(x.r * (.6 + Math.random() * .8))); });
+          if (!Object.keys(d.palp).length) d.palp[0] = String(x.r);
+          if (Math.random() < .3 && S.jog.length > 1 && d.palp[0] != null) d.palp[1] = d.palp[0];
+        }
+        if (d.alts) { bs.alts++; return revelar(rnd(4)); }
+        if (d.t === 'vf') return revelar(rnd(2));
+        return revelar(null);
+      }
+      if (S.fase === 'revelado') {
+        if (!document.querySelector('.revela .titulo, .revela .seq')) console.error('ERRO sem resposta revelada ' + d.t);
+        if (d.t === 'estado' && !document.querySelector('.revela .mapa .alvo')) console.error('ERRO mapa sem destaque');
+        if (d.t === 'ordem' && !document.querySelector('.ordem.certa')) console.error('ERRO ordem não revelada');
+        if (d.t === 'ditado' && !document.querySelector('.lacuna.cheia')) console.error('ERRO lacuna não preenchida');
+        if (document.documentElement.scrollWidth > innerWidth + 1) console.error('ERRO rolagem lateral na revelação ' + d.t);
+        if (d.t === 'quanto' && Object.keys(d.palp).length) {
+          const perto = maisPerto(palpites(d, x));
+          if (!document.querySelector('.btn.perto') || !perto.length) console.error('ERRO sem botão do mais perto');
+          if (perto.length > 1) bs.empates++;
+          bs.pontos += valor() * perto.length; return acao('perto', { dataset: {} });
+        }
+        if (Math.random() < .2) { bs.ninguem++; return pontua([]); }
+        const i = rnd(S.jog.length); bs.pontos += valor(); return pontua([i]);
+      }
+      console.error('ERRO fase desconhecida ' + S.fase);
+    } catch (e) { console.error('ERRO bot ' + e.message + ' ' + (e.stack || '').split('\n')[1]); }
+  }, FAST ? 0 : 500);
+}
+
+// ---------- início
+window.QB = { BRASIL, ITENS, UF, estado: () => S, mapa };
+function valido(x) { return x && x.v === 1 && x.cfg && x.jog && x.cont && (x.tela !== 'jogo' || (x.d && porId[x.d.id])); }
+function start(dd) {
+  const sv = store.get(K_JOGO, null);
+  if (valido(dd) && dd.tela) S = dd;
+  else { S = novoEstado(); if (!BOT && valido(sv) && sv.tela === 'jogo') salvo = sv; }
+  render();
+}
+window.claude?.hot?.snapshot?.(() => S);
+window.claude?.hot?.ready ? window.claude.hot.ready(start) : start(window.claude?.hot?.data ?? {});
+}
+</script>
+</body></html>
