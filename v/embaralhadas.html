@@ -1,0 +1,1221 @@
+<!DOCTYPE html>
+<html lang="pt-BR"><head><meta name="robots" content="noindex,nofollow"><script>if(top===self&&!location.search)location.replace("../#embaralhadas"+(location.hash.length>1?":"+location.hash.slice(1):""))</script><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Palavras Embaralhadas</title>
+<meta name="claude:search" content="Jogo de festa de desembaralhar palavras para a mesa toda num aparelho só. A palavra aparece com as letras embaralhadas em peças de madeira; quem desembaralhar primeiro grita, e quem segura o aparelho toca no rosto de quem acertou. Ajudas que custam pontos (categoria, primeira letra no lugar), níveis fácil, médio, difícil ou subindo, expressões de duas palavras, modo Relâmpago de 60 segundos, individual ou em times, mais de 700 palavras em dez categorias. Também conhecido como anagrama, palavra embaralhada ou desembaralhe a palavra.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Jersey+15&family=Rubik:wght@400;600;700&display=swap">
+<style>
+/*
+JOGOS DA VIRADA: base visual comum.
+VOICE: grupo de amigos na casa da serra esperando a meia-noite; zoação de grupo de WhatsApp.
+IDEA: noite na serra de Araras: céu azul-petróleo, morro escuro, luzinhas penduradas, tudo em pixel.
+COLOUR: azul da noite, branco de réveillon, dourado de espumante; coral dos fogos só para o que é perigo ou destaque.
+TYPE: Jersey 15 (pixel) nos títulos e números, Rubik no texto.
+LAYOUT: uma tela só por jogo; barra em cima, palco no meio, ações embaixo ao alcance do polegar.
+*/
+:root{color-scheme:dark;
+  --noite:#0c1630;--noite2:#13224b;--morro:#0a2a26;--surface:#172755;--sunk:#091026;--line:#2c3d72;
+  --ink:#f7f0e1;--muted:#a9b5d6;--ouro:#f3c655;--ouro-ink:#2a1d02;--fogo:#ff5a6e;--verde:#3fd0a4;--azul:#4ea1ff;
+  --display:"Jersey 15","Courier New",monospace;--body:"Rubik",system-ui,-apple-system,"Segoe UI",sans-serif;--r:10px}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+html{padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);background:var(--noite)}
+body{margin:0;color:var(--ink);font:16px/1.45 var(--body);overflow-x:clip;
+  background:
+    radial-gradient(1px 1px at 12% 18%,#fff 50%,transparent 51%),radial-gradient(1px 1px at 31% 9%,#fff 50%,transparent 51%),
+    radial-gradient(2px 2px at 54% 14%,#ffe9a8 50%,transparent 51%),radial-gradient(1px 1px at 73% 7%,#fff 50%,transparent 51%),
+    radial-gradient(1px 1px at 88% 21%,#fff 50%,transparent 51%),radial-gradient(2px 2px at 21% 31%,#cfe0ff 50%,transparent 51%),
+    radial-gradient(1px 1px at 64% 28%,#fff 50%,transparent 51%),radial-gradient(1px 1px at 94% 36%,#fff 50%,transparent 51%),
+    linear-gradient(180deg,var(--noite) 0%,var(--noite2) 62%,var(--morro) 100%) fixed}
+h1,h2,h3{font-family:var(--display);font-weight:400;margin:0;line-height:1;text-wrap:balance;letter-spacing:.02em}
+p{margin:0}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer;touch-action:manipulation}
+:focus-visible{outline:3px solid var(--ouro);outline-offset:2px}
+canvas,img.px{image-rendering:pixelated}
+.hidden{display:none!important}
+.muted{color:var(--muted)}
+.num{font-family:var(--display);font-variant-numeric:tabular-nums}
+.wrap{max-width:980px;margin:0 auto;padding:16px max(16px,env(safe-area-inset-left,0px)) 40px max(16px,env(safe-area-inset-right,0px));display:grid;gap:16px}
+.topo{display:flex;flex-wrap:wrap;gap:10px;align-items:end;justify-content:space-between}
+.topo h1{font-size:clamp(40px,9vw,64px);color:var(--ouro);text-shadow:0 3px 0 #7a5a10}
+.topo p{color:var(--muted);max-width:60ch}
+.painel{background:color-mix(in srgb,var(--surface) 94%,transparent);border:2px solid var(--line);border-radius:var(--r);padding:16px;display:grid;gap:12px}
+.painel h2{font-size:28px;color:var(--ouro)}
+.linha{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.btn{border:2px solid var(--line);background:var(--sunk);border-radius:var(--r);padding:9px 16px;font-weight:600;min-height:44px}
+.btn:hover{border-color:var(--muted)}
+.btn.primary{background:var(--ouro);color:var(--ouro-ink);border-color:#fff1bf;font-family:var(--display);font-size:26px;line-height:1;padding:10px 26px;box-shadow:0 4px 0 #8a6614}
+.btn.primary:active{transform:translateY(2px);box-shadow:0 2px 0 #8a6614}
+.btn.perigo{background:var(--fogo);border-color:#ffc0c8;color:#2a0509}
+.btn:disabled{opacity:.4;cursor:not-allowed}
+.btn.small{min-height:36px;padding:5px 12px;font-size:14px}
+.seg{display:inline-flex;flex-wrap:wrap;border:2px solid var(--line);border-radius:var(--r);overflow:hidden}
+.seg button{border:0;background:var(--sunk);padding:8px 14px;min-height:44px;font-weight:600}
+.seg button[aria-pressed=true]{background:var(--ouro);color:var(--ouro-ink)}
+label.f{display:grid;gap:6px;font-weight:600;font-size:14px;color:var(--muted)}
+input[type=text],textarea,select{background:var(--sunk);border:2px solid var(--line);border-radius:var(--r);padding:9px 12px;font-size:16px;width:100%}
+/* ficha de jogador: retrato em pixel + nome */
+.ficha{display:inline-flex;align-items:center;gap:8px;background:var(--sunk);border:2px solid var(--line);border-radius:var(--r);padding:4px 10px 4px 4px;font-weight:600}
+.ficha img,.ficha canvas{width:36px;height:36px;border-radius:6px;flex:none}
+.ficha.on{border-color:var(--ouro);box-shadow:0 0 0 3px color-mix(in srgb,var(--ouro) 30%,transparent)}
+.overlay{position:fixed;inset:0;background:rgba(5,9,22,.86);display:grid;place-items:center;z-index:30;padding:16px;overflow:auto}
+.overlay .painel{max-width:460px;width:100%;text-align:center;justify-items:center}
+/* luzinhas penduradas: fio de lâmpadas no topo de um bloco */
+.luzinhas{height:14px;background:
+  radial-gradient(circle at 50% 70%,var(--ouro) 0 3px,transparent 4px) 0 0/44px 14px repeat-x,
+  linear-gradient(var(--line),var(--line)) 0 3px/100% 2px no-repeat}
+@media (prefers-reduced-motion:reduce){*{animation-duration:.01ms!important;transition-duration:.01ms!important}}
+
+</style>
+<style>
+/* PALAVRAS EMBARALHADAS. IDEA: peças de madeira com letra jogadas na mesa da varanda; quem desembaralhar grita.
+   Ao revelar, as peças deslizam para o lugar certo. Verde = letra presa no lugar por ajuda. Uma coluna, celular em pé. */
+.wrap{max-width:860px;padding-inline:max(12px,env(safe-area-inset-left,0px));gap:14px}
+.topo h1{line-height:.9}
+.logo{display:grid;gap:8px}
+.logo .fila{display:flex;flex-wrap:nowrap;gap:4px}
+.mini{display:inline-grid;place-items:center;width:clamp(20px,calc((100vw - 84px)/12),40px);height:clamp(20px,calc((100vw - 84px)/12),40px);border-radius:5px;color:#3b2410;
+  font:clamp(18px,calc((100vw - 84px)/12*.86),34px)/1 var(--display);padding-top:2px;background:linear-gradient(160deg,#fff6df,#efd197 62%,#e2b874);
+  box-shadow:inset 0 2px 0 rgba(255,255,255,.7),inset 0 -2px 0 rgba(122,79,29,.3),0 3px 0 #8a5a22,0 5px 8px rgba(0,0,0,.4)}
+.como{display:grid;gap:6px;padding:0;margin:0;list-style:none;counter-reset:c}
+.como li{counter-increment:c;display:grid;grid-template-columns:26px 1fr;gap:8px;align-items:start}
+.como li::before{content:counter(c);font:26px/1 var(--display);color:var(--ouro)}
+.ops{display:grid;gap:14px;grid-template-columns:repeat(auto-fit,minmax(min(100%,250px),1fr))}
+.op{display:grid;gap:6px;align-content:start}
+.op>span{font-weight:600;font-size:14px;color:var(--muted)}
+.op .seg{display:flex}
+.op .seg button{flex:1 1 auto;padding-inline:8px}
+.op.larga{grid-column:1/-1}
+.op small{font-size:13px}
+.jogs{display:grid;gap:8px}
+.jog{display:grid;grid-template-columns:48px 1fr 44px;gap:8px;align-items:center}
+.jog .av{width:48px;height:48px;padding:0;border:2px solid var(--line);border-radius:var(--r);background:var(--sunk);overflow:hidden}
+.jog .av img{width:100%;height:100%;display:block}
+.jog .tira{min-height:44px;border:2px solid var(--line);background:var(--sunk);border-radius:var(--r);font-weight:700;color:var(--muted)}
+.jog.time{grid-template-columns:48px 1fr}
+.jog .membros{grid-column:2/-1;font-size:13px;color:var(--muted);margin-top:-4px}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{min-height:44px;padding:6px 14px;border-radius:999px;border:2px solid var(--cc);background:color-mix(in srgb,var(--cc) 20%,var(--sunk));font-weight:600;display:inline-flex;gap:8px;align-items:center}
+.chip b{font:24px/1 var(--display);font-weight:400;color:var(--cc)}
+.chip[aria-pressed=false]{border-color:var(--line);background:var(--sunk);color:var(--muted);text-decoration:line-through}
+.chip[aria-pressed=false] b{color:var(--muted)}
+.inicio-acoes{display:flex;flex-wrap:wrap;gap:12px;align-items:center}
+.aviso{color:var(--fogo);font-weight:600;font-size:14px}
+/* barra e placar */
+.barra{display:flex;gap:8px;align-items:center;justify-content:space-between}
+.barra h1{font-size:clamp(22px,6.3vw,36px);color:var(--ouro);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.barra .lado{display:flex;gap:6px;flex:none}
+.icone{width:44px;height:44px;display:grid;place-items:center;padding:0;border:2px solid var(--line);background:var(--sunk);border-radius:var(--r)}
+.icone svg{width:22px;height:22px}
+.placar{display:flex;flex-wrap:wrap;gap:6px}
+.placar .ficha{font-size:14px;padding:3px 8px 3px 3px}
+.placar .ficha img{width:26px;height:26px}
+.placar .ficha b{font:22px/1 var(--display);font-weight:400;color:var(--ouro);margin-left:2px}
+.placar .ficha.lider{border-color:var(--ouro)}
+.placar .ficha .dot{width:10px;height:10px;border-radius:50%;flex:none;margin-left:-2px}
+/* cabeçalho da palavra */
+.cab{display:flex;gap:10px;align-items:center;justify-content:space-between}
+.cat{font:28px/1 var(--display);color:var(--ink);border-left:6px solid var(--cc,var(--line));padding-left:10px;flex:1 1 0;text-wrap:balance}
+.cat.esc{color:var(--muted)}
+.cat small{display:block;font:600 12px/1.2 var(--body);color:var(--muted);letter-spacing:.06em;text-transform:uppercase;margin-bottom:3px}
+.cat small b{color:var(--ink)}
+.dir{display:flex;gap:8px;align-items:center;flex:none}
+.vale{font:600 12px/1 var(--body);border-radius:var(--r);padding:5px 10px;color:var(--ouro-ink);text-align:center;background:var(--ouro);border:2px solid #fff1bf;min-width:58px}
+.vale b{display:block;font:32px/1 var(--display);font-weight:400}
+.vale.v2{background:#e0a64a}.vale.v1{background:#b98a52;color:#fff;border-color:#e8cfa0}
+.relogio{font:30px/1 var(--display);color:var(--ink);background:var(--surface);border:2px solid var(--line);border-radius:8px;padding:6px 10px;min-width:54px;text-align:center}
+.relogio.fim{color:#fff;background:var(--fogo);border-color:#ffc0c8}
+/* tabuleiro e peças */
+.mesa-pecas{position:relative;border-radius:14px;padding:16px 10px 14px;
+  background:radial-gradient(120% 90% at 50% 0%,rgba(255,255,255,.06),transparent 60%),repeating-linear-gradient(90deg,#3a2613 0 3px,#3f2a15 3px 5px,#36230f 5px 9px),#3a2613;
+  border:2px solid #5a3c1c;box-shadow:inset 0 2px 0 rgba(255,255,255,.08),inset 0 -6px 14px rgba(0,0,0,.35)}
+.tab{position:relative;width:100%;margin:0 auto;transition:height .3s ease}
+.peca{--t:56px;position:absolute;left:0;top:0;width:var(--t);height:var(--t);border-radius:calc(var(--t)*.17);display:grid;place-items:center;
+  color:#3b2410;font:calc(var(--t)*.8)/1 var(--display);padding-top:calc(var(--t)*.06);user-select:none;-webkit-user-select:none;
+  background:radial-gradient(110% 70% at 30% 15%,rgba(255,255,255,.6),transparent 55%),
+    repeating-linear-gradient(100deg,rgba(150,95,30,.07) 0 2px,transparent 2px 7px),linear-gradient(160deg,#fff6df,#f0d398 60%,#e2b874);
+  box-shadow:inset 0 2px 0 rgba(255,255,255,.75),inset 0 -3px 0 rgba(122,79,29,.35),0 calc(var(--t)*.08) 0 #8a5a22,0 calc(var(--t)*.15) calc(var(--t)*.22) rgba(0,0,0,.5);
+  transition:transform .6s cubic-bezier(.2,.85,.25,1.12),background .3s,box-shadow .3s,color .3s;will-change:transform}
+.peca.fixa{color:#0b4733;background:radial-gradient(110% 70% at 30% 15%,rgba(255,255,255,.6),transparent 55%),linear-gradient(160deg,#eafff5,#a6ecd0 60%,#79d8b4);
+  box-shadow:inset 0 2px 0 rgba(255,255,255,.75),inset 0 -3px 0 rgba(20,110,80,.35),0 calc(var(--t)*.08) 0 #1d7a5a,0 calc(var(--t)*.15) calc(var(--t)*.22) rgba(0,0,0,.5)}
+.peca.certa{color:#2a1d02;background:radial-gradient(110% 70% at 30% 15%,rgba(255,255,255,.7),transparent 55%),linear-gradient(160deg,#fff7cf,#f6d66a 60%,#e8b93a);
+  box-shadow:inset 0 2px 0 rgba(255,255,255,.8),inset 0 -3px 0 rgba(140,100,10,.35),0 calc(var(--t)*.08) 0 #8a6614,0 0 calc(var(--t)*.35) rgba(243,198,85,.55)}
+.hifen{position:absolute;height:5px;border-radius:3px;background:#f0d398;box-shadow:0 2px 0 #8a5a22}
+.info{display:flex;justify-content:center;gap:8px;flex-wrap:wrap;margin-top:12px;font-size:13px;font-weight:600;color:#e9cf9c;letter-spacing:.03em}
+.info span{background:rgba(0,0,0,.25);border-radius:999px;padding:2px 10px}
+.flash{position:absolute;left:50%;bottom:12px;transform:translateX(-50%);z-index:5;font:24px/1 var(--display);padding:6px 14px;border-radius:999px;white-space:nowrap;
+  animation:somePisca 1.1s ease forwards;pointer-events:none}
+.flash.ok{background:var(--verde);color:#062a1f}.flash.no{background:#56607f;color:#fff}
+@keyframes somePisca{0%{opacity:0;transform:translate(-50%,6px)}12%{opacity:1;transform:translate(-50%,0)}70%{opacity:1}100%{opacity:0;transform:translate(-50%,-8px)}}
+/* ajudas */
+.ajudas{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.aj{min-height:48px;border:2px solid var(--line);background:var(--sunk);border-radius:var(--r);font-weight:600;font-size:14px;line-height:1.15;padding:6px 8px;display:flex;align-items:center;justify-content:center;gap:6px;text-align:center}
+.aj small{font:20px/1 var(--display);color:var(--fogo);flex:none}
+.aj.gratis small{color:var(--verde)}
+.aj:disabled{opacity:.38;cursor:not-allowed}
+.espia{min-height:52px;width:100%;border:2px dashed var(--ouro);background:color-mix(in srgb,var(--ouro) 10%,var(--sunk));border-radius:var(--r);font-weight:600;
+  -webkit-touch-callout:none;user-select:none;-webkit-user-select:none;touch-action:none}
+.espia .r{display:none;font:30px/1 var(--display);color:var(--ouro);letter-spacing:.04em}
+.espia.on{border-style:solid;background:var(--sunk)}
+.espia.on .lbl{display:none}.espia.on .r{display:block}
+/* quem acertou */
+.quem{display:grid;gap:8px}
+.quem h3{font-size:24px;color:var(--ouro)}
+.quem h3 small{display:block;font:600 13px/1.2 var(--body);color:var(--muted);margin-top:4px}
+.avs{display:grid;grid-template-columns:repeat(auto-fill,minmax(66px,1fr));gap:8px}
+.avs.times{grid-template-columns:repeat(auto-fit,minmax(130px,1fr))}
+.avb{display:grid;justify-items:center;align-content:center;gap:3px;min-height:74px;padding:6px 4px;border:2px solid var(--line);background:var(--sunk);border-radius:var(--r);font-weight:600;font-size:12px;line-height:1.1}
+.avb img{width:42px;height:42px;border-radius:7px}
+.avb span{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.avb:active{transform:translateY(2px)}
+.avs.times .avb{grid-template-columns:42px 1fr;justify-items:start;text-align:left;gap:4px 10px;font-size:15px;border-left:6px solid var(--tc)}
+.avs.times .avb img{grid-row:span 2}
+.avs.times .avb i{font-style:normal;font-size:11px;color:var(--muted);font-weight:400;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
+.ninguem{width:100%}
+/* resultado */
+.res{display:grid;grid-template-columns:auto 1fr auto;gap:10px;align-items:center;background:var(--sunk);border:2px solid var(--ouro);border-radius:var(--r);padding:8px 12px}
+.res.no{border-color:var(--line)}
+.res img{width:44px;height:44px;border-radius:7px}
+.res b{font:34px/1 var(--display);font-weight:400;color:var(--ouro)}
+.res .t{font-weight:600}
+.res .t small{display:block;font-weight:400;font-size:13px;color:var(--muted)}
+.grafia{text-align:center;font-size:14px;color:var(--muted)}
+.grafia b{color:var(--ink);font-weight:700;letter-spacing:.04em}
+.zap{display:grid;grid-template-columns:36px 1fr;gap:8px;align-items:start}
+.zap img{width:36px;height:36px;border-radius:50%}
+.zap div{background:#1d3a34;border-radius:0 12px 12px 12px;padding:7px 10px 6px;justify-self:start;max-width:100%}
+.zap b{display:block;font-size:13px;color:var(--verde)}
+.btn.grande{width:100%;min-height:56px}
+/* relâmpago */
+.rel-topo{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.rel-topo .quemjoga{display:flex;align-items:center;gap:10px;font-weight:600}
+.rel-topo .quemjoga img{width:44px;height:44px;border-radius:8px}
+.rel-topo .quemjoga small{display:block;font-weight:400;color:var(--muted);font-size:13px}
+.cronao{font:52px/1 var(--display);color:var(--ouro);min-width:84px;text-align:center;background:var(--sunk);border:2px solid var(--line);border-radius:12px;padding:4px 8px}
+.cronao.fim{color:#fff;background:var(--fogo);border-color:#ffc0c8}
+.contador{font:22px/1 var(--display);color:var(--verde)}
+.duas{display:grid;grid-template-columns:1fr 1.4fr;gap:10px}
+.duas .btn{min-height:76px;font-family:var(--display);font-size:34px;font-weight:400}
+.btn.verde{background:var(--verde);color:#062a1f;border-color:#bff5e3;box-shadow:0 4px 0 #157a5c}
+.btn.verde:active{transform:translateY(2px);box-shadow:0 2px 0 #157a5c}
+.vez{text-align:center;justify-items:center;gap:14px}
+.vez img.gr{width:120px;height:120px;border-radius:14px;border:3px solid var(--ouro)}
+.vez h2{font-size:clamp(38px,10vw,56px)!important}
+.vez .membros{color:var(--muted)}
+.lista-rel{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;margin:0;padding:0;list-style:none}
+.lista-rel li{border-radius:999px;padding:3px 10px;font-weight:600;font-size:14px;background:color-mix(in srgb,var(--verde) 22%,var(--sunk));border:2px solid var(--verde)}
+.lista-rel li.no{background:var(--sunk);border-color:var(--line);color:var(--muted);text-decoration:line-through}
+/* fim */
+.fim{text-align:center;justify-items:center}
+.fim h1{font-size:clamp(46px,12vw,80px);color:var(--ouro);text-shadow:0 4px 0 #7a5a10}
+.podio{display:grid;gap:8px;width:100%;margin:0;padding:0;list-style:none}
+.podio li{display:grid;grid-template-columns:30px 40px 1fr auto;gap:10px;align-items:center;background:var(--sunk);border:2px solid var(--line);border-radius:var(--r);padding:6px 12px 6px 8px;text-align:left}
+.podio li.p1{border-color:var(--ouro);box-shadow:0 0 0 3px color-mix(in srgb,var(--ouro) 25%,transparent)}
+.podio img{width:40px;height:40px;border-radius:6px}
+.podio .pos,.podio .pt{font:28px/1 var(--display);color:var(--ouro)}
+.podio small{display:block;color:var(--muted);font-size:12px}
+.podio .pos small.ord{display:inline;color:var(--ouro);font-size:.55em}
+.ord{font:700 .6em/1 var(--body);position:relative;top:-.42em;margin-left:1px}
+.destaques{display:grid;gap:8px;width:100%;grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr))}
+.dq{background:var(--sunk);border:2px solid var(--line);border-left:6px solid var(--dc,var(--ouro));border-radius:var(--r);padding:8px 12px;text-align:left}
+.dq span{display:block;font-size:12px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
+.dq b{display:block;font:26px/1.05 var(--display);font-weight:400;color:var(--ink);margin:3px 0 1px;overflow-wrap:anywhere}
+.dq p{font-size:14px;color:var(--muted)}
+.hist{width:100%;text-align:left}
+.hist summary{cursor:pointer;font-weight:600;color:var(--ouro);min-height:40px;display:flex;align-items:center}
+.hist ol{margin:6px 0 0;padding-left:22px;display:grid;gap:3px;font-size:14px;color:var(--muted)}
+.hist li b{color:var(--ink)}
+@media (min-width:700px){
+  .ajudas{grid-template-columns:repeat(4,1fr)}
+}
+@media (prefers-reduced-motion:reduce){.flash{animation:none;opacity:0}}
+</style></head><body>
+<div class="wrap" id="app"></div>
+<script>
+/*
+Turma do Réveillon: personagens comuns aos Jogos da Virada, desenhados em pixel por código (sem foto).
+Uso:
+  Turma.P[chave]                       -> ficha do personagem (nome, curto, cor, ...)
+  Turma.principais / Turma.extras      -> listas de chaves
+  Turma.nome(chave) / Turma.curto(chave)
+  Turma.boneco(ctx, chave, x, y, s, o) -> desenha o boneco de corpo inteiro; (x,y) = pés, s = tamanho do pixel
+                                          o = {frame:0..3 (andar), vira:true (olha p/ esquerda), caido:true, alfa:0..1}
+  Turma.retrato(chave, lado)           -> <canvas> quadrado com rosto e ombros (para fichas, peões, placar)
+  Turma.retratoURL(chave, lado)        -> o mesmo, como data URL (para <img>)
+*/
+const Turma = (() => {
+  const P = {   // aparência igual à do jogo Réveillon na Serra: cor = camisa
+    alto:     { nome: 'Alto', cor: '#3b6fd8', pele: '#e2ae8a', cabelo: '#2a1d16', corte: 'curto', bigode: true, roupa: '#3b6fd8', calca: '#26324d', alt: 3 },
+    querol:   { nome: 'Querol', cor: '#ff5d9e', pele: '#e8b490', cabelo: '#4a2a1a', corte: 'longo', roupa: '#ff5d9e', calca: '#f7f1f4', alt: 0 },
+    cardapio: { nome: 'Cardápio', cor: '#ff8c42', pele: '#f1c6a5', cabelo: '#c2512a', corte: 'curto', sardas: true, roupa: '#ff8c42', calca: '#3a3f4b', alt: 0 },
+    sorvetao: { nome: 'Sorvetão', cor: '#22b8a5', pele: '#dba37c', cabelo: '#1e140f', corte: 'curto', barba: true, roupa: '#22b8a5', calca: '#2c3e50', alt: 1 },
+    suzy:     { nome: 'Suzy Sclaide', curto: 'Suzy', cor: '#9b5de5', pele: '#e9b995', cabelo: '#2b1810', corte: 'longo', roupa: '#9b5de5', calca: '#1f1b2e', alt: -1 },
+    pret:     { nome: 'Pretendente Misteriosa', curto: 'Pretendente', cor: '#d62839', pele: '#e6b08c', cabelo: '#1f1a24', corte: 'longo', oculos: true, roupa: '#d62839', calca: '#d62839', alt: 0 },
+    zelia:    { nome: 'Dona Zélia', curto: 'D. Zélia', cor: '#7b9e3e', pele: '#8d5a3b', cabelo: '#222222', corte: 'lenco', lenco: '#e84a5f', avental: true, roupa: '#7b9e3e', calca: '#4d5b2a', alt: 0 },
+    jorge:    { nome: 'Seu Jorge', curto: 'S. Jorge', cor: '#c9a15a', pele: '#b57a52', cabelo: '#dddddd', corte: 'chapeu', bigode: true, roupa: '#f4f4f4', calca: '#333333', alt: 1 },
+    estag:    { nome: 'A Estagiária', curto: 'Estagiária', cor: '#4cc9f0', pele: '#f0c7a0', cabelo: '#e8c46a', corte: 'coque', oculosClaro: true, roupa: '#4cc9f0', calca: '#22223b', alt: -1 },
+    elisa:    { nome: 'Elisa, a Virgem de Areal', curto: 'Elisa', cor: '#dfe6f5', pele: '#2a2a33', olho: '#ffe9a8', cabelo: '#f6f6f6', corte: 'veu', roupa: '#f6f6f6', calca: '#f6f6f6', alt: 0 },
+    mordomo:  { nome: 'O Mordomo', curto: 'Mordomo', cor: '#9aa3b5', pele: '#d8d2c4', cabelo: '#0e0e12', corte: 'curto', bigode: true, roupa: '#17171d', calca: '#17171d', gravata: true, alt: 3 }
+  };
+  const principais = ['alto', 'querol', 'cardapio', 'sorvetao', 'suzy'];
+  const extras = ['pret', 'zelia', 'jorge', 'estag', 'elisa', 'mordomo'];
+  const nome = k => (P[k] || {}).nome || k;
+  const curto = k => (P[k] || {}).curto || nome(k);
+
+  function escurece(hex, f) {
+    const n = parseInt(hex.slice(1), 16), r = n >> 16, g = (n >> 8) & 255, b = n & 255;
+    const m = v => Math.max(0, Math.min(255, Math.round(v * f)));
+    return '#' + [m(r), m(g), m(b)].map(v => v.toString(16).padStart(2, '0')).join('');
+  }
+
+  // Desenha na grade de pixels: origem nos pés, x para a direita, y para cima.
+  function boneco(ctx, k, x, y, s, o = {}) {
+    const p = P[k] || P.alto, fr = o.frame || 0;
+    ctx.save();
+    ctx.translate(Math.round(x), Math.round(y));
+    if (o.alfa != null) ctx.globalAlpha = o.alfa;
+    if (o.caido) { ctx.rotate(Math.PI / 2); ctx.translate(-s * 2, s * 4); }
+    if (o.vira) ctx.scale(-1, 1);
+    const r = (px, py, w, h, c) => { ctx.fillStyle = c; ctx.fillRect(px * s, -(py + h) * s, w * s, h * s); };
+    const perna = 4 + Math.max(-1, Math.min(2, Math.round(p.alt / 2)));  // altura da perna
+    const tronco = 6 + (p.alt >= 3 ? 1 : 0);
+    const a = fr === 1 ? 1 : 0, b = fr === 3 ? 1 : 0;                     // passo
+    const vestido = k === 'pret' || k === 'elisa';
+    // sombra
+    if (!o.semSombra) { ctx.fillStyle = 'rgba(0,0,0,.28)'; ctx.fillRect(-4 * s, -1 * s, 8 * s, 2 * s); }
+    // pernas e pés
+    if (vestido) {
+      r(-4, 1, 8, perna - 1, p.calca); r(-3, 0, 2, 1 + a, p.pele); r(1, 0, 2, 1 + b, p.pele);
+    } else {
+      r(-3, a, 2, perna - a, p.calca); r(1, b, 2, perna - b, p.calca);
+      r(-3, a, 2, 1, '#1b1b22'); r(1, b, 2, 1, '#1b1b22');
+    }
+    // tronco e braços
+    const yt = perna;
+    r(-4, yt, 8, tronco, p.roupa);
+    r(-4, yt, 8, 1, escurece(p.roupa, .86));
+    if (p.estampa) { r(-2, yt + 2, 1, 1, p.estampa); r(1, yt + 3, 1, 1, p.estampa); r(-1, yt + 4, 1, 1, p.estampa); r(2, yt + 1, 1, 1, p.estampa); }
+    if (p.avental) r(-3, yt, 6, tronco - 1, '#ffffff');
+    if (p.gravata) { r(-1, yt + 2, 2, tronco - 2, '#f4f1e8'); r(-1, yt + tronco - 2, 2, 1, '#a3162a'); }
+    r(-5, yt + 1 + b, 1, tronco - 1 - b, p.roupa); r(4, yt + 1 + a, 1, tronco - 1 - a, p.roupa);
+    r(-5, yt + b, 1, 1, p.pele); r(4, yt + a, 1, 1, p.pele);
+    // cabeça
+    const yc = yt + tronco;
+    r(-4, yc, 8, 7, p.pele);
+    r(-4, yc, 8, 1, escurece(p.pele, .88));
+    if (p.barba) { r(-4, yc, 8, 2, escurece(p.cabelo, 1.25)); r(-1, yc + 1, 2, 1, p.pele); }
+    if (p.bigode) r(-2, yc + 2, 4, 1, p.cabelo);
+    // olhos
+    if (p.oculos) { r(-4, yc + 3, 8, 2, '#0c0c12'); r(-3, yc + 4, 1, 1, '#5a5f7a'); r(1, yc + 4, 1, 1, '#5a5f7a'); }
+    else { r(-3, yc + 3, 1, 2, p.olho || '#1c1a22'); r(2, yc + 3, 1, 2, p.olho || '#1c1a22'); }
+    if (p.oculosClaro) { r(-4, yc + 5, 3, 1, '#222'); r(1, yc + 5, 3, 1, '#222'); r(-4, yc + 2, 3, 1, '#222'); r(1, yc + 2, 3, 1, '#222'); r(-1, yc + 4, 2, 1, '#222'); }
+    if (p.sardas) { r(-2, yc + 2, 1, 1, '#c8774e'); r(1, yc + 2, 1, 1, '#c8774e'); r(-4, yc + 2, 1, 1, '#c8774e'); r(3, yc + 2, 1, 1, '#c8774e'); }
+    // cabelo
+    const c = p.cabelo, cs = escurece(c, .8);
+    switch (p.corte) {
+      case 'curto': r(-4, yc + 5, 8, 2, c); r(-4, yc + 4, 1, 1, c); r(3, yc + 4, 1, 1, c); r(-4, yc + 7, 8, 1, c); break;
+      case 'topete': r(-4, yc + 5, 8, 2, c); r(-4, yc + 7, 8, 1, c); r(0, yc + 8, 4, 1, c); r(-4, yc + 4, 1, 1, c); break;
+      case 'cacheado': r(-5, yc + 5, 10, 3, c); r(-4, yc + 8, 8, 1, c); r(-5, yc + 4, 1, 1, c); r(4, yc + 4, 1, 1, c); r(-3, yc + 9, 2, 1, c); r(1, yc + 9, 2, 1, c); break;
+      case 'longo': r(-5, yc + 5, 10, 2, c); r(-4, yc + 7, 8, 1, c); r(-5, yc - 3, 1, 8, c); r(4, yc - 3, 1, 8, c); r(-5, yc - 3, 1, 1, cs); r(4, yc - 3, 1, 1, cs); break;
+      case 'coque': r(-4, yc + 5, 8, 2, c); r(-4, yc + 7, 8, 1, c); r(-2, yc + 8, 4, 2, c); break;
+      case 'rabo': r(-4, yc + 5, 8, 2, c); r(-4, yc + 7, 8, 1, c); r(4, yc + 2, 2, 5, c); r(5, yc, 1, 2, c); break;
+      case 'bone': r(-4, yc + 5, 8, 2, p.cor); r(-4, yc + 7, 8, 1, p.cor); r(-6, yc + 5, 3, 1, escurece(p.cor, .7)); r(-4, yc + 4, 1, 1, c); r(3, yc + 4, 1, 1, c); break;
+      case 'lenco': r(-4, yc + 5, 8, 2, p.lenco); r(-4, yc + 7, 8, 1, p.lenco); r(-5, yc + 3, 1, 4, p.lenco); r(4, yc + 3, 1, 4, p.lenco); r(-2, yc + 6, 1, 1, '#fff'); r(1, yc + 7, 1, 1, '#fff'); break;
+      case 'chapeu': r(-4, yc + 4, 1, 2, c); r(3, yc + 4, 1, 2, c); r(-4, yc + 6, 8, 5, '#ffffff'); r(-5, yc + 6, 10, 1, '#cfcfcf'); r(-2, yc + 7, 1, 4, '#cfcfcf'); r(1, yc + 7, 1, 4, '#cfcfcf'); break;
+      case 'veu': r(-5, yc + 5, 10, 3, c); r(-5, yc - 5, 1, 10, c); r(4, yc - 5, 1, 10, c); r(-6, yc - 6, 1, 8, '#e6ebf7'); r(5, yc - 6, 1, 8, '#e6ebf7'); r(-4, yc + 5, 8, 1, '#e9d58a'); break;
+    }
+    ctx.restore();
+  }
+
+  function retrato(k, lado = 64, fundo) {
+    const p = P[k] || P.alto, cv = document.createElement('canvas');
+    cv.width = cv.height = lado;
+    const ctx = cv.getContext('2d'), s = lado / 14;
+    ctx.imageSmoothingEnabled = false;
+    ctx.fillStyle = fundo || escurece(p.cor, .55); ctx.fillRect(0, 0, lado, lado);
+    const perna = 4 + Math.max(-1, Math.min(2, Math.round(p.alt / 2))), tronco = 6 + (p.alt >= 3 ? 1 : 0);
+    // enquadra da metade do tronco para cima
+    boneco(ctx, k, lado / 2, lado + (perna + tronco - 3) * s, s, { semSombra: true });
+    return cv;
+  }
+  const cache = {};
+  function retratoURL(k, lado = 64, fundo) {
+    const id = k + '|' + lado + '|' + (fundo || '');
+    return cache[id] || (cache[id] = retrato(k, lado, fundo).toDataURL());
+  }
+  return { P, principais, extras, todos: principais.concat(extras), nome, curto, boneco, retrato, retratoURL, escurece };
+})();
+
+</script>
+<script>
+/*
+PALAVRAS EMBARALHADAS: banco de palavras do jogo (Jogos da Virada).
+
+Formato
+  BANCO_EMB.<categoria> = 'palavra|palavra|expressão com espaço|palavra-com-hífen|...'
+  - Grafia correta, com acentos, e maiúscula só em nome próprio (país, cidade, personagem).
+    O jogo mostra tudo em maiúsculas e, na opção "Sem acentos", tira os acentos e troca Ç por C.
+  - Nível calculado pelo número de letras (espaço e hífen não contam):
+      4 a 6 letras = fácil · 7 a 9 = médio · 10 ou mais = difícil
+      expressão (com espaço ou hífen) = difícil sempre.
+  - Para forçar um nível, acrescente ':f', ':m' ou ':d' no fim da palavra (ex.: 'xadrez:m').
+  - Evite palavras com 3 letras ou menos, nomes próprios pouco conhecidos e palavrão.
+  - Evite pares de anagramas no mesmo banco (ex.: pedra e padre): a resposta fica ambígua.
+
+Resultado (usado pelo jogo)
+  CATS_EMB     = { chave: [rótulo, cor] }
+  PALAVRAS_EMB = [{ p: 'pão de queijo', cat: 'comida', nivel: 'dificil' }, ...]
+*/
+const CATS_EMB = {
+  comida:   ['Comida', '#ff9a4c'],
+  animais:  ['Animais', '#3fd0a4'],
+  casa:     ['Objetos da casa', '#4ea1ff'],
+  prof:     ['Profissões', '#9aa7ff'],
+  lugares:  ['Lugares e países', '#f3c655'],
+  esportes: ['Esportes', '#86e06b'],
+  natureza: ['Natureza', '#5fd3e8'],
+  corpo:    ['Corpo humano', '#ff9eb5'],
+  festa:    ['Festa e Ano Novo', '#ff5a6e'],
+  pop:      ['Cultura pop', '#d77bff']
+};
+const BANCO_EMB = {
+  comida:
+    'arroz|feijão|bolo|pizza|queijo|batata|banana|farofa|pudim|tomate|pipoca|pastel|limão|cuscuz|paçoca|mingau|risoto|açaí|coco|sushi|' +
+    'laranja|sorvete|cenoura|coxinha|biscoito|lasanha|feijoada|melancia|morango|chocolate|macarrão|panqueca|churrasco|picanha|pamonha|' +
+    'tapioca|quindim|goiabada|requeijão|maionese|amendoim|abacaxi|mortadela|beterraba|maracujá|sanduíche|' +
+    'brigadeiro|hambúrguer|jabuticaba|estrogonofe|macarronada|cachorro-quente|arroz-doce|pão de queijo|bolo de cenoura|feijão tropeiro|' +
+    'batata frita|pé de moleque|torta de limão|salada de frutas|misto quente|frango assado|queijo coalho|couve-flor|bolinho de chuva|' +
+    'pudim de leite|milho verde|pastel de feira|suco de laranja|ovo frito',
+  animais:
+    'gato|vaca|cavalo|porco|pato|sapo|leão|tigre|zebra|girafa|macaco|jacaré|baleia|polvo|coruja|tucano|abelha|panda|raposa|ovelha|' +
+    'camelo|pavão|onça|gorila|tatu|cachorro|galinha|elefante|golfinho|tubarão|camarão|pinguim|papagaio|borboleta|formiga|mosquito|' +
+    'minhoca|camaleão|crocodilo|canguru|esquilo|avestruz|flamingo|capivara|tamanduá|preguiça|morcego|joaninha|gafanhoto|escorpião|piranha|' +
+    'caranguejo|hipopótamo|rinoceronte|dromedário|orangotango|ornitorrinco|salamandra|pernilongo|beija-flor|cavalo-marinho|' +
+    'bicho-preguiça|peixe-boi|urso-polar|lobo-guará|vaga-lume|água-viva|mico-leão-dourado|tamanduá-bandeira|estrela-do-mar|porco-espinho',
+  casa:
+    'mesa|sofá|cama|fogão|panela|garfo|colher|prato|xícara|toalha|lençol|tapete|janela|chave|balde|pente|abajur|gaveta|cabide|varal|' +
+    'tomada|tigela|escada|vela|cadeira|armário|geladeira|espelho|cortina|vassoura|esponja|sabonete|tesoura|cabideiro|lâmpada|cobertor|' +
+    'batedeira|cafeteira|chaleira|aspirador|almofada|poltrona|torneira|chuveiro|campainha|fechadura|lanterna|fósforo|bandeja|peneira|' +
+    'travesseiro|ventilador|computador|carregador|liquidificador|torradeira|frigideira|prateleira|interruptor|despertador|' +
+    'controle remoto|micro-ondas|guarda-roupa|guarda-chuva|saca-rolha|ar-condicionado|papel higiênico|pasta de dente|porta-retrato|' +
+    'máquina de lavar|ferro de passar|fone de ouvido',
+  prof:
+    'médico|pintor|cantor|atriz|juiz|piloto|garçom|mágico|poeta|músico|freira|modelo|babá|gari|dublê|xerife|vigia|monge|' +
+    'dentista|bombeiro|policial|padeiro|pedreiro|motorista|carteiro|advogado|arquiteto|fotógrafo|manicure|encanador|mecânico|bailarina|' +
+    'palhaço|cientista|psicólogo|detetive|pescador|porteiro|árbitro|escritor|maestro|barbeiro|tatuador|professor|' +
+    'cozinheiro|açougueiro|engenheiro|enfermeiro|veterinário|jornalista|cabeleireiro|costureira|eletricista|jardineiro|marceneiro|' +
+    'astronauta|farmacêutico|nutricionista|fisioterapeuta|programador|salva-vidas|guitarrista|confeiteiro|sorveteiro|presidente|' +
+    'recepcionista|comissário de bordo|mestre de obras',
+  lugares:
+    'Brasil|França|Itália|Japão|China|México|Canadá|Egito|Grécia|Cuba|praia|escola|igreja|cinema|teatro|museu|parque|praça|hotel|' +
+    'Paris|Lisboa|Tóquio|Bahia|Recife|' +
+    'Espanha|Portugal|Alemanha|Argentina|Austrália|Holanda|Colômbia|Uruguai|Venezuela|Marrocos|Jamaica|Tailândia|padaria|farmácia|' +
+    'hospital|mercado|aeroporto|estádio|fazenda|castelo|zoológico|Londres|Brasília|Gramado|Fortaleza|Amazônia|Pantanal|' +
+    'Inglaterra|rodoviária|biblioteca|restaurante|supermercado|lanchonete|churrascaria|universidade|Copacabana|Petrópolis|' +
+    'Florianópolis|Estados Unidos|Nova Zelândia|Costa Rica|África do Sul|Rio de Janeiro|São Paulo|Nova York|Buenos Aires|' +
+    'Torre Eiffel|Cristo Redentor|Pão de Açúcar|parque de diversões|Coreia do Sul',
+  esportes:
+    'vôlei|tênis|judô|boxe|surfe|skate|golfe|xadrez|karatê|remo|futsal|sinuca|peteca|bola|apito|placar|trave|drible|golaço|troféu|' +
+    'futebol|basquete|natação|handebol|atletismo|ginástica|ciclismo|maratona|capoeira|esgrima|mergulho|escalada|hipismo|queimada|' +
+    'futevôlei|boliche|patinação|frescobol|pênalti|escanteio|torcida|chuteira|raquete|medalha|uniforme|goleiro|' +
+    'automobilismo|paraquedismo|impedimento|artilheiro|campeonato|olimpíadas|arquibancada|prorrogação|bandeirinha|pingue-pongue|' +
+    'arco e flecha|vôlei de praia|salto em altura|luta livre|jiu-jítsu|polo aquático|copa do mundo|cartão vermelho|cartão amarelo|gol contra',
+  natureza:
+    'árvore|flor|folha|nuvem|chuva|vento|neve|raio|trovão|pedra|areia|vulcão|verão|outono|cacto|bambu|raiz|galho|grama|oceano|brisa|' +
+    'serra|cometa|lírio|' +
+    'estrela|planeta|terremoto|furacão|relâmpago|neblina|orvalho|granizo|primavera|inverno|girassol|margarida|orquídea|coqueiro|' +
+    'cogumelo|semente|caverna|geleira|eclipse|meteoro|galáxia|montanha|cachoeira|deserto|floresta|samambaia|' +
+    'tempestade|constelação|arquipélago|cordilheira|desfiladeiro|redemoinho|trepadeira|arco-íris|aurora boreal|pôr do sol|' +
+    'nascer do sol|lua cheia|estrela cadente|via láctea|mata atlântica|buraco negro|lua nova|efeito estufa|camada de ozônio|' +
+    'erupção vulcânica',
+  corpo:
+    'braço|perna|cabeça|nariz|boca|orelha|dente|língua|cabelo|unha|joelho|ombro|umbigo|costas|pulmão|fígado|sangue|queixo|testa|' +
+    'peito|crânio|lábio|bíceps|axila|' +
+    'cotovelo|pescoço|barriga|coração|estômago|cérebro|músculo|bochecha|pálpebra|tornozelo|calcanhar|quadril|cintura|virilha|' +
+    'esqueleto|intestino|garganta|tímpano|gengiva|mandíbula|clavícula|antebraço|mindinho|polegar|pâncreas|traqueia|' +
+    'sobrancelha|panturrilha|articulação|céu da boca|dente de leite|dedo do pé|maçã do rosto|batata da perna|planta do pé|' +
+    'sistema nervoso|impressão digital|medula óssea|cordas vocais|globo ocular|caixa torácica|unha encravada|dor de cabeça|' +
+    'olho roxo|dente do siso|pomo de adão|cabelo branco',
+  festa:
+    'festa|fogos|virada|brinde|taça|balão|dança|ceia|sorte|desejo|abraço|beijo|samba|forró|signo|rolha|gelo|vinho|luau|bloco|abadá|' +
+    'romã|férias|música|tender|' +
+    'réveillon|champanhe|espumante|confete|karaokê|promessa|simpatia|presente|convite|fantasia|máscara|purpurina|batucada|parabéns|' +
+    'decoração|enfeite|presépio|panetone|rabanada|salpicão|lentilha|oferenda|cartola|ressaca|feriado|horóscopo|fogueira|carnaval|' +
+    'marchinha|Iemanjá|' +
+    'serpentina|calendário|aniversário|retrospectiva|confraternização|salgadinho|refrigerante|caipirinha|sambódromo|' +
+    'contagem regressiva|meia-noite|ano novo|roupa branca|pista de dança|pisca-pisca|árvore de natal|papai noel|uva-passa|' +
+    'pular ondas|sete ondas|língua de sogra|amigo secreto|festa junina|trio elétrico|escola de samba|arrasta-pé|fogos de artifício',
+  pop:
+    'novela|filme|série|vilão|dragão|zumbi|bruxa|robô|meme|emoji|selfie|pagode|banda|palco|violão|piano|tambor|gibi|múmia|sereia|' +
+    'duende|Chaves|' +
+    'princesa|vampiro|fantasma|paredão|sertanejo|plateia|microfone|guitarra|bateria|pandeiro|sanfona|saxofone|violino|orquestra|' +
+    'estreia|roteiro|cenário|figurino|temporada|episódio|dublagem|autógrafo|Pinóquio|Cinderela|Curupira|lobisomem|unicórnio|animação|' +
+    'alienígena|dinossauro|cavaquinho|bilheteria|protagonista|personagem|quadrinhos|celebridade|desenho animado|super-herói|' +
+    'bossa nova|tapete vermelho|Homem-Aranha|Mulher-Maravilha|Branca de Neve|Chapeuzinho Vermelho|Pequeno Príncipe|Bela Adormecida|' +
+    'Patinho Feio|Gato de Botas|Saci-Pererê|bicho-papão|mula sem cabeça|gênio da lâmpada|tapete mágico|varinha mágica|' +
+    'bola de cristal|nave espacial|disco voador|máquina do tempo|Turma da Mônica|sabre de luz'
+};
+const PALAVRAS_EMB = (() => {
+  const NV = { f: 'facil', m: 'medio', d: 'dificil' }, out = [];
+  for (const cat of Object.keys(BANCO_EMB)) {
+    for (let item of BANCO_EMB[cat].split('|')) {
+      item = item.trim();
+      if (!item) continue;
+      let forca = null;
+      const m = item.match(/:([fmd])$/);
+      if (m) { forca = NV[m[1]]; item = item.slice(0, -2); }
+      const n = item.replace(/[ -]/g, '').length, expr = /[ -]/.test(item);
+      const nivel = forca || (expr || n >= 10 ? 'dificil' : n >= 7 ? 'medio' : 'facil');
+      out.push({ p: item, cat, nivel });
+    }
+  }
+  return out;
+})();
+
+</script>
+<script>
+{
+const app = document.getElementById('app');
+const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const Q = new URLSearchParams(location.search), BOT = Q.get('bot') === '1', FAST = Q.get('fast') === '1';
+const rnd = n => Math.floor(Math.random() * n);
+const emb = a => { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = rnd(i + 1); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+const semAc = s => s.normalize('NFD').replace(/[\u0300-\u036f]/g, '');
+const store = {
+  get(k, d) { try { const v = localStorage.getItem(k); return v ? JSON.parse(v) : d; } catch (e) { return d; } },
+  set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} },
+  del(k) { try { localStorage.removeItem(k); } catch (e) {} }
+};
+const K_JOGO = 'pe-jogo-1', K_USADAS = 'pe-usadas-1', K_SOM = 'pe-som', K_REC = 'pe-recorde-1';
+const CATS = CATS_EMB;
+const NIV = { facil: ['Fácil', '4 a 6 letras'], medio: ['Médio', '7 a 9 letras'], dificil: ['Difícil', '10 letras ou mais, e expressões'], subindo: ['Subindo', 'começa fácil e endurece ao longo da partida'] };
+const FINS = { p15: ['15 pts', 'p', 15], p25: ['25 pts', 'p', 25], p40: ['40 pts', 'p', 40], w10: ['10 palavras', 'w', 10], w20: ['20 palavras', 'w', 20], w30: ['30 palavras', 'w', 30] };
+const TIMES = [['Time Espumante', '#f3c655'], ['Time Lentilha', '#3fd0a4'], ['Time Rolha', '#ff5a6e'], ['Time Uva-Passa', '#c79bff']];
+const ZOA = {
+  acerto: ['{n} desembaralhou mais rápido que o Wi-Fi da serra carrega uma foto.', 'Boa, {n}! Alguém confere se não tinha cola no guardanapo.', '{n} gritou primeiro. Justiça de mesa é assim.',
+    '{n} viu a palavra antes de ela existir.', 'Anota aí: {n} lê de trás pra frente.', '{n} está com tudo hoje. Já pode fazer o discurso da meia-noite.', 'Essa {n} pegou de primeira e ainda fez cara de humilde.',
+    'Ponto para {n}. A louça de amanhã agradece.', '{n} ligou o modo dicionário.'],
+  ajuda: ['{n} acertou, mas de rodinha.', 'Com ajuda vale, {n}. Vale menos, mas vale.', '{n} precisou de uma mãozinha. Acontece nas melhores famílias.', 'Depois da dica até o Mordomo acertava, {n}.'],
+  ninguem: ['Ninguém? Estava na cara.', 'A mesa travou igual ao Wi-Fi da serra.', 'Essa vai pro grupo como vergonha coletiva.', 'Silêncio constrangedor. Próxima.', 'Ninguém. Nem a Dona Zélia acredita.', 'Vou fingir que essa era difícil.'],
+  tempo: ['Acabou o tempo. Tem gente ainda contando as letras.', 'Tempo! O espumante esquentou esperando.', 'O relógio venceu. Ele não erra.']
+};
+
+// ---------- palavras: estrutura, letras e embaralhado
+const porP = {}; PALAVRAS_EMB.forEach((w, i) => porP[w.p] = i);
+function estrutura(p) {   // letras originais (maiúsculas), tamanho de cada palavra e separadores (' ' ou '-')
+  const orig = [], grupos = [], seps = []; let n = 0;
+  for (const ch of p.toLocaleUpperCase('pt-BR')) {
+    if (ch === ' ' || ch === '-') { grupos.push(n); seps.push(ch); n = 0; } else { orig.push(ch); n++; }
+  }
+  grupos.push(n);
+  return { orig, grupos, seps };
+}
+const letrasDe = (p, acentos) => estrutura(p).orig.map(c => acentos ? c : semAc(c));
+// regra: nunca igual à palavra e nunca começando com as mesmas 3 letras (a não ser que as 3 estejam presas por ajuda)
+function regraOk(L, o, fixas) {
+  const alvo = L.join(''), d = o.map(i => L[i]).join('');
+  if (d === alvo) return false;
+  const tres = [0, 1, 2].every(i => fixas.includes(i));
+  if (!tres && L.length >= 4 && d.slice(0, 3) === alvo.slice(0, 3)) return false;
+  return true;
+}
+// devolve a ordem nova: ordem[casa] = peça (peça i é a letra i da resposta). Casas presas ficam com a própria peça.
+function embaralha(L, fixas, atual) {
+  const n = L.length, livres = [...Array(n).keys()].filter(i => !fixas.includes(i));
+  const cur = atual ? atual.map(i => L[i]).join('') : null;
+  let segunda = null;
+  for (let t = 0; t < 500; t++) {
+    const perm = emb(livres), o = Array(n);
+    fixas.forEach(i => { o[i] = i; }); livres.forEach((s, j) => { o[s] = perm[j]; });
+    if (!regraOk(L, o, fixas)) continue;
+    if (cur && t < 350 && o.map(i => L[i]).join('') === cur) continue;
+    const fora = livres.filter(s => L[o[s]] !== L[s]).length;
+    if (t < 250 && fora < Math.ceil(livres.length * .6)) { segunda = segunda || o; continue; }
+    return o;
+  }
+  if (segunda) return segunda;
+  for (let r = 1; r < livres.length; r++) {   // último recurso: girar as peças livres
+    const o = Array(n); fixas.forEach(i => { o[i] = i; }); livres.forEach((s, j) => { o[s] = livres[(j + r) % livres.length]; });
+    if (regraOk(L, o, fixas)) return o;
+  }
+  return [...Array(n).keys()].reverse();
+}
+// ordem das letras presas por ajuda: primeira letra, depois a primeira de cada outra palavra, depois na ordem
+function ordemDicas(grupos) {
+  const ini = []; let a = 0; grupos.forEach(g => { ini.push(a); a += g; });
+  return ini.concat([...Array(a).keys()].filter(i => !ini.includes(i)));
+}
+function infoTxt(p) {
+  const e = estrutura(p);
+  if (e.grupos.length === 1) return [e.orig.length + ' letras'];
+  const hif = e.seps.every(s => s === '-');
+  return [(hif ? 'Com hífen' : e.grupos.length + ' palavras'), e.grupos.join(hif ? ' - ' : ' + ') + ' letras'];
+}
+
+// ---------- layout das peças: cada palavra numa linha se não couber; palavra muito longa quebra em duas linhas
+function layout(grupos, seps, W) {
+  const cel = W < 560, gap = cel ? 5 : 8, rg = cel ? 12 : 16, maxT = cel ? 66 : 92, minT = cel ? 36 : 44, maxH = cel ? 250 : 340;
+  const rowT = row => { const n = row.reduce((a, s) => a + s.len, 0); return (W - (n - 1) * gap) / (n + .5 * (row.length - 1)); };
+  function melhor(segs) {
+    let best = null;
+    const m = segs.length - 1;
+    for (let mask = 0; mask < (1 << m); mask++) {
+      const rows = [[segs[0]]];
+      for (let i = 1; i < segs.length; i++) { if (mask & (1 << (i - 1))) rows.push([segs[i]]); else rows[rows.length - 1].push(segs[i]); }
+      if (rows.some(r => r.some((s, i) => i && s.g === r[i - 1].g))) continue;   // pedaços da mesma palavra não dividem linha
+      const T = Math.min(maxT, ...rows.map(rowT), (maxH - (rows.length - 1) * rg) / rows.length);
+      if (!best || T > best.T + .5) best = { T, rows };
+    }
+    return best;
+  }
+  let segs = grupos.map((len, g) => ({ len, g, ini: grupos.slice(0, g).reduce((a, b) => a + b, 0) }));
+  let b = melhor(segs);
+  if (b.T < minT) {
+    const cap = Math.max(3, Math.floor((W + gap) / (minT + gap)));
+    const s2 = [];
+    segs.forEach(s => {
+      if (s.len <= cap) { s2.push(s); return; }
+      const k = Math.ceil(s.len / cap), base = Math.floor(s.len / k); let resto = s.len % k, at = s.ini;
+      for (let i = 0; i < k; i++) { const len = base + (resto-- > 0 ? 1 : 0); s2.push({ len, g: s.g, ini: at, quebra: i < k - 1 }); at += len; }
+    });
+    if (s2.length <= 8) { const b2 = melhor(s2); if (b2.T > b.T) b = b2; }
+  }
+  const T = Math.floor(b.T), pos = [], hif = [];
+  let yAt = 0;
+  b.rows.forEach((row, r) => {
+    const n = row.reduce((a, s) => a + s.len, 0), w = n * T + (n - row.length) * gap + (row.length - 1) * (T * .5 + gap);
+    if (r) { const ant = b.rows[r - 1]; yAt += T + (ant[ant.length - 1].g === row[0].g ? Math.round(rg * .35) : rg); }
+    let x = (W - w) / 2; const y = yAt;
+    row.forEach((s, i) => {
+      if (i && seps[s.g - 1] === '-') hif.push({ x: x - (gap + T * .5) / 2 - T * .13, y: y + T / 2 - 2, w: T * .26 });
+      for (let k = 0; k < s.len; k++) { pos[s.ini + k] = { x, y }; x += T + gap; }
+      x += T * .5;
+      // hífen no fim da linha quando a palavra seguinte desce
+      const prox = b.rows[r + 1] && b.rows[r + 1][0];
+      const fimT = x - gap - T * .5, wh = Math.min(T * .3, W - fimT - T * .08 - 1);
+      if (i === row.length - 1 && prox && prox.g !== s.g && seps[s.g] === '-' && wh > 4) hif.push({ x: fimT + T * .08, y: y + T / 2 - 2, w: wh });
+    });
+  });
+  return { T, pos, hif, H: yAt + T, linhas: b.rows.length, W };
+}
+
+// ---------- sons curtos (WebAudio)
+let ac = null, somOn = store.get(K_SOM, true);
+function tom(f, d, tipo = 'triangle', v = .07, em = 0) {
+  if (!somOn || BOT) return;
+  try {
+    ac = ac || new (window.AudioContext || window.webkitAudioContext)();
+    const t = ac.currentTime + em, o = ac.createOscillator(), g = ac.createGain();
+    o.type = tipo; o.frequency.setValueAtTime(f, t);
+    g.gain.setValueAtTime(.0001, t); g.gain.exponentialRampToValueAtTime(v, t + .01); g.gain.exponentialRampToValueAtTime(.0001, t + d);
+    o.connect(g).connect(ac.destination); o.start(t); o.stop(t + d + .02);
+  } catch (e) {}
+}
+const SOM = {
+  peca() { tom(520 + rnd(160), .07, 'square', .035); tom(1400, .03, 'triangle', .03); },
+  embaralha() { for (let i = 0; i < 6; i++) tom(380 + rnd(420), .05, 'square', .03, i * .045); },
+  acerto() { [523, 659, 784, 1047].forEach((f, i) => tom(f, .16, 'square', .045, i * .07)); },
+  revela() { [440, 392, 330].forEach((f, i) => tom(f, .18, 'triangle', .06, i * .09)); },
+  ok() { tom(784, .08, 'square', .045); tom(1175, .12, 'square', .04, .06); },
+  pula() { tom(260, .12, 'triangle', .06); },
+  tique() { tom(1000, .05, 'square', .04); },
+  buzina() { tom(196, .5, 'sawtooth', .06); tom(147, .5, 'square', .04); },
+  fim() { [523, 659, 784, 659, 784, 1047].forEach((f, i) => tom(f, .2, 'square', .045, i * .11)); }
+};
+
+// ---------- estado
+let S, salvo = null, usadas = new Set(store.get(K_USADAS, []));
+function turmaToda() { return Turma.principais.map(k => ({ k, nome: Turma.curto(k), pts: 0 })); }
+function doisTimes() { return [0, 1].map(i => ({ k: Turma.principais[i], nome: TIMES[i][0], pts: 0, t: i })); }
+function novoEstado() {
+  return { tela: 'inicio', cfg: { modo: 'ind', jogo: 'classico', nivel: 'subindo', acentos: false, leitor: false, cat: 'esconde', tempo: 0, fim: 'p25', relT: 60, voltas: 2, relQuem: 'vez', fora: [] },
+    jog: turmaToda(), nomes: '', n: 0, pal: null, fase: 'palavra', res: null, msg: null, hist: [] };
+}
+const naMesa = k => !S.cfg.fora.includes(k);
+const nivelOk = (w, nv) => nv === 'subindo' || w.nivel === nv;
+const banco = () => PALAVRAS_EMB.filter(w => naMesa(w.cat) && nivelOk(w, S.cfg.nivel));
+const relampago = () => S.cfg.jogo === 'relampago';
+const resposta = () => S.pal ? S.pal.p : '';
+const letras = () => letrasDe(S.pal.p, S.cfg.acentos);
+const ajudas = () => S.pal ? (S.pal.catAj ? 1 : 0) + S.pal.l : 0;
+const valor = () => Math.max(1, 3 - ajudas());
+const corDe = j => j.t != null ? TIMES[j.t][1] : Turma.P[j.k] ? Turma.P[j.k].cor : '#888';
+
+function nivelAgora() {
+  if (S.cfg.nivel !== 'subindo') return S.cfg.nivel;
+  if (relampago()) { const k = S.rel.lista.length; return k < 4 ? 'facil' : k < 8 ? 'medio' : 'dificil'; }
+  const [, tipo, v] = FINS[S.cfg.fim];
+  const f = tipo === 'w' ? S.n / v : Math.max(...S.jog.map(j => j.pts)) / v;
+  return f < 1 / 3 ? 'facil' : f < 2 / 3 ? 'medio' : 'dificil';
+}
+function poePalavra(p) {
+  const L = letrasDe(p, S.cfg.acentos);
+  S.pal = { p, ordem: embaralha(L, [], null), fixas: [], cat: S.cfg.cat === 'mostra' || relampago(), catAj: false, l: 0, t0: Date.now(), id: Date.now() + Math.random() };
+}
+function sorteia() {
+  const nv = nivelAgora();
+  let cand = PALAVRAS_EMB.filter(w => naMesa(w.cat) && w.nivel === nv);
+  if (!cand.length) cand = PALAVRAS_EMB.filter(w => naMesa(w.cat));
+  let livres = cand.filter(w => !usadas.has(w.p));
+  if (!livres.length) { cand.forEach(w => usadas.delete(w.p)); livres = cand; }
+  const ant = S.pal && porP[S.pal.p] != null ? PALAVRAS_EMB[porP[S.pal.p]].cat : null;
+  const outras = livres.filter(w => w.cat !== ant); if (outras.length) livres = outras;
+  const w = livres[rnd(livres.length)];
+  usadas.add(w.p); store.set(K_USADAS, [...usadas]);
+  poePalavra(w.p); S.n++;
+}
+
+// ---------- cronômetros
+let tick = null, tFim = 0, ultimoBip = 0;
+function paraTimer() { clearInterval(tick); tick = null; }
+function ligaTimer() {   // tempo por palavra (clássico)
+  paraTimer();
+  if (!S.cfg.tempo || FAST || relampago()) return;
+  tFim = Date.now() + S.cfg.tempo * 1000; ultimoBip = 0;
+  tick = setInterval(() => {
+    const r = Math.ceil((tFim - Date.now()) / 1000), el = document.getElementById('relogio');
+    if (el) { el.textContent = Math.max(0, r); el.classList.toggle('fim', r <= 5); }
+    if (r <= 5 && r > 0 && r !== ultimoBip) { ultimoBip = r; SOM.tique(); }
+    if (r <= 0) { paraTimer(); if (S.tela === 'jogo' && S.fase === 'palavra') revelar(true); }
+  }, 200);
+}
+function ligaRel() {   // 60 s da vez (relâmpago)
+  paraTimer(); ultimoBip = 0;
+  if (FAST) return;
+  tick = setInterval(() => {
+    const r = Math.ceil((S.rel.fimEm - Date.now()) / 1000), el = document.getElementById('cronao');
+    if (el) { el.textContent = Math.max(0, r); el.classList.toggle('fim', r <= 10); }
+    if (r <= 5 && r > 0 && r !== ultimoBip) { ultimoBip = r; SOM.tique(); }
+    if (r <= 0) relFim();
+  }, 200);
+}
+
+// ---------- jogadas do clássico
+function zoa(tipo, j) {
+  const outros = S.jog.filter(x => x !== j), de = (j ? outros : S.jog)[rnd(j ? outros.length : S.jog.length)] || S.jog[0];
+  const l = ZOA[tipo];
+  S.msg = { k: de.k, de: de.nome, txt: l[rnd(l.length)].replace(/\{n\}/g, j ? j.nome : '') };
+}
+function acertou(i) {
+  if (S.tela !== 'jogo' || relampago() || S.fase !== 'palavra' || !S.jog[i]) return;
+  paraTimer();
+  const pts = valor(), seg = (Date.now() - S.pal.t0) / 1000, aj = ajudas(), j = S.jog[i];
+  j.pts += pts; j.ac = (j.ac || 0) + 1; if (!aj) j.semAj = (j.semAj || 0) + 1;
+  S.hist.push({ p: S.pal.p, quem: i, seg, aj, pts });
+  S.res = { quem: i, pts, seg }; S.fase = 'revelada'; zoa(aj ? 'ajuda' : 'acerto', j); SOM.acerto(); render();
+}
+function revelar(tempo) {
+  if (S.tela !== 'jogo' || relampago() || S.fase !== 'palavra') return;
+  paraTimer();
+  S.hist.push({ p: S.pal.p, quem: -1, seg: (Date.now() - S.pal.t0) / 1000, aj: ajudas(), pts: 0 });
+  S.res = { quem: -1, tempo: !!tempo }; S.fase = 'revelada'; zoa(tempo ? 'tempo' : 'ninguem', null); SOM.revela(); render();
+}
+function acabou() { const [, t, v] = FINS[S.cfg.fim]; return t === 'p' ? S.jog.some(j => j.pts >= v) : S.n >= v; }
+function proxima() {
+  if (S.fase !== 'revelada') return;
+  if (acabou()) { vaiFim(); return; }
+  S.msg = null; S.res = null; S.fase = 'palavra'; sorteia(); ligaTimer(); render();
+}
+function podePrimeira() { return S.fase === 'palavra' && !S.pal.fixas.length; }
+function podeMais() { return S.fase === 'palavra' && S.pal.fixas.length > 0 && letras().length - S.pal.fixas.length >= 3; }
+function ajudaCat() { if (S.fase !== 'palavra' || S.pal.cat) return; S.pal.cat = true; S.pal.catAj = true; SOM.peca(); render(); }
+function ajudaLetra() {
+  if (!(podePrimeira() || podeMais())) return;
+  const e = estrutura(S.pal.p), prox = ordemDicas(e.grupos).find(s => !S.pal.fixas.includes(s));
+  if (prox == null) return;
+  S.pal.fixas.push(prox); S.pal.l++;
+  S.pal.ordem = embaralha(letras(), S.pal.fixas, S.pal.ordem);
+  SOM.peca(); render();
+}
+function reembaralhar() {
+  if (!S.pal || (S.fase !== 'palavra' && !(relampago() && S.rel.fase === 'rolando'))) return;
+  S.pal.ordem = embaralha(letras(), S.pal.fixas, S.pal.ordem); SOM.embaralha(); render();
+}
+
+// ---------- relâmpago
+let flash = null;
+function relValendo() {
+  if (S.rel.fase !== 'pronto') return;
+  S.rel.fase = 'rolando'; S.rel.lista = []; S.rel.fimEm = Date.now() + (S.rel.resta || S.cfg.relT * 1000); S.rel.resta = 0;
+  sorteia(); ligaRel(); SOM.ok(); render();
+}
+function relMarca(ok) {
+  if (S.tela !== 'jogo' || !relampago() || S.rel.fase !== 'rolando') return;
+  const seg = (Date.now() - S.pal.t0) / 1000, j = S.jog[S.rel.vez];
+  S.rel.lista.push({ p: S.pal.p, ok, seg });
+  if (ok) { j.pts++; j.ac = (j.ac || 0) + 1; }
+  S.hist.push({ p: S.pal.p, quem: ok ? S.rel.vez : -1, seg, aj: 0, pts: ok ? 1 : 0, vez: S.rel.vez, volta: S.rel.volta });
+  flash = { p: S.pal.p, ok };
+  ok ? SOM.ok() : SOM.pula();
+  sorteia(); render();
+}
+function relFim() {
+  if (!relampago() || S.rel.fase !== 'rolando') return;
+  paraTimer();
+  if (S.pal) usadas.delete(S.pal.p), store.set(K_USADAS, [...usadas]);   // a palavra que estava na tela volta para o saco
+  const ok = S.rel.lista.filter(x => x.ok).length;
+  S.vezes.push({ quem: S.rel.vez, volta: S.rel.volta, ok, pulos: S.rel.lista.length - ok });
+  S.rel.fase = 'fimvez'; S.pal = null; SOM.buzina(); render();
+}
+const relUltima = () => S.rel.vez >= S.jog.length - 1 && S.rel.volta >= S.cfg.voltas;
+function relProx() {
+  if (S.rel.fase !== 'fimvez') return;
+  if (relUltima()) { vaiFim(); return; }
+  S.rel.vez++; if (S.rel.vez >= S.jog.length) { S.rel.vez = 0; S.rel.volta++; }
+  S.rel.fase = 'pronto'; S.rel.lista = []; render();
+}
+
+// ---------- começo e fim
+function sorteiaTimes() {
+  const nomes = S.nomes.split(/[\n,;]+/).map(s => s.trim()).filter(Boolean);
+  S.jog.forEach(j => { j.membros = []; });
+  emb(nomes).forEach((n, i) => S.jog[i % S.jog.length].membros.push(n));
+}
+function comecar() {
+  const times = S.cfg.modo === 'times';
+  S.jog.forEach((j, i) => { j.nome = (j.nome || '').trim() || (times ? TIMES[j.t != null ? j.t : i][0] : Turma.curto(j.k)); j.pts = 0; j.ac = 0; j.semAj = 0; });
+  if (times && S.nomes.trim() && !S.jog.some(j => j.membros && j.membros.length)) sorteiaTimes();
+  S.base = S.jog.map(j => ({ ...j, membros: j.membros ? [...j.membros] : undefined }));
+  if (relampago() && !times && S.cfg.relQuem === 'mesa') S.jog = [{ k: 'jorge', nome: 'A mesa', pts: 0, ac: 0, mesa: true, membros: S.base.map(j => j.nome) }];
+  salvo = null; S.tela = 'jogo'; S.fase = 'palavra'; S.n = 0; S.hist = []; S.pal = null; S.msg = null; S.res = null; S.vezes = []; S.recAnt = null;
+  if (relampago()) { S.rel = { vez: 0, volta: 1, fase: 'pronto', lista: [], fimEm: 0, resta: 0 }; }
+  else { S.fase = 'palavra'; sorteia(); ligaTimer(); }
+  render();
+}
+function vaiFim() {
+  paraTimer();
+  if (relampago() && S.jog[0] && S.jog[0].mesa) {
+    const rec = store.get(K_REC, {}), k = S.cfg.nivel + '-' + S.cfg.relT, tot = S.jog[0].pts;
+    S.recAnt = rec[k] || 0;
+    if (tot > S.recAnt) { rec[k] = tot; store.set(K_REC, rec); }
+  }
+  S.tela = 'fim'; store.del(K_JOGO); SOM.fim(); render();
+}
+function voltaInicio() {
+  paraTimer();
+  const base = S.base || S.jog;
+  S.tela = 'inicio'; S.jog = base.map(j => ({ ...j, pts: 0 })); S.pal = null; S.rel = null;
+}
+
+// ---------- telas
+const ret = (k, l = 64) => `<img class="px" alt="" src="${Turma.retratoURL(k, l)}">`;
+const seg = (nome, atual, ops) => `<div class="seg" role="group">${ops.map(([v, t]) => `<button type="button" data-a="cfg" data-c="${nome}" data-v="${v}" aria-pressed="${String(atual) === String(v)}">${t}</button>`).join('')}</div>`;
+const ICO_SOM = on => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9h4l5-4v14l-5-4H4z" fill="currentColor"/>${on ? '<path d="M16.5 8.5a5 5 0 0 1 0 7M19 6a8.5 8.5 0 0 1 0 12"/>' : '<path d="M17 9l5 6M22 9l-5 6"/>'}</svg>`;
+const ICO_MENU = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg>';
+function logo(tam) {
+  const t = 'EMBARALHADAS'.split(''), rot = [-5, 3, -2, 4, -4, 2, -3, 5, -2, 3, -4, 2];
+  return `<div class="logo"><h1>Palavras</h1><div class="fila" aria-label="Embaralhadas">${t.map((c, i) => `<span class="mini" aria-hidden="true" style="transform:rotate(${rot[i]}deg)${tam ? ';' + tam : ''}">${c}</span>`).join('')}</div></div>`;
+}
+
+function telaInicio() {
+  const c = S.cfg, times = c.modo === 'times', max = times ? 4 : 10, rel = c.jogo === 'relampago';
+  const b = banco(), ineditas = b.filter(w => !usadas.has(w.p)).length;
+  const contaCat = k => PALAVRAS_EMB.filter(w => w.cat === k && nivelOk(w, c.nivel)).length;
+  return `
+  <div class="luzinhas" aria-hidden="true"></div>
+  <header class="topo">${logo()}<p>A palavra cai na mesa toda bagunçada. Quem desembaralhar primeiro grita, e quem segura o aparelho toca no rosto de quem acertou.</p></header>
+  <section class="painel"><h2>Como joga</h2>
+    <ol class="como">${rel ? `
+      <li>Cada ${times ? 'time' : 'um'} tem ${c.relT} segundos para acertar o máximo de palavras. Quem segura o aparelho não joga: só toca em Acertou ou Pula.</li>
+      <li>Pular não custa nada. Cada palavra certa vale 1 ponto.</li>
+      <li>Depois de ${c.voltas === 1 ? 'uma volta' : c.voltas + ' voltas'}, quem tiver mais pontos leva.</li>` : `
+      <li>A palavra aparece com as letras embaralhadas. Todo mundo olha a tela ao mesmo tempo.</li>
+      <li>Quem desembaralhar grita a resposta. Quem segura o aparelho toca no rosto de quem acertou primeiro, ou em Ninguém para revelar.</li>
+      <li>Cada palavra vale 3 pontos. Cada ajuda usada tira 1 (vale pelo menos 1). Achou outra palavra com as mesmas letras? A mesa decide se vale.</li>`}
+    </ol></section>
+  <section class="painel"><h2>Partida</h2>
+    <div class="ops">
+      <div class="op larga"><span>Jogo</span>${seg('jogo', c.jogo, [['classico', 'Clássico'], ['relampago', 'Relâmpago']])}<small class="muted">${rel ? `${c.relT} segundos por vez: Acertou ou Pula, o mais rápido que der.` : 'Uma palavra por vez, quem gritar primeiro leva.'}</small></div>
+    </div></section>
+  <section class="painel"><h2>${times ? 'Times' : 'Jogadores'}</h2>
+    <div class="linha">${seg('modo', c.modo, [['ind', 'Cada um por si'], ['times', 'Times']])}
+      ${times ? seg('ntimes', S.jog.length, [[2, '2 times'], [3, '3'], [4, '4']]) : '<button type="button" class="btn small" data-a="turma">A turma toda</button>'}</div>
+    <div class="jogs">${S.jog.map((j, i) => `
+      <div class="jog${times ? ' time' : ''}"><button type="button" class="av" data-a="troca" data-i="${i}" aria-label="Trocar personagem de ${esc(j.nome)}">${ret(j.k, 96)}</button>
+        <input type="text" id="nome-${i}" data-i="${i}" maxlength="18" value="${esc(j.nome)}" aria-label="Nome ${i + 1}" autocomplete="off" ${times ? `style="border-left:6px solid ${TIMES[j.t][1]}"` : ''}>
+        ${times ? '' : `<button type="button" class="tira" data-a="tira" data-i="${i}" aria-label="Tirar ${esc(j.nome)}" ${S.jog.length <= 2 ? 'disabled' : ''}>×</button>`}
+        ${times && j.membros && j.membros.length ? `<div class="membros">${esc(j.membros.join(', '))}</div>` : ''}</div>`).join('')}</div>
+    ${times ? `<label class="f">Quem está jogando (um nome por linha ou separados por vírgula)
+        <textarea id="nomes" rows="3" placeholder="Alto, Querol, Cardápio, Sorvetão, Suzy...">${esc(S.nomes)}</textarea></label>
+      <div class="linha"><button type="button" class="btn" data-a="sortear">Sortear times</button><span class="muted">Opcional: os nomes aparecem embaixo de cada time.</span></div>`
+    : `<div class="linha"><button type="button" class="btn small" data-a="mais" ${S.jog.length >= max ? 'disabled' : ''}>Adicionar jogador</button>
+      <span class="muted">Toque no retrato para trocar de personagem. De 2 a ${max}.</span></div>`}
+    ${rel && !times ? `<div class="op"><span>No relâmpago</span>${seg('relQuem', c.relQuem, [['vez', 'Cada um na sua vez'], ['mesa', 'A mesa toda junta']])}<small class="muted">${c.relQuem === 'mesa' ? 'Todo mundo grita junto contra o relógio e tenta bater o recorde da mesa.' : 'Na sua vez, só você responde; outra pessoa segura o aparelho.'}</small></div>` : ''}
+  </section>
+  <section class="painel"><h2>Ajustes</h2>
+    <div class="ops">
+      <div class="op larga"><span>Nível</span>${seg('nivel', c.nivel, Object.keys(NIV).map(k => [k, NIV[k][0]]))}<small class="muted">${NIV[c.nivel][0]}: ${NIV[c.nivel][1]}.</small></div>
+      <div class="op"><span>Acentos</span>${seg('acentos', c.acentos ? 1 : 0, [[0, 'Sem acentos'], [1, 'Com acentos']])}<small class="muted">${c.acentos ? 'As peças mostram Á, Ç e companhia.' : 'Ç vira C e os acentos somem, para não entregar a palavra.'}</small></div>
+      <div class="op"><span>Quem segura o aparelho</span>${seg('leitor', c.leitor ? 1 : 0, [[0, 'Tela para todos'], [1, 'Leitor']])}<small class="muted">${c.leitor ? 'Quem segura pode ver a resposta tocando e segurando um botão.' : 'Ninguém vê a resposta antes da hora.'}</small></div>
+      ${rel ? `
+      <div class="op"><span>Tempo de cada vez</span>${seg('relT', c.relT, [[45, '45 s'], [60, '60 s'], [90, '90 s']])}</div>
+      <div class="op"><span>Voltas</span>${seg('voltas', c.voltas, [[1, '1'], [2, '2'], [3, '3']])}</div>` : `
+      <div class="op"><span>Categoria</span>${seg('cat', c.cat, [['esconde', 'Escondida'], ['mostra', 'Aparece']])}<small class="muted">${c.cat === 'esconde' ? 'Mostrar a categoria vira uma ajuda (custa 1 ponto).' : 'A categoria aparece em cima das peças.'}</small></div>
+      <div class="op"><span>Cronômetro por palavra</span>${seg('tempo', c.tempo, [[0, 'Sem'], [20, '20 s'], [30, '30 s'], [45, '45 s']])}</div>
+      <div class="op larga"><span>Fim da partida</span>${seg('fim', c.fim, Object.keys(FINS).map(k => [k, FINS[k][0]]))}<small class="muted">${FINS[c.fim][1] === 'p' ? `Acaba quando alguém chegar a ${FINS[c.fim][2]} pontos.` : `Acaba depois de ${FINS[c.fim][2]} palavras.`}</small></div>`}
+      <div class="op larga"><span>Categorias</span><div class="chips" role="group" aria-label="Categorias">${Object.keys(CATS).map(k => `<button type="button" class="chip" data-a="catf" data-c="${k}" aria-pressed="${naMesa(k)}" style="--cc:${CATS[k][1]}">${CATS[k][0]} <b>${contaCat(k)}</b></button>`).join('')}</div>
+        <small class="muted">Toque numa categoria para tirar ou devolver.</small></div>
+    </div></section>
+  <div class="inicio-acoes"><button type="button" class="btn primary" data-a="comecar">Começar</button>
+    ${salvo ? '<button type="button" class="btn" data-a="continuar">Continuar a partida salva</button>' : ''}
+    <span class="muted num" style="font-size:20px">${b.length} palavras · ${ineditas} inéditas</span>
+    <button type="button" class="btn small" data-a="zerar" ${usadas.size ? '' : 'disabled'}>Zerar palavras vistas</button></div>`;
+}
+
+function barra() {
+  return `<div class="barra"><h1>Palavras Embaralhadas</h1><div class="lado">
+    <button type="button" class="icone" data-a="som" aria-label="${somOn ? 'Silenciar' : 'Ligar o som'}">${ICO_SOM(somOn)}</button>
+    <button type="button" class="icone" data-a="menu" aria-label="Menu">${ICO_MENU}</button></div></div>`;
+}
+function placar(vezI) {
+  const max = Math.max(...S.jog.map(j => j.pts));
+  return `<div class="placar" aria-label="Placar">${S.jog.map((j, i) => `<span class="ficha${max > 0 && j.pts === max ? ' lider' : ''}${vezI === i ? ' on' : ''}">${ret(j.k, 52)}${j.t != null ? `<i class="dot" style="background:${TIMES[j.t][1]}"></i>` : ''}${esc(j.nome)} <b>${j.pts}</b></span>`).join('')}</div>`;
+}
+function mesaPecas(rev) {
+  const p = S.pal.p, [a, b2] = infoTxt(p);
+  return `<div class="mesa-pecas"><div class="tab" id="tab" data-rev="${rev ? 1 : 0}" role="img" aria-label="${rev ? 'Resposta: ' + esc(p) : 'Letras embaralhadas: ' + esc(S.pal.ordem.map(i => letras()[i]).join(' '))}"></div>
+    <div class="info"><span>${a}</span>${b2 ? `<span>${b2}</span>` : ''}</div></div>`;
+}
+function zap() { return S.msg ? `<div class="zap" aria-live="polite">${ret(S.msg.k, 72)}<div><b>${esc(S.msg.de)}</b>${esc(S.msg.txt)}</div></div>` : ''; }
+function espia() {
+  return S.cfg.leitor ? `<button type="button" class="espia" data-espia="1" aria-label="Segure para ver a resposta"><span class="lbl">Leitor: toque e segure para ver a resposta</span><span class="r">${esc(resposta().toLocaleUpperCase('pt-BR'))}</span></button>` : '';
+}
+function cabPalavra() {
+  const w = PALAVRAS_EMB[porP[S.pal.p]], [, t, v] = FINS[S.cfg.fim], cc = CATS[w.cat][1];
+  const prog = (relampago() ? '' : t === 'w' ? `Palavra ${S.n} de ${v} · ` : `Palavra ${S.n} · meta ${v} pts · `);
+  const rev = !relampago() && S.fase === 'revelada';
+  const vale = rev ? (S.res.quem >= 0 ? S.res.pts : 0) : valor();
+  const rel = S.cfg.tempo && !FAST && !rev ? `<span class="relogio" id="relogio" aria-label="Segundos">${S.cfg.tempo}</span>` : '';
+  return `<div class="cab"><div class="cat${S.pal.cat || rev ? '' : ' esc'}" style="--cc:${S.pal.cat || rev ? cc : 'var(--line)'}"><small>${prog}<b>${NIV[w.nivel][0]}</b></small>${S.pal.cat || rev ? CATS[w.cat][0] : 'Categoria escondida'}</div>
+    <div class="dir">${rel}${relampago() ? '' : `<div class="vale v${vale}">vale<b>${vale}</b></div>`}</div></div>`;
+}
+
+function telaJogo() {
+  if (relampago()) return telaRel();
+  const rev = S.fase === 'revelada';
+  let baixo = '';
+  if (!rev) {
+    baixo = `
+    <div class="ajudas" role="group" aria-label="Ajudas">
+      <button type="button" class="aj" data-a="ajcat" ${S.pal.cat ? 'disabled' : ''}>${S.pal.catAj ? 'Categoria à mostra' : S.pal.cat ? 'Categoria já aparece' : 'Mostrar categoria'} <small>−1</small></button>
+      <button type="button" class="aj" data-a="ajletra" ${podePrimeira() ? '' : 'disabled'}>Primeira letra no lugar <small>−1</small></button>
+      <button type="button" class="aj" data-a="ajletra" ${podeMais() ? '' : 'disabled'}>Mais uma letra no lugar <small>−1</small></button>
+      <button type="button" class="aj gratis" data-a="reemb">Reembaralhar <small>0</small></button>
+    </div>
+    ${espia()}
+    <section class="quem"><h3>Quem desembaralhou?<small>toque em quem gritou primeiro</small></h3>
+      <div class="avs${S.cfg.modo === 'times' ? ' times' : ''}">${S.jog.map((j, i) => `<button type="button" class="avb" data-a="acertou" data-i="${i}" style="--tc:${corDe(j)}">${ret(j.k, 72)}<span>${esc(j.nome)}</span>${S.cfg.modo === 'times' ? `<i>${j.membros && j.membros.length ? esc(j.membros.join(', ')) : j.pts + ' pts'}</i>` : ''}</button>`).join('')}</div>
+      <button type="button" class="btn ninguem" data-a="ninguem">Ninguém · revelar</button></section>`;
+  } else {
+    const r = S.res, q = r.quem >= 0 ? S.jog[r.quem] : null, fim = acabou();
+    const acentoDif = !S.cfg.acentos && semAc(S.pal.p) !== S.pal.p;
+    baixo = `
+    <div class="res${q ? '' : ' no'}" aria-live="polite">${q ? ret(q.k, 72) : ret('mordomo', 72)}
+      <div class="t">${q ? esc(q.nome) + ' desembaralhou!' : r.tempo ? 'Tempo esgotado' : 'Ninguém pegou essa'}<small>${q ? (r.seg < 60 ? r.seg.toFixed(1).replace('.', ',') + ' s' : 'com calma') + (ajudas() ? ` · ${ajudas()} ajuda${ajudas() > 1 ? 's' : ''}` : ' · sem ajuda') : 'sem pontos nesta'}</small></div>
+      <b>${q ? '+' + r.pts : '0'}</b></div>
+    ${acentoDif || /[ -]/.test(S.pal.p) ? `<p class="grafia">Escreve-se <b>${esc(S.pal.p)}</b></p>` : ''}
+    ${zap()}
+    <button type="button" class="btn primary grande" data-a="proxima">${fim ? 'Ver o placar final' : 'Próxima palavra'}</button>`;
+  }
+  return `${barra()}${placar()}${cabPalavra()}${mesaPecas(rev)}${baixo}`;
+}
+
+function telaRel() {
+  const R = S.rel, j = S.jog[R.vez], times = S.cfg.modo === 'times';
+  const quemTxt = j.mesa ? 'A mesa toda' : `Vez de ${esc(j.nome)}`;
+  const membros = j.membros && j.membros.length ? esc(j.membros.join(', ')) : '';
+  const voltaTxt = `Volta ${R.volta} de ${S.cfg.voltas}`;
+  if (R.fase === 'pronto') {
+    const rec = store.get(K_REC, {})[S.cfg.nivel + '-' + S.cfg.relT] || 0;
+    return `${barra()}${placar(R.vez)}
+    <section class="painel vez"><span class="muted">${voltaTxt} · Relâmpago</span>${ret(j.k, 160).replace('class="px"', 'class="px gr"')}
+      <h2>${quemTxt}</h2>${membros ? `<p class="membros">${membros}</p>` : ''}
+      <p>${j.mesa ? `Todo mundo grita junto. ${rec ? `Recorde da mesa: <b>${rec}</b> palavras.` : 'Primeiro recorde da mesa sai agora.'}` : `Passe o aparelho para alguém ${times ? 'de outro time' : 'que não está jogando agora'}. Essa pessoa toca em <b>Acertou</b> ou <b>Pula</b>.`}</p>
+      <p class="muted">${S.cfg.relT} segundos. Pular não custa nada.</p>
+      <button type="button" class="btn primary grande" data-a="valendo">Valendo!</button></section>`;
+  }
+  if (R.fase === 'fimvez') {
+    const ok = R.lista.filter(x => x.ok).length, ult = relUltima();
+    const prox = ult ? null : S.jog[R.vez + 1 < S.jog.length ? R.vez + 1 : 0];
+    return `${barra()}${placar(R.vez)}
+    <section class="painel vez"><span class="muted">${voltaTxt}</span><h2>Tempo!</h2>
+      <p>${j.mesa ? 'A mesa' : esc(j.nome)} acertou <b class="num" style="font-size:30px;color:var(--ouro)">${ok}</b> ${ok === 1 ? 'palavra' : 'palavras'}${R.lista.length - ok ? ` e pulou ${R.lista.length - ok}` : ''}.</p>
+      ${R.lista.length ? `<ul class="lista-rel">${R.lista.map(x => `<li class="${x.ok ? '' : 'no'}">${esc(x.p)}</li>`).join('')}</ul>` : '<p class="muted">Nenhuma palavra. O relógio ganhou essa.</p>'}
+      <button type="button" class="btn primary grande" data-a="relprox">${ult ? 'Ver o placar final' : prox.mesa ? 'Próxima volta' : `Agora: ${esc(prox.nome)}`}</button></section>`;
+  }
+  const ok = R.lista.filter(x => x.ok).length, resta = Math.max(0, Math.ceil((R.fimEm - Date.now()) / 1000));
+  const fl = flash; flash = null;
+  return `<div class="rel-topo"><div class="quemjoga">${ret(j.k, 72)}<div>${quemTxt}<small>${voltaTxt} · <span class="contador">${ok} certas</span></small></div></div>
+    <div class="dir"><button type="button" class="icone" data-a="som" aria-label="${somOn ? 'Silenciar' : 'Ligar o som'}">${ICO_SOM(somOn)}</button><span class="cronao${resta <= 10 ? ' fim' : ''}" id="cronao">${FAST ? '··' : resta}</span></div></div>
+    ${cabPalavra()}
+    <div style="position:relative">${fl ? `<div class="flash ${fl.ok ? 'ok' : 'no'}">${fl.ok ? '✓ ' : 'pulou: '}${esc(fl.p.toLocaleUpperCase('pt-BR'))}</div>` : ''}${mesaPecas(false)}</div>
+    ${espia()}
+    <div class="duas"><button type="button" class="btn" data-a="pula">Pula</button><button type="button" class="btn verde" data-a="certo">Acertou</button></div>
+    <div class="linha" style="justify-content:space-between"><button type="button" class="btn small" data-a="reemb">Reembaralhar</button><button type="button" class="btn small" data-a="menu">Pausar</button></div>`;
+}
+
+function destaques() {
+  const d = [], H = S.hist, nomeQ = i => S.jog[i] ? S.jog[i].nome : '?';
+  const certas = H.filter(h => h.quem >= 0);
+  if (certas.length) {
+    const r = certas.reduce((a, b) => b.seg < a.seg ? b : a);
+    d.push(['Palavra mais rápida', r.p.toLocaleUpperCase('pt-BR'), `${r.seg.toFixed(1).replace('.', ',')} s · ${esc(nomeQ(r.quem))}`, 'var(--verde)']);
+  }
+  if (relampago()) {
+    if (S.vezes.length > 1 || (S.vezes[0] && !S.jog[0].mesa)) {
+      const m = S.vezes.reduce((a, b) => b.ok > a.ok ? b : a);
+      d.push(['Melhor vez', `${m.ok} em ${S.cfg.relT} s`, `${esc(nomeQ(m.quem))}, volta ${m.volta}`, 'var(--ouro)']);
+    }
+    const pulos = S.vezes.reduce((a, b) => a + b.pulos, 0);
+    d.push(['Puladas', String(pulos), pulos ? 'palavras que voltaram para o saco' : 'ninguém pulou nada', 'var(--azul)']);
+  } else {
+    const sem = S.jog.map((j, i) => [j.semAj || 0, i]).sort((a, b) => b[0] - a[0]);
+    if (sem[0] && sem[0][0] > 0) {
+      const emp = sem.filter(x => x[0] === sem[0][0]).map(x => nomeQ(x[1]));
+      d.push(['Mais acertos sem ajuda', esc(emp.slice(0, 2).join(' e ')) + (emp.length > 2 ? ' e +' + (emp.length - 2) : ''), `${sem[0][0]} palavra${sem[0][0] > 1 ? 's' : ''} no seco`, 'var(--ouro)']);
+    }
+    const ning = H.filter(h => h.quem < 0);
+    d.push(ning.length ? ['Ninguém pegou', ning[ning.length - 1].p.toLocaleUpperCase('pt-BR'), ning.length > 1 ? `e mais ${ning.length - 1}` : 'essa ficou sem dono', 'var(--fogo)'] : ['Ninguém pegou', 'Nenhuma', 'toda palavra teve dono', 'var(--fogo)']);
+  }
+  return d;
+}
+function telaFim() {
+  const ord = S.jog.map((j, i) => ({ ...j, i })).sort((a, b) => b.pts - a.pts || (b.semAj || 0) - (a.semAj || 0));
+  const mesa = ord.length === 1 && ord[0].mesa, v = ord[0], emp = ord.filter(j => j.pts === v.pts).length > 1;
+  let titulo, sub;
+  if (mesa) {
+    titulo = v.pts > S.recAnt && S.recAnt > 0 ? 'Recorde!' : v.pts + ' palavras';
+    sub = v.pts > S.recAnt ? (S.recAnt ? `A mesa bateu o recorde anterior de ${S.recAnt}.` : 'Primeiro recorde da mesa registrado.') : `O recorde da mesa segue ${S.recAnt}. Bora de novo?`;
+  } else {
+    titulo = emp ? 'Empate!' : esc(v.nome) + ' venceu!';
+    sub = emp ? `${ord.filter(j => j.pts === v.pts).map(j => esc(j.nome)).join(' e ')} terminaram com ${v.pts} pontos.` : `${v.pts} pontos em ${S.hist.length} palavras.`;
+  }
+  return `<section class="painel fim">
+    <div class="luzinhas" style="width:100%" aria-hidden="true"></div>
+    ${logo('width:clamp(20px,5.6vw,30px);height:clamp(20px,5.6vw,30px);font-size:clamp(18px,4.8vw,26px)').replace('<h1>Palavras</h1>', '')}
+    <h1>${titulo}</h1><p>${sub}</p>
+    ${mesa ? '' : `<ol class="podio">${ord.map((j, i) => `<li class="${i === 0 || j.pts === v.pts ? 'p1' : ''}"><span class="pos">${ord.findIndex(o => o.pts === j.pts) + 1}<small class="ord">º</small></span>${ret(j.k, 80)}<span>${esc(j.nome)}<small>${j.ac || 0} acerto${(j.ac || 0) === 1 ? '' : 's'}${relampago() ? '' : ` · ${j.semAj || 0} sem ajuda`}</small></span><span class="pt">${j.pts}</span></li>`).join('')}</ol>`}
+    <div class="destaques">${destaques().map(([t, b, p, cor]) => `<div class="dq" style="--dc:${cor}"><span>${t}</span><b>${esc(b)}</b><p>${p}</p></div>`).join('')}</div>
+    <details class="hist"><summary>As ${S.hist.length} palavras da partida</summary><ol>${S.hist.map(h => `<li><b>${esc(h.p)}</b> · ${h.quem >= 0 ? esc(S.jog[h.quem].nome) + (relampago() ? '' : ` +${h.pts}`) : relampago() ? 'pulou' : 'ninguém'}</li>`).join('')}</ol></details>
+    <div class="linha" style="justify-content:center"><button type="button" class="btn primary" data-a="denovo">Jogar de novo</button><button type="button" class="btn" data-a="trocar">Trocar ajustes</button></div>
+  </section>`;
+}
+
+// ---------- peças: posição com animação (as peças deslizam da casa antiga para a nova)
+let posAnt = {}, idAnt = null, lay = null;
+const semMov = () => matchMedia('(prefers-reduced-motion:reduce)').matches;
+function hashTxt(s) { let h = 7; for (const c of s) h = (h * 31 + c.charCodeAt(0)) >>> 0; return h; }
+function montaPecas() {
+  const tab = document.getElementById('tab');
+  if (!tab || !S.pal) return;
+  const e = estrutura(S.pal.p), L = letras(), rev = tab.dataset.rev === '1';
+  const W = tab.clientWidth; if (!W) return;
+  lay = layout(e.grupos, e.seps, W);
+  const T = lay.T, h = hashTxt(S.pal.p), ordem = rev ? L.map((_, i) => i) : S.pal.ordem;
+  const casaDe = []; ordem.forEach((peca, casa) => { casaDe[peca] = casa; });
+  tab.style.height = (lay.H + T * .16) + 'px';
+  const novo = idAnt !== S.pal.id, mov = !semMov() && !BOT;
+  let html = lay.hif.map(x => `<i class="hifen" style="left:${x.x}px;top:${x.y}px;width:${x.w}px"></i>`).join('');
+  html += L.map((c, i) => `<span class="peca${rev ? ' certa' : S.pal.fixas.includes(i) && casaDe[i] === i ? ' fixa' : ''}" data-p="${i}" style="--t:${T}px">${esc(c)}</span>`).join('');
+  tab.innerHTML = html;
+  const alvo = {};
+  [...tab.children].forEach(el => {
+    if (!el.dataset.p) return;
+    const i = +el.dataset.p, casa = casaDe[i], p = lay.pos[casa];
+    const presa = rev || (S.pal.fixas.includes(i) && casa === i);
+    const rot = presa ? 0 : ((h + i * 37) % 9 - 4) * 1.4, dy = presa ? 0 : ((h >> 3) + i * 11) % 5 - 2;
+    alvo[i] = `translate(${p.x.toFixed(1)}px,${(p.y + dy).toFixed(1)}px) rotate(${rot.toFixed(1)}deg)`;
+    if (p.x < -.5 || p.x + T > W + .5) console.error('ERRO peça fora da tela: ' + S.pal.p + ' W=' + W);
+    if (!mov) { el.style.transform = alvo[i]; return; }
+    el.style.transition = 'none';
+    el.style.transform = novo ? `translate(${(W - T) / 2}px,${lay.H / 2 - T / 2}px) rotate(${(i % 2 ? 1 : -1) * 25}deg) scale(.2)` : (posAnt[i] || alvo[i]);
+    if (novo) el.style.opacity = '0';
+  });
+  if (mov) {
+    void tab.offsetWidth;
+    [...tab.querySelectorAll('.peca')].forEach(el => {
+      const i = +el.dataset.p;
+      el.style.transition = novo ? `transform .55s cubic-bezier(.2,.85,.25,1.12) ${i * 28}ms, opacity .2s ${i * 28}ms` : '';
+      el.style.transform = alvo[i]; el.style.opacity = '';
+    });
+  }
+  posAnt = alvo; idAnt = S.pal.id;
+}
+
+let BOT_PAUSA = false, botT = null;
+function render() {
+  if (BOT_PAUSA) return;
+  app.innerHTML = S.tela === 'jogo' ? telaJogo() : S.tela === 'fim' ? telaFim() : telaInicio();
+  if (S.tela === 'jogo') { store.set(K_JOGO, S); montaPecas(); }
+  bot();
+}
+addEventListener('resize', () => { if (S && S.tela === 'jogo') { idAnt = S.pal ? S.pal.id : null; montaPecas(); } });
+
+// ---------- ações
+function proxLivre(de) {
+  const usados = new Set(S.jog.map(j => j.k)), l = Turma.todos, i0 = l.indexOf(de);
+  for (let d = 1; d <= l.length; d++) { const k = l[(i0 + d) % l.length]; if (!usados.has(k)) return k; }
+  return l[(i0 + 1) % l.length];
+}
+function acao(a, el) {
+  const i = +el.dataset.i;
+  switch (a) {
+    case 'cfg': {
+      const c = el.dataset.c, v = el.dataset.v;
+      if (c === 'modo') { if (v !== S.cfg.modo) { S.cfg.modo = v; S.jog = v === 'times' ? doisTimes() : turmaToda(); } }
+      else if (c === 'ntimes') {
+        const n = +v;
+        while (S.jog.length < n) { const t = S.jog.length; S.jog.push({ k: Turma.principais[t % 5], nome: TIMES[t][0], pts: 0, t }); }
+        S.jog.length = n; S.jog.forEach(j => { j.membros = []; });
+        if (S.nomes.trim()) sorteiaTimes();
+      }
+      else if (['jogo', 'nivel', 'cat', 'fim', 'relQuem'].includes(c)) S.cfg[c] = v;
+      else if (c === 'acentos' || c === 'leitor') S.cfg[c] = v === '1';
+      else S.cfg[c] = +v;
+      render(); break;
+    }
+    case 'catf': {
+      const k = el.dataset.c, fora = S.cfg.fora;
+      if (fora.includes(k)) fora.splice(fora.indexOf(k), 1);
+      else if (fora.length < Object.keys(CATS).length - 1) fora.push(k);
+      render(); break;
+    }
+    case 'turma': S.jog = turmaToda(); render(); break;
+    case 'troca': {
+      const j = S.jog[i], k = proxLivre(j.k);
+      if (S.cfg.modo !== 'times' && (!j.nome.trim() || j.nome === Turma.curto(j.k))) j.nome = Turma.curto(k);
+      j.k = k; render(); break;
+    }
+    case 'tira': if (S.jog.length > 2) { S.jog.splice(i, 1); render(); } break;
+    case 'mais': {
+      if (S.cfg.modo === 'times' || S.jog.length >= 10) break;
+      const k = proxLivre(S.jog[S.jog.length - 1].k);
+      S.jog.push({ k, nome: Turma.curto(k), pts: 0 }); render(); break;
+    }
+    case 'sortear': { const ta = document.getElementById('nomes'); if (ta) S.nomes = ta.value; sorteiaTimes(); render(); break; }
+    case 'zerar': usadas.clear(); store.set(K_USADAS, []); render(); break;
+    case 'comecar': { const ta = document.getElementById('nomes'); if (ta) S.nomes = ta.value; comecar(); break; }
+    case 'continuar':
+      if (salvo) {
+        S = salvo; salvo = null;
+        if (relampago() && S.rel.fase === 'rolando') { S.rel.fimEm = Date.now() + (S.rel.resta || Math.max(5000, S.rel.fimEm - Date.now())); S.rel.resta = 0; ligaRel(); }
+        else if (!relampago() && S.fase === 'palavra') { S.pal.t0 = Date.now(); ligaTimer(); }
+        idAnt = null; render();
+      } break;
+    case 'som': somOn = !somOn; store.set(K_SOM, somOn); if (somOn) SOM.ok(); render(); break;
+    case 'menu': {
+      paraTimer();
+      if (relampago() && S.rel && S.rel.fase === 'rolando') S.rel.resta = Math.max(3000, S.rel.fimEm - Date.now());
+      const sv = JSON.parse(JSON.stringify(S));
+      voltaInicio(); salvo = sv; store.set(K_JOGO, sv); render(); break;
+    }
+    case 'acertou': acertou(i); break;
+    case 'ninguem': revelar(false); break;
+    case 'proxima': proxima(); break;
+    case 'ajcat': ajudaCat(); break;
+    case 'ajletra': ajudaLetra(); break;
+    case 'reemb': reembaralhar(); break;
+    case 'valendo': relValendo(); break;
+    case 'certo': relMarca(true); break;
+    case 'pula': relMarca(false); break;
+    case 'relprox': relProx(); break;
+    case 'denovo': { const cfg = S.cfg; voltaInicio(); S.cfg = cfg; comecar(); break; }
+    case 'trocar': voltaInicio(); render(); break;
+  }
+}
+app.addEventListener('click', e => { const el = e.target.closest('[data-a]'); if (el && !el.disabled) acao(el.dataset.a, el); });
+app.addEventListener('input', e => {
+  const el = e.target;
+  if (el.id && el.id.startsWith('nome-')) S.jog[+el.dataset.i].nome = el.value;
+  if (el.id === 'nomes') S.nomes = el.value;
+});
+// leitor: toque e segure para ver a resposta
+const espiaOn = on => { const b = document.querySelector('.espia'); if (b) b.classList.toggle('on', on); };
+app.addEventListener('pointerdown', e => { if (e.target.closest('.espia')) { e.preventDefault(); espiaOn(true); } });
+addEventListener('pointerup', () => espiaOn(false)); addEventListener('pointercancel', () => espiaOn(false));
+app.addEventListener('pointerout', e => { if (e.target.closest && e.target.closest('.espia') && !e.relatedTarget?.closest?.('.espia')) espiaOn(false); });
+app.addEventListener('contextmenu', e => { if (e.target.closest('.espia')) e.preventDefault(); });
+app.addEventListener('keydown', e => { if (e.target.closest && e.target.closest('.espia') && (e.key === ' ' || e.key === 'Enter')) { e.preventDefault(); espiaOn(true); } });
+app.addEventListener('keyup', e => { if (e.target.closest && e.target.closest('.espia')) espiaOn(false); });
+
+// ---------- robô de teste: ?bot=1&fast=1 (&modo=times&jogo=relampago&rel=mesa&nivel=dificil&fim=w10&n=6&acentos=1&leitor=1&cat=mostra&voltas=2)
+const stats = { passos: 0, palavras: 0, acertos: 0, ninguem: 0, ajudas: { cat: 0, primeira: 0, mais: 0 }, reemb: 0, regra: 0, niveis: {}, pulos: 0, vezes: 0, maxLinhas: 0, menorPeca: 999 };
+let vistos = new Set(), acoesVez = 0, limiteVez = 0;
+function confereRegra() {
+  if (!S.pal) return;
+  const L = letras();
+  if (!regraOk(L, S.pal.ordem, S.pal.fixas)) console.error('ERRO embaralhado proibido: ' + S.pal.ordem.map(i => L[i]).join('') + ' para ' + S.pal.p);
+  stats.regra++;
+  if (lay) { stats.maxLinhas = Math.max(stats.maxLinhas, lay.linhas); stats.menorPeca = Math.min(stats.menorPeca, lay.T); }
+  if (!vistos.has(S.pal.id)) {
+    vistos.add(S.pal.id); stats.palavras++;
+    const w = PALAVRAS_EMB[porP[S.pal.p]];
+    stats.niveis[w.nivel] = (stats.niveis[w.nivel] || 0) + 1;
+    if (!naMesa(w.cat)) console.error('ERRO categoria retirada: ' + w.cat);
+    if (S.cfg.nivel !== 'subindo' && w.nivel !== S.cfg.nivel) console.error('ERRO nível errado: ' + w.p);
+  }
+}
+function bot() {
+  if (!BOT) return;
+  clearTimeout(botT);
+  botT = setTimeout(() => {
+    if (++stats.passos > 100000) { console.log('BOT_TRAVOU'); return; }
+    if (S.tela === 'inicio') {
+      BOT_PAUSA = true;
+      if (Q.get('jogo') === 'relampago') S.cfg.jogo = 'relampago';
+      if (Q.get('modo') === 'times') { acao('cfg', { dataset: { c: 'modo', v: 'times' } }); acao('cfg', { dataset: { c: 'ntimes', v: Q.get('n') || '3' } }); S.nomes = 'Ana, Bia, Caio, Duda, Edu, Fabi, Gui, Helô'; sorteiaTimes(); }
+      else { const n = +Q.get('n') || 6; while (S.jog.length < n) acao('mais', { dataset: {} }); while (S.jog.length > n) S.jog.pop(); }
+      if (NIV[Q.get('nivel')]) S.cfg.nivel = Q.get('nivel');
+      if (FINS[Q.get('fim')]) S.cfg.fim = Q.get('fim');
+      if (Q.get('rel') === 'mesa') S.cfg.relQuem = 'mesa';
+      if (Q.get('acentos') === '1') S.cfg.acentos = true;
+      if (Q.get('leitor') === '1') S.cfg.leitor = true;
+      if (Q.get('cat') === 'mostra') S.cfg.cat = 'mostra';
+      if (Q.get('voltas')) S.cfg.voltas = +Q.get('voltas');
+      if (Q.get('fora')) S.cfg.fora = Q.get('fora').split(',').filter(k => CATS[k]);
+      BOT_PAUSA = false; return comecar();
+    }
+    if (S.tela === 'fim') {
+      console.log('BOT_FIM ' + JSON.stringify({ jogo: S.cfg.jogo, modo: S.cfg.modo, nivel: S.cfg.nivel, fim: S.cfg.fim, placar: S.jog.map(j => [j.nome, j.pts]), palavras: S.hist.length, destaques: destaques().map(d => d[0] + ': ' + d[1]), stats }));
+      return;
+    }
+    if (relampago()) {
+      const R = S.rel;
+      if (R.fase === 'pronto') { acoesVez = 0; limiteVez = 5 + rnd(10); stats.vezes++; return relValendo(); }
+      if (R.fase === 'fimvez') return relProx();
+      confereRegra();
+      if (++acoesVez > limiteVez) return relFim();
+      if (Math.random() < .08) { stats.reemb++; return reembaralhar(); }
+      const ok = Math.random() < .7; ok ? stats.acertos++ : stats.pulos++;
+      return relMarca(ok);
+    }
+    if (S.fase === 'revelada') return proxima();
+    confereRegra();
+    const r = Math.random();
+    if (r < .1 && !S.pal.cat) { stats.ajudas.cat++; return ajudaCat(); }
+    if (r < .2 && podePrimeira()) { stats.ajudas.primeira++; return ajudaLetra(); }
+    if (r < .27 && podeMais()) { stats.ajudas.mais++; return ajudaLetra(); }
+    if (r < .35) { stats.reemb++; return reembaralhar(); }
+    if (r < .82) { stats.acertos++; return acertou(rnd(S.jog.length)); }
+    stats.ninguem++; return revelar(false);
+  }, FAST ? 0 : 400);
+}
+
+// ---------- início
+window.PE = { estado: () => S, layout, embaralha, regraOk, estrutura, letrasDe, PALAVRAS: PALAVRAS_EMB, acao, render,
+  mostra(p) { if (S.tela === 'jogo' && porP[p] != null) { poePalavra(p); S.fase = 'palavra'; S.res = null; render(); } } };
+function start(d) {
+  const sv = store.get(K_JOGO, null), ok = x => x && x.jog && x.cfg && x.tela === 'jogo' && (x.pal ? porP[x.pal.p] != null : x.rel);
+  S = novoEstado();
+  if (d && d.tela && d.cfg) S = d;
+  else if (ok(sv) && !BOT) salvo = sv;
+  if (S.tela === 'jogo') { if (relampago() && S.rel.fase === 'rolando') ligaRel(); else if (!relampago() && S.fase === 'palavra') ligaTimer(); }
+  render();
+}
+window.claude?.hot?.snapshot?.(() => S);
+window.claude?.hot?.ready ? window.claude.hot.ready(start) : start(window.claude?.hot?.data ?? {});
+}
+</script>
+</body></html>
