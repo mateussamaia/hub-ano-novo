@@ -1,0 +1,1367 @@
+<!DOCTYPE html>
+<html lang="pt-BR"><head><meta name="robots" content="noindex,nofollow"><script>if(top===self&&!location.search)location.replace("../#dicas"+(location.hash.length>1?":"+location.hash.slice(1):""))</script><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>3 Dicas</title>
+<meta name="claude:search" content="Jogo de festa de adivinhar a palavra secreta com três dicas, para a mesa toda jogar num aparelho só. As dicas aparecem uma por vez: quem acerta na primeira leva 3 pontos, na segunda 2, na terceira 1. Leitor que roda e espia a resposta, apresentador fixo ou tela para todos na TV; individual ou em times sorteados; cronômetro por dica, chute errado que tira da palavra, categorias liga e desliga e pódio com o Leitor de mentes. Inspirado no quadro Tentando descobrir a palavra com 3 dicas, do Aculturados.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Jersey+15&family=Rubik:wght@400;600;700;800&display=swap">
+<style>
+/*
+JOGOS DA VIRADA: base visual comum.
+VOICE: grupo de amigos na casa da serra esperando a meia-noite; zoação de grupo de WhatsApp.
+IDEA: noite na serra de Araras: céu azul-petróleo, morro escuro, luzinhas penduradas, tudo em pixel.
+COLOUR: azul da noite, branco de réveillon, dourado de espumante; coral dos fogos só para o que é perigo ou destaque.
+TYPE: Jersey 15 (pixel) nos títulos e números, Rubik no texto.
+LAYOUT: uma tela só por jogo; barra em cima, palco no meio, ações embaixo ao alcance do polegar.
+*/
+:root{color-scheme:dark;
+  --noite:#0c1630;--noite2:#13224b;--morro:#0a2a26;--surface:#172755;--sunk:#091026;--line:#2c3d72;
+  --ink:#f7f0e1;--muted:#a9b5d6;--ouro:#f3c655;--ouro-ink:#2a1d02;--fogo:#ff5a6e;--verde:#3fd0a4;--azul:#4ea1ff;
+  --display:"Jersey 15","Courier New",monospace;--body:"Rubik",system-ui,-apple-system,"Segoe UI",sans-serif;--r:10px}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+html{padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);background:var(--noite)}
+body{margin:0;color:var(--ink);font:16px/1.45 var(--body);overflow-x:clip;
+  background:
+    radial-gradient(1px 1px at 12% 18%,#fff 50%,transparent 51%),radial-gradient(1px 1px at 31% 9%,#fff 50%,transparent 51%),
+    radial-gradient(2px 2px at 54% 14%,#ffe9a8 50%,transparent 51%),radial-gradient(1px 1px at 73% 7%,#fff 50%,transparent 51%),
+    radial-gradient(1px 1px at 88% 21%,#fff 50%,transparent 51%),radial-gradient(2px 2px at 21% 31%,#cfe0ff 50%,transparent 51%),
+    radial-gradient(1px 1px at 64% 28%,#fff 50%,transparent 51%),radial-gradient(1px 1px at 94% 36%,#fff 50%,transparent 51%),
+    linear-gradient(180deg,var(--noite) 0%,var(--noite2) 62%,var(--morro) 100%) fixed}
+h1,h2,h3{font-family:var(--display);font-weight:400;margin:0;line-height:1;text-wrap:balance;letter-spacing:.02em}
+p{margin:0}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer;touch-action:manipulation}
+:focus-visible{outline:3px solid var(--ouro);outline-offset:2px}
+canvas,img.px{image-rendering:pixelated}
+.hidden{display:none!important}
+.muted{color:var(--muted)}
+.num{font-family:var(--display);font-variant-numeric:tabular-nums}
+.wrap{max-width:980px;margin:0 auto;padding:16px max(16px,env(safe-area-inset-left,0px)) 40px max(16px,env(safe-area-inset-right,0px));display:grid;gap:16px}
+.topo{display:flex;flex-wrap:wrap;gap:10px;align-items:end;justify-content:space-between}
+.topo h1{font-size:clamp(40px,9vw,64px);color:var(--ouro);text-shadow:0 3px 0 #7a5a10}
+.topo p{color:var(--muted);max-width:60ch}
+.painel{background:color-mix(in srgb,var(--surface) 94%,transparent);border:2px solid var(--line);border-radius:var(--r);padding:16px;display:grid;gap:12px}
+.painel h2{font-size:28px;color:var(--ouro)}
+.linha{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.btn{border:2px solid var(--line);background:var(--sunk);border-radius:var(--r);padding:9px 16px;font-weight:600;min-height:44px}
+.btn:hover{border-color:var(--muted)}
+.btn.primary{background:var(--ouro);color:var(--ouro-ink);border-color:#fff1bf;font-family:var(--display);font-size:26px;line-height:1;padding:10px 26px;box-shadow:0 4px 0 #8a6614}
+.btn.primary:active{transform:translateY(2px);box-shadow:0 2px 0 #8a6614}
+.btn.perigo{background:var(--fogo);border-color:#ffc0c8;color:#2a0509}
+.btn:disabled{opacity:.4;cursor:not-allowed}
+.btn.small{min-height:36px;padding:5px 12px;font-size:14px}
+.seg{display:inline-flex;flex-wrap:wrap;border:2px solid var(--line);border-radius:var(--r);overflow:hidden}
+.seg button{border:0;background:var(--sunk);padding:8px 14px;min-height:44px;font-weight:600}
+.seg button[aria-pressed=true]{background:var(--ouro);color:var(--ouro-ink)}
+label.f{display:grid;gap:6px;font-weight:600;font-size:14px;color:var(--muted)}
+input[type=text],textarea,select{background:var(--sunk);border:2px solid var(--line);border-radius:var(--r);padding:9px 12px;font-size:16px;width:100%}
+/* ficha de jogador: retrato em pixel + nome */
+.ficha{display:inline-flex;align-items:center;gap:8px;background:var(--sunk);border:2px solid var(--line);border-radius:var(--r);padding:4px 10px 4px 4px;font-weight:600}
+.ficha img,.ficha canvas{width:36px;height:36px;border-radius:6px;flex:none}
+.ficha.on{border-color:var(--ouro);box-shadow:0 0 0 3px color-mix(in srgb,var(--ouro) 30%,transparent)}
+.overlay{position:fixed;inset:0;background:rgba(5,9,22,.86);display:grid;place-items:center;z-index:30;padding:16px;overflow:auto}
+.overlay .painel{max-width:460px;width:100%;text-align:center;justify-items:center}
+/* luzinhas penduradas: fio de lâmpadas no topo de um bloco */
+.luzinhas{height:14px;background:
+  radial-gradient(circle at 50% 70%,var(--ouro) 0 3px,transparent 4px) 0 0/44px 14px repeat-x,
+  linear-gradient(var(--line),var(--line)) 0 3px/100% 2px no-repeat}
+@media (prefers-reduced-motion:reduce){*{animation-duration:.01ms!important;transition-duration:.01ms!important}}
+
+</style>
+<style>
+/* 3 DICAS. IDEA: três cartas viradas na mesa; cada uma que vira vale menos. O "3" do título é coral,
+   as cartas abertas ficam douradas e quem acerta ganha fogos em pixel. Uma coluna no celular, duas na TV. */
+.wrap{max-width:1040px}
+.wrap.em-jogo{padding-bottom:0;min-height:100dvh;align-content:start}
+.tres{color:var(--fogo);text-shadow:0 3px 0 #7a1622}
+.topo h1 .tres{font-size:1.15em}
+.como{display:grid;gap:6px;padding:0;margin:0;list-style:none;counter-reset:c}
+.como li{counter-increment:c;display:grid;grid-template-columns:28px 1fr;gap:8px;align-items:start}
+.como li::before{content:counter(c);font:26px/1 var(--display);color:var(--ouro)}
+.valores{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.valor{display:grid;justify-items:center;gap:2px;background:var(--sunk);border:2px solid var(--line);border-radius:var(--r);padding:8px 6px;text-align:center}
+.valor small{font-size:12px;font-weight:600;color:var(--muted);text-transform:uppercase;letter-spacing:.05em}
+.valor b{font:32px/1 var(--display);font-weight:400;color:var(--ouro)}
+.valor:nth-child(2) b{color:#e9d58a}.valor:nth-child(3) b{color:var(--muted)}
+/* montagem */
+.jogs{display:grid;gap:8px}
+.jog{display:grid;grid-template-columns:48px 1fr 44px;gap:8px;align-items:center}
+.av{width:48px;height:48px;padding:0;border:2px solid var(--line);border-radius:var(--r);background:var(--sunk);overflow:hidden;flex:none}
+.av img{width:100%;height:100%;display:block}
+.tira{min-height:44px;border:2px solid var(--line);background:var(--sunk);border-radius:var(--r);font-weight:700;color:var(--muted)}
+textarea{resize:vertical;min-height:84px;line-height:1.35;color:var(--ink);font-weight:400}
+.o{font:700 .55em/1 var(--body);position:relative;top:-.5em;margin-left:1px}
+.times{display:grid;gap:10px;grid-template-columns:repeat(auto-fit,minmax(min(100%,230px),1fr))}
+.time{border:2px solid var(--tc);border-radius:var(--r);background:color-mix(in srgb,var(--tc) 12%,var(--sunk));padding:10px;display:grid;gap:8px;align-content:start}
+.time-cab{display:grid;grid-template-columns:48px 1fr;gap:8px;align-items:center}
+.membros{display:flex;flex-wrap:wrap;gap:6px}
+.membro{min-height:44px;padding:6px 12px;border-radius:999px;border:2px solid var(--line);background:var(--sunk);font-weight:600;font-size:15px}
+.membro::after{content:" ›";color:var(--muted)}
+.vazio{font-size:14px;color:var(--muted);padding:10px 0}
+.ops{display:grid;gap:16px;grid-template-columns:repeat(auto-fit,minmax(min(100%,280px),1fr))}
+.op{display:grid;gap:6px;align-content:start}
+.op>span{font-weight:600;font-size:14px;color:var(--muted)}
+.op .seg{display:flex}
+.op .seg button{flex:1 1 auto;padding-inline:10px}
+.op.larga{grid-column:1/-1}
+.op small{font-size:13px;line-height:1.35}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{min-height:44px;padding:6px 14px;border-radius:999px;border:2px solid var(--cc);background:color-mix(in srgb,var(--cc) 20%,var(--sunk));font-weight:600;display:inline-flex;gap:8px;align-items:center}
+.chip b{font:24px/1 var(--display);font-weight:400;color:var(--cc)}
+.chip[aria-pressed=false]{border-color:var(--line);background:var(--sunk);color:var(--muted);text-decoration:line-through}
+.chip[aria-pressed=false] b{color:var(--muted)}
+.vistas{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;border-top:1px solid var(--line);padding-top:12px}
+.aviso{color:var(--fogo);font-weight:600;font-size:14px}
+.pe{position:sticky;bottom:0;z-index:5;display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin:0 -4px;padding:14px 4px calc(10px + env(safe-area-inset-bottom,0px));
+  background:linear-gradient(180deg,transparent,color-mix(in srgb,var(--morro) 94%,transparent) 38%)}
+.pe .btn.primary{flex:2 1 220px;min-height:56px;font-size:30px}
+.pe .btn:not(.primary){flex:1 1 160px}
+.pe .num{flex:1 1 100%;text-align:center;font-size:20px}
+/* jogo */
+.jogo{display:flex;flex-direction:column;gap:12px;min-height:calc(100dvh - 16px)}
+.barra{display:flex;gap:8px;align-items:center}
+.barra h1{font-size:34px;color:var(--ouro);margin-right:auto;white-space:nowrap}
+.prog{font:20px/1 var(--display);color:var(--ink);background:var(--sunk);border:2px solid var(--line);border-radius:8px;padding:5px 9px;white-space:nowrap}
+.prog.dese{border-color:var(--fogo);color:var(--fogo)}
+.ico{width:44px;height:44px;padding:0;display:grid;place-items:center;font-size:20px;line-height:1}
+.leitor{display:grid;grid-template-columns:44px 1fr auto;gap:10px;align-items:center;background:var(--surface);border:2px solid var(--line);border-radius:var(--r);padding:8px}
+.leitor img{width:44px;height:44px;border-radius:6px}
+.leitor small{display:block;font-size:12px;font-weight:600;color:var(--muted);text-transform:uppercase;letter-spacing:.05em}
+.leitor b{display:block;font-size:17px;line-height:1.15;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.espiar{min-height:48px;min-width:132px;max-width:52vw;border-radius:var(--r);border:2px dashed var(--ouro);background:var(--sunk);color:var(--ouro);font-weight:700;font-size:14px;line-height:1.15;padding:4px 10px;
+  user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;touch-action:none}
+.espiar.on{background:var(--ouro);color:var(--ouro-ink);border-style:solid;font:24px/1 var(--display);overflow-wrap:anywhere}
+.info{font-size:14px;color:var(--muted);text-align:center}
+.palco{display:grid;gap:14px;align-items:start}
+.lado-dicas,.lado-quem{display:grid;gap:10px;align-content:start}
+.cab-dicas{display:flex;gap:8px;align-items:center;justify-content:space-between;min-height:32px}
+.catchip{display:inline-flex;gap:6px;align-items:center;border-radius:999px;padding:4px 12px;border:2px solid var(--cc);background:color-mix(in srgb,var(--cc) 18%,var(--sunk));font-weight:700;font-size:14px;animation:surge .4s ease-out}
+.catchip i{width:10px;height:10px;border-radius:2px;background:var(--cc)}
+.catchip.sec{--cc:var(--line);color:var(--muted)}
+.cab-dicas .vale{font:600 13px/1 var(--body);color:var(--muted)}
+.cab-dicas .vale b{font:24px/1 var(--display);color:var(--ouro);font-weight:400}
+.dicas{list-style:none;margin:0;padding:0;display:grid;gap:8px;perspective:900px}
+.dica{display:grid;grid-template-columns:60px 1fr;min-height:70px;border-radius:12px;border:2px solid var(--line);background:var(--sunk);overflow:hidden}
+.dica .ld{display:grid;place-content:center;justify-items:center;gap:3px;background:var(--surface);border-right:2px solid var(--line);padding:4px}
+.dica .ld b{font:34px/1 var(--display);font-weight:400;color:var(--muted)}
+.dica .ld small{font-size:11px;color:var(--muted);font-weight:700;text-transform:uppercase;letter-spacing:.04em;white-space:nowrap}
+.dica .tx{display:flex;align-items:center;padding:8px 14px;font-weight:800;font-size:clamp(23px,6.6vw,34px);line-height:1.08;text-wrap:balance;overflow-wrap:anywhere}
+.dica.fechada .tx{color:var(--line);font:30px/1 var(--display);letter-spacing:.35em;
+  background:repeating-linear-gradient(135deg,transparent 0 12px,rgba(255,255,255,.035) 12px 24px)}
+.dica.fechada.proxima{border-style:dashed;border-color:color-mix(in srgb,var(--ouro) 45%,var(--line))}
+.dica.aberta{background:color-mix(in srgb,var(--surface) 70%,var(--sunk))}
+.dica.aberta .ld b{color:var(--ouro)}
+.dica.agora{border-color:var(--ouro);box-shadow:0 0 0 3px color-mix(in srgb,var(--ouro) 22%,transparent),0 6px 0 #0006;animation:vira .55s cubic-bezier(.2,.9,.3,1.25) both;transform-origin:50% 0}
+.dica.agora .ld{background:var(--ouro);border-color:#fff1bf}
+.dica.agora .ld b,.dica.agora .ld small{color:var(--ouro-ink)}
+@keyframes vira{from{transform:rotateX(-92deg);opacity:0}to{transform:none;opacity:1}}
+@keyframes surge{from{transform:scale(.85);opacity:0}to{transform:none;opacity:1}}
+.tempo{display:grid;grid-template-columns:1fr 52px;gap:10px;align-items:center}
+.tempo .bar{height:14px;border-radius:7px;background:var(--sunk);border:2px solid var(--line);overflow:hidden}
+.tempo .bar i{display:block;height:100%;width:100%;background:var(--verde);border-radius:4px}
+.tempo.pouco .bar i{background:var(--ouro)}
+.tempo.zero .bar i{background:var(--fogo)}
+.tempo span{font:26px/1 var(--display);text-align:right}
+.tempo.zero span{color:var(--fogo)}
+.quem-tit{display:flex;justify-content:space-between;align-items:baseline;gap:8px}
+.quem-tit h3{font-size:24px;color:var(--ouro)}
+.quem-tit small{font-size:13px;color:var(--muted);text-align:right}
+.quem{display:grid;grid-template-columns:repeat(auto-fill,minmax(78px,1fr));gap:8px}
+.quem.muitos .tj .ac{min-height:84px;gap:2px;padding-top:6px}
+.quem.muitos .tj .ac img{width:38px;height:38px}
+.tj{position:relative}
+.tj .ac{width:100%;min-height:98px;display:grid;justify-items:center;align-content:center;gap:3px;padding:8px 4px 6px;border-radius:var(--r);border:2px solid var(--line);background:var(--sunk);color:var(--ink)}
+.tj .ac img{width:46px;height:46px;border-radius:8px}
+.tj .nm{font-size:13px;font-weight:700;max-width:100%;padding:0 4px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.tj .pt{font:22px/1 var(--display);color:var(--ouro)}
+.tj .mb{font-size:11px;color:var(--muted);max-width:100%;padding:0 4px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.tj.vivo .ac{border-color:color-mix(in srgb,var(--ouro) 60%,var(--line));background:color-mix(in srgb,var(--ouro) 7%,var(--sunk))}
+.tj.vivo .ac:active{transform:scale(.95)}
+.tj .ac:disabled{cursor:default;opacity:1}
+.tj .x{position:absolute;top:0;right:0;width:44px;height:44px;border:0;background:none;padding:5px;display:grid;place-items:start end}
+.tj .x span{width:26px;height:26px;border-radius:50%;display:grid;place-items:center;background:var(--fogo);color:#2a0509;font-weight:800;font-size:14px;border:2px solid #ffc0c8;line-height:1}
+.tj.fora .ac{opacity:.42;filter:grayscale(1)}
+.tj.fora .x span{background:var(--surface);color:var(--ink);border-color:var(--muted)}
+.tj .tag{position:absolute;left:5px;top:5px;font-size:10px;font-weight:800;text-transform:uppercase;letter-spacing:.04em;padding:2px 6px;border-radius:6px;background:var(--azul);color:#04122a;pointer-events:none}
+.tj.fora .tag{background:var(--fogo);color:#2a0509}
+.tj.lendo .ac{border-style:dashed;opacity:.7}
+.dica-x{font-size:13px;color:var(--muted)}
+.rodape{position:sticky;bottom:0;z-index:5;margin:auto -4px 0;display:flex;flex-wrap:wrap;gap:10px;padding:12px 4px calc(12px + env(safe-area-inset-bottom,0px));
+  background:linear-gradient(180deg,transparent,color-mix(in srgb,var(--morro) 94%,transparent) 30%)}
+.rodape .btn{flex:1 1 130px}
+.rodape .btn.primary{flex:3 1 220px;min-height:60px;font-size:31px}
+.rodape .btn.perigo{font-family:var(--display);font-size:28px;line-height:1;font-weight:400}
+.pulsa{animation:pulsa 1s ease-in-out infinite}
+@keyframes pulsa{50%{transform:scale(1.035);filter:brightness(1.15)}}
+.atalhos{display:none;font-size:12px;color:var(--muted);text-align:center;flex:1 1 100%}
+@media (hover:hover) and (pointer:fine){.atalhos{display:block}}
+/* resultado */
+.res{display:grid;gap:12px;align-items:start}
+.revela{position:relative;text-align:center;border:3px solid var(--ouro);border-radius:14px;padding:18px 14px 16px;display:grid;gap:10px;justify-items:center;overflow:hidden;
+  background:radial-gradient(120% 90% at 50% 0%,color-mix(in srgb,var(--cc) 30%,var(--surface)),var(--surface) 72%);box-shadow:0 6px 0 #0007;animation:surge .45s ease-out}
+.revela .eb{font-size:12px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.08em}
+.revela .resp{font:clamp(50px,14vw,92px)/.92 var(--display);color:var(--ouro);text-shadow:0 4px 0 #7a5a10;overflow-wrap:anywhere;text-wrap:balance;max-width:100%}
+.mini{list-style:none;display:flex;flex-wrap:wrap;justify-content:center;gap:6px;margin:0;padding:0}
+.mini li{border:2px solid var(--line);border-radius:999px;padding:4px 11px;font-size:14px;font-weight:600;background:var(--sunk)}
+.mini li b{font:18px/1 var(--display);font-weight:400;color:var(--muted);margin-right:5px}
+.mini li.hit{border-color:var(--verde);background:color-mix(in srgb,var(--verde) 22%,var(--sunk))}
+.mini li.hit b{color:var(--verde)}
+.mini li.nao{opacity:.5}
+.levou{display:grid;grid-template-columns:64px 1fr auto;gap:12px;align-items:center;background:var(--sunk);border:2px solid var(--verde);border-radius:var(--r);padding:10px 14px 10px 10px;animation:surge .5s .1s ease-out both}
+.levou img{width:64px;height:64px;border-radius:8px}
+.levou b{display:block;font-size:19px;line-height:1.15}
+.levou span{font-size:14px;color:var(--muted)}
+.levou .ganho{font:46px/1 var(--display);color:var(--verde)}
+.levou.ninguem{border-color:var(--fogo);grid-template-columns:1fr}
+.levou.ninguem b{color:var(--fogo)}
+.zap{display:grid;grid-template-columns:36px 1fr;gap:8px;align-items:start}
+.zap img{width:36px;height:36px;border-radius:50%}
+.zap div{background:#1d3a34;border-radius:0 12px 12px 12px;padding:7px 10px 6px;justify-self:start;max-width:100%}
+.zap b{display:block;font-size:13px;color:var(--verde)}
+.placar{display:flex;flex-wrap:wrap;gap:6px}
+.placar .ficha{font-size:14px;padding:3px 9px 3px 3px}
+.placar .ficha img{width:28px;height:28px}
+.placar .ficha b{font:22px/1 var(--display);font-weight:400;color:var(--ouro);margin-left:2px}
+.placar .ficha.on{border-color:var(--verde);box-shadow:0 0 0 3px color-mix(in srgb,var(--verde) 25%,transparent)}
+.prox{font-size:14px;color:var(--muted);text-align:center}
+.prox b{color:var(--ink)}
+.fogos{position:absolute;inset:0;pointer-events:none}
+.fogos i{position:absolute;left:50%;top:46%;width:7px;height:7px;background:var(--c);opacity:0;animation:estoura 1.1s var(--t) ease-out forwards}
+@keyframes estoura{0%{transform:translate(-50%,-50%);opacity:1}80%{opacity:1}100%{transform:translate(calc(-50% + var(--dx)),calc(-50% + var(--dy)));opacity:0}}
+/* fim */
+.fim{text-align:center;justify-items:center}
+.fim .eb{font-size:13px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.08em}
+.fim h1{font-size:clamp(44px,12vw,80px);color:var(--ouro);text-shadow:0 4px 0 #7a5a10;overflow-wrap:anywhere}
+.podio3{display:grid;grid-template-columns:repeat(3,1fr);align-items:end;gap:8px;width:100%;max-width:420px;margin-top:4px}
+.degrau{display:grid;justify-items:center;gap:6px;animation:surge .5s ease-out both}
+.degrau:nth-child(1){animation-delay:.25s}.degrau:nth-child(3){animation-delay:.45s}
+.degrau img{width:60px;height:60px;border-radius:8px;border:2px solid var(--line)}
+.degrau.p1 img{width:78px;height:78px;border-color:var(--ouro)}
+.degrau .nm{font-weight:700;font-size:14px;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.degrau .bloco{width:100%;border-radius:8px 8px 0 0;background:var(--surface);border:2px solid var(--line);border-bottom:0;display:grid;place-items:center;align-content:center;gap:2px;font:38px/1 var(--display);color:var(--ouro)}
+.degrau .bloco small{font:600 12px/1 var(--body);color:var(--muted)}
+.degrau.p1 .bloco{border-color:#fff1bf;background:var(--ouro);color:var(--ouro-ink);box-shadow:inset 0 -10px 0 #0000001f}
+.degrau.p1 .bloco small{color:var(--ouro-ink)}
+.degrau .bloco.h1{height:112px}.degrau .bloco.h2{height:82px}.degrau .bloco.h3{height:58px}
+.podio3{border-bottom:3px solid var(--line)}
+.degrau.vazio{visibility:hidden}
+.podio{display:grid;gap:8px;width:100%;margin:0;padding:0;list-style:none}
+.podio li{display:grid;grid-template-columns:30px 40px 1fr auto;gap:10px;align-items:center;background:var(--sunk);border:2px solid var(--line);border-radius:var(--r);padding:6px 12px 6px 8px;text-align:left}
+.podio li.p1{border-color:var(--ouro)}
+.podio img{width:40px;height:40px;border-radius:6px}
+.podio .pos,.podio .pt{font:28px/1 var(--display);color:var(--ouro)}
+.podio .det{display:block;font-size:12px;color:var(--muted)}
+.ord{font:700 .6em/1 var(--body);position:relative;top:-.42em;margin-left:1px}
+.premios{display:grid;gap:10px;width:100%;grid-template-columns:repeat(auto-fit,minmax(min(100%,250px),1fr))}
+.premio{background:var(--sunk);border:2px solid var(--line);border-radius:var(--r);padding:12px;display:grid;gap:8px;text-align:left;align-content:start}
+.premio.ouro{border-color:var(--ouro)}
+.premio h3{font-size:26px;color:var(--ouro)}
+.premio p{font-size:14px;color:var(--muted)}
+.premio .quem3{display:flex;flex-wrap:wrap;gap:6px}
+.premio .quem3 .ficha img{width:30px;height:30px}
+.fim .linha{justify-content:center;width:100%}
+.fim .linha .btn{flex:1 1 180px}
+#toast{position:fixed;left:50%;bottom:calc(96px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);z-index:40;max-width:min(92vw,440px);background:var(--ouro);color:var(--ouro-ink);font-weight:700;
+  padding:10px 16px;border-radius:var(--r);box-shadow:0 6px 0 #0008;text-align:center;transition:opacity .3s;pointer-events:none}
+#toast.sai{opacity:0}
+@media (min-width:860px){
+  .palco{grid-template-columns:minmax(0,1.25fr) minmax(0,.75fr)}
+  .res{grid-template-columns:minmax(0,1.2fr) minmax(0,.8fr)}
+  .res .col{display:grid;gap:12px}
+  .dica{min-height:96px;grid-template-columns:76px 1fr}
+  .dica .tx{font-size:clamp(30px,3.4vw,46px)}
+  .dica .ld b{font-size:42px}
+  .barra h1{font-size:44px}
+  .quem{grid-template-columns:repeat(auto-fill,minmax(110px,1fr))}
+  .tj .ac{min-height:118px}.tj .ac img{width:60px;height:60px}.tj .nm{font-size:15px}.tj .pt{font-size:28px}
+}
+@media (max-width:859px){.res .col{display:contents}}
+@media (max-width:380px){.barra h1{font-size:28px}.prog{font-size:17px}.quem{grid-template-columns:repeat(auto-fill,minmax(76px,1fr))}}
+</style></head><body>
+<div class="wrap" id="app"></div>
+<script>
+/*
+Turma do Réveillon: personagens comuns aos Jogos da Virada, desenhados em pixel por código (sem foto).
+Uso:
+  Turma.P[chave]                       -> ficha do personagem (nome, curto, cor, ...)
+  Turma.principais / Turma.extras      -> listas de chaves
+  Turma.nome(chave) / Turma.curto(chave)
+  Turma.boneco(ctx, chave, x, y, s, o) -> desenha o boneco de corpo inteiro; (x,y) = pés, s = tamanho do pixel
+                                          o = {frame:0..3 (andar), vira:true (olha p/ esquerda), caido:true, alfa:0..1}
+  Turma.retrato(chave, lado)           -> <canvas> quadrado com rosto e ombros (para fichas, peões, placar)
+  Turma.retratoURL(chave, lado)        -> o mesmo, como data URL (para <img>)
+*/
+const Turma = (() => {
+  const P = {   // aparência igual à do jogo Réveillon na Serra: cor = camisa
+    alto:     { nome: 'Alto', cor: '#3b6fd8', pele: '#e2ae8a', cabelo: '#2a1d16', corte: 'curto', bigode: true, roupa: '#3b6fd8', calca: '#26324d', alt: 3 },
+    querol:   { nome: 'Querol', cor: '#ff5d9e', pele: '#e8b490', cabelo: '#4a2a1a', corte: 'longo', roupa: '#ff5d9e', calca: '#f7f1f4', alt: 0 },
+    cardapio: { nome: 'Cardápio', cor: '#ff8c42', pele: '#f1c6a5', cabelo: '#c2512a', corte: 'curto', sardas: true, roupa: '#ff8c42', calca: '#3a3f4b', alt: 0 },
+    sorvetao: { nome: 'Sorvetão', cor: '#22b8a5', pele: '#dba37c', cabelo: '#1e140f', corte: 'curto', barba: true, roupa: '#22b8a5', calca: '#2c3e50', alt: 1 },
+    suzy:     { nome: 'Suzy Sclaide', curto: 'Suzy', cor: '#9b5de5', pele: '#e9b995', cabelo: '#2b1810', corte: 'longo', roupa: '#9b5de5', calca: '#1f1b2e', alt: -1 },
+    pret:     { nome: 'Pretendente Misteriosa', curto: 'Pretendente', cor: '#d62839', pele: '#e6b08c', cabelo: '#1f1a24', corte: 'longo', oculos: true, roupa: '#d62839', calca: '#d62839', alt: 0 },
+    zelia:    { nome: 'Dona Zélia', curto: 'D. Zélia', cor: '#7b9e3e', pele: '#8d5a3b', cabelo: '#222222', corte: 'lenco', lenco: '#e84a5f', avental: true, roupa: '#7b9e3e', calca: '#4d5b2a', alt: 0 },
+    jorge:    { nome: 'Seu Jorge', curto: 'S. Jorge', cor: '#c9a15a', pele: '#b57a52', cabelo: '#dddddd', corte: 'chapeu', bigode: true, roupa: '#f4f4f4', calca: '#333333', alt: 1 },
+    estag:    { nome: 'A Estagiária', curto: 'Estagiária', cor: '#4cc9f0', pele: '#f0c7a0', cabelo: '#e8c46a', corte: 'coque', oculosClaro: true, roupa: '#4cc9f0', calca: '#22223b', alt: -1 },
+    elisa:    { nome: 'Elisa, a Virgem de Areal', curto: 'Elisa', cor: '#dfe6f5', pele: '#2a2a33', olho: '#ffe9a8', cabelo: '#f6f6f6', corte: 'veu', roupa: '#f6f6f6', calca: '#f6f6f6', alt: 0 },
+    mordomo:  { nome: 'O Mordomo', curto: 'Mordomo', cor: '#9aa3b5', pele: '#d8d2c4', cabelo: '#0e0e12', corte: 'curto', bigode: true, roupa: '#17171d', calca: '#17171d', gravata: true, alt: 3 }
+  };
+  const principais = ['alto', 'querol', 'cardapio', 'sorvetao', 'suzy'];
+  const extras = ['pret', 'zelia', 'jorge', 'estag', 'elisa', 'mordomo'];
+  const nome = k => (P[k] || {}).nome || k;
+  const curto = k => (P[k] || {}).curto || nome(k);
+
+  function escurece(hex, f) {
+    const n = parseInt(hex.slice(1), 16), r = n >> 16, g = (n >> 8) & 255, b = n & 255;
+    const m = v => Math.max(0, Math.min(255, Math.round(v * f)));
+    return '#' + [m(r), m(g), m(b)].map(v => v.toString(16).padStart(2, '0')).join('');
+  }
+
+  // Desenha na grade de pixels: origem nos pés, x para a direita, y para cima.
+  function boneco(ctx, k, x, y, s, o = {}) {
+    const p = P[k] || P.alto, fr = o.frame || 0;
+    ctx.save();
+    ctx.translate(Math.round(x), Math.round(y));
+    if (o.alfa != null) ctx.globalAlpha = o.alfa;
+    if (o.caido) { ctx.rotate(Math.PI / 2); ctx.translate(-s * 2, s * 4); }
+    if (o.vira) ctx.scale(-1, 1);
+    const r = (px, py, w, h, c) => { ctx.fillStyle = c; ctx.fillRect(px * s, -(py + h) * s, w * s, h * s); };
+    const perna = 4 + Math.max(-1, Math.min(2, Math.round(p.alt / 2)));  // altura da perna
+    const tronco = 6 + (p.alt >= 3 ? 1 : 0);
+    const a = fr === 1 ? 1 : 0, b = fr === 3 ? 1 : 0;                     // passo
+    const vestido = k === 'pret' || k === 'elisa';
+    // sombra
+    if (!o.semSombra) { ctx.fillStyle = 'rgba(0,0,0,.28)'; ctx.fillRect(-4 * s, -1 * s, 8 * s, 2 * s); }
+    // pernas e pés
+    if (vestido) {
+      r(-4, 1, 8, perna - 1, p.calca); r(-3, 0, 2, 1 + a, p.pele); r(1, 0, 2, 1 + b, p.pele);
+    } else {
+      r(-3, a, 2, perna - a, p.calca); r(1, b, 2, perna - b, p.calca);
+      r(-3, a, 2, 1, '#1b1b22'); r(1, b, 2, 1, '#1b1b22');
+    }
+    // tronco e braços
+    const yt = perna;
+    r(-4, yt, 8, tronco, p.roupa);
+    r(-4, yt, 8, 1, escurece(p.roupa, .86));
+    if (p.estampa) { r(-2, yt + 2, 1, 1, p.estampa); r(1, yt + 3, 1, 1, p.estampa); r(-1, yt + 4, 1, 1, p.estampa); r(2, yt + 1, 1, 1, p.estampa); }
+    if (p.avental) r(-3, yt, 6, tronco - 1, '#ffffff');
+    if (p.gravata) { r(-1, yt + 2, 2, tronco - 2, '#f4f1e8'); r(-1, yt + tronco - 2, 2, 1, '#a3162a'); }
+    r(-5, yt + 1 + b, 1, tronco - 1 - b, p.roupa); r(4, yt + 1 + a, 1, tronco - 1 - a, p.roupa);
+    r(-5, yt + b, 1, 1, p.pele); r(4, yt + a, 1, 1, p.pele);
+    // cabeça
+    const yc = yt + tronco;
+    r(-4, yc, 8, 7, p.pele);
+    r(-4, yc, 8, 1, escurece(p.pele, .88));
+    if (p.barba) { r(-4, yc, 8, 2, escurece(p.cabelo, 1.25)); r(-1, yc + 1, 2, 1, p.pele); }
+    if (p.bigode) r(-2, yc + 2, 4, 1, p.cabelo);
+    // olhos
+    if (p.oculos) { r(-4, yc + 3, 8, 2, '#0c0c12'); r(-3, yc + 4, 1, 1, '#5a5f7a'); r(1, yc + 4, 1, 1, '#5a5f7a'); }
+    else { r(-3, yc + 3, 1, 2, p.olho || '#1c1a22'); r(2, yc + 3, 1, 2, p.olho || '#1c1a22'); }
+    if (p.oculosClaro) { r(-4, yc + 5, 3, 1, '#222'); r(1, yc + 5, 3, 1, '#222'); r(-4, yc + 2, 3, 1, '#222'); r(1, yc + 2, 3, 1, '#222'); r(-1, yc + 4, 2, 1, '#222'); }
+    if (p.sardas) { r(-2, yc + 2, 1, 1, '#c8774e'); r(1, yc + 2, 1, 1, '#c8774e'); r(-4, yc + 2, 1, 1, '#c8774e'); r(3, yc + 2, 1, 1, '#c8774e'); }
+    // cabelo
+    const c = p.cabelo, cs = escurece(c, .8);
+    switch (p.corte) {
+      case 'curto': r(-4, yc + 5, 8, 2, c); r(-4, yc + 4, 1, 1, c); r(3, yc + 4, 1, 1, c); r(-4, yc + 7, 8, 1, c); break;
+      case 'topete': r(-4, yc + 5, 8, 2, c); r(-4, yc + 7, 8, 1, c); r(0, yc + 8, 4, 1, c); r(-4, yc + 4, 1, 1, c); break;
+      case 'cacheado': r(-5, yc + 5, 10, 3, c); r(-4, yc + 8, 8, 1, c); r(-5, yc + 4, 1, 1, c); r(4, yc + 4, 1, 1, c); r(-3, yc + 9, 2, 1, c); r(1, yc + 9, 2, 1, c); break;
+      case 'longo': r(-5, yc + 5, 10, 2, c); r(-4, yc + 7, 8, 1, c); r(-5, yc - 3, 1, 8, c); r(4, yc - 3, 1, 8, c); r(-5, yc - 3, 1, 1, cs); r(4, yc - 3, 1, 1, cs); break;
+      case 'coque': r(-4, yc + 5, 8, 2, c); r(-4, yc + 7, 8, 1, c); r(-2, yc + 8, 4, 2, c); break;
+      case 'rabo': r(-4, yc + 5, 8, 2, c); r(-4, yc + 7, 8, 1, c); r(4, yc + 2, 2, 5, c); r(5, yc, 1, 2, c); break;
+      case 'bone': r(-4, yc + 5, 8, 2, p.cor); r(-4, yc + 7, 8, 1, p.cor); r(-6, yc + 5, 3, 1, escurece(p.cor, .7)); r(-4, yc + 4, 1, 1, c); r(3, yc + 4, 1, 1, c); break;
+      case 'lenco': r(-4, yc + 5, 8, 2, p.lenco); r(-4, yc + 7, 8, 1, p.lenco); r(-5, yc + 3, 1, 4, p.lenco); r(4, yc + 3, 1, 4, p.lenco); r(-2, yc + 6, 1, 1, '#fff'); r(1, yc + 7, 1, 1, '#fff'); break;
+      case 'chapeu': r(-4, yc + 4, 1, 2, c); r(3, yc + 4, 1, 2, c); r(-4, yc + 6, 8, 5, '#ffffff'); r(-5, yc + 6, 10, 1, '#cfcfcf'); r(-2, yc + 7, 1, 4, '#cfcfcf'); r(1, yc + 7, 1, 4, '#cfcfcf'); break;
+      case 'veu': r(-5, yc + 5, 10, 3, c); r(-5, yc - 5, 1, 10, c); r(4, yc - 5, 1, 10, c); r(-6, yc - 6, 1, 8, '#e6ebf7'); r(5, yc - 6, 1, 8, '#e6ebf7'); r(-4, yc + 5, 8, 1, '#e9d58a'); break;
+    }
+    ctx.restore();
+  }
+
+  function retrato(k, lado = 64, fundo) {
+    const p = P[k] || P.alto, cv = document.createElement('canvas');
+    cv.width = cv.height = lado;
+    const ctx = cv.getContext('2d'), s = lado / 14;
+    ctx.imageSmoothingEnabled = false;
+    ctx.fillStyle = fundo || escurece(p.cor, .55); ctx.fillRect(0, 0, lado, lado);
+    const perna = 4 + Math.max(-1, Math.min(2, Math.round(p.alt / 2))), tronco = 6 + (p.alt >= 3 ? 1 : 0);
+    // enquadra da metade do tronco para cima
+    boneco(ctx, k, lado / 2, lado + (perna + tronco - 3) * s, s, { semSombra: true });
+    return cv;
+  }
+  const cache = {};
+  function retratoURL(k, lado = 64, fundo) {
+    const id = k + '|' + lado + '|' + (fundo || '');
+    return cache[id] || (cache[id] = retrato(k, lado, fundo).toDataURL());
+  }
+  return { P, principais, extras, todos: principais.concat(extras), nome, curto, boneco, retrato, retratoURL, escurece };
+})();
+
+</script>
+<script>
+/*
+3 DICAS: banco de palavras (inspirado no quadro "Tentando descobrir a palavra com 3 dicas", do Aculturados).
+
+Formato:
+  CATEGORIAS_3D = { chave: ['Nome na tela', '#cor'] }
+  PALAVRAS = [ { r: 'Resposta', c: 'chaveDaCategoria', d: ['1ª dica', '2ª dica', '3ª dica'] }, ... ]
+
+Regras de cada palavra:
+- Três dicas, da mais vaga para a mais reveladora. A 1ª é difícil mas justa; a 3ª quase entrega.
+- Dica é uma palavra ou expressão curta: no máximo 3 palavras.
+- Nenhuma dica contém a resposta nem pedaço dela (o teste do jogo confere).
+- Cada resposta aparece uma vez só no banco inteiro.
+- Famosos e filmes que um grupo brasileiro de 25 a 35 anos conhece. Nada que mude com o tempo
+  (cargo atual, time atual, quem apresenta hoje), nada de política nem piada com minoria.
+- Para acrescentar, copie uma linha, troque o texto e mantenha a vírgula no fim.
+*/
+const CATEGORIAS_3D = {
+  objetos: ['Objetos', '#4ea1ff'],
+  comida: ['Comida e bebida', '#ff9a4c'],
+  lugares: ['Lugares', '#3fd0a4'],
+  animais: ['Animais', '#9ad35a'],
+  famosos: ['Famosos', '#f3c655'],
+  filmes: ['Filmes e séries', '#c79bff'],
+  profissoes: ['Profissões', '#5fd4e8'],
+  acoes: ['Expressões e ações', '#ff7ac8'],
+  brasil: ['Brasil', '#2fbf71'],
+  esportes: ['Esportes', '#ff5a6e']
+};
+
+const PALAVRAS = [
+  // ---------- Objetos
+  { r: 'Guarda-chuva', c: 'objetos', d: ['Abre e fecha', 'Varetas', 'Tempestade'] },
+  { r: 'Escova de dentes', c: 'objetos', d: ['Cerdas', 'Banheiro', 'Pasta'] },
+  { r: 'Espelho', c: 'objetos', d: ['Vidro', 'Reflexo', 'Branca de Neve'] },
+  { r: 'Controle remoto', c: 'objetos', d: ['Pilhas', 'Sofá', 'Mudar de canal'] },
+  { r: 'Travesseiro', c: 'objetos', d: ['Pena', 'Fronha', 'Dormir'] },
+  { r: 'Relógio', c: 'objetos', d: ['Pulso', 'Corda', 'Ponteiros'] },
+  { r: 'Vela', c: 'objetos', d: ['Aniversário', 'Falta de luz', 'Pavio'] },
+  { r: 'Tesoura', c: 'objetos', d: ['Corte', 'Pedra, papel', 'Duas lâminas'] },
+  { r: 'Mochila', c: 'objetos', d: ['Costas', 'Escola', 'Alças'] },
+  { r: 'Chave', c: 'objetos', d: ['Molho', 'Porta', 'Fechadura'] },
+  { r: 'Óculos', c: 'objetos', d: ['Grau', 'Armação', 'Miopia'] },
+  { r: 'Isqueiro', c: 'objetos', d: ['Faísca', 'Cigarro', 'Chama de bolso'] },
+  { r: 'Garrafa térmica', c: 'objetos', d: ['Tampa de rosca', 'Café quente', 'Mantém temperatura'] },
+  { r: 'Carregador', c: 'objetos', d: ['Tomada', 'Bateria fraca', 'Cabo do celular'] },
+  { r: 'Ventilador', c: 'objetos', d: ['Calor', 'Pás', 'Hélice'] },
+  { r: 'Lanterna', c: 'objetos', d: ['Pilha', 'Escuro', 'Facho de luz'] },
+  { r: 'Fone de ouvido', c: 'objetos', d: ['Bluetooth', 'Música', 'Orelha'] },
+  { r: 'Cadeado', c: 'objetos', d: ['Segredo', 'Corrente', 'Bicicleta'] },
+  { r: 'Martelo', c: 'objetos', d: ['Thor', 'Juiz', 'Prego'] },
+  { r: 'Pente', c: 'objetos', d: ['Dentes', 'Embaraço', 'Cabelo'] },
+  { r: 'Tapete', c: 'objetos', d: ['Persa', 'Sala', 'Aladdin'] },
+  { r: 'Sabonete', c: 'objetos', d: ['Escorrega', 'Espuma', 'Banho'] },
+  { r: 'Cabide', c: 'objetos', d: ['Gancho', 'Armário', 'Pendurar roupa'] },
+  { r: 'Panela de pressão', c: 'objetos', d: ['Apito', 'Feijão', 'Válvula'] },
+  { r: 'Despertador', c: 'objetos', d: ['Soneca', 'Manhã', 'Tocar cedo'] },
+  { r: 'Calculadora', c: 'objetos', d: ['Teclas', 'Contas', 'Matemática'] },
+  { r: 'Guardanapo', c: 'objetos', d: ['Papel', 'Boca suja', 'Mesa posta'] },
+
+  // ---------- Comida e bebida
+  { r: 'Pipoca', c: 'comida', d: ['Estouro', 'Cinema', 'Milho'] },
+  { r: 'Brigadeiro', c: 'comida', d: ['Granulado', 'Festa infantil', 'Chocolate'] },
+  { r: 'Feijoada', c: 'comida', d: ['Sábado', 'Torresmo', 'Couve e laranja'] },
+  { r: 'Caipirinha', c: 'comida', d: ['Açúcar', 'Limão', 'Cachaça'] },
+  { r: 'Pão de queijo', c: 'comida', d: ['Café da manhã', 'Minas', 'Polvilho'] },
+  { r: 'Açaí', c: 'comida', d: ['Pará', 'Granola', 'Tigela roxa'] },
+  { r: 'Coxinha', c: 'comida', d: ['Formato de gota', 'Catupiry', 'Salgado de frango'] },
+  { r: 'Lasanha', c: 'comida', d: ['Camadas', 'Forno', 'Garfield'] },
+  { r: 'Sushi', c: 'comida', d: ['Hashi', 'Peixe cru', 'Japonês'] },
+  { r: 'Pizza', c: 'comida', d: ['Rodízio', 'Fatia', 'Calabresa'] },
+  { r: 'Churrasco', c: 'comida', d: ['Domingo', 'Carvão', 'Picanha'] },
+  { r: 'Pastel', c: 'comida', d: ['Feira', 'Caldo de cana', 'Massa frita'] },
+  { r: 'Espumante', c: 'comida', d: ['Bolhas', 'Brinde', 'Estourar rolha'] },
+  { r: 'Lentilha', c: 'comida', d: ['Grão', 'Dinheiro', 'Ceia da virada'] },
+  { r: 'Romã', c: 'comida', d: ['Vermelha', 'Dia de Reis', 'Sementes na carteira'] },
+  { r: 'Panetone', c: 'comida', d: ['Uva-passa', 'Natal', 'Bauducco'] },
+  { r: 'Tapioca', c: 'comida', d: ['Frigideira', 'Nordeste', 'Goma'] },
+  { r: 'Cerveja', c: 'comida', d: ['Espuma', 'Boteco', 'Lúpulo'] },
+  { r: 'Café', c: 'comida', d: ['Manhã', 'Coador', 'Expresso'] },
+  { r: 'Pudim', c: 'comida', d: ['Furinhos', 'Calda', 'Leite condensado'] },
+  { r: 'Hambúrguer', c: 'comida', d: ['Blend', 'Cheddar', 'Big Mac'] },
+  { r: 'Farofa', c: 'comida', d: ['Praia', 'Bacon', 'Farinha de mandioca'] },
+  { r: 'Água de coco', c: 'comida', d: ['Praia', 'Canudinho', 'Fruta verde'] },
+  { r: 'Picolé', c: 'comida', d: ['Palito', 'Verão', 'Sorvete'] },
+  { r: 'Bolo de cenoura', c: 'comida', d: ['Café da tarde', 'Laranja por dentro', 'Cobertura de chocolate'] },
+  { r: 'Miojo', c: 'comida', d: ['Três minutos', 'Tempero', 'Macarrão'] },
+  { r: 'Vinho', c: 'comida', d: ['Safra', 'Taça', 'Tinto ou branco'] },
+  { r: 'Pão francês', c: 'comida', d: ['Casquinha', 'Manteiga', 'Padaria'] },
+  { r: 'Pamonha', c: 'comida', d: ['Palha', 'Carro de som', 'Milho verde'] },
+
+  // ---------- Lugares
+  { r: 'Praia', c: 'lugares', d: ['Guarda-sol', 'Areia', 'Onda'] },
+  { r: 'Hospital', c: 'lugares', d: ['Plantão', 'Maca', 'Médico'] },
+  { r: 'Aeroporto', c: 'lugares', d: ['Check-in', 'Esteira', 'Pista de pouso'] },
+  { r: 'Academia', c: 'lugares', d: ['Segunda-feira', 'Supino', 'Musculação'] },
+  { r: 'Cemitério', c: 'lugares', d: ['Silêncio', 'Finados', 'Lápide'] },
+  { r: 'Biblioteca', c: 'lugares', d: ['Psiu', 'Estantes', 'Empréstimo de livros'] },
+  { r: 'Padaria', c: 'lugares', d: ['Balcão', 'Fornada', 'Pão quentinho'] },
+  { r: 'Motel', c: 'lugares', d: ['Suíte', 'Hidromassagem', 'Pernoite'] },
+  { r: 'Shopping', c: 'lugares', d: ['Ar-condicionado', 'Praça de alimentação', 'Lojas'] },
+  { r: 'Igreja', c: 'lugares', d: ['Domingo', 'Altar', 'Missa'] },
+  { r: 'Escola', c: 'lugares', d: ['Uniforme', 'Recreio', 'Lousa'] },
+  { r: 'Farmácia', c: 'lugares', d: ['Receita', 'Balcão', 'Remédio'] },
+  { r: 'Cinema', c: 'lugares', d: ['Escuro', 'Pipoca', 'Telão'] },
+  { r: 'Zoológico', c: 'lugares', d: ['Excursão', 'Jaulas', 'Girafa e leão'] },
+  { r: 'Prisão', c: 'lugares', d: ['Grades', 'Uniforme laranja', 'Cela'] },
+  { r: 'Circo', c: 'lugares', d: ['Lona', 'Trapézio', 'Palhaço'] },
+  { r: 'Rodoviária', c: 'lugares', d: ['Guichê', 'Plataforma', 'Ônibus de viagem'] },
+  { r: 'Supermercado', c: 'lugares', d: ['Gôndola', 'Carrinho', 'Fila do caixa'] },
+  { r: 'Banco', c: 'lugares', d: ['Senha', 'Gerente', 'Agência'] },
+  { r: 'Cozinha', c: 'lugares', d: ['Avental', 'Pia', 'Fogão'] },
+  { r: 'Banheiro', c: 'lugares', d: ['Azulejo', 'Descarga', 'Chuveiro'] },
+  { r: 'Estádio', c: 'lugares', d: ['Catraca', 'Arquibancada', 'Torcida'] },
+  { r: 'Cachoeira', c: 'lugares', d: ['Trilha', 'Pedras', "Queda d'água"] },
+  { r: 'Hotel', c: 'lugares', d: ['Frigobar', 'Recepção', 'Hóspede'] },
+  { r: 'Fazenda', c: 'lugares', d: ['Porteira', 'Curral', 'Vacas'] },
+  { r: 'Deserto', c: 'lugares', d: ['Miragem', 'Duna', 'Camelo'] },
+  { r: 'Polo Norte', c: 'lugares', d: ['Iglu', 'Urso branco', 'Papai Noel'] },
+
+  // ---------- Animais
+  { r: 'Girafa', c: 'animais', d: ['Savana', 'Manchas', 'Pescoço comprido'] },
+  { r: 'Pinguim', c: 'animais', d: ['Smoking', 'Antártida', 'Ave do gelo'] },
+  { r: 'Camaleão', c: 'animais', d: ['Língua', 'Disfarce', 'Muda de cor'] },
+  { r: 'Elefante', c: 'animais', d: ['Memória', 'Marfim', 'Tromba'] },
+  { r: 'Coruja', c: 'animais', d: ['Noturna', 'Sabedoria', 'Edwiges'] },
+  { r: 'Bicho-preguiça', c: 'animais', d: ['Galho', 'Lentidão', 'Três dedos'] },
+  { r: 'Tubarão', c: 'animais', d: ['Spielberg', 'Barbatana', 'Fileira de dentes'] },
+  { r: 'Formiga', c: 'animais', d: ['Fila indiana', 'Cigarra', 'Açúcar'] },
+  { r: 'Morcego', c: 'animais', d: ['Caverna', 'Vampiro', 'Batman'] },
+  { r: 'Polvo', c: 'animais', d: ['Tinta', 'Tentáculos', 'Oito braços'] },
+  { r: 'Canguru', c: 'animais', d: ['Bolsa', 'Boxe', 'Austrália'] },
+  { r: 'Galinha', c: 'animais', d: ['Pintinho', 'Granja', 'Põe ovo'] },
+  { r: 'Pavão', c: 'animais', d: ['Vaidade', 'Leque', 'Penas coloridas'] },
+  { r: 'Cobra', c: 'animais', d: ['Bote', 'Veneno', 'Rasteja'] },
+  { r: 'Abelha', c: 'animais', d: ['Rainha', 'Ferrão', 'Mel'] },
+  { r: 'Tartaruga', c: 'animais', d: ['Ninja', 'Lenta', 'Casco'] },
+  { r: 'Papagaio', c: 'animais', d: ['Pirata', 'Louro', 'Repete tudo'] },
+  { r: 'Golfinho', c: 'animais', d: ['Sonar', 'Flipper', 'Mamífero do mar'] },
+  { r: 'Mosquito', c: 'animais', d: ['Madrugada', 'Dengue', 'Zumbido no ouvido'] },
+  { r: 'Leão', c: 'animais', d: ['Imposto de Renda', 'Juba', 'Rei da selva'] },
+  { r: 'Panda', c: 'animais', d: ['Kung Fu', 'Bambu', 'China'] },
+  { r: 'Gato', c: 'animais', d: ['Sete vidas', 'Caixa de areia', 'Miau'] },
+  { r: 'Cachorro', c: 'animais', d: ['Fidelidade', 'Osso', 'Latido'] },
+  { r: 'Caranguejo', c: 'animais', d: ['Mangue', 'Pinças', 'Anda de lado'] },
+  { r: 'Vaca', c: 'animais', d: ['Pasto', 'Malhada', 'Mugido'] },
+  { r: 'Urubu', c: 'animais', d: ['Carniça', 'Ave preta', 'Mascote do Flamengo'] },
+  { r: 'Lhama', c: 'animais', d: ['Cusparada', 'Andes', 'Primo da alpaca'] },
+  { r: 'Joaninha', c: 'animais', d: ['Sorte', 'Bolinhas pretas', 'Inseto vermelho'] },
+
+  // ---------- Famosos
+  { r: 'Xuxa', c: 'famosos', d: ['Nave', 'Baixinhos', 'Ilariê'] },
+  { r: 'Silvio Santos', c: 'famosos', d: ['Microfone no peito', 'Aviõezinhos', 'SBT'] },
+  { r: 'Anitta', c: 'famosos', d: ['Honório Gurgel', 'Envolver', 'Poderosas'] },
+  { r: 'Neymar', c: 'famosos', d: ['Cai-cai', 'Moicano', 'Santos e Barcelona'] },
+  { r: 'Pelé', c: 'famosos', d: ['Edson', 'Mil gols', 'Rei do futebol'] },
+  { r: 'Ayrton Senna', c: 'famosos', d: ['Tema da vitória', 'Capacete amarelo', 'McLaren'] },
+  { r: 'Faustão', c: 'famosos', d: ['Ô loco, meu', 'Videocassetadas', 'Domingão'] },
+  { r: 'Ivete Sangalo', c: 'famosos', d: ['Trio elétrico', 'Banda Eva', 'Veveta'] },
+  { r: 'Gisele Bündchen', c: 'famosos', d: ['Horizontina', 'Passarela', "Victoria's Secret"] },
+  { r: 'Roberto Carlos', c: 'famosos', d: ['Cachoeiro', 'Especial de Natal', 'O Rei'] },
+  { r: 'Galvão Bueno', c: 'famosos', d: ['Bem, amigos', 'Haja coração', 'É tetra!'] },
+  { r: 'Ana Maria Braga', c: 'famosos', d: ['Acorda, menina', 'Mais Você', 'Louro José'] },
+  { r: 'Luciano Huck', c: 'famosos', d: ['Lata Velha', 'Caldeirão', 'Marido da Angélica'] },
+  { r: 'Tatá Werneck', c: 'famosos', d: ['Valdirene', 'Humorista', 'Lady Night'] },
+  { r: 'Paulo Gustavo', c: 'famosos', d: ['Niterói', '220 Volts', 'Dona Hermínia'] },
+  { r: 'Whindersson Nunes', c: 'famosos', d: ['Piauí', 'YouTube', 'Comediante nordestino'] },
+  { r: 'Juliette', c: 'famosos', d: ['Paraíba', 'Cactos', 'Campeã do BBB'] },
+  { r: 'Ronaldinho Gaúcho', c: 'famosos', d: ['Sorriso', 'Elástico', 'Bruxo'] },
+  { r: 'Marília Mendonça', c: 'famosos', d: ['Patroas', 'Infiel', 'Rainha da sofrência'] },
+  { r: 'Wesley Safadão', c: 'famosos', d: ['Fortaleza', 'Garota Vip', 'Forró'] },
+  { r: 'Gusttavo Lima', c: 'famosos', d: ['Tchê tcherere', 'Embaixador', 'Sertanejo'] },
+  { r: 'Zeca Pagodinho', c: 'famosos', d: ['Xerém', 'Cerveja', 'Deixa a vida'] },
+  { r: 'Fernanda Montenegro', c: 'famosos', d: ['Dama do teatro', 'Indicada ao Oscar', 'Central do Brasil'] },
+  { r: 'Fernanda Torres', c: 'famosos', d: ['Os Normais', 'Vani', 'Ainda Estou Aqui'] },
+  { r: 'Rodrigo Hilbert', c: 'famosos', d: ['Tricô', 'Lenhador', 'Marido perfeito'] },
+  { r: 'William Bonner', c: 'famosos', d: ['Boa noite', 'Bancada', 'Jornal Nacional'] },
+  { r: 'Casimiro', c: 'famosos', d: ['Streamer', 'Reage', 'CazéTV'] },
+  { r: 'Ronaldo Fenômeno', c: 'famosos', d: ['Cascão', 'Joelho', 'R9'] },
+  { r: 'Pabllo Vittar', c: 'famosos', d: ['Drag queen', 'K.O.', 'Corpo sensual'] },
+  { r: 'Ludmilla', c: 'famosos', d: ['Duque de Caxias', 'Funk', 'Cheguei'] },
+
+  // ---------- Filmes e séries
+  { r: 'Titanic', c: 'filmes', d: ['Iceberg', 'Porta', 'Jack e Rose'] },
+  { r: 'Tropa de Elite', c: 'filmes', d: ['Pede pra sair', 'Faca na caveira', 'Capitão Nascimento'] },
+  { r: 'Cidade de Deus', c: 'filmes', d: ['Buscapé', 'Dadinho', 'Zé Pequeno'] },
+  { r: 'Harry Potter', c: 'filmes', d: ['Cicatriz', 'Varinha', 'Hogwarts'] },
+  { r: 'Friends', c: 'filmes', d: ['Sofá laranja', 'Central Perk', 'Ross e Rachel'] },
+  { r: 'O Rei Leão', c: 'filmes', d: ['Hakuna Matata', 'Mufasa', 'Simba'] },
+  { r: 'Shrek', c: 'filmes', d: ['Pântano', 'Burro falante', 'Fiona'] },
+  { r: 'Toy Story', c: 'filmes', d: ['Ao infinito', 'Andy', 'Woody e Buzz'] },
+  { r: 'Procurando Nemo', c: 'filmes', d: ['Sydney', 'Peixe-palhaço', 'Dory'] },
+  { r: 'Stranger Things', c: 'filmes', d: ['Hawkins', 'Mundo Invertido', 'Eleven'] },
+  { r: 'La Casa de Papel', c: 'filmes', d: ['Professor', 'Macacão vermelho', 'Bella Ciao'] },
+  { r: 'Round 6', c: 'filmes', d: ['Coreia', 'Uniforme verde', 'Batatinha frita'] },
+  { r: 'Breaking Bad', c: 'filmes', d: ['Albuquerque', 'Professor de química', 'Heisenberg'] },
+  { r: 'Game of Thrones', c: 'filmes', d: ['Winter is coming', 'Dragões', 'Jon Snow'] },
+  { r: 'Chaves', c: 'filmes', d: ['Vila', 'Barril', 'Seu Madruga'] },
+  { r: 'Matrix', c: 'filmes', d: ['Pílula vermelha', 'Câmera lenta', 'Neo'] },
+  { r: 'Velozes e Furiosos', c: 'filmes', d: ['Família', 'Rachas', 'Vin Diesel'] },
+  { r: 'Avatar', c: 'filmes', d: ['Pandora', 'Povo azul', 'James Cameron'] },
+  { r: 'O Auto da Compadecida', c: 'filmes', d: ['Nordeste', 'Chicó', 'João Grilo'] },
+  { r: 'Minha Mãe é uma Peça', c: 'filmes', d: ['Niterói', 'Filhos folgados', 'Dona Hermínia'] },
+  { r: 'Os Simpsons', c: 'filmes', d: ['Springfield', 'Rosquinha', 'Homer'] },
+  { r: 'Bob Esponja', c: 'filmes', d: ['Abacaxi', 'Fenda do Biquíni', 'Patrick'] },
+  { r: 'O Senhor dos Anéis', c: 'filmes', d: ['Precioso', 'Mordor', 'Frodo'] },
+  { r: 'Star Wars', c: 'filmes', d: ['Galáxia distante', 'Sabre de luz', 'Darth Vader'] },
+  { r: 'Jurassic Park', c: 'filmes', d: ['Âmbar', 'Mosquito', 'Dinossauros'] },
+  { r: "Grey's Anatomy", c: 'filmes', d: ['Seattle', 'Cirurgiões', 'Meredith'] },
+  { r: 'Vingadores', c: 'filmes', d: ['Estalo', 'Thanos', 'Homem de Ferro'] },
+  { r: 'Esqueceram de Mim', c: 'filmes', d: ['Sessão da Tarde', 'Ladrões trapalhões', 'Kevin'] },
+  { r: 'Divertida Mente', c: 'filmes', d: ['Emoções', 'Riley', 'Alegria e Tristeza'] },
+  { r: 'O Diabo Veste Prada', c: 'filmes', d: ['Revista de moda', 'Suéter azul', 'Miranda Priestly'] },
+
+  // ---------- Profissões
+  { r: 'Bombeiro', c: 'profissoes', d: ['Sirene', 'Mangueira', 'Incêndio'] },
+  { r: 'Dentista', c: 'profissoes', d: ['Fio dental', 'Motorzinho', 'Cárie'] },
+  { r: 'Astronauta', c: 'profissoes', d: ['Capacete', 'Gravidade zero', 'Foguete'] },
+  { r: 'Palhaço', c: 'profissoes', d: ['Sapato grande', 'Nariz vermelho', 'Circo'] },
+  { r: 'Pedreiro', c: 'profissoes', d: ['Colher', 'Cimento', 'Tijolo'] },
+  { r: 'Garçom', c: 'profissoes', d: ['Dez por cento', 'Bandeja', 'Cardápio'] },
+  { r: 'Piloto de avião', c: 'profissoes', d: ['Turbulência', 'Cabine', 'Comandante'] },
+  { r: 'Motorista de aplicativo', c: 'profissoes', d: ['Cinco estrelas', 'Ar-condicionado', 'Corrida'] },
+  { r: 'Advogado', c: 'profissoes', d: ['Terno', 'Processo', 'OAB'] },
+  { r: 'Professor', c: 'profissoes', d: ['Caderneta', 'Giz', 'Sala de aula'] },
+  { r: 'Médico', c: 'profissoes', d: ['Plantão', 'Estetoscópio', 'Consulta'] },
+  { r: 'Policial', c: 'profissoes', d: ['Distintivo', 'Algemas', 'Viatura'] },
+  { r: 'Cabeleireiro', c: 'profissoes', d: ['Tintura', 'Escova', 'Salão'] },
+  { r: 'Cozinheiro', c: 'profissoes', d: ['Avental', 'Panelas', 'Restaurante'] },
+  { r: 'Veterinário', c: 'profissoes', d: ['Vacina', 'Coleira', 'Pet doente'] },
+  { r: 'Fotógrafo', c: 'profissoes', d: ['Ensaio', 'Lente', 'Flash'] },
+  { r: 'DJ', c: 'profissoes', d: ['Fone torto', 'Pickup', 'Balada'] },
+  { r: 'Carteiro', c: 'profissoes', d: ['Cachorro bravo', 'Correios', 'Encomenda'] },
+  { r: 'Salva-vidas', c: 'profissoes', d: ['Sunga vermelha', 'Boia', 'Afogamento'] },
+  { r: 'Árbitro', c: 'profissoes', d: ['Apito', 'Cartão amarelo', 'VAR'] },
+  { r: 'Detetive', c: 'profissoes', d: ['Lupa', 'Suspeito', 'Sherlock'] },
+  { r: 'Influenciador', c: 'profissoes', d: ['Publi', 'Recebidos', 'Seguidores'] },
+  { r: 'Encanador', c: 'profissoes', d: ['Desentupir', 'Vazamento', 'Super Mario'] },
+  { r: 'Coveiro', c: 'profissoes', d: ['Pá', 'Enterro', 'Cemitério'] },
+  { r: 'Psicólogo', c: 'profissoes', d: ['Divã', 'Sessão', 'Terapia'] },
+  { r: 'Mágico', c: 'profissoes', d: ['Varinha', 'Cartola', 'Coelho'] },
+  { r: 'Eletricista', c: 'profissoes', d: ['Choque', 'Disjuntor', 'Fiação'] },
+
+  // ---------- Expressões e ações
+  { r: 'Dormir', c: 'acoes', d: ['Ronco', 'Sonho', 'Cama'] },
+  { r: 'Espirrar', c: 'acoes', d: ['Saúde!', 'Rinite', 'Atchim'] },
+  { r: 'Bocejar', c: 'acoes', d: ['Contagioso', 'Sono', 'Boca aberta'] },
+  { r: 'Pagar mico', c: 'acoes', d: ['Vergonha alheia', 'Gafe', 'Primata'] },
+  { r: 'Chorar', c: 'acoes', d: ['Cebola', 'Lenço', 'Lágrimas'] },
+  { r: 'Engolir sapo', c: 'acoes', d: ['Ficar calado', 'Desaforo', 'Anfíbio'] },
+  { r: 'Chutar o balde', c: 'acoes', d: ['Desistir', 'Largar tudo', 'Pontapé'] },
+  { r: 'Fazer uma vaquinha', c: 'acoes', d: ['Pix de todos', 'Rateio', 'Bezerra'] },
+  { r: 'Dar um bolo', c: 'acoes', d: ['Esperou à toa', 'Não apareceu', 'Sobremesa'] },
+  { r: 'Pisar na bola', c: 'acoes', d: ['Vacilo', 'Mancada', 'Pé na pelota'] },
+  { r: 'Cara de pau', c: 'acoes', d: ['Atrevido', 'Sem vergonha', 'Madeira'] },
+  { r: 'Tirar selfie', c: 'acoes', d: ['Biquinho', 'Braço esticado', 'Câmera frontal'] },
+  { r: 'Dar match', c: 'acoes', d: ['Deslizar', 'Combinou', 'Tinder'] },
+  { r: 'Ghostar', c: 'acoes', d: ['Visualizou', 'Sumiu', 'Fantasma'] },
+  { r: 'Falar pelos cotovelos', c: 'acoes', d: ['Matraca', 'Tagarela', 'Articulação do braço'] },
+  { r: 'Fofocar', c: 'acoes', d: ['Babado', 'Ti-ti-ti', 'Disse me disse'] },
+  { r: 'Lavar a louça', c: 'acoes', d: ['Depois do almoço', 'Detergente', 'Esponja'] },
+  { r: 'Pedir desculpas', c: 'acoes', d: ['Arrependido', 'Perdão', 'Foi mal'] },
+  { r: 'Abraçar', c: 'acoes', d: ['Saudade', 'Apertado', 'Urso'] },
+  { r: 'Mergulhar', c: 'acoes', d: ['Fôlego', 'Snorkel', 'Cair na água'] },
+  { r: 'Brindar', c: 'acoes', d: ['Taças', 'Erguer o copo', 'Tim-tim'] },
+  { r: 'Dançar', c: 'acoes', d: ['Ritmo', 'Pista', 'Coreografia'] },
+  { r: 'Fazer promessa', c: 'acoes', d: ['Santo', 'De joelhos', 'Graça alcançada'] },
+  { r: 'Ressaca', c: 'acoes', d: ['Arrependimento', 'Engov', 'Dia seguinte'] },
+  { r: 'Mandar áudio', c: 'acoes', d: ['Velocidade 2x', 'Microfone', 'WhatsApp'] },
+  { r: 'Fazer careta', c: 'acoes', d: ['Língua de fora', 'Rosto torto', 'Criança'] },
+  { r: 'Gargalhar', c: 'acoes', d: ['Kkkkk', 'Barriga doendo', 'Rir alto'] },
+  { r: 'Procrastinar', c: 'acoes', d: ['Prazo', 'Amanhã eu faço', 'Deixar pra depois'] },
+
+  // ---------- Brasil
+  { r: 'Carnaval', c: 'brasil', d: ['Fevereiro', 'Abadá', 'Bloco de rua'] },
+  { r: 'Cristo Redentor', c: 'brasil', d: ['Maravilha', 'Corcovado', 'Braços abertos'] },
+  { r: 'Pão de Açúcar', c: 'brasil', d: ['Urca', 'Morro', 'Bondinho'] },
+  { r: 'Amazônia', c: 'brasil', d: ['Rio Negro', 'Pulmão do mundo', 'Floresta'] },
+  { r: 'Cataratas do Iguaçu', c: 'brasil', d: ['Tríplice fronteira', 'Foz', "Quedas d'água"] },
+  { r: 'Saci-Pererê', c: 'brasil', d: ['Redemoinho', 'Cachimbo', 'Uma perna só'] },
+  { r: 'Curupira', c: 'brasil', d: ['Protetor da mata', 'Cabelo de fogo', 'Pés virados'] },
+  { r: 'Festa Junina', c: 'brasil', d: ['Pescaria', 'Fogueira', 'Quadrilha'] },
+  { r: 'Samba', c: 'brasil', d: ['Cavaquinho', 'Pandeiro', 'Sapucaí'] },
+  { r: 'Capoeira', c: 'brasil', d: ['Roda', 'Ginga', 'Berimbau'] },
+  { r: 'Havaianas', c: 'brasil', d: ['Borracha', 'Todo mundo usa', 'Chinelo'] },
+  { r: 'Copacabana', c: 'brasil', d: ['Calçadão ondulado', 'Fogos na praia', 'Princesinha do Mar'] },
+  { r: 'Brasília', c: 'brasil', d: ['Eixo', 'Niemeyer', 'Capital federal'] },
+  { r: 'Iemanjá', c: 'brasil', d: ['Dois de fevereiro', 'Oferendas', 'Rainha do mar'] },
+  { r: 'Pix', c: 'brasil', d: ['Chave', 'Na hora', 'Transferência'] },
+  { r: 'Bossa Nova', c: 'brasil', d: ['Violão', 'Tom Jobim', 'Garota de Ipanema'] },
+  { r: 'Forró', c: 'brasil', d: ['Sanfona', 'Zabumba', 'Luiz Gonzaga'] },
+  { r: 'Festival de Parintins', c: 'brasil', d: ['Amazonas', 'Bumbódromo', 'Garantido e Caprichoso'] },
+  { r: 'Jeitinho brasileiro', c: 'brasil', d: ['Malandragem', 'Quebra-galho', 'Furar fila'] },
+  { r: 'Mula sem cabeça', c: 'brasil', d: ['Folclore', 'Fogo no pescoço', 'Namorada do padre'] },
+  { r: 'Pelourinho', c: 'brasil', d: ['Salvador', 'Casarões coloridos', 'Michael Jackson'] },
+  { r: 'Fernando de Noronha', c: 'brasil', d: ['Golfinhos', 'Morro Dois Irmãos', 'Pernambuco'] },
+  { r: 'Lençóis Maranhenses', c: 'brasil', d: ['Dunas', 'Lagoas azuis', 'Barreirinhas'] },
+  { r: 'Chimarrão', c: 'brasil', d: ['Bomba', 'Cuia', 'Erva-mate'] },
+  { r: 'Big Brother Brasil', c: 'brasil', d: ['Paredão', 'Prova do líder', 'Espiadinha'] },
+  { r: 'Réveillon', c: 'brasil', d: ['Roupa branca', 'Contagem regressiva', 'Fogos'] },
+  { r: 'Pular sete ondas', c: 'brasil', d: ['Pés no mar', 'Pedir sorte', 'Iemanjá'] },
+
+  // ---------- Esportes
+  { r: 'Futebol', c: 'esportes', d: ['Pelada', 'Impedimento', 'Gol'] },
+  { r: 'Vôlei', c: 'esportes', d: ['Manchete', 'Saque', 'Rede'] },
+  { r: 'Basquete', c: 'esportes', d: ['Enterrada', 'Garrafão', 'NBA'] },
+  { r: 'Natação', c: 'esportes', d: ['Touca', 'Borboleta', 'Piscina'] },
+  { r: 'Surfe', c: 'esportes', d: ['Parafina', 'Tubo', 'Prancha'] },
+  { r: 'Skate', c: 'esportes', d: ['Ollie', 'Fadinha', 'Rampa'] },
+  { r: 'Boxe', c: 'esportes', d: ['Gancho', 'Ringue', 'Luvas'] },
+  { r: 'Tênis', c: 'esportes', d: ['Saibro', 'Wimbledon', 'Raquete'] },
+  { r: 'Fórmula 1', c: 'esportes', d: ['Pit stop', 'Pole position', 'Interlagos'] },
+  { r: 'Judô', c: 'esportes', d: ['Tatame', 'Quimono', 'Ippon'] },
+  { r: 'Ginástica artística', c: 'esportes', d: ['Collant', 'Trave', 'Rebeca Andrade'] },
+  { r: 'Maratona', c: 'esportes', d: ['Fôlego', 'São Silvestre', '42 km'] },
+  { r: 'Xadrez', c: 'esportes', d: ['Gambito', 'Tabuleiro', 'Xeque-mate'] },
+  { r: 'Golfe', c: 'esportes', d: ['Caddie', 'Buraco', 'Taco e bolinha'] },
+  { r: 'Ciclismo', c: 'esportes', d: ['Pelotão', 'Tour de France', 'Bicicleta'] },
+  { r: 'Beach tennis', c: 'esportes', d: ['Modinha', 'Areia', 'Raquete'] },
+  { r: 'Futevôlei', c: 'esportes', d: ['Praia', 'Sem mãos', 'Rede e bola'] },
+  { r: 'Handebol', c: 'esportes', d: ['Quadra', 'Arremesso', 'Gol de mão'] },
+  { r: 'Esgrima', c: 'esportes', d: ['Florete', 'Máscara de tela', 'Espada'] },
+  { r: 'Pingue-pongue', c: 'esportes', d: ['Raquetinha', 'Mesa verde', 'Bolinha'] },
+  { r: 'MMA', c: 'esportes', d: ['Octógono', 'Finalização', 'Anderson Silva'] },
+  { r: 'Escalada', c: 'esportes', d: ['Mosquetão', 'Magnésio', 'Paredão'] },
+  { r: 'Sinuca', c: 'esportes', d: ['Boteco', 'Caçapa', 'Taco'] },
+  { r: 'Paraquedismo', c: 'esportes', d: ['Adrenalina', 'Velame', 'Pular de avião'] },
+  { r: 'Boliche', c: 'esportes', d: ['Sapato alugado', 'Pista', 'Strike'] },
+  { r: 'Hipismo', c: 'esportes', d: ['Obstáculos', 'Sela', 'Cavalo'] },
+  { r: 'Corrida de rua', c: 'esportes', d: ['Pace', 'Número no peito', 'Prova de 10K'] }
+];
+
+</script>
+<script>
+{
+const app = document.getElementById('app');
+const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const Q = new URLSearchParams(location.search), BOT = Q.get('bot') === '1', FAST = Q.get('fast') === '1';
+const MOVE = !matchMedia('(prefers-reduced-motion: reduce)').matches;
+const rnd = n => Math.floor(Math.random() * n);
+const emb = a => { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = rnd(i + 1); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+const norm = s => String(s).toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-z0-9]+/g, ' ').trim();
+const store = {
+  get(k, d) { try { const v = localStorage.getItem(k); return v ? JSON.parse(v) : d; } catch (e) { return d; } },
+  set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} },
+  del(k) { try { localStorage.removeItem(k); } catch (e) {} }
+};
+const K_JOGO = '3d-jogo-1', K_PREP = '3d-prep-1', K_VISTAS = '3d-vistas-1', K_SOM = '3d-som-1';
+const CATS = CATEGORIAS_3D, CHAVES = Object.keys(CATS);
+const porResp = {}; PALAVRAS.forEach((p, i) => { porResp[p.r] = i; });
+const TIMES = ['Time Espumante', 'Time Lentilha', 'Time Rolha', 'Time Uva-Passa'];
+const PTS = [3, 2, 1];
+const ORD = ['1ª', '2ª', '3ª'];
+const LEITOR = {
+  roda: ['Leitor da vez', 'O aparelho passa de mão a cada palavra. Quem segura espia a resposta e não joga naquela rodada.'],
+  fixo: ['Apresentador', 'Uma pessoa fora da disputa segura o aparelho a partida toda e pode espiar a resposta.'],
+  tv: ['Tela para todos', 'Para a TV ou o meio da mesa: todo mundo joga e a resposta só aparece no fim.']
+};
+const ZOA = {
+  d1: ['{n} leu a mente do aparelho.', 'De primeira? Alguém confere o celular de {n}.', 'Uma dica só. {n} está jogando outro jogo.', '{n} acertou de primeira e já quer aplauso.',
+    'Isso não é sorte, é treino. Ou cola. Né, {n}?', '{n} respondeu antes de eu terminar de ler.', 'Três pontos e uma cara de quem já sabia. Clássico de {n}.'],
+  d2: ['{n} precisou de duas. Respeitável.', 'Na segunda dica, {n} acordou.', '{n} pegou no ar. Na segunda, mas pegou.', 'Duas dicas e {n} matou a charada.',
+    '{n} chegou junto. Dois pontinhos na conta.', 'Segunda dica, resposta na ponta da língua de {n}.'],
+  d3: ['{n} foi na terceira, mas ponto é ponto.', 'Quase entregando e {n} finalmente chegou.', 'Com a terceira dica até o Mordomo acertava, {n}.', 'Um ponto e muita pose de {n}.',
+    '{n} esperou a dica de graça. Estratégia.', 'Na raça, {n}. Na terceira, mas na raça.'],
+  nada: ['Ninguém? Nem com a terceira dica?', 'A mesa inteira travou igual ao Wi-Fi da serra.', 'Essa foi difícil ou vocês estão lentos?', 'Zero pontos. O aparelho ganhou essa.',
+    'Ninguém acertou. Culpa do espumante.', 'Vou fingir que essa era impossível.', 'Silêncio na serra. Só se ouve o grilo.']
+};
+
+// ---------- estado
+let S, salvo = null, vistas = new Set(store.get(K_VISTAS, [])), somOn = store.get(K_SOM, true);
+const palavra = () => PALAVRAS[porResp[S.r.w]];
+const turmaToda = () => Turma.principais.map(k => ({ k, nome: Turma.curto(k), pts: 0, ac: [0, 0, 0], membros: [] }));
+const umTime = i => ({ k: Turma.principais[i % Turma.principais.length], nome: TIMES[i], pts: 0, ac: [0, 0, 0], membros: [] });
+function novoEstado() {
+  return {
+    v: 1, tela: 'inicio',
+    cfg: { modo: 'ind', leitor: 'roda', fora: true, tempo: 0, fim: 'pts', meta: 25, nPal: 20, cats: CHAVES.slice(), mostraCat: true, nTimes: 2 },
+    jog: turmaToda(), nomesTxt: '', np: 0, nr: 0, r: null, hist: [], desfaz: null
+  };
+}
+function ajusta(x) {   // estados salvos de versões anteriores continuam valendo
+  const base = novoEstado();
+  x.cfg = Object.assign(base.cfg, x.cfg || {});
+  x.cfg.cats = (x.cfg.cats || []).filter(k => CATS[k]); if (!x.cfg.cats.length) x.cfg.cats = CHAVES.slice();
+  x.jog = (x.jog || []).map(j => Object.assign({ pts: 0, ac: [0, 0, 0], membros: [] }, j));
+  if (x.jog.length < 2) x.jog = base.jog;
+  ['nomesTxt', 'np', 'nr', 'hist'].forEach(k => { if (x[k] == null) x[k] = base[k]; });
+  return x;
+}
+const times = () => S.cfg.modo === 'times';
+const naMesa = c => S.cfg.cats.includes(c);
+const baralho = () => PALAVRAS.filter(p => naMesa(p.c));
+const novas = () => baralho().filter(p => !vistas.has(norm(p.r))).length;
+
+// quem lê nesta rodada: no individual, o jogador da vez (não pontua); nos times, um integrante de cada time por vez (o time joga)
+function leitorDa(nr) {
+  if (S.cfg.leitor !== 'roda') return null;
+  const n = S.jog.length;
+  if (!times()) return { j: nr % n, t: null, nome: S.jog[nr % n].nome, k: S.jog[nr % n].k };
+  const t = nr % n, m = S.jog[t].membros;
+  return { j: null, t, nome: m.length ? m[Math.floor(nr / n) % m.length] : 'alguém do ' + S.jog[t].nome, time: S.jog[t].nome, k: S.jog[t].k };
+}
+const podeJogar = i => !(S.r.leitor && S.r.leitor.j === i) && !S.r.fora.includes(i);
+const elegiveis = () => S.jog.map((_, i) => i).filter(podeJogar);
+
+function sorteia() {
+  let cand = baralho();
+  if (!cand.length) cand = PALAVRAS.slice();
+  const naPartida = new Set(S.hist.map(h => h.w).concat(S.r ? [S.r.w] : []));
+  let livres = cand.filter(p => !vistas.has(norm(p.r)) && !naPartida.has(p.r));
+  if (!livres.length) {   // acabou o baralho dessas categorias: recomeça, sem repetir dentro da partida
+    cand.forEach(p => vistas.delete(norm(p.r)));
+    livres = cand.filter(p => !naPartida.has(p.r));
+    if (!livres.length) livres = cand;
+    toast('Todas as palavras dessas categorias já saíram. O baralho recomeçou.');
+  }
+  const ant = S.r && porResp[S.r.w] != null ? palavra().c : null, outras = livres.filter(p => p.c !== ant);
+  if (outras.length) livres = outras;
+  const p = livres[rnd(livres.length)];
+  vistas.add(norm(p.r)); store.set(K_VISTAS, [...vistas]);
+  return p.r;
+}
+function novaRodada() {
+  paraTimer();
+  const w = sorteia();
+  S.r = { w, n: 0, fora: [], leitor: leitorDa(S.nr), res: null, zoa: null };
+  S.desfaz = null;
+}
+
+// ---------- som (WebAudio, curtinho)
+let ac = null;
+function tom(f, d, t = 0, tipo = 'square', v = .07) {
+  const o = ac.createOscillator(), g = ac.createGain(), t0 = ac.currentTime + t;
+  o.type = tipo; o.frequency.setValueAtTime(f, t0);
+  g.gain.setValueAtTime(.0001, t0); g.gain.exponentialRampToValueAtTime(v, t0 + .012); g.gain.exponentialRampToValueAtTime(.0001, t0 + d);
+  o.connect(g).connect(ac.destination); o.start(t0); o.stop(t0 + d + .03);
+}
+const SONS = {
+  dica: () => { tom(587, .09); tom(880, .12, .08); },
+  acerto: () => [523, 659, 784, 1047].forEach((f, i) => tom(f, .16, i * .075)),
+  erro: () => { tom(196, .2, 0, 'sawtooth', .045); tom(147, .26, .13, 'sawtooth', .045); },
+  tempo: () => [0, .16, .32].forEach(t => tom(932, .09, t)),
+  revela: () => [784, 659, 523, 392].forEach((f, i) => tom(f, .17, i * .1, 'triangle', .09)),
+  fim: () => [523, 659, 784, 659, 784, 1047].forEach((f, i) => tom(f, i === 5 ? .5 : .14, i * .12))
+};
+function som(k) {
+  if (FAST || !somOn) return;
+  try { ac = ac || new (window.AudioContext || window.webkitAudioContext)(); if (ac.state === 'suspended') ac.resume(); SONS[k](); } catch (e) {}
+}
+function vibra(p) { if (FAST) return; try { navigator.vibrate && navigator.vibrate(p); } catch (e) {} }
+function toast(txt) {
+  if (BOT) return;
+  let t = document.getElementById('toast');
+  if (!t) { t = document.createElement('div'); t.id = 'toast'; t.setAttribute('role', 'status'); document.body.appendChild(t); }
+  t.textContent = txt; t.classList.remove('sai');
+  clearTimeout(t._h); t._h = setTimeout(() => t.classList.add('sai'), 2600);
+}
+
+// ---------- cronômetro por dica (só no aparelho; não vai para o estado salvo)
+let tick = null, tIni = 0, tFim = 0, esgotou = false;
+function paraTimer() { clearInterval(tick); tick = null; tFim = 0; esgotou = false; }
+function ligaTimer() {
+  paraTimer();
+  if (!S.cfg.tempo || FAST) return;
+  tIni = Date.now(); tFim = tIni + S.cfg.tempo * 1000;
+  tick = setInterval(pintaTimer, 100);
+}
+function pintaTimer() {
+  const box = document.getElementById('tempo');
+  if (!tFim) return;
+  const resta = Math.max(0, tFim - Date.now()), fr = resta / (tFim - tIni);
+  if (box) {
+    box.querySelector('i').style.width = (fr * 100).toFixed(1) + '%';
+    box.querySelector('span').textContent = Math.ceil(resta / 1000);
+    box.classList.toggle('pouco', fr <= .34 && resta > 0);
+    box.classList.toggle('zero', resta <= 0);
+  }
+  if (resta <= 0 && !esgotou) {
+    esgotou = true; clearInterval(tick); tick = null;
+    som('tempo'); vibra([60, 60, 60]);
+    const b = document.getElementById('principal'); if (b) b.classList.add('pulsa');
+    if (box) box.querySelector('span').textContent = 'Fim';
+  }
+}
+
+// ---------- jogadas
+function zoa(tipo, j) {
+  const outros = S.jog.filter((_, i) => i !== j), de = outros[rnd(outros.length)] || S.jog[0], l = ZOA[tipo];
+  return { k: de.k, de: de.nome, txt: l[rnd(l.length)].replace(/\{n\}/g, j >= 0 ? S.jog[j].nome : '') };
+}
+const foto = () => JSON.stringify({ jog: S.jog, r: S.r, hist: S.hist, np: S.np });
+function mostrarDica() {
+  const r = S.r;
+  if (r.res || r.n >= 3) return;
+  r.n++; som('dica'); vibra(15); ligaTimer(); render();
+}
+function acertou(i) {
+  const r = S.r;
+  if (r.res || r.n < 1 || !S.jog[i] || !podeJogar(i)) return false;
+  S.desfaz = foto(); paraTimer();
+  const pts = PTS[r.n - 1], j = S.jog[i];
+  j.pts += pts; j.ac[r.n - 1]++;
+  r.res = { quem: i, pts, n: r.n }; r.zoa = zoa('d' + r.n, i);
+  S.hist.push({ w: r.w, quem: i, n: r.n }); S.np++;
+  som('acerto'); vibra([30, 40, 80]); render(); return true;
+}
+function errou(i) {
+  const r = S.r;
+  if (!S.cfg.fora || r.res || r.n < 1 || !S.jog[i] || (r.leitor && r.leitor.j === i)) return;
+  const k = r.fora.indexOf(i);
+  if (k >= 0) r.fora.splice(k, 1); else { r.fora.push(i); som('erro'); vibra(40); }
+  render();
+}
+function revelar() {
+  const r = S.r;
+  if (r.res || r.n < 1) return;
+  if (r.n < 3 && elegiveis().length) return;   // ainda há dica para abrir e gente para chutar
+  S.desfaz = foto(); paraTimer();
+  r.res = { quem: -1, pts: 0, n: r.n }; r.zoa = zoa('nada', -1);
+  S.hist.push({ w: r.w, quem: -1, n: r.n }); S.np++;
+  som('revela'); render();
+}
+function desfazer() {
+  if (!S.desfaz) return;
+  Object.assign(S, JSON.parse(S.desfaz)); S.desfaz = null; render();
+}
+function trocarPalavra() {
+  if (S.r.res || S.r.n > 0) return;
+  S.r.w = sorteia(); render(); toast('Palavra trocada.');
+}
+function emDesempate() { return S.cfg.fim === 'pal' && (S.r && S.r.res ? S.np > S.cfg.nPal : S.np >= S.cfg.nPal); }
+function deveAcabar() {
+  if (S.cfg.fim === 'pts') return S.jog.some(j => j.pts >= S.cfg.meta);
+  if (S.np < S.cfg.nPal) return false;
+  const top = Math.max(...S.jog.map(j => j.pts));
+  return S.jog.filter(j => j.pts === top).length < 2 || S.np >= S.cfg.nPal + 3;   // empate no topo: até 3 palavras de desempate
+}
+function proxima() {
+  if (!S.r.res) return;
+  if (deveAcabar()) { paraTimer(); S.tela = 'fim'; store.del(K_JOGO); som('fim'); render(); return; }
+  S.nr++; novaRodada(); render();
+  if (emDesempate()) toast('Empate no topo: palavra de desempate!');
+}
+function comecar() {
+  const t = times();
+  if (S.jog.length < 2) return;
+  S.jog.forEach((j, i) => { j.nome = (j.nome || '').trim() || (t ? TIMES[i] : Turma.curto(j.k)); j.pts = 0; j.ac = [0, 0, 0]; if (!t) j.membros = []; });
+  S.tela = 'jogo'; S.np = 0; S.nr = 0; S.hist = []; S.r = null; S.desfaz = null;
+  novaRodada(); render();
+}
+
+// ---------- times
+const parseNomes = () => [...new Set(S.nomesTxt.split(/[\n,;]+/).map(s => s.trim().replace(/\s+/g, ' ')).filter(Boolean))].slice(0, 40);
+function ajustaTimes(n) {
+  const velhos = S.jog;
+  S.jog = Array.from({ length: n }, (_, i) => velhos[i] ? Object.assign({}, velhos[i], { membros: [] }) : umTime(i));
+  if (parseNomes().length) sortearTimes(true);
+}
+function sortearTimes(quieto) {
+  const nomes = emb(parseNomes()), n = S.jog.length, ordem = emb(S.jog.map((_, i) => i));
+  S.jog.forEach(t => { t.membros = []; });
+  nomes.forEach((nm, i) => S.jog[ordem[i % n]].membros.push(nm));
+  if (!quieto) toast(nomes.length ? 'Times sorteados.' : 'Escreva os nomes primeiro.');
+}
+
+// ---------- telas
+const ret = (k, l = 64) => `<img class="px" alt="" src="${Turma.retratoURL(k, l)}">`;
+const seg = (nome, atual, ops, rot) => `<div class="seg" role="group"${rot ? ` aria-label="${esc(rot)}"` : ''}>${ops.map(([v, t]) => `<button type="button" data-a="cfg" data-c="${nome}" data-v="${v}" aria-pressed="${String(atual) === String(v)}">${t}</button>`).join('')}</div>`;
+const pts = n => n === 1 ? '1 ponto' : n + ' pontos';
+
+function painelJogadores() {
+  const t = times(), max = t ? 4 : 10;
+  const topo = `<div class="linha">${seg('modo', S.cfg.modo, [['ind', 'Cada um por si'], ['times', 'Times']], 'Formato')}
+    ${t ? '' : '<button type="button" class="btn small" data-a="turma">A turma toda</button>'}</div>`;
+  if (!t) return `<section class="painel"><h2>Jogadores</h2>${topo}
+    <div class="jogs">${S.jog.map((j, i) => `
+      <div class="jog"><button type="button" class="av" data-a="troca" data-i="${i}" aria-label="Trocar personagem de ${esc(j.nome)}">${ret(j.k, 96)}</button>
+        <input type="text" id="nome-${i}" data-i="${i}" maxlength="16" value="${esc(j.nome)}" aria-label="Nome ${i + 1}" autocomplete="off">
+        <button type="button" class="tira" data-a="tira" data-i="${i}" aria-label="Tirar ${esc(j.nome)}" ${S.jog.length <= 2 ? 'disabled' : ''}>×</button></div>`).join('')}</div>
+    <div class="linha"><button type="button" class="btn small" data-a="mais" ${S.jog.length >= max ? 'disabled' : ''}>Adicionar jogador</button>
+      <span class="muted" style="font-size:14px">Toque no retrato para trocar de personagem. De 2 a ${max}.</span></div>
+    ${S.cfg.leitor === 'roda' && S.jog.length < 3 ? '<p class="aviso">Com o Leitor da vez, o ideal é ter 3 ou mais: quem lê não joga.</p>' : ''}</section>`;
+  const nomes = parseNomes();
+  return `<section class="painel"><h2>Times</h2>${topo}
+    <label class="f">Quem vai jogar? <textarea id="nomes" rows="3" placeholder="Um nome por linha ou separados por vírgula" autocomplete="off">${esc(S.nomesTxt)}</textarea></label>
+    <div class="linha">${seg('nTimes', S.jog.length, [[2, '2 times'], [3, '3'], [4, '4']], 'Quantos times')}
+      <button type="button" class="btn" data-a="sortear">Sortear times</button></div>
+    <div class="times">${S.jog.map((tm, i) => `
+      <div class="time" style="--tc:${Turma.P[tm.k].cor}">
+        <div class="time-cab"><button type="button" class="av" data-a="troca" data-i="${i}" aria-label="Trocar o mascote de ${esc(tm.nome)}">${ret(tm.k, 96)}</button>
+          <input type="text" id="nome-${i}" data-i="${i}" maxlength="18" value="${esc(tm.nome)}" aria-label="Nome do time ${i + 1}" autocomplete="off"></div>
+        <div class="membros">${tm.membros.map((m, k) => `<button type="button" class="membro" data-a="muda" data-i="${i}" data-m="${k}" aria-label="Mandar ${esc(m)} para o próximo time">${esc(m)}</button>`).join('') || `<span class="vazio">${nomes.length ? 'Ninguém aqui ainda.' : 'Escreva os nomes e toque em Sortear.'}</span>`}</div>
+      </div>`).join('')}</div>
+    <small class="muted">Toque num nome para mandar para o próximo time. Os nomes servem para o jogo dizer quem lê cada palavra; dá para jogar sem eles.</small></section>`;
+}
+
+function telaInicio() {
+  const c = S.cfg, b = baralho().length, nv = novas();
+  return `
+  <div class="luzinhas" aria-hidden="true"></div>
+  <header class="topo"><div><h1><span class="tres">3</span> Dicas</h1><p>Uma palavra secreta e três dicas, uma de cada vez. Quem acerta mais cedo leva mais pontos.</p></div></header>
+  <section class="painel"><h2>Como joga</h2>
+    <ol class="como">
+      <li>Quem segura o aparelho mostra a 1ª dica. A mesa grita palpites.</li>
+      <li>Alguém acertou? Toque no retrato de quem acertou. Ninguém? Abra a próxima dica.</li>
+      <li>Depois da 3ª dica sem acerto, revele a palavra: ninguém pontua.</li>
+    </ol>
+    <div class="valores"><div class="valor"><small>1ª dica</small><b>3 pts</b></div><div class="valor"><small>2ª dica</small><b>2 pts</b></div><div class="valor"><small>3ª dica</small><b>1 pt</b></div></div>
+  </section>
+  ${painelJogadores()}
+  <section class="painel"><h2>Ajustes</h2>
+    <div class="ops">
+      <div class="op larga"><span>Quem segura o aparelho</span>${seg('leitor', c.leitor, Object.keys(LEITOR).map(k => [k, LEITOR[k][0]]), 'Quem segura o aparelho')}<small class="muted">${LEITOR[c.leitor][1]}</small></div>
+      <div class="op"><span>Chute errado</span>${seg('fora', c.fora ? 1 : 0, [[1, 'Fica fora da palavra'], [0, 'Pode chutar de novo']], 'Chute errado')}
+        <small class="muted">${c.fora ? 'Quem errar ganha um × no retrato e só volta na próxima palavra.' : 'Vale chutar quantas vezes quiser.'}</small></div>
+      <div class="op"><span>Tempo por dica</span>${seg('tempo', c.tempo, [[0, 'Sem'], [15, '15 s'], [20, '20 s'], [30, '30 s']], 'Tempo por dica')}</div>
+      <div class="op"><span>Fim da partida</span>${seg('fim', c.fim, [['pts', 'Por pontos'], ['pal', 'Por palavras']], 'Fim da partida')}
+        ${c.fim === 'pts' ? seg('meta', c.meta, [[15, '15 pts'], [25, '25 pts'], [40, '40 pts']], 'Meta de pontos') : seg('nPal', c.nPal, [[10, '10 palavras'], [20, '20'], [30, '30']], 'Número de palavras')}
+        <small class="muted">${c.fim === 'pts' ? `Ganha quem chegar a ${c.meta} pontos primeiro.` : `Depois de ${c.nPal} palavras, ganha quem tiver mais pontos. Empate no topo vai para o desempate.`}</small></div>
+      <div class="op"><span>Som</span>${seg('som', somOn ? 1 : 0, [[1, 'Ligado'], [0, 'Mudo']], 'Som')}</div>
+      <div class="op larga"><span>Categorias</span><div class="chips" role="group" aria-label="Categorias">${CHAVES.map(k => `<button type="button" class="chip" data-a="cat" data-c="${k}" aria-pressed="${naMesa(k)}" style="--cc:${CATS[k][1]}">${CATS[k][0]} <b>${PALAVRAS.filter(p => p.c === k).length}</b></button>`).join('')}</div>
+        <div class="linha">${seg('mostraCat', c.mostraCat ? 1 : 0, [[1, 'Mostrar a categoria'], [0, 'Esconder']], 'Categoria na 1ª dica')}</div>
+        <small class="muted">Toque numa categoria para tirar ou devolver. ${c.mostraCat ? 'A categoria aparece junto da 1ª dica.' : 'A categoria fica escondida até a resposta.'}</small></div>
+    </div>
+    <div class="vistas"><span class="muted" style="font-size:14px"><b class="num" style="font-size:22px;color:var(--ink)">${nv}</b> palavras novas de ${b} nessas categorias</span>
+      <button type="button" class="btn small" data-a="zerar" ${vistas.size ? '' : 'disabled'}>Zerar palavras vistas</button></div>
+  </section>
+  <div class="pe"><button type="button" class="btn primary" data-a="comecar">Começar</button>
+    ${salvo ? '<button type="button" class="btn" data-a="continuar">Continuar a partida</button>' : ''}</div>`;
+}
+
+function barra() {
+  const c = S.cfg, ds = emDesempate();
+  const prog = ds ? 'Desempate' : c.fim === 'pts' ? `Meta ${c.meta}` : `${Math.min(S.np + (S.r.res ? 0 : 1), c.nPal)}/${c.nPal}`;
+  return `<div class="barra"><h1><span class="tres">3</span> Dicas</h1>
+    <span class="prog${ds ? ' dese' : ''}" title="${c.fim === 'pts' ? 'Pontos para vencer' : 'Palavra da partida'}">${prog}</span>
+    <button type="button" class="btn ico" data-a="som" aria-label="${somOn ? 'Silenciar' : 'Ligar o som'}" aria-pressed="${!somOn}">${somOn ? '🔊' : '🔇'}</button>
+    <button type="button" class="btn small" data-a="menu">Menu</button></div>`;
+}
+
+function blocoLeitor() {
+  const r = S.r, L = r.leitor;
+  if (S.cfg.leitor === 'tv') return r.n === 0 ? '<p class="info">Tela para todos: a resposta só aparece no fim.</p>' : '';
+  const k = L ? L.k : 'mordomo', quem = L ? esc(L.nome) : 'Apresentador';
+  const sub = L ? (L.t != null ? 'Leitor · ' + esc(L.time) : 'Leitor da vez') : 'Só você vê a resposta';
+  return `<div class="leitor">${ret(k, 88)}<div><small>${sub}</small><b>${quem}</b></div>
+    <button type="button" class="espiar" data-hold aria-label="Toque e segure para ver a resposta">Segure para espiar</button></div>`;
+}
+
+function cartasDicas(p, n, final) {
+  return `<ol class="dicas">${p.d.map((d, k) => {
+    const ab = k < n, cls = ab ? 'aberta' + (k === n - 1 && !final ? ' agora' : '') : 'fechada' + (k === n && !final ? ' proxima' : '');
+    return `<li class="dica ${cls}"><div class="ld"><b>${k + 1}</b><small>${pts(PTS[k]).replace('pontos', 'pts').replace('ponto', 'pt')}</small></div>
+      <div class="tx">${ab ? esc(d) : '???'}</div></li>`;
+  }).join('')}</ol>`;
+}
+
+function telaJogo() {
+  const r = S.r, p = palavra();
+  if (r.res) return telaResultado(p);
+  const el = elegiveis(), todosFora = r.n >= 1 && !el.length;
+  const cat = r.n >= 1 ? (S.cfg.mostraCat ? `<span class="catchip" style="--cc:${CATS[p.c][1]}"><i></i>${CATS[p.c][0]}</span>` : '<span class="catchip sec">Categoria secreta</span>') : '<span></span>';
+  const vale = r.n >= 1 ? `<span class="vale">agora vale <b>${PTS[r.n - 1]}</b></span>` : `<span class="vale">Palavra ${S.np + 1}</span>`;
+  const relogio = S.cfg.tempo && !FAST && r.n >= 1 ? `<div class="tempo" id="tempo" aria-hidden="true"><div class="bar"><i></i></div><span>${S.cfg.tempo}</span></div>` : '';
+  const tiles = S.jog.map((j, i) => {
+    const lendo = r.leitor && r.leitor.j === i, fora = r.fora.includes(i), vivo = r.n >= 1 && !lendo && !fora;
+    const tag = lendo ? '<span class="tag">lê</span>' : fora ? '<span class="tag">errou</span>' : '';
+    const x = S.cfg.fora && r.n >= 1 && !lendo ? `<button type="button" class="x" data-a="errou" data-i="${i}" aria-label="${fora ? 'Devolver ' + esc(j.nome) + ' à palavra' : esc(j.nome) + ' errou'}"><span>${fora ? '↺' : '✗'}</span></button>` : '';
+    const mb = times() && j.membros.length ? `<span class="mb">${esc(j.membros.join(', '))}</span>` : '';
+    return `<div class="tj${vivo ? ' vivo' : ''}${fora ? ' fora' : ''}${lendo ? ' lendo' : ''}">
+      <button type="button" class="ac" data-a="acertou" data-i="${i}" ${vivo ? '' : 'disabled'} aria-label="${esc(j.nome)} acertou, ${j.pts} pontos">${ret(j.k, 92)}<span class="nm">${esc(j.nome)}</span>${mb}<b class="pt">${j.pts}</b></button>${tag}${x}</div>`;
+  }).join('');
+  const titQuem = r.n === 0 ? ['Placar', 'Mostre a 1ª dica para começar'] : todosFora ? ['Todo mundo errou', 'Revele a palavra'] : ['Quem acertou?', S.cfg.fora ? 'Retrato = acertou · ✗ = errou' : 'Toque no retrato de quem acertou'];
+  let principal, extra = '';
+  if (r.n === 0) {
+    principal = '<button type="button" class="btn primary" id="principal" data-a="dica">Mostrar 1<span class="o">ª</span> dica</button>';
+    if (S.cfg.leitor !== 'tv') extra = '<button type="button" class="btn" data-a="trocar">Trocar palavra</button>';
+  } else if (todosFora || r.n >= 3) {
+    principal = `<button type="button" class="btn perigo" id="principal" data-a="revelar">${todosFora ? 'Todos erraram · revelar' : 'Ninguém acertou · revelar'}</button>`;
+  } else {
+    principal = `<button type="button" class="btn primary" id="principal" data-a="dica">${r.n + 1}<span class="o">ª</span> dica · vale ${PTS[r.n]}</button>`;
+  }
+  return `<div class="jogo">
+    ${barra()}
+    ${blocoLeitor()}
+    <div class="palco">
+      <div class="lado-dicas"><div class="cab-dicas">${cat}${vale}</div>${cartasDicas(p, r.n, false)}${relogio}</div>
+      <div class="lado-quem"><div class="quem-tit"><h3>${titQuem[0]}</h3><small>${titQuem[1]}</small></div><div class="quem${S.jog.length > 6 ? ' muitos' : ''}">${tiles}</div></div>
+    </div>
+    <div class="rodape">${principal}${extra}<span class="atalhos">Espaço: ${r.n === 0 ? 'mostrar a dica' : 'próxima dica'} · 1 a ${Math.min(9, S.jog.length)}: quem acertou</span></div>
+  </div>`;
+}
+
+function fogos() {
+  if (!MOVE || FAST) return '';
+  const cores = ['#f3c655', '#ff5a6e', '#3fd0a4', '#4ea1ff', '#f7f0e1', '#c79bff'];
+  return `<div class="fogos" aria-hidden="true">${Array.from({ length: 26 }, (_, i) => {
+    const a = (i / 26) * Math.PI * 2 + Math.random() * .3, d = 90 + Math.random() * 110;
+    return `<i style="--c:${cores[i % cores.length]};--dx:${(Math.cos(a) * d).toFixed(0)}px;--dy:${(Math.sin(a) * d * .75).toFixed(0)}px;--t:${(Math.random() * .25).toFixed(2)}s"></i>`;
+  }).join('')}</div>`;
+}
+
+function telaResultado(p) {
+  const r = S.r, res = r.res, q = res.quem >= 0 ? S.jog[res.quem] : null, acabou = deveAcabar();
+  const mini = `<ol class="mini">${p.d.map((d, k) => `<li class="${q && k === res.n - 1 ? 'hit' : k >= r.n ? 'nao' : ''}"><b>${k + 1}</b>${esc(d)}</li>`).join('')}</ol>`;
+  const levou = q ? `<div class="levou">${ret(q.k, 128)}<div><b>${esc(q.nome)} acertou</b><span>na ${ORD[res.n - 1]} dica</span></div><span class="ganho">+${res.pts}</span></div>`
+    : `<div class="levou ninguem"><div><b>Ninguém acertou</b><span>${r.n < 3 ? 'Todo mundo errou antes da última dica. ' : ''}Sem pontos nesta palavra.</span></div></div>`;
+  const zap = r.zoa ? `<div class="zap">${ret(r.zoa.k, 72)}<div><b>${esc(r.zoa.de)}</b>${esc(r.zoa.txt)}</div></div>` : '';
+  const ord = S.jog.map((j, i) => [j, i]).sort((a, b) => b[0].pts - a[0].pts);
+  const placar = `<div class="placar">${ord.map(([j, i]) => `<span class="ficha${q && i === res.quem ? ' on' : ''}">${ret(j.k, 56)}${esc(j.nome)} <b>${j.pts}</b></span>`).join('')}</div>`;
+  let prox = '';
+  if (!acabou) {
+    const L = leitorDa(S.nr + 1);
+    prox = L ? `<p class="prox">Próxima palavra: passe o aparelho para <b>${esc(L.nome)}</b>${L.t != null ? ' (' + esc(L.time) + ')' : ''}.</p>` : '';
+    if (S.cfg.fim === 'pal' && S.np >= S.cfg.nPal) prox += '<p class="prox"><b>Empate no topo.</b> Vem palavra de desempate.</p>';
+  }
+  return `<div class="jogo">
+    ${barra()}
+    <div class="res">
+      <div class="col">
+        <div class="revela" style="--cc:${CATS[p.c][1]}" aria-live="polite">${q ? fogos() : ''}
+          <span class="eb">A palavra era</span><div class="resp">${esc(p.r)}</div>
+          <span class="catchip" style="--cc:${CATS[p.c][1]}"><i></i>${CATS[p.c][0]}</span>${mini}</div>
+      </div>
+      <div class="col">${levou}${zap}${placar}${prox}</div>
+    </div>
+    <div class="rodape"><button type="button" class="btn primary" id="principal" data-a="proxima">${acabou ? 'Ver o pódio' : 'Próxima palavra'}</button>
+      ${S.desfaz ? '<button type="button" class="btn" data-a="desfazer">Desfazer</button>' : ''}</div>
+  </div>`;
+}
+
+function telaFim() {
+  const ord = S.jog.map((j, i) => ({ j, i })).sort((a, b) => b.j.pts - a.j.pts);
+  const pos = x => 1 + S.jog.filter(o => o.pts > x.j.pts).length;
+  const empate = ord.length > 1 && ord[0].j.pts === ord[1].j.pts;
+  const lideres = ord.filter(x => x.j.pts === ord[0].j.pts);
+  const titulo = empate ? 'Empate no topo!' : esc(ord[0].j.nome) + ' venceu!';
+  const degrau = (x, p) => x ? `<div class="degrau p${p}">${ret(x.j.k, 128)}<span class="nm">${esc(x.j.nome)}</span><div class="bloco h${Math.min(3, pos(x))}">${pos(x)}<small>${x.j.pts} pts</small></div></div>` : `<div class="degrau vazio p${p}"><div class="bloco h3"></div></div>`;
+  const podio3 = `<div class="podio3">${degrau(ord[1], 2)}${degrau(ord[0], 1)}${degrau(ord[2], 3)}</div>`;
+  const lista = `<ol class="podio">${ord.map(x => `<li class="${pos(x) === 1 ? 'p1' : ''}"><span class="pos">${pos(x)}<small class="ord">º</small></span>${ret(x.j.k, 80)}<span>${esc(x.j.nome)}<span class="det">1ª: ${x.j.ac[0]} · 2ª: ${x.j.ac[1]} · 3ª: ${x.j.ac[2]}</span></span><span class="pt">${x.j.pts}</span></li>`).join('')}</ol>`;
+  const premio = (idx, tit, txtSim, txtNao, ouro) => {
+    const m = Math.max(...S.jog.map(j => j.ac[idx])), quem = S.jog.filter(j => j.ac[idx] === m && m > 0);
+    return `<div class="premio${ouro ? ' ouro' : ''}"><h3>${tit}</h3>${quem.length ? `<div class="quem3">${quem.map(j => `<span class="ficha">${ret(j.k, 60)}${esc(j.nome)}</span>`).join('')}</div><p>${txtSim(m)}</p>` : `<p>${txtNao}</p>`}</div>`;
+  };
+  const nada = S.hist.filter(h => h.quem < 0).map(h => h.w);
+  const semChance = `<div class="premio"><h3>Ninguém levou</h3><p>${nada.length ? `${nada.length === 1 ? '1 palavra ficou' : nada.length + ' palavras ficaram'} sem dono: ${nada.slice(0, 8).map(esc).join(', ')}${nada.length > 8 ? '…' : ''}.` : 'Toda palavra teve dono. Mesa afiada.'}</p></div>`;
+  return `<section class="painel fim">
+    <div class="luzinhas" style="width:100%" aria-hidden="true"></div>
+    <span class="eb">Fim de jogo · ${S.np} ${S.np === 1 ? 'palavra' : 'palavras'}</span>
+    <h1>${titulo}</h1>
+    ${empate ? `<p>${lideres.map(x => esc(x.j.nome)).join(' e ')} dividem o topo com ${ord[0].j.pts} pontos.</p>` : `<p>${ord[0].j.pts} pontos${ord[1] ? `, ${ord[0].j.pts - ord[1].j.pts} à frente de ${esc(ord[1].j.nome)}` : ''}.</p>`}
+    ${podio3}
+    <div class="premios">
+      ${premio(0, 'Leitor de mentes', m => `${m === 1 ? '1 acerto' : m + ' acertos'} logo na 1ª dica.`, 'Ninguém acertou de primeira. As mentes da turma estão bem guardadas.', true)}
+      ${premio(2, 'Na raça', m => `${m === 1 ? '1 acerto' : m + ' acertos'} só na 3ª dica. Devagar e sempre.`, 'Ninguém precisou da 3ª dica para pontuar.')}
+      ${semChance}
+    </div>
+    ${lista}
+    <div class="linha"><button type="button" class="btn primary" data-a="denovo">Jogar de novo</button><button type="button" class="btn" data-a="trocarjog">Trocar jogadores</button></div>
+  </section>`;
+}
+
+let BOT_PAUSA = false, botT = null, ultimaTela = '';
+function render() {
+  if (BOT_PAUSA) return;
+  const foco = document.activeElement && document.activeElement.id;
+  app.className = 'wrap' + (S.tela === 'jogo' ? ' em-jogo' : '');
+  app.innerHTML = S.tela === 'jogo' ? telaJogo() : S.tela === 'fim' ? telaFim() : telaInicio();
+  if (S.tela !== ultimaTela) { window.scrollTo(0, 0); ultimaTela = S.tela; }
+  if (S.tela === 'jogo') {
+    if (!BOT) store.set(K_JOGO, S);
+    if (tFim) { pintaTimer(); if (esgotou) { const b = document.getElementById('principal'); if (b) b.classList.add('pulsa'); } }
+  } else if (S.tela === 'inicio' && !BOT) salvaPrep();
+  if (foco && foco !== 'principal') { const el = document.getElementById(foco); if (el && el.focus) el.focus({ preventScroll: true }); }
+  bot();
+}
+function salvaPrep() { store.set(K_PREP, { cfg: S.cfg, jog: S.jog.map(j => ({ k: j.k, nome: j.nome, membros: j.membros })), nomesTxt: S.nomesTxt }); }
+
+// ---------- ações
+function proxLivre(de) {
+  const usados = new Set(S.jog.map(j => j.k)), l = Turma.todos, i0 = l.indexOf(de);
+  for (let d = 1; d <= l.length; d++) { const k = l[(i0 + d) % l.length]; if (!usados.has(k)) return k; }
+  return l[(i0 + 1) % l.length];
+}
+function acao(a, d) {
+  const i = +d.i;
+  switch (a) {
+    case 'cfg': {
+      const c = d.c, v = d.v;
+      if (c === 'modo') { if (v !== S.cfg.modo) { S.cfg.modo = v; S.jog = v === 'times' ? [0, 1].map(umTime) : turmaToda(); if (v === 'times' && parseNomes().length) sortearTimes(true); } }
+      else if (c === 'nTimes') ajustaTimes(+v);
+      else if (c === 'leitor' || c === 'fim') S.cfg[c] = v;
+      else if (c === 'fora' || c === 'mostraCat') S.cfg[c] = v === '1';
+      else if (c === 'som') { somOn = v === '1'; store.set(K_SOM, somOn); if (somOn) som('dica'); }
+      else S.cfg[c] = +v;
+      render(); break;
+    }
+    case 'cat': {
+      const k = d.c, cats = S.cfg.cats;
+      if (cats.includes(k)) { if (cats.length > 1) cats.splice(cats.indexOf(k), 1); else toast('Deixe pelo menos uma categoria.'); }
+      else cats.push(k);
+      render(); break;
+    }
+    case 'zerar': vistas = new Set(); store.del(K_VISTAS); toast('Pronto: todas as palavras voltaram ao baralho.'); render(); break;
+    case 'turma': S.jog = turmaToda(); render(); break;
+    case 'troca': {
+      const j = S.jog[i], k = proxLivre(j.k);
+      if (!times() && (!j.nome.trim() || j.nome === Turma.curto(j.k))) j.nome = Turma.curto(k);
+      j.k = k; render(); break;
+    }
+    case 'tira': if (S.jog.length > 2) { S.jog.splice(i, 1); render(); } break;
+    case 'mais': {
+      if (times() || S.jog.length >= 10) break;
+      const k = proxLivre(S.jog[S.jog.length - 1].k);
+      S.jog.push({ k, nome: Turma.curto(k), pts: 0, ac: [0, 0, 0], membros: [] });
+      render();
+      const el = document.getElementById('nome-' + (S.jog.length - 1)); if (el && !BOT) el.select();
+      break;
+    }
+    case 'sortear': sortearTimes(); render(); break;
+    case 'muda': {
+      const t = S.jog[i], m = t.membros.splice(+d.m, 1)[0];
+      if (m != null) S.jog[(i + 1) % S.jog.length].membros.push(m);
+      render(); break;
+    }
+    case 'comecar': comecar(); break;
+    case 'continuar': if (salvo) { S = ajusta(salvo); salvo = null; render(); } break;
+    case 'dica': mostrarDica(); break;
+    case 'acertou': acertou(i); break;
+    case 'errou': errou(i); break;
+    case 'revelar': revelar(); break;
+    case 'desfazer': desfazer(); break;
+    case 'trocar': trocarPalavra(); break;
+    case 'proxima': proxima(); break;
+    case 'som': somOn = !somOn; store.set(K_SOM, somOn); if (somOn) som('dica'); render(); break;
+    case 'menu': {
+      paraTimer(); salvo = S;
+      S = Object.assign(novoEstado(), { cfg: { ...S.cfg, cats: [...S.cfg.cats] }, jog: S.jog.map(j => ({ ...j, pts: 0, ac: [0, 0, 0], membros: [...j.membros] })), nomesTxt: S.nomesTxt });
+      render(); break;
+    }
+    case 'denovo': comecar(); break;
+    case 'trocarjog': S.tela = 'inicio'; S.jog.forEach(j => { j.pts = 0; j.ac = [0, 0, 0]; }); render(); break;
+  }
+}
+app.addEventListener('click', e => { const el = e.target.closest('[data-a]'); if (el && !el.disabled) acao(el.dataset.a, el.dataset); });
+app.addEventListener('input', e => {
+  const el = e.target;
+  if (el.id && el.id.startsWith('nome-') && S.jog[+el.dataset.i]) { S.jog[+el.dataset.i].nome = el.value; if (!BOT) salvaPrep(); }
+  if (el.id === 'nomes') { S.nomesTxt = el.value; if (!BOT) salvaPrep(); }
+});
+// espiar: toque e segure
+function espia(el, on) {
+  if (!S.r || !el) return;
+  el.classList.toggle('on', on);
+  el.textContent = on ? palavra().r : 'Segure para espiar';
+}
+let segurando = null;
+app.addEventListener('pointerdown', e => {
+  const el = e.target.closest('[data-hold]'); if (!el) return;
+  e.preventDefault(); segurando = el; espia(el, true);
+  try { el.setPointerCapture(e.pointerId); } catch (er) {}
+});
+['pointerup', 'pointercancel', 'lostpointercapture'].forEach(t => app.addEventListener(t, () => { if (segurando) { espia(segurando, false); segurando = null; } }));
+app.addEventListener('contextmenu', e => { if (e.target.closest('[data-hold]')) e.preventDefault(); });
+app.addEventListener('keydown', e => { const el = e.target.closest && e.target.closest('[data-hold]'); if (el && (e.key === ' ' || e.key === 'Enter')) { e.preventDefault(); espia(el, true); } });
+app.addEventListener('keyup', e => { const el = e.target.closest && e.target.closest('[data-hold]'); if (el) espia(el, false); });
+// atalhos na TV/computador: espaço = botão principal, 1-9 e 0 = quem acertou
+document.addEventListener('keydown', e => {
+  if (S.tela !== 'jogo' || e.repeat || e.metaKey || e.ctrlKey || e.altKey) return;
+  if (e.target.closest && e.target.closest('input,textarea,button,[data-hold]')) return;
+  if (e.key === ' ' || e.key === 'Enter') { const b = document.getElementById('principal'); if (b) { e.preventDefault(); b.click(); } return; }
+  if (/^[0-9]$/.test(e.key) && S.r && !S.r.res) { const i = e.key === '0' ? 9 : +e.key - 1; acertou(i); }
+});
+
+// ---------- robô de teste: ?bot=1&fast=1 (&modo=times&n=4&leitor=roda|fixo|tv&fora=0|1&fim=pts|pal&meta=15&npal=10&cats=animais,filmes)
+const stats = { passos: 0, palavras: 0, acertos: [0, 0, 0], ninguem: 0, foras: 0, trocas: 0, desfeitos: 0, leitorBloqueado: 0, foraBloqueado: 0 };
+const desfeitos = new Set();
+function falha(msg) { console.error('ERRO ' + msg); BOT_PAUSA = true; }
+function confereInvariantes() {
+  const soma = S.jog.reduce((s, j) => s + j.pts, 0), esperado = S.hist.reduce((s, h) => s + (h.quem >= 0 ? PTS[h.n - 1] : 0), 0);
+  if (soma !== esperado) return falha(`pontos ${soma} != ${esperado}`);
+  const ws = S.hist.map(h => h.w);
+  if (new Set(ws).size !== ws.length) return falha('palavra repetida na partida');
+  if (!S.r.res && ws.includes(S.r.w)) return falha('palavra atual já saiu');
+  if (!naMesa(palavra().c)) return falha('categoria desligada: ' + palavra().c);
+  if (S.np !== S.hist.length) return falha('contagem de palavras');
+  return true;
+}
+function bot() {
+  if (!BOT) return;
+  clearTimeout(botT);
+  botT = setTimeout(() => {
+    if (++stats.passos > 60000) { console.log('BOT_TRAVOU'); return; }
+    if (S.tela === 'inicio') {
+      BOT_PAUSA = true;
+      vistas = new Set();
+      if (Q.get('modo') === 'times') {
+        BOT_PAUSA = false; acao('cfg', { c: 'modo', v: 'times' }); BOT_PAUSA = true;
+        S.nomesTxt = 'Ana, Beto, Caio, Duda, Edu\nFê; Gabi, Hugo, Iara';
+        BOT_PAUSA = false; acao('cfg', { c: 'nTimes', v: String(Math.min(4, Math.max(2, +Q.get('n') || 3))) }); BOT_PAUSA = true;
+        sortearTimes(true);
+        BOT_PAUSA = false; acao('muda', { i: 0, m: 0 }); BOT_PAUSA = true;
+      } else {
+        const n = Math.min(10, Math.max(2, +Q.get('n') || 6));
+        BOT_PAUSA = false; while (S.jog.length < n) acao('mais', {}); BOT_PAUSA = true;
+        while (S.jog.length > n) S.jog.pop();
+      }
+      if (LEITOR[Q.get('leitor')]) S.cfg.leitor = Q.get('leitor');
+      if (Q.get('fora')) S.cfg.fora = Q.get('fora') === '1';
+      if (Q.get('fim') === 'pal') S.cfg.fim = 'pal';
+      if (Q.get('meta')) S.cfg.meta = +Q.get('meta');
+      if (Q.get('npal')) S.cfg.nPal = +Q.get('npal');
+      if (Q.get('cats')) S.cfg.cats = Q.get('cats').split(',').filter(k => CATS[k]);
+      BOT_PAUSA = false; return comecar();
+    }
+    if (S.tela === 'fim') {
+      console.log('BOT_FIM ' + JSON.stringify({ modo: S.cfg.modo, leitor: S.cfg.leitor, fora: S.cfg.fora, fim: S.cfg.fim, alvo: S.cfg.fim === 'pts' ? S.cfg.meta : S.cfg.nPal,
+        placar: S.jog.map(j => [j.nome, j.pts, j.ac.join('/'), j.membros.length]), palavras: S.np, stats }));
+      return;
+    }
+    if (confereInvariantes() !== true) return;
+    const r = S.r;
+    if (r.res) {
+      if (r.res.quem >= 0 && r.leitor && r.leitor.j === r.res.quem) return falha('leitor pontuou');
+      if (S.desfaz && !desfeitos.has(S.np) && Math.random() < .06) { desfeitos.add(S.np); stats.desfeitos++; return acao('desfazer', {}); }
+      stats.palavras++; if (r.res.quem >= 0) stats.acertos[r.res.n - 1]++; else stats.ninguem++;
+      return acao('proxima', {});
+    }
+    if (r.n === 0) {
+      if (S.cfg.leitor !== 'tv' && Math.random() < .07) { stats.trocas++; return acao('trocar', {}); }
+      return acao('dica', {});
+    }
+    // o leitor da vez e quem errou não podem pontuar
+    if (r.leitor && r.leitor.j != null && Math.random() < .1) {
+      BOT_PAUSA = true; const ok = acertou(r.leitor.j); BOT_PAUSA = false;
+      if (ok) return falha('leitor conseguiu pontuar'); stats.leitorBloqueado++;
+    }
+    if (r.fora.length && Math.random() < .2) {
+      BOT_PAUSA = true; const ok = acertou(r.fora[0]); BOT_PAUSA = false;
+      if (ok) return falha('quem errou conseguiu pontuar'); stats.foraBloqueado++;
+    }
+    const el = elegiveis();
+    if (S.cfg.fora && el.length && Math.random() < .22) { stats.foras++; return acao('errou', { i: el[rnd(el.length)] }); }
+    if (el.length && Math.random() < .42) return acao('acertou', { i: el[rnd(el.length)] });
+    if (r.n < 3 && el.length) return acao('dica', {});
+    return acao('revelar', {});
+  }, FAST ? 0 : 420);
+}
+
+// ---------- início
+window.TD = { PALAVRAS, CATS, estado: () => S };
+function start(d) {
+  const ok = x => x && x.jog && x.cfg && (x.tela !== 'jogo' || (x.r && porResp[x.r.w] != null));
+  const sv = store.get(K_JOGO, null);
+  if (ok(d) && d.tela) S = ajusta(d);
+  else {
+    S = novoEstado();
+    const prep = !BOT && store.get(K_PREP, null);
+    if (prep && prep.cfg && prep.jog) { S = ajusta(Object.assign(S, { cfg: prep.cfg, jog: prep.jog, nomesTxt: prep.nomesTxt || '' })); S.tela = 'inicio'; }
+    if (ok(sv) && sv.tela === 'jogo' && !BOT) salvo = sv;
+  }
+  render();
+}
+window.claude?.hot?.snapshot?.(() => S);
+window.claude?.hot?.ready ? window.claude.hot.ready(start) : start(window.claude?.hot?.data ?? {});
+}
+</script>
+</body></html>

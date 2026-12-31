@@ -80,6 +80,7 @@ a.jogo p{color:var(--muted);font-size:14px;line-height:1.35}
 .tags .robo{border-color:var(--azul);color:var(--azul)}
 .tags .fora{border-color:var(--ouro);color:var(--ouro)}
 .tags .tranca{border-color:var(--fogo);color:var(--fogo)}
+.tags .novo{border-color:var(--fogo);background:var(--fogo);color:#fff;font-weight:700}
 .dica{background:var(--sunk);border:2px dashed var(--line);border-radius:var(--r);padding:12px 14px;color:var(--muted);font-size:14px;display:grid;gap:6px}
 .dica b{color:var(--ink)}
 
@@ -260,6 +261,7 @@ const Turma = (() => {
 // s: seção · k: filtros (rede, mesa, solo, bola) · g: quanta gente · t: selos extras
 const SECOES = [
   ['rede', 'Cada um no seu celular', 'Um cria a sala, os outros entram pelo link. Lugar vazio vira robô.'],
+  ['aculturados', 'Os quadros do Aculturados', 'Os jogos dos vídeos que o Cardassi mandou no grupo. Um aparelho para a mesa toda.'],
   ['festa', 'Um aparelho para a mesa toda', 'O celular (ou a TV) passa de mão em mão. Quanto mais gente, melhor.'],
   ['tabuleiro', 'Tabuleiro e estratégia', 'Partidas mais longas, num aparelho só, com robôs para completar a mesa.'],
   ['bola', 'Craques: os de futebol', 'Cartinhas de craque no gramado à noite. Todos num aparelho só.'],
@@ -269,6 +271,8 @@ const PEDRA = '<svg viewBox="0 0 28 28" width="30" height="30"><rect x="7" y="1"
 const JOGOS = [
   { id: 'truco', f: 'v/truco.html', s: 'rede', e: '🃏', n: 'Truco da Virada', d: 'Paulista ou mineiro, em duplas. A mão só aparece na sua tela e dá para mandar sinal escondido para o parceiro.', g: '2 ou 4', k: ['rede', 'solo'], t: [['rede', 'em rede'], ['robo', 'tem robô']] },
   { id: 'buraco', f: 'v/buraco.html', s: 'rede', e: '♠️', n: 'Buraco da Casavô', d: 'Dois baralhos, canastras e morto. Aberto ou fechado, em duplas ou mano a mano.', g: '2 ou 4', k: ['rede', 'solo'], t: [['rede', 'em rede'], ['robo', 'tem robô']] },
+
+  { id: 'dicas', f: 'v/dicas.html', s: 'aculturados', e: '💡', n: '3 Dicas', d: 'Uma palavra secreta e três dicas, uma por vez. Acertou na 1ª vale 3, na 2ª vale 2, na 3ª vale 1.', g: '2 a 10', k: ['mesa'], t: [['novo', 'novo']] },
 
   { id: 'chapeu', f: 'v/chapeu.html', s: 'festa', e: '🎩', n: 'Chapéu da Virada', d: 'O jogo dos papeizinhos (ou África): as mesmas palavras explicando, com uma palavra só e na mímica.', g: '4 ou mais', k: ['mesa'] },
   { id: 'rabisco', f: 'v/rabisco.html', s: 'festa', e: '✏️', n: 'Rabisco & Mímica', d: 'Um desenha ou faz mímica, o resto adivinha antes de o tempo estourar.', g: '3 ou mais', k: ['mesa'] },
