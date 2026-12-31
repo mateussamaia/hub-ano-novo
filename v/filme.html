@@ -1,0 +1,1425 @@
+<!DOCTYPE html>
+<html lang="pt-BR"><head><meta name="robots" content="noindex,nofollow"><script>if(top===self&&!location.search)location.replace("../#filme"+(location.hash.length>1?":"+location.hash.slice(1):""))</script><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Qual é o Filme?</title>
+<meta name="claude:search" content="Trivia de cinema para a mesa toda jogar num aparelho só, inspirada no quadro Trivia de Filmes. Cada rodada traz um desafio: filme contado em emojis, pergunta com ou sem alternativas, frase famosa dublada ou sinopse zoeira; quem gritar a resposta primeiro leva o ponto. Categorias de clássicos, animações, nacionais, séries e Sessão da Tarde, modo individual ou times sorteados, cronômetro, dica que vale menos, rodada final Sessão da Meia-Noite valendo o dobro, pódio com destaques. Visual de sala de cinema na serra em pixel art. Também conhecido como quiz de filmes, adivinhe o filme ou jogo do emoji.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Jersey+15&family=Rubik:wght@400;600;700&display=swap">
+<link rel="icon" href="data:,">
+<style>
+/*
+JOGOS DA VIRADA: base visual comum.
+VOICE: grupo de amigos na casa da serra esperando a meia-noite; zoação de grupo de WhatsApp.
+IDEA: noite na serra de Araras: céu azul-petróleo, morro escuro, luzinhas penduradas, tudo em pixel.
+COLOUR: azul da noite, branco de réveillon, dourado de espumante; coral dos fogos só para o que é perigo ou destaque.
+TYPE: Jersey 15 (pixel) nos títulos e números, Rubik no texto.
+LAYOUT: uma tela só por jogo; barra em cima, palco no meio, ações embaixo ao alcance do polegar.
+*/
+:root{color-scheme:dark;
+  --noite:#0c1630;--noite2:#13224b;--morro:#0a2a26;--surface:#172755;--sunk:#091026;--line:#2c3d72;
+  --ink:#f7f0e1;--muted:#a9b5d6;--ouro:#f3c655;--ouro-ink:#2a1d02;--fogo:#ff5a6e;--verde:#3fd0a4;--azul:#4ea1ff;
+  --display:"Jersey 15","Courier New",monospace;--body:"Rubik",system-ui,-apple-system,"Segoe UI",sans-serif;--r:10px}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+html{padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);background:var(--noite)}
+body{margin:0;color:var(--ink);font:16px/1.45 var(--body);overflow-x:clip;
+  background:
+    radial-gradient(1px 1px at 12% 18%,#fff 50%,transparent 51%),radial-gradient(1px 1px at 31% 9%,#fff 50%,transparent 51%),
+    radial-gradient(2px 2px at 54% 14%,#ffe9a8 50%,transparent 51%),radial-gradient(1px 1px at 73% 7%,#fff 50%,transparent 51%),
+    radial-gradient(1px 1px at 88% 21%,#fff 50%,transparent 51%),radial-gradient(2px 2px at 21% 31%,#cfe0ff 50%,transparent 51%),
+    radial-gradient(1px 1px at 64% 28%,#fff 50%,transparent 51%),radial-gradient(1px 1px at 94% 36%,#fff 50%,transparent 51%),
+    linear-gradient(180deg,var(--noite) 0%,var(--noite2) 62%,var(--morro) 100%) fixed}
+h1,h2,h3{font-family:var(--display);font-weight:400;margin:0;line-height:1;text-wrap:balance;letter-spacing:.02em}
+p{margin:0}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer;touch-action:manipulation}
+:focus-visible{outline:3px solid var(--ouro);outline-offset:2px}
+canvas,img.px{image-rendering:pixelated}
+.hidden{display:none!important}
+.muted{color:var(--muted)}
+.num{font-family:var(--display);font-variant-numeric:tabular-nums}
+.wrap{max-width:980px;margin:0 auto;padding:16px max(16px,env(safe-area-inset-left,0px)) 40px max(16px,env(safe-area-inset-right,0px));display:grid;gap:16px}
+.topo{display:flex;flex-wrap:wrap;gap:10px;align-items:end;justify-content:space-between}
+.topo h1{font-size:clamp(40px,9vw,64px);color:var(--ouro);text-shadow:0 3px 0 #7a5a10}
+.topo p{color:var(--muted);max-width:60ch}
+.painel{background:color-mix(in srgb,var(--surface) 94%,transparent);border:2px solid var(--line);border-radius:var(--r);padding:16px;display:grid;gap:12px}
+.painel h2{font-size:28px;color:var(--ouro)}
+.linha{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.btn{border:2px solid var(--line);background:var(--sunk);border-radius:var(--r);padding:9px 16px;font-weight:600;min-height:44px}
+.btn:hover{border-color:var(--muted)}
+.btn.primary{background:var(--ouro);color:var(--ouro-ink);border-color:#fff1bf;font-family:var(--display);font-size:26px;line-height:1;padding:10px 26px;box-shadow:0 4px 0 #8a6614}
+.btn.primary:active{transform:translateY(2px);box-shadow:0 2px 0 #8a6614}
+.btn.perigo{background:var(--fogo);border-color:#ffc0c8;color:#2a0509}
+.btn:disabled{opacity:.4;cursor:not-allowed}
+.btn.small{min-height:36px;padding:5px 12px;font-size:14px}
+.seg{display:inline-flex;flex-wrap:wrap;border:2px solid var(--line);border-radius:var(--r);overflow:hidden}
+.seg button{border:0;background:var(--sunk);padding:8px 14px;min-height:44px;font-weight:600}
+.seg button[aria-pressed=true]{background:var(--ouro);color:var(--ouro-ink)}
+label.f{display:grid;gap:6px;font-weight:600;font-size:14px;color:var(--muted)}
+input[type=text],textarea,select{background:var(--sunk);border:2px solid var(--line);border-radius:var(--r);padding:9px 12px;font-size:16px;width:100%}
+/* ficha de jogador: retrato em pixel + nome */
+.ficha{display:inline-flex;align-items:center;gap:8px;background:var(--sunk);border:2px solid var(--line);border-radius:var(--r);padding:4px 10px 4px 4px;font-weight:600}
+.ficha img,.ficha canvas{width:36px;height:36px;border-radius:6px;flex:none}
+.ficha.on{border-color:var(--ouro);box-shadow:0 0 0 3px color-mix(in srgb,var(--ouro) 30%,transparent)}
+.overlay{position:fixed;inset:0;background:rgba(5,9,22,.86);display:grid;place-items:center;z-index:30;padding:16px;overflow:auto}
+.overlay .painel{max-width:460px;width:100%;text-align:center;justify-items:center}
+/* luzinhas penduradas: fio de lâmpadas no topo de um bloco */
+.luzinhas{height:14px;background:
+  radial-gradient(circle at 50% 70%,var(--ouro) 0 3px,transparent 4px) 0 0/44px 14px repeat-x,
+  linear-gradient(var(--line),var(--line)) 0 3px/100% 2px no-repeat}
+@media (prefers-reduced-motion:reduce){*{animation-duration:.01ms!important;transition-duration:.01ms!important}}
+
+</style>
+<style>
+/* QUAL É O FILME? IDEA: sessão de cinema improvisada na casa da serra. Cortina de veludo nas laterais,
+   letreiro de lâmpadas no título, a tela do desafio é a tela do cinema e o valor vem num ingresso dourado.
+   Uma coluna no celular; na TV, tudo cresce pelo clamp. */
+:root{--veludo:#8e1b2c;--veludo2:#560d1a;--lamp:#ffe9a8;--latao:#c99a3a;--emoji:"Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji",sans-serif}
+.wrap{max-width:820px;position:relative;z-index:1;padding-inline:max(16px,calc(3.2vw + 10px),env(safe-area-inset-left,0px))}
+/* cortinas laterais (decoração fixa) */
+.cortina{position:fixed;top:0;bottom:0;width:clamp(8px,3.2vw,60px);z-index:0;pointer-events:none;
+  background:repeating-linear-gradient(90deg,var(--veludo2) 0 5px,var(--veludo) 5px 12px,#b02a40 12px 14px,var(--veludo) 14px 20px);
+  box-shadow:0 0 24px rgba(0,0,0,.55)}
+.cortina.e{left:0;border-right:2px solid var(--latao)}
+.cortina.d{right:0;border-left:2px solid var(--latao)}
+/* sanefa: a barra franzida da cortina no alto da página */
+.sanefa{height:26px;margin:-16px calc(-1 * max(16px,calc(3.2vw + 10px))) -4px;
+  background:radial-gradient(circle at 50% 0,var(--veludo) 0 13px,transparent 14px) 0 100%/26px 13px repeat-x,
+  linear-gradient(var(--veludo2),var(--veludo)) 0 0/100% 14px no-repeat;border-top:3px solid var(--latao)}
+/* letreiro de cinema com lâmpadas */
+.letreiro{position:relative;background:linear-gradient(#3d1019,#200609);border:3px solid var(--latao);border-radius:14px;padding:22px 16px 20px;text-align:center;
+  box-shadow:0 0 0 3px #4a1a0c,0 10px 30px rgba(0,0,0,.45),inset 0 0 28px rgba(255,190,80,.16)}
+.letreiro::before,.letreiro::after{content:"";position:absolute;left:10px;right:10px;height:10px;
+  background:radial-gradient(circle,var(--lamp) 0 2.5px,rgba(255,200,90,.35) 3.5px,transparent 5.5px) 0 50%/20px 10px repeat-x;animation:lamp 1.1s steps(1) infinite}
+.letreiro::before{top:4px}.letreiro::after{bottom:4px;animation-delay:.55s}
+@keyframes lamp{50%{background-position:10px 50%}}
+.letreiro h1{font-size:clamp(48px,14vw,92px);color:var(--ouro);line-height:.9;text-shadow:0 0 14px rgba(255,200,80,.5),0 3px 0 #7a5a10}
+.letreiro .sub{font:700 11px/1.2 var(--body);letter-spacing:.32em;text-transform:uppercase;color:#ffcf8f;margin-bottom:6px}
+.letreiro .sub2{color:#f0d9c0;margin-top:8px;font-size:15px}
+.letreiro.mini{padding:12px 10px 11px;border-radius:10px;flex:1}
+.letreiro.mini::before,.letreiro.mini::after{height:6px;background-size:14px 6px;left:8px;right:8px}
+.letreiro.mini::before{top:2px}.letreiro.mini::after{bottom:2px}
+.letreiro.mini h1{font-size:clamp(26px,7vw,36px);white-space:nowrap}
+/* início */
+.como{display:grid;gap:8px;padding:0;margin:0;list-style:none;counter-reset:c}
+.como li{counter-increment:c;display:grid;grid-template-columns:28px 1fr;gap:8px;align-items:start}
+.como li::before{content:counter(c);font:26px/1 var(--display);color:var(--ouro)}
+.jogs{display:grid;gap:8px}
+.jog{display:grid;grid-template-columns:48px 1fr 44px;gap:8px;align-items:center}
+.jog .av{width:48px;height:48px;padding:0;border:2px solid var(--line);border-radius:var(--r);background:var(--sunk);overflow:hidden}
+.jog .av img{width:100%;height:100%;display:block}
+.jog .tira{min-height:44px;border:2px solid var(--line);background:var(--sunk);border-radius:var(--r);font-weight:700;color:var(--muted)}
+.jog .membros{grid-column:2/4;font-size:13px;color:var(--muted);margin-top:-4px}
+.jog .membros b{color:var(--ink);font-weight:600}
+.ops{display:grid;gap:16px;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr))}
+.op{display:grid;gap:6px;align-content:start}
+.op>span{font-weight:600;font-size:14px;color:var(--muted)}
+.op .seg{display:flex}
+.op .seg button{flex:1 1 auto;padding-inline:10px}
+.op.larga{grid-column:1/-1}
+.op small{font-size:13px}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{min-height:44px;padding:6px 14px;border-radius:999px;border:2px solid var(--cc);background:color-mix(in srgb,var(--cc) 20%,var(--sunk));font-weight:600;display:inline-flex;gap:8px;align-items:center}
+.chip b{font:24px/1 var(--display);font-weight:400;color:var(--cc)}
+.chip i{font-style:normal;font-family:var(--emoji)}
+.chip[aria-pressed=false]{border-color:var(--line);background:var(--sunk);color:var(--muted);text-decoration:line-through}
+.chip[aria-pressed=false] b{color:var(--muted)}
+.inicio-acoes{display:flex;flex-wrap:wrap;gap:12px;align-items:center}
+.inicio-acoes .btn.primary{flex:1 1 220px;font-size:30px;padding-block:14px}
+.estoque{display:flex;flex-wrap:wrap;gap:8px;align-items:center;font-size:14px;color:var(--muted)}
+.estoque b{font:22px/1 var(--display);font-weight:400;color:var(--ouro)}
+textarea{min-height:76px;resize:vertical}
+/* jogo */
+.barra{display:flex;gap:8px;align-items:center}
+.ic{min-width:44px;padding:6px 10px;font-family:var(--emoji);font-size:20px}
+.placar{display:grid;grid-template-columns:repeat(auto-fill,minmax(98px,1fr));gap:6px}
+.pl{display:flex;align-items:center;gap:6px;background:var(--sunk);border:2px solid var(--line);border-radius:var(--r);padding:3px 8px 3px 3px}
+.pl img{width:30px;height:30px;border-radius:6px;flex:none}
+.pl span{flex:1;font-size:13px;font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.pl b{font:24px/1 var(--display);font-weight:400;color:var(--ouro)}
+.pl.lider{border-color:var(--ouro)}
+.pl.pop{animation:pop .7s ease}
+.progresso{display:flex;align-items:center;gap:10px;font-size:13px;font-weight:600;color:var(--muted)}
+.trilho{flex:1;height:6px;background:var(--sunk);border-radius:3px;overflow:hidden}
+.trilho i{display:block;height:100%;background:linear-gradient(90deg,var(--ouro),#ff9a4c);border-radius:3px;transition:width .4s}
+.toast{display:flex;align-items:center;gap:10px;background:#173a33;border:2px solid var(--verde);border-radius:var(--r);padding:5px 5px 5px 6px;font-weight:600;animation:entra .35s both}
+.toast img{width:32px;height:32px;border-radius:6px}
+.toast span{flex:1}
+.toast.zero{background:#2a1d2c;border-color:var(--line)}
+.aviso{font-size:14px;color:#ffe3a0;background:rgba(243,198,85,.1);border:1px dashed var(--ouro);border-radius:var(--r);padding:8px 12px}
+/* a tela do cinema */
+.tela{position:relative;border-radius:14px;padding:14px;display:grid;gap:12px;align-content:start;
+  background:radial-gradient(120% 80% at 50% 0%,#283d7a 0%,#14204a 52%,#0a1230 100%);border:3px solid #2b1a08;
+  box-shadow:0 0 0 3px color-mix(in srgb,var(--latao) 45%,transparent),0 0 44px rgba(120,170,255,.16),inset 0 0 46px rgba(0,0,0,.45)}
+.tela.nova{animation:projetor .7s both}
+.tela.meia{background:radial-gradient(120% 80% at 50% 0%,#4a3510 0%,#22180a 55%,#120c05 100%);border-color:var(--latao);box-shadow:0 0 0 3px var(--ouro),0 0 50px rgba(243,198,85,.3),inset 0 0 46px rgba(0,0,0,.5)}
+.cab{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap}
+.tipo{display:inline-flex;gap:7px;align-items:center;font:700 12px/1 var(--body);letter-spacing:.1em;text-transform:uppercase;color:#d8e4ff;background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.16);padding:7px 11px;border-radius:999px}
+.tipo i{font-style:normal;font-family:var(--emoji);font-size:15px;letter-spacing:0}
+.tipo.mn{color:#2a1d02;background:var(--ouro);border-color:#fff1bf}
+.ingresso{display:inline-flex;align-items:center;gap:7px;padding:5px 16px;background:var(--ouro);color:var(--ouro-ink);font:700 11px/1 var(--body);letter-spacing:.14em;text-transform:uppercase;
+  -webkit-mask:radial-gradient(circle at 0 50%,transparent 6px,#000 6.5px) left/51% 100% no-repeat,radial-gradient(circle at 100% 50%,transparent 6px,#000 6.5px) right/51% 100% no-repeat;
+  mask:radial-gradient(circle at 0 50%,transparent 6px,#000 6.5px) left/51% 100% no-repeat,radial-gradient(circle at 100% 50%,transparent 6px,#000 6.5px) right/51% 100% no-repeat}
+.ingresso b{font:30px/1 var(--display);font-weight:400;letter-spacing:0;border-left:2px dashed rgba(42,29,2,.45);padding-left:8px}
+.ingresso.x2{background:#ff9a4c}
+.relogio{display:flex;align-items:center;gap:8px}
+.relogio .t{flex:1;height:8px;border-radius:4px;background:rgba(0,0,0,.35);overflow:hidden}
+.relogio .t i{display:block;height:100%;background:var(--verde);transform-origin:left center}
+.relogio b{font:26px/1 var(--display);font-weight:400;min-width:30px;text-align:right}
+.relogio.fim .t i{background:var(--fogo)}
+.relogio.fim b{color:var(--fogo)}
+.palco{display:grid;place-items:center;align-content:center;gap:12px;text-align:center;min-height:min(34vh,260px);padding:10px 2px}
+.palco.compacto{min-height:0}
+.ord{font:700 .5em/1 var(--body);position:relative;top:-.55em;margin-left:1px}
+.rotulo{font:700 11px/1.2 var(--body);letter-spacing:.2em;text-transform:uppercase;color:#9fb2e0}
+.emoji{font-family:var(--emoji);font-size:clamp(50px,14.5vw,104px);line-height:1.12;display:flex;flex-wrap:wrap;justify-content:center;gap:.04em .14em;max-width:100%}
+.emoji span{display:inline-block;animation:salta .5s both}
+.emoji.pq{font-size:clamp(34px,9vw,54px)}
+.pergunta{font-size:clamp(21px,5.6vw,32px);font-weight:600;line-height:1.28;text-wrap:balance;margin:0}
+.frase{font-size:clamp(22px,6.2vw,36px);font-weight:600;line-height:1.28;text-wrap:balance;margin:0}
+.frase .q{font-family:Georgia,'Times New Roman',serif;font-weight:700;color:var(--ouro);font-size:1.6em;line-height:0;vertical-align:-.28em;margin:0 .04em}
+.sinopse{font-size:clamp(19px,5vw,27px);line-height:1.38;text-wrap:pretty;margin:0}
+.dica{background:rgba(243,198,85,.12);border:1px dashed var(--ouro);border-radius:var(--r);padding:8px 12px;font-weight:600;color:#ffe3a0;animation:entra .3s both}
+.alts{display:grid;gap:8px;grid-template-columns:1fr}
+.alt{display:grid;grid-template-columns:30px 1fr;gap:10px;align-items:center;text-align:left;min-height:54px;padding:8px 12px;border:2px solid #3a4d8a;background:rgba(9,16,38,.8);border-radius:var(--r);font-weight:600;font-size:17px;line-height:1.25}
+.alt b{font:28px/1 var(--display);font-weight:400;color:var(--ouro);text-align:center}
+.alt:not(:disabled):active{transform:translateY(1px)}
+.alt:disabled{cursor:default}
+.alt.certa{border-color:var(--verde);background:color-mix(in srgb,var(--verde) 26%,#091026)}
+.alt.certa b{color:var(--verde)}
+.alt.errada{border-color:var(--fogo);background:color-mix(in srgb,var(--fogo) 24%,#091026)}
+.alt.errada b{color:var(--fogo)}
+.alt.apaga{opacity:.42}
+.revela{display:grid;gap:8px;justify-items:center;text-align:center;padding-top:12px;border-top:2px dashed rgba(255,255,255,.16);animation:entra .45s both}
+.revela .titulo{font:clamp(36px,10vw,62px)/.95 var(--display);color:var(--ouro);text-shadow:0 0 16px rgba(243,198,85,.35),0 3px 0 #7a5a10;overflow-wrap:anywhere;text-wrap:balance}
+.revela .meta{color:#d8e4ff;font-weight:600;font-size:14px}
+.revela .meta i{font-style:normal;color:var(--cc,var(--muted))}
+.revela .cur{font-size:15px;line-height:1.4;background:rgba(0,0,0,.28);border-radius:var(--r);padding:9px 12px;text-align:left;display:grid;grid-template-columns:auto 1fr;gap:8px;max-width:56ch}
+.revela .cur i{font-style:normal;font-family:var(--emoji)}
+.esgotou{color:#fff;background:var(--fogo);border-radius:999px;padding:4px 12px;font:700 12px/1.2 var(--body);letter-spacing:.1em;text-transform:uppercase}
+.acoes{display:flex;flex-wrap:wrap;gap:10px}
+.acoes .btn{flex:1 1 140px}
+.acoes .btn.primary{flex:2 1 180px}
+.acoes .dicab{display:grid;gap:2px;justify-items:center;line-height:1.15;padding-block:8px}
+.acoes .dicab small{font-weight:400;font-size:12px;color:var(--muted)}
+.acoes .pular{flex:0 0 auto;margin-left:auto;background:transparent;border-color:transparent;color:var(--muted);text-decoration:underline;text-underline-offset:3px}
+.quem{display:grid;gap:10px}
+.quem h2{font-size:28px;color:var(--ouro)}
+.quem-grade{display:grid;grid-template-columns:repeat(auto-fill,minmax(96px,1fr));gap:8px}
+.qb{display:grid;justify-items:center;align-content:center;gap:3px;padding:8px 4px;min-height:96px;border:2px solid var(--line);background:var(--sunk);border-radius:var(--r);font-weight:600;font-size:14px}
+.qb:hover{border-color:var(--ouro)}
+.qb:active{transform:scale(.97)}
+.qb img{width:48px;height:48px;border-radius:8px}
+.qb span,.qb small{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.qb small{color:var(--muted);font-size:11px;font-weight:400}
+.btn.ninguem{width:100%}
+.anuncio{text-align:center;justify-items:center;align-content:center}
+.anuncio .relo{font:clamp(64px,20vw,120px)/1 var(--display);color:var(--ouro);text-shadow:0 0 24px rgba(243,198,85,.55)}
+.anuncio h2{font-size:clamp(34px,9vw,54px);color:var(--ink)}
+/* fim */
+.fim{display:grid;gap:16px}
+.podio3{display:grid;grid-template-columns:repeat(3,1fr);align-items:end;gap:8px;padding:8px 4px 0}
+.degrau{display:grid;justify-items:center;gap:6px;text-align:center}
+.degrau img{width:clamp(52px,15vw,80px);height:clamp(52px,15vw,80px);border-radius:10px;border:3px solid var(--ouro)}
+.degrau .nm{font-weight:700;font-size:15px;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.degrau .pt{font:28px/1 var(--display);color:var(--ouro)}
+.degrau .bloco{width:100%;border-radius:8px 8px 0 0;display:grid;place-items:start center;padding-top:6px;font:36px/1 var(--display);color:#2a1d02;background:linear-gradient(#f3c655,#9a7418)}
+.d1 .bloco{height:120px}.d2 .bloco{height:86px;background:linear-gradient(#dfe5f2,#808aa0)}.d3 .bloco{height:62px;background:linear-gradient(#eaa977,#8d5530)}
+.d2 img{border-color:#dfe5f2}.d3 img{border-color:#eaa977}
+.vazio{visibility:hidden}
+.lista{display:grid;gap:6px;margin:0;padding:0;list-style:none}
+.lista li{display:grid;grid-template-columns:40px 36px 1fr auto;gap:10px;align-items:center;background:var(--sunk);border:2px solid var(--line);border-radius:var(--r);padding:5px 12px 5px 8px}
+.lista img{width:36px;height:36px;border-radius:6px}
+.lista .pos,.lista .pt{font:26px/1 var(--display);color:var(--ouro)}
+.lista .pos{white-space:nowrap}
+.lista small{display:block;color:var(--muted);font-size:12px}
+.destaques{display:grid;gap:8px;grid-template-columns:repeat(auto-fill,minmax(min(100%,240px),1fr))}
+.dest{display:grid;grid-template-columns:auto 1fr;gap:10px;align-items:center;background:var(--sunk);border:2px solid var(--line);border-radius:var(--r);padding:8px 10px}
+.dest .avs{display:flex}
+.dest .avs img{width:40px;height:40px;border-radius:8px;border:2px solid var(--sunk)}
+.dest .avs img+img{margin-left:-14px}
+.dest small{display:block;color:var(--ouro);font-weight:700;font-size:12px;letter-spacing:.06em;text-transform:uppercase}
+.dest small i{font-style:normal;font-family:var(--emoji);letter-spacing:0}
+.dest span{font-weight:600}
+.dest em{display:block;font-style:normal;color:var(--muted);font-size:13px}
+.confete{position:fixed;top:-24px;width:8px;height:14px;z-index:40;pointer-events:none;animation:cai linear forwards;border-radius:2px}
+@keyframes cai{to{transform:translateY(112vh) rotate(760deg)}}
+@keyframes entra{from{opacity:0;transform:translateY(8px)}}
+@keyframes salta{from{opacity:0;transform:translateY(14px) scale(.6)}60%{transform:translateY(-4px) scale(1.06)}}
+@keyframes pop{35%{transform:scale(1.14);border-color:var(--ouro)}}
+@keyframes projetor{0%{opacity:.15}8%{opacity:1}12%{opacity:.55}18%{opacity:1}24%{opacity:.8}30%,100%{opacity:1}}
+@media (min-width:620px){.alts{grid-template-columns:1fr 1fr}}
+@media (prefers-reduced-motion:reduce){.letreiro::before,.letreiro::after{animation:none}.confete{display:none}}
+</style></head><body>
+<div class="cortina e" aria-hidden="true"></div><div class="cortina d" aria-hidden="true"></div>
+<div class="wrap" id="app"></div>
+<script>
+/*
+Turma do Réveillon: personagens comuns aos Jogos da Virada, desenhados em pixel por código (sem foto).
+Uso:
+  Turma.P[chave]                       -> ficha do personagem (nome, curto, cor, ...)
+  Turma.principais / Turma.extras      -> listas de chaves
+  Turma.nome(chave) / Turma.curto(chave)
+  Turma.boneco(ctx, chave, x, y, s, o) -> desenha o boneco de corpo inteiro; (x,y) = pés, s = tamanho do pixel
+                                          o = {frame:0..3 (andar), vira:true (olha p/ esquerda), caido:true, alfa:0..1}
+  Turma.retrato(chave, lado)           -> <canvas> quadrado com rosto e ombros (para fichas, peões, placar)
+  Turma.retratoURL(chave, lado)        -> o mesmo, como data URL (para <img>)
+*/
+const Turma = (() => {
+  const P = {   // aparência igual à do jogo Réveillon na Serra: cor = camisa
+    alto:     { nome: 'Alto', cor: '#3b6fd8', pele: '#e2ae8a', cabelo: '#2a1d16', corte: 'curto', bigode: true, roupa: '#3b6fd8', calca: '#26324d', alt: 3 },
+    querol:   { nome: 'Querol', cor: '#ff5d9e', pele: '#e8b490', cabelo: '#4a2a1a', corte: 'longo', roupa: '#ff5d9e', calca: '#f7f1f4', alt: 0 },
+    cardapio: { nome: 'Cardápio', cor: '#ff8c42', pele: '#f1c6a5', cabelo: '#c2512a', corte: 'curto', sardas: true, roupa: '#ff8c42', calca: '#3a3f4b', alt: 0 },
+    sorvetao: { nome: 'Sorvetão', cor: '#22b8a5', pele: '#dba37c', cabelo: '#1e140f', corte: 'curto', barba: true, roupa: '#22b8a5', calca: '#2c3e50', alt: 1 },
+    suzy:     { nome: 'Suzy Sclaide', curto: 'Suzy', cor: '#9b5de5', pele: '#e9b995', cabelo: '#2b1810', corte: 'longo', roupa: '#9b5de5', calca: '#1f1b2e', alt: -1 },
+    pret:     { nome: 'Pretendente Misteriosa', curto: 'Pretendente', cor: '#d62839', pele: '#e6b08c', cabelo: '#1f1a24', corte: 'longo', oculos: true, roupa: '#d62839', calca: '#d62839', alt: 0 },
+    zelia:    { nome: 'Dona Zélia', curto: 'D. Zélia', cor: '#7b9e3e', pele: '#8d5a3b', cabelo: '#222222', corte: 'lenco', lenco: '#e84a5f', avental: true, roupa: '#7b9e3e', calca: '#4d5b2a', alt: 0 },
+    jorge:    { nome: 'Seu Jorge', curto: 'S. Jorge', cor: '#c9a15a', pele: '#b57a52', cabelo: '#dddddd', corte: 'chapeu', bigode: true, roupa: '#f4f4f4', calca: '#333333', alt: 1 },
+    estag:    { nome: 'A Estagiária', curto: 'Estagiária', cor: '#4cc9f0', pele: '#f0c7a0', cabelo: '#e8c46a', corte: 'coque', oculosClaro: true, roupa: '#4cc9f0', calca: '#22223b', alt: -1 },
+    elisa:    { nome: 'Elisa, a Virgem de Areal', curto: 'Elisa', cor: '#dfe6f5', pele: '#2a2a33', olho: '#ffe9a8', cabelo: '#f6f6f6', corte: 'veu', roupa: '#f6f6f6', calca: '#f6f6f6', alt: 0 },
+    mordomo:  { nome: 'O Mordomo', curto: 'Mordomo', cor: '#9aa3b5', pele: '#d8d2c4', cabelo: '#0e0e12', corte: 'curto', bigode: true, roupa: '#17171d', calca: '#17171d', gravata: true, alt: 3 }
+  };
+  const principais = ['alto', 'querol', 'cardapio', 'sorvetao', 'suzy'];
+  const extras = ['pret', 'zelia', 'jorge', 'estag', 'elisa', 'mordomo'];
+  const nome = k => (P[k] || {}).nome || k;
+  const curto = k => (P[k] || {}).curto || nome(k);
+
+  function escurece(hex, f) {
+    const n = parseInt(hex.slice(1), 16), r = n >> 16, g = (n >> 8) & 255, b = n & 255;
+    const m = v => Math.max(0, Math.min(255, Math.round(v * f)));
+    return '#' + [m(r), m(g), m(b)].map(v => v.toString(16).padStart(2, '0')).join('');
+  }
+
+  // Desenha na grade de pixels: origem nos pés, x para a direita, y para cima.
+  function boneco(ctx, k, x, y, s, o = {}) {
+    const p = P[k] || P.alto, fr = o.frame || 0;
+    ctx.save();
+    ctx.translate(Math.round(x), Math.round(y));
+    if (o.alfa != null) ctx.globalAlpha = o.alfa;
+    if (o.caido) { ctx.rotate(Math.PI / 2); ctx.translate(-s * 2, s * 4); }
+    if (o.vira) ctx.scale(-1, 1);
+    const r = (px, py, w, h, c) => { ctx.fillStyle = c; ctx.fillRect(px * s, -(py + h) * s, w * s, h * s); };
+    const perna = 4 + Math.max(-1, Math.min(2, Math.round(p.alt / 2)));  // altura da perna
+    const tronco = 6 + (p.alt >= 3 ? 1 : 0);
+    const a = fr === 1 ? 1 : 0, b = fr === 3 ? 1 : 0;                     // passo
+    const vestido = k === 'pret' || k === 'elisa';
+    // sombra
+    if (!o.semSombra) { ctx.fillStyle = 'rgba(0,0,0,.28)'; ctx.fillRect(-4 * s, -1 * s, 8 * s, 2 * s); }
+    // pernas e pés
+    if (vestido) {
+      r(-4, 1, 8, perna - 1, p.calca); r(-3, 0, 2, 1 + a, p.pele); r(1, 0, 2, 1 + b, p.pele);
+    } else {
+      r(-3, a, 2, perna - a, p.calca); r(1, b, 2, perna - b, p.calca);
+      r(-3, a, 2, 1, '#1b1b22'); r(1, b, 2, 1, '#1b1b22');
+    }
+    // tronco e braços
+    const yt = perna;
+    r(-4, yt, 8, tronco, p.roupa);
+    r(-4, yt, 8, 1, escurece(p.roupa, .86));
+    if (p.estampa) { r(-2, yt + 2, 1, 1, p.estampa); r(1, yt + 3, 1, 1, p.estampa); r(-1, yt + 4, 1, 1, p.estampa); r(2, yt + 1, 1, 1, p.estampa); }
+    if (p.avental) r(-3, yt, 6, tronco - 1, '#ffffff');
+    if (p.gravata) { r(-1, yt + 2, 2, tronco - 2, '#f4f1e8'); r(-1, yt + tronco - 2, 2, 1, '#a3162a'); }
+    r(-5, yt + 1 + b, 1, tronco - 1 - b, p.roupa); r(4, yt + 1 + a, 1, tronco - 1 - a, p.roupa);
+    r(-5, yt + b, 1, 1, p.pele); r(4, yt + a, 1, 1, p.pele);
+    // cabeça
+    const yc = yt + tronco;
+    r(-4, yc, 8, 7, p.pele);
+    r(-4, yc, 8, 1, escurece(p.pele, .88));
+    if (p.barba) { r(-4, yc, 8, 2, escurece(p.cabelo, 1.25)); r(-1, yc + 1, 2, 1, p.pele); }
+    if (p.bigode) r(-2, yc + 2, 4, 1, p.cabelo);
+    // olhos
+    if (p.oculos) { r(-4, yc + 3, 8, 2, '#0c0c12'); r(-3, yc + 4, 1, 1, '#5a5f7a'); r(1, yc + 4, 1, 1, '#5a5f7a'); }
+    else { r(-3, yc + 3, 1, 2, p.olho || '#1c1a22'); r(2, yc + 3, 1, 2, p.olho || '#1c1a22'); }
+    if (p.oculosClaro) { r(-4, yc + 5, 3, 1, '#222'); r(1, yc + 5, 3, 1, '#222'); r(-4, yc + 2, 3, 1, '#222'); r(1, yc + 2, 3, 1, '#222'); r(-1, yc + 4, 2, 1, '#222'); }
+    if (p.sardas) { r(-2, yc + 2, 1, 1, '#c8774e'); r(1, yc + 2, 1, 1, '#c8774e'); r(-4, yc + 2, 1, 1, '#c8774e'); r(3, yc + 2, 1, 1, '#c8774e'); }
+    // cabelo
+    const c = p.cabelo, cs = escurece(c, .8);
+    switch (p.corte) {
+      case 'curto': r(-4, yc + 5, 8, 2, c); r(-4, yc + 4, 1, 1, c); r(3, yc + 4, 1, 1, c); r(-4, yc + 7, 8, 1, c); break;
+      case 'topete': r(-4, yc + 5, 8, 2, c); r(-4, yc + 7, 8, 1, c); r(0, yc + 8, 4, 1, c); r(-4, yc + 4, 1, 1, c); break;
+      case 'cacheado': r(-5, yc + 5, 10, 3, c); r(-4, yc + 8, 8, 1, c); r(-5, yc + 4, 1, 1, c); r(4, yc + 4, 1, 1, c); r(-3, yc + 9, 2, 1, c); r(1, yc + 9, 2, 1, c); break;
+      case 'longo': r(-5, yc + 5, 10, 2, c); r(-4, yc + 7, 8, 1, c); r(-5, yc - 3, 1, 8, c); r(4, yc - 3, 1, 8, c); r(-5, yc - 3, 1, 1, cs); r(4, yc - 3, 1, 1, cs); break;
+      case 'coque': r(-4, yc + 5, 8, 2, c); r(-4, yc + 7, 8, 1, c); r(-2, yc + 8, 4, 2, c); break;
+      case 'rabo': r(-4, yc + 5, 8, 2, c); r(-4, yc + 7, 8, 1, c); r(4, yc + 2, 2, 5, c); r(5, yc, 1, 2, c); break;
+      case 'bone': r(-4, yc + 5, 8, 2, p.cor); r(-4, yc + 7, 8, 1, p.cor); r(-6, yc + 5, 3, 1, escurece(p.cor, .7)); r(-4, yc + 4, 1, 1, c); r(3, yc + 4, 1, 1, c); break;
+      case 'lenco': r(-4, yc + 5, 8, 2, p.lenco); r(-4, yc + 7, 8, 1, p.lenco); r(-5, yc + 3, 1, 4, p.lenco); r(4, yc + 3, 1, 4, p.lenco); r(-2, yc + 6, 1, 1, '#fff'); r(1, yc + 7, 1, 1, '#fff'); break;
+      case 'chapeu': r(-4, yc + 4, 1, 2, c); r(3, yc + 4, 1, 2, c); r(-4, yc + 6, 8, 5, '#ffffff'); r(-5, yc + 6, 10, 1, '#cfcfcf'); r(-2, yc + 7, 1, 4, '#cfcfcf'); r(1, yc + 7, 1, 4, '#cfcfcf'); break;
+      case 'veu': r(-5, yc + 5, 10, 3, c); r(-5, yc - 5, 1, 10, c); r(4, yc - 5, 1, 10, c); r(-6, yc - 6, 1, 8, '#e6ebf7'); r(5, yc - 6, 1, 8, '#e6ebf7'); r(-4, yc + 5, 8, 1, '#e9d58a'); break;
+    }
+    ctx.restore();
+  }
+
+  function retrato(k, lado = 64, fundo) {
+    const p = P[k] || P.alto, cv = document.createElement('canvas');
+    cv.width = cv.height = lado;
+    const ctx = cv.getContext('2d'), s = lado / 14;
+    ctx.imageSmoothingEnabled = false;
+    ctx.fillStyle = fundo || escurece(p.cor, .55); ctx.fillRect(0, 0, lado, lado);
+    const perna = 4 + Math.max(-1, Math.min(2, Math.round(p.alt / 2))), tronco = 6 + (p.alt >= 3 ? 1 : 0);
+    // enquadra da metade do tronco para cima
+    boneco(ctx, k, lado / 2, lado + (perna + tronco - 3) * s, s, { semSombra: true });
+    return cv;
+  }
+  const cache = {};
+  function retratoURL(k, lado = 64, fundo) {
+    const id = k + '|' + lado + '|' + (fundo || '');
+    return cache[id] || (cache[id] = retrato(k, lado, fundo).toDataURL());
+  }
+  return { P, principais, extras, todos: principais.concat(extras), nome, curto, boneco, retrato, retratoURL, escurece };
+})();
+
+</script>
+<script>
+/*
+QUAL É O FILME? Banco de desafios (Jogos da Virada).
+
+Formato: FILMES tem quatro listas, uma por tipo de desafio. Todo item tem:
+  r   resposta: título como lançado no Brasil (em "pergunta", é a resposta certa)
+  a   ano de lançamento do filme (série: ano da 1ª temporada)
+  c   categoria: classicos | animacoes | nacionais | series | sessao
+  cur curiosidade curta, mostrada na revelação
+Campos próprios de cada tipo:
+  emoji    e  = o filme em 3 a 6 emojis;  g = gênero (vai na dica)
+  pergunta p  = a pergunta;  x = 3 alternativas erradas;  f = filme ou série a que se refere (quando r não é o título)
+  frase    t  = a fala, como o público brasileiro conhece;  quem = quem diz
+  sinopse  t  = o filme contado de um jeito literal e engraçado, sem nomes
+Categorias: classicos = Clássicos e blockbusters; animacoes = Animações (Disney, Pixar, DreamWorks e cia.);
+nacionais = Nacionais; series = Séries famosas; sessao = Sessão da Tarde (anos 80, 90 e 2000).
+Regra do banco: só fatos certos, nada lançado depois de 2024, nada que mude com o tempo (bilheteria, recordes).
+*/
+const FILMES = {
+emoji: [
+// ---------- Clássicos e blockbusters
+{ e: '🚢🧊💑🎻', r: 'Titanic', a: 1997, c: 'classicos', g: 'Romance', cur: 'Venceu 11 Oscars, entre eles o de melhor filme.' },
+{ e: '🦖🏝️🚙🦟', r: 'Jurassic Park: O Parque dos Dinossauros', a: 1993, c: 'classicos', g: 'Aventura', cur: 'No filme, o DNA dos dinossauros vem do sangue de um mosquito preso no âmbar.' },
+{ e: '🦈🏖️🚤🩸', r: 'Tubarão', a: 1975, c: 'classicos', g: 'Suspense', cur: 'O tubarão mecânico vivia quebrando, por isso ele aparece tão pouco na tela.' },
+{ e: '👽🚲🌕☎️', r: 'E.T.: O Extraterrestre', a: 1982, c: 'classicos', g: 'Ficção científica', cur: 'A bicicleta voando na frente da lua virou o logo da Amblin, a produtora de Spielberg.' },
+{ e: '🚗⚡⏰🔙', r: 'De Volta para o Futuro', a: 1985, c: 'classicos', g: 'Ficção científica', cur: 'O DeLorean precisa chegar a 88 milhas por hora para viajar no tempo.' },
+{ e: '🌌⚔️🤖👴', r: 'Guerra nas Estrelas', a: 1977, c: 'classicos', g: 'Ficção científica', cur: 'É o primeiro Star Wars. No Brasil, estreou com o nome Guerra nas Estrelas.' },
+{ e: '🐴🛏️🍊🔫', r: 'O Poderoso Chefão', a: 1972, c: 'classicos', g: 'Drama', cur: 'Marlon Brando ganhou o Oscar como Vito Corleone e recusou a estatueta.' },
+{ e: '💊🔴🔵🕶️', r: 'Matrix', a: 1999, c: 'classicos', g: 'Ficção científica', cur: 'O efeito da câmera girando em volta da cena congelada virou febre depois do filme.' },
+{ e: '💍🌋🧙‍♂️👣', r: 'O Senhor dos Anéis: A Sociedade do Anel', a: 2001, c: 'classicos', g: 'Fantasia', cur: 'A trilogia inteira foi filmada de uma vez, na Nova Zelândia.' },
+{ e: '⚡👓🦉🏰', r: 'Harry Potter e a Pedra Filosofal', a: 2001, c: 'classicos', g: 'Fantasia', cur: 'Nos Estados Unidos, livro e filme se chamam “Pedra do Feiticeiro”.' },
+{ e: '🏴‍☠️⚓💀🧭', r: 'Piratas do Caribe: A Maldição do Pérola Negra', a: 2003, c: 'classicos', g: 'Aventura', cur: 'O filme nasceu de um brinquedo dos parques da Disney.' },
+{ e: '🤠🐍📦🪨', r: 'Os Caçadores da Arca Perdida', a: 1981, c: 'classicos', g: 'Aventura', cur: 'É a primeira aventura de Indiana Jones, vivido por Harrison Ford, que tem pavor de cobras.' },
+{ e: '🏃‍♂️🍫🪶🦐', r: 'Forrest Gump: O Contador de Histórias', a: 1994, c: 'classicos', g: 'Drama', cur: 'Ganhou o Oscar de melhor filme, e Tom Hanks levou o de melhor ator.' },
+{ e: '🤖🏍️🕶️👍🔥', r: 'O Exterminador do Futuro 2: O Julgamento Final', a: 1991, c: 'classicos', g: 'Ação', cur: 'O polegar para cima afundando no aço derretido é a despedida do T-800.' },
+{ e: '🛡️🔨🟢🏙️', r: 'Os Vingadores', a: 2012, c: 'classicos', g: 'Super-herói', cur: 'Foi o primeiro filme a juntar Homem de Ferro, Thor, Capitão América e Hulk.' },
+{ e: '🔵🌳🐉🪐', r: 'Avatar', a: 2009, c: 'classicos', g: 'Ficção científica', cur: 'Se passa na lua Pandora, e o povo azul se chama Na’vi.' },
+{ e: '🕷️🕸️📸🏙️', r: 'Homem-Aranha', a: 2002, c: 'classicos', g: 'Super-herói', cur: 'Peter Parker vende fotos do próprio herói para o jornal Clarim Diário.' },
+{ e: '👻🚫🔦🚒', r: 'Os Caça-Fantasmas', a: 1984, c: 'classicos', g: 'Comédia', cur: 'A sede dos caça-fantasmas é um antigo quartel de bombeiros.' },
+{ e: '🥊🥚🪜🏃‍♂️', r: 'Rocky: Um Lutador', a: 1976, c: 'classicos', g: 'Drama', cur: 'Rocky bebe ovos crus no café da manhã e treina socando carne num frigorífico.' },
+{ e: '🐑🤫🦋🍷', r: 'O Silêncio dos Inocentes', a: 1991, c: 'classicos', g: 'Suspense', cur: 'Levou os cinco Oscars principais: filme, direção, ator, atriz e roteiro.' },
+{ e: '🔪🚿🏨👵', r: 'Psicose', a: 1960, c: 'classicos', g: 'Terror', cur: 'Dirigido por Alfred Hitchcock, foi filmado em preto e branco.' },
+{ e: '🌪️👠🦁🌈', r: 'O Mágico de Oz', a: 1939, c: 'classicos', g: 'Fantasia', cur: 'Os sapatinhos de Dorothy são vermelhos no filme; no livro, eram prateados.' },
+{ e: '🏝️🏐📦✈️', r: 'Náufrago', a: 2000, c: 'classicos', g: 'Drama', cur: 'As filmagens pararam por cerca de um ano para Tom Hanks emagrecer e deixar a barba crescer.' },
+{ e: '⚔️🏛️🐯👑🌾', r: 'Gladiador', a: 2000, c: 'classicos', g: 'Ação', cur: 'Ganhou o Oscar de melhor filme, e Russell Crowe levou o de melhor ator.' },
+{ e: '👮🏢🎄💥🦶', r: 'Duro de Matar', a: 1988, c: 'classicos', g: 'Ação', cur: 'Se passa numa festa de Natal, e John McClane enfrenta os bandidos descalço.' },
+{ e: '✈️🕶️🏐🏍️', r: 'Top Gun: Ases Indomáveis', a: 1986, c: 'classicos', g: 'Ação', cur: 'A continuação, Top Gun: Maverick, saiu 36 anos depois, em 2022.' },
+{ e: '👻🏺💑🪙', r: 'Ghost: Do Outro Lado da Vida', a: 1990, c: 'classicos', g: 'Romance', cur: 'Whoopi Goldberg ganhou o Oscar de atriz coadjuvante como a vidente Oda Mae.' },
+{ e: '💼🍔💃🔫', r: 'Pulp Fiction: Tempo de Violência', a: 1994, c: 'classicos', g: 'Policial', cur: 'Ganhou a Palma de Ouro no Festival de Cannes.' },
+{ e: '👊🧼🏢🤐', r: 'Clube da Luta', a: 1999, c: 'classicos', g: 'Drama', cur: 'Baseado no livro de Chuck Palahniuk; o sabonete do cartaz é vendido por Tyler Durden.' },
+{ e: '👦👻🔴🩺', r: 'O Sexto Sentido', a: 1999, c: 'classicos', g: 'Suspense', cur: 'Haley Joel Osment foi indicado ao Oscar como o menino Cole.' },
+{ e: '💤🌀🏙️🚂', r: 'A Origem', a: 2010, c: 'classicos', g: 'Ficção científica', cur: 'O pião girando na última cena até hoje divide quem assistiu.' },
+{ e: '🚀🌽🕳️⏳👨‍👧', r: 'Interestelar', a: 2014, c: 'classicos', g: 'Ficção científica', cur: 'Ganhou o Oscar de efeitos visuais, com o buraco negro Gargântua.' },
+{ e: '🃏🤡🪜💃', r: 'Coringa', a: 2019, c: 'classicos', g: 'Drama', cur: 'A escadaria da dança, no Bronx, virou ponto turístico de Nova York.' },
+{ e: '🏎️💨🔧👨‍👩‍👦', r: 'Velozes e Furiosos', a: 2001, c: 'classicos', g: 'Ação', cur: 'Dominic Toretto passa a franquia toda repetindo que o mais importante é a família.' },
+{ e: '💃👠💰🛍️', r: 'Uma Linda Mulher', a: 1990, c: 'classicos', g: 'Romance', cur: 'Julia Roberts foi indicada ao Oscar de melhor atriz pelo papel de Vivian.' },
+{ e: '💃🕺🍉🏞️', r: 'Dirty Dancing: Ritmo Quente', a: 1987, c: 'classicos', g: 'Romance', cur: 'Na primeira vez que entra na festa dos funcionários, Baby está carregando uma melancia.' },
+{ e: '🚗💇‍♂️🎤🏫', r: 'Grease: Nos Tempos da Brilhantina', a: 1978, c: 'classicos', g: 'Musical', cur: 'John Travolta e Olivia Newton-John fazem o casal Danny e Sandy.' },
+{ e: '🚚🔥🏜️🎸', r: 'Mad Max: Estrada da Fúria', a: 2015, c: 'classicos', g: 'Ação', cur: 'Ganhou seis Oscars técnicos. O guitarrista do comboio solta fogo pela guitarra.' },
+{ e: '💗👱‍♀️🏖️🛼', r: 'Barbie', a: 2023, c: 'classicos', g: 'Comédia', cur: 'Margot Robbie é a Barbie, e Ryan Gosling é o Ken.' },
+{ e: '💣🎩⚛️🔥', r: 'Oppenheimer', a: 2023, c: 'classicos', g: 'Drama', cur: 'Ganhou o Oscar de melhor filme, e Cillian Murphy levou o de melhor ator.' },
+{ e: '🧤💎⏳🦸', r: 'Vingadores: Ultimato', a: 2019, c: 'classicos', g: 'Super-herói', cur: 'Fecha a fase da Marvel que começou com Homem de Ferro, em 2008.' },
+{ e: '🐈‍⬛👑💜🌿', r: 'Pantera Negra', a: 2018, c: 'classicos', g: 'Super-herói', cur: 'Foi o primeiro filme de super-herói indicado ao Oscar de melhor filme.' },
+{ e: '🦇🃏🏙️🚛', r: 'Batman: O Cavaleiro das Trevas', a: 2008, c: 'classicos', g: 'Super-herói', cur: 'Heath Ledger ganhou o Oscar póstumo de ator coadjuvante como Coringa.' },
+{ e: '🗡️👱‍♀️💛🏍️', r: 'Kill Bill: Volume 1', a: 2003, c: 'classicos', g: 'Ação', cur: 'O macacão amarelo de Uma Thurman homenageia Bruce Lee em Jogo da Morte.' },
+{ e: '🏹🔥🐦🍞', r: 'Jogos Vorazes', a: 2012, c: 'classicos', g: 'Ficção científica', cur: 'Katniss se oferece como voluntária no lugar da irmã mais nova, Prim.' },
+{ e: '🪓🚪❄️👧👧', r: 'O Iluminado', a: 1980, c: 'classicos', g: 'Terror', cur: 'Baseado no livro de Stephen King, se passa num hotel isolado pela neve.' },
+{ e: '🦾❤️💛🔥', r: 'Homem de Ferro', a: 2008, c: 'classicos', g: 'Super-herói', cur: 'Foi o filme que abriu o universo da Marvel no cinema.' },
+{ e: '🕵️‍♂️📼💥🚁', r: 'Missão: Impossível', a: 1996, c: 'classicos', g: 'Ação', cur: 'Tom Cruise vive Ethan Hunt, e as mensagens da missão se autodestroem.' },
+{ e: '🎈🤡🚣‍♂️🌧️', r: 'It: A Coisa', a: 2017, c: 'classicos', g: 'Terror', cur: 'Baseado em Stephen King; o palhaço se chama Pennywise.' },
+{ e: '🎹🌃⭐💃🕺', r: 'La La Land: Cantando Estações', a: 2016, c: 'classicos', g: 'Musical', cur: 'Emma Stone ganhou o Oscar de melhor atriz.' },
+// ---------- Animações
+{ e: '🦁👑🌅🐗', r: 'O Rei Leão', a: 1994, c: 'animacoes', g: 'Animação', cur: 'Timão é um suricato, e Pumba, um javali.' },
+{ e: '🌹🕯️⏰📚', r: 'A Bela e a Fera', a: 1991, c: 'animacoes', g: 'Animação', cur: 'Foi a primeira animação indicada ao Oscar de melhor filme.' },
+{ e: '🧅🫏👸🏰', r: 'Shrek', a: 2001, c: 'animacoes', g: 'Animação', cur: 'Ganhou o primeiro Oscar de melhor animação da história.' },
+{ e: '🐠🔍🐟🦈', r: 'Procurando Nemo', a: 2003, c: 'animacoes', g: 'Animação', cur: 'Nemo tem uma nadadeira menor, que o pai chama de “nadadeira da sorte”.' },
+{ e: '🤠🚀🧸🦖', r: 'Toy Story', a: 1995, c: 'animacoes', g: 'Animação', cur: 'Foi o primeiro longa-metragem feito todo em computação gráfica.' },
+{ e: '❄️👸👸⛄', r: 'Frozen: Uma Aventura Congelante', a: 2013, c: 'animacoes', g: 'Animação', cur: 'Na dublagem brasileira, “Let It Go” virou “Livre Estou”.' },
+{ e: '🦸‍♂️👨‍👩‍👧‍👦🔴🖤', r: 'Os Incríveis', a: 2004, c: 'animacoes', g: 'Animação', cur: 'No Brasil, a família de heróis tem o sobrenome Pêra.' },
+{ e: '🎈🏠👴🐶', r: 'Up: Altas Aventuras', a: 2009, c: 'animacoes', g: 'Animação', cur: 'Foi a primeira animação a abrir o Festival de Cannes.' },
+{ e: '👹🚪👧😱', r: 'Monstros S.A.', a: 2001, c: 'animacoes', g: 'Animação', cur: 'A energia da cidade dos monstros vem dos gritos das crianças.' },
+{ e: '🐀👨‍🍳🍲🗼', r: 'Ratatouille', a: 2007, c: 'animacoes', g: 'Animação', cur: 'O nome do filme é um prato de legumes típico da Provença, na França.' },
+{ e: '🤖🌱🪳🚀', r: 'WALL·E', a: 2008, c: 'animacoes', g: 'Animação', cur: 'O robô passa 700 anos limpando a Terra, só com uma barata de amiga.' },
+{ e: '😄😢😡🤢😨🧠', r: 'Divertida Mente', a: 2015, c: 'animacoes', g: 'Animação', cur: 'As emoções da Riley são Alegria, Tristeza, Raiva, Nojinho e Medo.' },
+{ e: '🏎️⚡🏁🚜', r: 'Carros', a: 2006, c: 'animacoes', g: 'Animação', cur: 'O número 95 do Relâmpago McQueen homenageia 1995, o ano de Toy Story.' },
+{ e: '💀🎸🌼👵', r: 'Viva: A Vida é uma Festa', a: 2017, c: 'animacoes', g: 'Animação', cur: 'Se passa no Dia de Muertos, a festa mexicana dos mortos.' },
+{ e: '🌊🛶🐓🪝', r: 'Moana: Um Mar de Aventuras', a: 2016, c: 'animacoes', g: 'Animação', cur: 'As tatuagens do semideus Maui se mexem sozinhas.' },
+{ e: '🧞‍♂️🪔🐒🕌', r: 'Aladdin', a: 1992, c: 'animacoes', g: 'Animação', cur: 'Na versão original, Robin Williams deu voz ao Gênio.' },
+{ e: '🧜‍♀️🦀🐟🍴', r: 'A Pequena Sereia', a: 1989, c: 'animacoes', g: 'Animação', cur: 'Ariel penteia o cabelo com um garfo achando que é um pente.' },
+{ e: '🍎👸⛏️🪞', r: 'Branca de Neve e os Sete Anões', a: 1937, c: 'animacoes', g: 'Animação', cur: 'Foi o primeiro longa-metragem de animação da Disney.' },
+{ e: '👠🎃🐭🕛', r: 'Cinderela', a: 1950, c: 'animacoes', g: 'Animação', cur: 'O feitiço da Fada Madrinha acaba à meia-noite.' },
+{ e: '👦🐺🐻🐍🐅', r: 'Mogli: O Menino Lobo', a: 1967, c: 'animacoes', g: 'Animação', cur: 'Foi o último longa de animação com a participação de Walt Disney, que morreu durante a produção.' },
+{ e: '🐘👂🎪🪶', r: 'Dumbo', a: 1941, c: 'animacoes', g: 'Animação', cur: 'A pena “mágica” que ele segura para voar serve só para dar confiança.' },
+{ e: '🦌🐇🌸🔥', r: 'Bambi', a: 1942, c: 'animacoes', g: 'Animação', cur: 'O coelho amigo do Bambi se chama Tambor.' },
+{ e: '🪵👦👃🐳🦗', r: 'Pinóquio', a: 1940, c: 'animacoes', g: 'Animação', cur: 'A música “When You Wish Upon a Star” virou a trilha da abertura dos filmes da Disney.' },
+{ e: '👦🦍🌿🌴', r: 'Tarzan', a: 1999, c: 'animacoes', g: 'Animação', cur: 'Phil Collins compôs e cantou as músicas, e gravou versões em outras línguas.' },
+{ e: '👧⚔️🐉🏯', r: 'Mulan', a: 1998, c: 'animacoes', g: 'Animação', cur: 'O dragãozinho Mushu é o guardião atrapalhado da família.' },
+{ e: '💪⚡🏛️🐴', r: 'Hércules', a: 1997, c: 'animacoes', g: 'Animação', cur: 'O vilão é Hades, o deus do submundo, com cabelo de fogo azul.' },
+{ e: '👽🌺🏄‍♀️🐶', r: 'Lilo & Stitch', a: 2002, c: 'animacoes', g: 'Animação', cur: 'Stitch é o Experimento 626, criado para destruir.' },
+{ e: '👱‍♀️🗼🍳🦎', r: 'Enrolados', a: 2010, c: 'animacoes', g: 'Animação', cur: 'Rapunzel usa uma frigideira como arma.' },
+{ e: '🐰👮‍♀️🦊🦥', r: 'Zootopia: Essa Cidade é o Bicho', a: 2016, c: 'animacoes', g: 'Animação', cur: 'Na repartição de trânsito da cidade, quem atende são as preguiças.' },
+{ e: '🦁🦓🦒🦛🐧', r: 'Madagascar', a: 2005, c: 'animacoes', g: 'Animação', cur: 'Os pinguins fizeram tanto sucesso que ganharam série e filme próprios.' },
+{ e: '🦣🦥🐯🌰', r: 'A Era do Gelo', a: 2002, c: 'animacoes', g: 'Animação', cur: 'Scrat, o esquilo que só quer a noz, não fala nenhuma palavra.' },
+{ e: '🐼🥋🥟🐯', r: 'Kung Fu Panda', a: 2008, c: 'animacoes', g: 'Animação', cur: 'Po foi criado por um ganso dono de uma loja de macarrão.' },
+{ e: '🐉👦🛡️🐟', r: 'Como Treinar o Seu Dragão', a: 2010, c: 'animacoes', g: 'Animação', cur: 'O dragão Banguela é um Fúria da Noite.' },
+{ e: '👓💛🍌🌙', r: 'Meu Malvado Favorito', a: 2010, c: 'animacoes', g: 'Animação', cur: 'O grande plano de Gru é roubar a Lua.' },
+{ e: '🦋🏠🕯️🌺', r: 'Encanto', a: 2021, c: 'animacoes', g: 'Animação', cur: 'Se passa na Colômbia, e cada Madrigal tem um dom mágico.' },
+{ e: '🏹👩‍🦰🐻🏰', r: 'Valente', a: 2012, c: 'animacoes', g: 'Animação', cur: 'Merida foi a primeira princesa da Pixar.' },
+{ e: '🕹️👊🍬🏎️', r: 'Detona Ralph', a: 2012, c: 'animacoes', g: 'Animação', cur: 'Ralph é o vilão de um fliperama que cansou de ser vilão.' },
+{ e: '🤖🎈🦾🩹', r: 'Operação Big Hero', a: 2014, c: 'animacoes', g: 'Animação', cur: 'Baymax é um robô inflável feito para cuidar da saúde.' },
+{ e: '🐜🦗🎪🍂', r: 'Vida de Inseto', a: 1998, c: 'animacoes', g: 'Animação', cur: 'Foi o segundo longa da Pixar, depois de Toy Story.' },
+{ e: '🦜💙🏖️🎭', r: 'Rio', a: 2011, c: 'animacoes', g: 'Animação', cur: 'Dirigido pelo brasileiro Carlos Saldanha, conta a história de uma ararinha-azul.' },
+{ e: '🐔🥧🏃‍♀️🪂', r: 'A Fuga das Galinhas', a: 2000, c: 'animacoes', g: 'Animação', cur: 'Foi feito em massinha, quadro a quadro, pelo estúdio Aardman.' },
+{ e: '🎃🎄💀🐕', r: 'O Estranho Mundo de Jack', a: 1993, c: 'animacoes', g: 'Animação', cur: 'Apesar da fama, quem dirigiu foi Henry Selick, e não Tim Burton.' },
+{ e: '🎹🎷👻🐱', r: 'Soul', a: 2020, c: 'animacoes', g: 'Animação', cur: 'O professor de música Joe vai parar no corpo de um gato.' },
+{ e: '🐟👦🛵🍝', r: 'Luca', a: 2021, c: 'animacoes', g: 'Animação', cur: 'Se passa na Riviera Italiana, e os meninos sonham com uma Vespa.' },
+{ e: '🐕🍝💋🌙', r: 'A Dama e o Vagabundo', a: 1955, c: 'animacoes', g: 'Animação', cur: 'A cena do espaguete terminando em beijo é uma das mais famosas da Disney.' },
+{ e: '🐉👧🐷🛁', r: 'A Viagem de Chihiro', a: 2001, c: 'animacoes', g: 'Animação', cur: 'Do Studio Ghibli, ganhou o Oscar de melhor animação.' },
+{ e: '🦙👑🧪🏞️', r: 'A Nova Onda do Imperador', a: 2000, c: 'animacoes', g: 'Animação', cur: 'O imperador Kuzco é transformado numa lhama.' },
+{ e: '🐎🌄🏜️🚂', r: 'Spirit: O Corcel Indomável', a: 2002, c: 'animacoes', g: 'Animação', cur: 'Os cavalos não falam; Spirit narra a história em pensamento.' },
+{ e: '😰😄🧠🏒', r: 'Divertida Mente 2', a: 2024, c: 'animacoes', g: 'Animação', cur: 'A Ansiedade chega junto com Inveja, Tédio e Vergonha.' },
+{ e: '🦊🏹👑🐻', r: 'Robin Hood', a: 1973, c: 'animacoes', g: 'Animação', cur: 'Na versão da Disney, Robin Hood é uma raposa.' },
+// ---------- Nacionais
+{ e: '🏘️📸🐔🔫', r: 'Cidade de Deus', a: 2002, c: 'nacionais', g: 'Drama', cur: 'Foi indicado a quatro Oscars, entre eles o de melhor diretor, para Fernando Meirelles.' },
+{ e: '💀🚓🎯🪖', r: 'Tropa de Elite', a: 2007, c: 'nacionais', g: 'Ação', cur: 'Ganhou o Urso de Ouro, o prêmio principal do Festival de Berlim.' },
+{ e: '🐕⛪💰🌵', r: 'O Auto da Compadecida', a: 2000, c: 'nacionais', g: 'Comédia', cur: 'Começou como minissérie da Globo, em 1999, e virou filme no ano seguinte.' },
+{ e: '✉️🚌👦🚉', r: 'Central do Brasil', a: 1998, c: 'nacionais', g: 'Drama', cur: 'Fernanda Montenegro foi a primeira brasileira indicada ao Oscar de melhor atriz.' },
+{ e: '👩🗣️🏠👨‍👩‍👧‍👦', r: 'Minha Mãe é uma Peça', a: 2013, c: 'nacionais', g: 'Comédia', cur: 'Dona Hermínia foi inspirada na mãe de Paulo Gustavo, Déa Lúcia.' },
+{ e: '🔄👨👩🌌', r: 'Se Eu Fosse Você', a: 2006, c: 'nacionais', g: 'Comédia', cur: 'Tony Ramos e Glória Pires trocam de corpo.' },
+{ e: '🎬💑🔫🌵', r: 'Lisbela e o Prisioneiro', a: 2003, c: 'nacionais', g: 'Comédia romântica', cur: 'Lisbela é apaixonada por cinema e sonha com os filmes americanos.' },
+{ e: '🧹🏊‍♀️🍦🏠', r: 'Que Horas Ela Volta?', a: 2015, c: 'nacionais', g: 'Drama', cur: 'Regina Casé vive Val, a empregada que mora na casa dos patrões em São Paulo.' },
+{ e: '🛸🏜️🔫🗺️', r: 'Bacurau', a: 2019, c: 'nacionais', g: 'Suspense', cur: 'Ganhou o Prêmio do Júri no Festival de Cannes.' },
+{ e: '🤡🎪🚐🌀', r: 'O Palhaço', a: 2011, c: 'nacionais', g: 'Drama', cur: 'Selton Mello dirigiu e estrelou; o palhaço sonha em ter um ventilador.' },
+{ e: '📷🏖️👩‍👧‍👦🕰️', r: 'Ainda Estou Aqui', a: 2024, c: 'nacionais', g: 'Drama', cur: 'Baseado no livro de Marcelo Rubens Paiva sobre a mãe, Eunice Paiva.' },
+{ e: '🎸👦👦🌾🎤', r: '2 Filhos de Francisco', a: 2005, c: 'nacionais', g: 'Drama', cur: 'Conta a história de Zezé Di Camargo & Luciano e do pai deles, Francisco.' },
+{ e: '👧🌳🐒🏹', r: 'Tainá: Uma Aventura na Amazônia', a: 2001, c: 'nacionais', g: 'Aventura', cur: 'Tainá é uma menina indígena que protege a floresta de traficantes de animais.' },
+{ e: '🐶🔍👧🐰', r: 'Turma da Mônica: Laços', a: 2019, c: 'nacionais', g: 'Aventura', cur: 'Baseado na graphic novel dos irmãos Vitor e Lu Cafaggi.' },
+{ e: '👦👧🏍️📚', r: 'Eduardo e Mônica', a: 2022, c: 'nacionais', g: 'Romance', cur: 'Inspirado na música da Legião Urbana.' },
+{ e: '👦🕶️🚲💋', r: 'Hoje Eu Quero Voltar Sozinho', a: 2014, c: 'nacionais', g: 'Drama', cur: 'O filme nasceu do curta “Eu Não Quero Voltar Sozinho”, de 2010.' },
+{ e: '🎬📽️🏚️🥋', r: 'Cine Holliúdy', a: 2013, c: 'nacionais', g: 'Comédia', cur: 'Falado em “cearensês”, chegou aos cinemas com legendas em português.' },
+{ e: '🎰💰👨‍👩‍👧💸', r: 'Até que a Sorte nos Separe', a: 2012, c: 'nacionais', g: 'Comédia', cur: 'Leandro Hassum vive um homem que ganha na loteria e gasta tudo.' },
+{ e: '🎸🔫🌵🏙️', r: 'Faroeste Caboclo', a: 2013, c: 'nacionais', g: 'Drama', cur: 'Baseado na música de nove minutos da Legião Urbana.' },
+{ e: '💑🛋️🤪📺', r: 'Os Normais: O Filme', a: 2003, c: 'nacionais', g: 'Comédia', cur: 'Vani e Rui são vividos por Fernanda Torres e Luiz Fernando Guimarães.' },
+{ e: '🎪🐴🎶🤸', r: 'Os Saltimbancos Trapalhões', a: 1981, c: 'nacionais', g: 'Musical', cur: 'Baseado no musical Os Saltimbancos, com músicas de Chico Buarque.' },
+{ e: '👱‍♀️🌙💎🎤', r: 'Lua de Cristal', a: 1990, c: 'nacionais', g: 'Musical', cur: 'A música-tema, “Lua de Cristal”, é cantada pela própria Xuxa.' },
+{ e: '👩‍💼🛍️💗😳', r: 'De Pernas pro Ar', a: 2010, c: 'nacionais', g: 'Comédia', cur: 'Ingrid Guimarães vive uma executiva que vira sócia de um sex shop.' },
+// ---------- Séries famosas
+{ e: '☕🛋️👫👫👫', r: 'Friends', a: 1994, c: 'series', g: 'Série de comédia', cur: 'A turma se encontra sempre no café Central Perk.' },
+{ e: '🧪👨‍🏫💊🚐', r: 'Breaking Bad', a: 2008, c: 'series', g: 'Série de drama', cur: 'Walter White cozinha no deserto dentro de um trailer.' },
+{ e: '🐉👑❄️🗡️🪑', r: 'Game of Thrones', a: 2011, c: 'series', g: 'Série de fantasia', cur: 'Baseada nos livros “As Crônicas de Gelo e Fogo”, de George R. R. Martin.' },
+{ e: '🚲🧇👧🔦', r: 'Stranger Things', a: 2016, c: 'series', g: 'Série de ficção científica', cur: 'Se passa na cidade fictícia de Hawkins, nos anos 1980.' },
+{ e: '💰🎭🔴🏦', r: 'La Casa de Papel', a: 2017, c: 'series', g: 'Série policial', cur: 'Os assaltantes usam nomes de cidades: Tóquio, Berlim, Rio, Nairóbi…' },
+{ e: '📎🏢🍮📄', r: 'The Office', a: 2005, c: 'series', g: 'Série de comédia', cur: 'A versão americana é refilmagem de uma série britânica criada por Ricky Gervais.' },
+{ e: '🛢️🥪👦🏘️', r: 'Chaves', a: 1973, c: 'series', g: 'Série de comédia', cur: 'No Brasil, foi exibido pelo SBT por décadas.' },
+{ e: '👦🏾📚🏙️💵', r: 'Todo Mundo Odeia o Chris', a: 2005, c: 'series', g: 'Série de comédia', cur: 'É inspirada na adolescência do comediante Chris Rock.' },
+{ e: '🏥🩺❤️☔', r: 'Grey’s Anatomy', a: 2005, c: 'series', g: 'Série médica', cur: 'Se passa num hospital de Seattle.' },
+{ e: '🧟‍♂️🤠🔫🏚️', r: 'The Walking Dead', a: 2010, c: 'series', g: 'Série de terror', cur: 'Rick Grimes é um xerife que acorda do coma no meio do apocalipse zumbi.' },
+{ e: '🦑🔴🟢🍪', r: 'Round 6', a: 2021, c: 'series', g: 'Série de suspense', cur: 'O nome original, Squid Game, vem de uma brincadeira infantil coreana.' },
+{ e: '🖤✋🎻💃', r: 'Wandinha', a: 2022, c: 'series', g: 'Série de suspense', cur: 'Jenna Ortega vive Wandinha, e a dancinha dela viralizou.' },
+{ e: '🏝️✈️🔢🐻‍❄️', r: 'Lost', a: 2004, c: 'series', g: 'Série de mistério', cur: 'O avião que cai na ilha é o voo 815 da Oceanic.' },
+{ e: '🍩💛🍺🛋️', r: 'Os Simpsons', a: 1989, c: 'series', g: 'Série animada', cur: 'A família mora em Springfield, e Homer trabalha numa usina nuclear.' },
+{ e: '🧽⭐🍍🍔', r: 'Bob Esponja Calça Quadrada', a: 1999, c: 'series', g: 'Série animada', cur: 'Bob Esponja mora num abacaxi no fundo do mar.' },
+{ e: '🧪🛋️🤓🚀', r: 'The Big Bang Theory', a: 2007, c: 'series', g: 'Série de comédia', cur: 'Sheldon tem um lugar fixo no sofá, e ninguém pode sentar nele.' },
+{ e: '🗺️💪⛓️🔓', r: 'Prison Break', a: 2005, c: 'series', g: 'Série de ação', cur: 'Michael Scofield tatua no corpo a planta da prisão.' },
+{ e: '🎤👦🏾🏠🚕', r: 'Um Maluco no Pedaço', a: 1990, c: 'series', g: 'Série de comédia', cur: 'Will Smith vai morar com os tios ricos em Bel-Air.' },
+{ e: '🍄🧟👨👧', r: 'The Last of Us', a: 2023, c: 'series', g: 'Série de drama', cur: 'É baseada num videogame de 2013.' },
+{ e: '📱🖤🪞🤖', r: 'Black Mirror', a: 2011, c: 'series', g: 'Série de ficção científica', cur: 'Cada episódio conta uma história diferente sobre tecnologia.' },
+{ e: '🔪🩸🚤🧪', r: 'Dexter', a: 2006, c: 'series', g: 'Série policial', cur: 'O protagonista é perito em manchas de sangue da polícia de Miami.' },
+{ e: '💸🌴🚁🕵️', r: 'Narcos', a: 2015, c: 'series', g: 'Série policial', cur: 'O brasileiro Wagner Moura vive Pablo Escobar.' },
+{ e: '🧸🚗🟢😬', r: 'Mr. Bean', a: 1990, c: 'series', g: 'Série de comédia', cur: 'Mr. Bean quase não fala, e o companheiro fiel dele é um ursinho de pelúcia.' },
+{ e: '👨🏾👩🏾👧🏾👦🏾👧🏾', r: 'Eu, a Patroa e as Crianças', a: 2001, c: 'series', g: 'Série de comédia', cur: 'Damon Wayans vive Michael Kyle, pai de três filhos.' },
+{ e: '🎤🏫🎶👔', r: 'Rebelde', a: 2004, c: 'series', g: 'Novela', cur: 'O elenco formou a banda RBD.' },
+{ e: '🎸🎤👱‍♀️🎭', r: 'Hannah Montana', a: 2006, c: 'series', g: 'Série de comédia', cur: 'Miley Cyrus vive uma estudante que, de peruca loira, é estrela pop.' },
+{ e: '🏰🧙‍♂️👦🐍', r: 'Castelo Rá-Tim-Bum', a: 1994, c: 'series', g: 'Série infantil', cur: 'Nino é um aprendiz de feiticeiro de 300 anos.' },
+{ e: '🐭⚡🧢🎒', r: 'Pokémon', a: 1997, c: 'series', g: 'Anime', cur: 'Ash sai da cidade de Pallet com o Pikachu para virar Mestre Pokémon.' },
+{ e: '🐉🟠⭐💥', r: 'Dragon Ball Z', a: 1989, c: 'series', g: 'Anime', cur: 'Juntando as sete esferas do dragão, aparece o Shenlong.' },
+{ e: '⚔️🏰💪🐯', r: 'He-Man e os Mestres do Universo', a: 1983, c: 'series', g: 'Desenho animado', cur: 'O tigre medroso Pacato vira o Gato Guerreiro.' },
+{ e: '👑🕯️💍📰', r: 'Bridgerton', a: 2020, c: 'series', g: 'Série de romance', cur: 'Quem narra as fofocas da alta sociedade é a misteriosa Lady Whistledown.' },
+{ e: '🎤🏫🎶🥤', r: 'Glee', a: 2009, c: 'series', g: 'Série musical', cur: 'Os alunos do coral levam raspadinha na cara no corredor.' },
+{ e: '🍻☂️💛👨‍👧‍👦', r: 'How I Met Your Mother', a: 2005, c: 'series', g: 'Série de comédia', cur: 'Ted conta aos filhos, em 2030, como conheceu a mãe deles.' },
+{ e: '🦖👶🍳🏠', r: 'Família Dinossauros', a: 1991, c: 'series', g: 'Série de comédia', cur: 'O bebê bate na cabeça do pai com uma frigideira gritando “Não é a mamãe!”.' },
+{ e: '👽📁🔦🕵️', r: 'Arquivo X', a: 1993, c: 'series', g: 'Série de mistério', cur: 'Mulder e Scully são agentes do FBI que investigam casos paranormais.' },
+// ---------- Sessão da Tarde
+{ e: '🏎️🏫📞🎺', r: 'Curtindo a Vida Adoidado', a: 1986, c: 'sessao', g: 'Comédia', cur: 'Ferris fala direto com a câmera ao longo do filme.' },
+{ e: '🏠👦🎄🔥🕷️', r: 'Esqueceram de Mim', a: 1990, c: 'sessao', g: 'Comédia', cur: 'Virou tradição de fim de ano na TV brasileira.' },
+{ e: '💗👧👧👧📓', r: 'Meninas Malvadas', a: 2004, c: 'sessao', g: 'Comédia', cur: 'O roteiro é de Tina Fey, que também faz a professora de matemática.' },
+{ e: '👮🏾‍♂️👮🏾‍♂️👱‍♀️👱‍♀️', r: 'As Branquelas', a: 2004, c: 'sessao', g: 'Comédia', cur: 'Os irmãos Wayans se disfarçam de duas herdeiras loiras.' },
+{ e: '👵🏻🧹🎭👨', r: 'Uma Babá Quase Perfeita', a: 1993, c: 'sessao', g: 'Comédia', cur: 'Robin Williams improvisou boa parte das falas da babá.' },
+{ e: '🔄👩‍👧🥠🎸', r: 'Sexta-Feira Muito Louca', a: 2003, c: 'sessao', g: 'Comédia', cur: 'Jamie Lee Curtis e Lindsay Lohan trocam de corpo.' },
+{ e: '👨‍👩‍👧‍👦👨‍👩‍👧‍👦🏈🏡', r: 'Doze é Demais', a: 2003, c: 'sessao', g: 'Comédia', cur: 'Steve Martin é o pai de doze filhos.' },
+{ e: '🔬👦🐜🏡', r: 'Querida, Encolhi as Crianças', a: 1989, c: 'sessao', g: 'Comédia', cur: 'As crianças encolhidas pegam carona numa formiga.' },
+{ e: '🐕🎹🏠🤤', r: 'Beethoven: O Magnífico', a: 1992, c: 'sessao', g: 'Comédia', cur: 'Beethoven é um são-bernardo.' },
+{ e: '🗺️🏴‍☠️💀🍫', r: 'Os Goonies', a: 1985, c: 'sessao', g: 'Aventura', cur: 'A história original é de Steven Spielberg.' },
+{ e: '🥋🦢🪰🥢', r: 'Karatê Kid: A Hora da Verdade', a: 1984, c: 'sessao', g: 'Drama', cur: 'O Sr. Miyagi ensina caratê mandando Daniel encerar carros.' },
+{ e: '🚐🐕💼❄️', r: 'Debi & Lóide: Dois Idiotas em Apuros', a: 1994, c: 'sessao', g: 'Comédia', cur: 'A van da dupla é decorada como um cachorro peludo.' },
+{ e: '🟢🎭🐶💃', r: 'O Máskara', a: 1994, c: 'sessao', g: 'Comédia', cur: 'Foi o primeiro filme de Cameron Diaz.' },
+{ e: '🐬🕵️🦜🌀', r: 'Ace Ventura: Um Detetive Diferente', a: 1994, c: 'sessao', g: 'Comédia', cur: 'Ace Ventura é detetive de animais e procura um golfinho sequestrado.' },
+{ e: '🙏⚡📺🌕', r: 'Todo Poderoso', a: 2003, c: 'sessao', g: 'Comédia', cur: 'Jim Carrey ganha os poderes de Deus, vivido por Morgan Freeman.' },
+{ e: '🤥⚖️👦🎂', r: 'O Mentiroso', a: 1997, c: 'sessao', g: 'Comédia', cur: 'O filho do advogado pede no aniversário que o pai não consiga mentir por um dia.' },
+{ e: '📺🔘⏩👨‍👩‍👦', r: 'Click', a: 2006, c: 'sessao', g: 'Comédia', cur: 'Adam Sandler ganha um controle remoto que controla a própria vida.' },
+{ e: '📼🧇🏝️💑', r: 'Como Se Fosse a Primeira Vez', a: 2004, c: 'sessao', g: 'Comédia romântica', cur: 'Drew Barrymore perde a memória a cada noite, e Adam Sandler a conquista de novo todo dia.' },
+{ e: '🦖🏛️🌙🗿', r: 'Uma Noite no Museu', a: 2006, c: 'sessao', g: 'Comédia', cur: 'Ben Stiller é o vigia noturno de um museu onde tudo ganha vida.' },
+{ e: '📚👧🧠🍰', r: 'Matilda', a: 1996, c: 'sessao', g: 'Comédia', cur: 'O menino Bruce é obrigado a comer um bolo de chocolate inteiro.' },
+{ e: '🐈🍝😴🐶', r: 'Garfield: O Filme', a: 2004, c: 'sessao', g: 'Comédia', cur: 'Garfield odeia segundas-feiras e ama lasanha.' },
+{ e: '🐕🚐👻🥪', r: 'Scooby-Doo', a: 2002, c: 'sessao', g: 'Comédia', cur: 'Sarah Michelle Gellar, a Buffy, vive a Daphne.' },
+{ e: '👸👓🛵👑', r: 'O Diário da Princesa', a: 2001, c: 'sessao', g: 'Comédia', cur: 'Foi o primeiro filme de Anne Hathaway.' },
+{ e: '🎲🦁🐒🌴', r: 'Jumanji', a: 1995, c: 'sessao', g: 'Aventura', cur: 'Robin Williams fica preso dentro do jogo por 26 anos.' },
+{ e: '🏀🐰👽⭐', r: 'Space Jam: O Jogo do Século', a: 1996, c: 'sessao', g: 'Comédia', cur: 'Michael Jordan joga ao lado do Pernalonga contra alienígenas.' },
+{ e: '👻👧🏚️💡', r: 'Gasparzinho, o Fantasminha Camarada', a: 1995, c: 'sessao', g: 'Comédia', cur: 'Christina Ricci vive a menina que faz amizade com o fantasma.' },
+{ e: '🐋👦🌊🪨', r: 'Free Willy', a: 1993, c: 'sessao', g: 'Aventura', cur: 'Willy é uma orca presa num parque aquático.' },
+{ e: '🐷🐑🐕🏆', r: 'Babe: O Porquinho Atrapalhado', a: 1995, c: 'sessao', g: 'Comédia', cur: 'Babe é um porquinho que aprende a pastorear ovelhas.' },
+{ e: '🎸🏫👨‍🏫🤘', r: 'Escola de Rock', a: 2003, c: 'sessao', g: 'Comédia', cur: 'Jack Black se passa por professor substituto e monta uma banda com a turma.' },
+{ e: '🐝👧👦💍', r: 'Meu Primeiro Amor', a: 1991, c: 'sessao', g: 'Drama', cur: 'Estrelado por Macaulay Culkin e Anna Chlumsky.' },
+{ e: '🎂✨👩‍💼🕺', r: 'De Repente 30', a: 2004, c: 'sessao', g: 'Comédia romântica', cur: 'Jennifer Garner acorda com 30 anos depois de um desejo no aniversário de 13.' },
+{ e: '🏀🎤🏫🐾', r: 'High School Musical', a: 2006, c: 'sessao', g: 'Musical', cur: 'Foi feito para o Disney Channel e virou fenômeno.' },
+{ e: '🏝️💑🐚🌊', r: 'A Lagoa Azul', a: 1980, c: 'sessao', g: 'Romance', cur: 'Brooke Shields e Christopher Atkins vivem dois primos náufragos.' },
+{ e: '👩🏾⛪🎤🎶', r: 'Mudança de Hábito', a: 1992, c: 'sessao', g: 'Comédia', cur: 'Whoopi Goldberg vive uma cantora que se esconde num convento.' },
+{ e: '🎹👦➡️👨🎡', r: 'Quero Ser Grande', a: 1988, c: 'sessao', g: 'Comédia', cur: 'A cena do piano gigante no chão de uma loja de brinquedos é famosa.' },
+{ e: '💧🌙🍗👹', r: 'Gremlins', a: 1984, c: 'sessao', g: 'Terror e comédia', cur: 'As três regras: não molhar, não expor à luz e não alimentar depois da meia-noite.' },
+{ e: '👠👗☕📰', r: 'O Diabo Veste Prada', a: 2006, c: 'sessao', g: 'Comédia', cur: 'Meryl Streep foi indicada ao Oscar como Miranda Priestly.' },
+{ e: '🧛‍♂️🍎🐺✨', r: 'Crepúsculo', a: 2008, c: 'sessao', g: 'Romance', cur: 'Os vampiros da saga brilham no sol.' },
+{ e: '👻🪲🏠🎵', r: 'Os Fantasmas se Divertem', a: 1988, c: 'sessao', g: 'Comédia', cur: 'Dirigido por Tim Burton; Michael Keaton é o fantasma Beetlejuice.' },
+{ e: '🕶️👧👦🛸', r: 'Pequenos Espiões', a: 2001, c: 'sessao', g: 'Aventura', cur: 'Os irmãos Carmen e Juni descobrem que os pais são espiões.' },
+{ e: '💗👱‍♀️🐶⚖️', r: 'Legalmente Loira', a: 2001, c: 'sessao', g: 'Comédia', cur: 'Elle Woods entra em Harvard levando a chihuahua Bruiser.' },
+{ e: '🛍️💁‍♀️📱🏫', r: 'As Patricinhas de Beverly Hills', a: 1995, c: 'sessao', g: 'Comédia', cur: 'É inspirado no livro “Emma”, de Jane Austen.' },
+{ e: '📜💰🏛️🕵️', r: 'A Lenda do Tesouro Perdido', a: 2004, c: 'sessao', g: 'Aventura', cur: 'Nicolas Cage rouba a Declaração de Independência dos EUA atrás de um mapa.' },
+{ e: '🍫🎫🏭🎩', r: 'A Fantástica Fábrica de Chocolate', a: 2005, c: 'sessao', g: 'Fantasia', cur: 'É a segunda adaptação do livro de Roald Dahl; a primeira é de 1971.' },
+{ e: '👑🦁🍔🗽', r: 'Um Príncipe em Nova York', a: 1988, c: 'sessao', g: 'Comédia', cur: 'Eddie Murphy é um príncipe africano que vai trabalhar numa lanchonete no Queens.' },
+{ e: '🎤🏟️📝💔', r: '10 Coisas que Eu Odeio em Você', a: 1999, c: 'sessao', g: 'Comédia romântica', cur: 'Heath Ledger canta “Can’t Take My Eyes Off You” na arquibancada.' },
+{ e: '✈️👦🗽🎄', r: 'Esqueceram de Mim 2: Perdido em Nova York', a: 1992, c: 'sessao', g: 'Comédia', cur: 'Desta vez, Kevin pega o avião errado e vai parar em Nova York.' }
+],
+pergunta: [
+{ p: 'Em Procurando Nemo, como se chama o pai do Nemo?', r: 'Marlin', x: ['Gill', 'Bruce', 'Crush'], f: 'Procurando Nemo', a: 2003, c: 'animacoes', cur: 'Gill é o peixe do aquário, Bruce é o tubarão e Crush, a tartaruga.' },
+{ p: 'Em Procurando Nemo, em que cidade fica o consultório do dentista?', r: 'Sydney', x: ['Melbourne', 'Auckland', 'Los Angeles'], f: 'Procurando Nemo', a: 2003, c: 'animacoes', cur: 'O endereço que a Dory decora é P. Sherman, 42 Wallaby Way, Sydney.' },
+{ p: 'Em Toy Story, como se chama o menino dono do Woody?', r: 'Andy', x: ['Sid', 'Bonnie', 'Max'], f: 'Toy Story', a: 1995, c: 'animacoes', cur: 'Sid é o vizinho que destrói brinquedos; Bonnie só vira dona no Toy Story 3.' },
+{ p: 'Em O Rei Leão, qual é o nome do tio vilão do Simba?', r: 'Scar', x: ['Mufasa', 'Rafiki', 'Zazu'], f: 'O Rei Leão', a: 1994, c: 'animacoes', cur: 'Mufasa é o pai, Rafiki é o mandril sábio e Zazu, o pássaro conselheiro.' },
+{ p: 'Em Titanic, como se chama o personagem de Leonardo DiCaprio?', r: 'Jack Dawson', x: ['Cal Hockley', 'Fabrizio', 'Thomas Andrews'], f: 'Titanic', a: 1997, c: 'classicos', cur: 'Cal é o noivo da Rose, e Fabrizio, o amigo italiano do Jack.' },
+{ p: 'Que ator interpreta Forrest Gump?', r: 'Tom Hanks', x: ['Robin Williams', 'Kevin Costner', 'Bill Murray'], f: 'Forrest Gump: O Contador de Histórias', a: 1994, c: 'classicos', cur: 'Tom Hanks ganhou o Oscar de melhor ator dois anos seguidos, por Filadélfia e por Forrest Gump.' },
+{ p: 'Em De Volta para o Futuro, que carro vira máquina do tempo?', r: 'DeLorean', x: ['Mustang', 'Camaro', 'Fusca'], f: 'De Volta para o Futuro', a: 1985, c: 'classicos', cur: 'Ele precisa chegar a 88 milhas por hora para viajar no tempo.' },
+{ p: 'Em Matrix, de que cor é a pílula que Neo toma para conhecer a verdade?', r: 'Vermelha', x: ['Azul', 'Verde', 'Amarela'], f: 'Matrix', a: 1999, c: 'classicos', cur: 'Com a azul, Neo acordaria na cama e acreditaria no que quisesse.' },
+{ p: 'Em que casa de Hogwarts o Harry Potter fica?', r: 'Grifinória', x: ['Sonserina', 'Corvinal', 'Lufa-Lufa'], f: 'Harry Potter e a Pedra Filosofal', a: 2001, c: 'classicos', cur: 'O Chapéu Seletor chegou a pensar em mandar Harry para a Sonserina.' },
+{ p: 'Como se chama a coruja do Harry Potter?', r: 'Edwiges', x: ['Errol', 'Bicuço', 'Perebas'], f: 'Harry Potter e a Pedra Filosofal', a: 2001, c: 'classicos', cur: 'Errol é a coruja velha dos Weasley, Bicuço é um hipogrifo e Perebas, o rato do Rony.' },
+{ p: 'Em O Senhor dos Anéis, em que montanha o Um Anel precisa ser destruído?', r: 'Montanha da Perdição', x: ['Montanha Solitária', 'Caradhras', 'Monte Olimpo'], f: 'O Senhor dos Anéis: A Sociedade do Anel', a: 2001, c: 'classicos', cur: 'A Montanha Solitária é a do dragão Smaug, em O Hobbit.' },
+{ p: 'Em Jurassic Park, quem é o bilionário dono do parque?', r: 'John Hammond', x: ['Alan Grant', 'Ian Malcolm', 'Dennis Nedry'], f: 'Jurassic Park: O Parque dos Dinossauros', a: 1993, c: 'classicos', cur: 'Dennis Nedry é o programador que desliga a segurança do parque.' },
+{ p: 'Em Esqueceram de Mim, para onde a família do Kevin viaja sem ele?', r: 'Paris', x: ['Londres', 'Nova York', 'Roma'], f: 'Esqueceram de Mim', a: 1990, c: 'sessao', cur: 'Nova York é o destino da continuação, de 1992.' },
+{ p: 'Em Shrek, por quem o Burro se apaixona?', r: 'Pela Dragão que guarda a torre', x: ['Pela Princesa Fiona', 'Pela Fada Madrinha', 'Pela Branca de Neve'], f: 'Shrek', a: 2001, c: 'animacoes', cur: 'Os filhotes do casal aparecem no fim de Shrek 2.' },
+{ p: 'Em Frozen, como se chama o boneco de neve que fala?', r: 'Olaf', x: ['Sven', 'Kristoff', 'Hans'], f: 'Frozen: Uma Aventura Congelante', a: 2013, c: 'animacoes', cur: 'Sven é a rena, Kristoff é o vendedor de gelo e Hans, o príncipe.' },
+{ p: 'Em Up: Altas Aventuras, como se chama o cachorro que fala por uma coleira?', r: 'Dug', x: ['Bolt', 'Max', 'Rex'], f: 'Up: Altas Aventuras', a: 2009, c: 'animacoes', cur: 'A coleira traduz o pensamento dele, e ele se distrai com qualquer esquilo.' },
+{ p: 'Em Monstros S.A., como se chama a menininha que entra na fábrica?', r: 'Boo', x: ['Lilo', 'Agnes', 'Riley'], f: 'Monstros S.A.', a: 2001, c: 'animacoes', cur: 'Ela chama o Sulley de “Gatinho”.' },
+{ p: 'Em Ratatouille, como se chama o rato cozinheiro?', r: 'Remy', x: ['Linguini', 'Émile', 'Gusteau'], f: 'Ratatouille', a: 2007, c: 'animacoes', cur: 'Linguini é o ajudante humano, Émile é o irmão e Gusteau, o chef famoso.' },
+{ p: 'Em Divertida Mente, como se chama a menina dona das emoções?', r: 'Riley', x: ['Boo', 'Moana', 'Agnes'], f: 'Divertida Mente', a: 2015, c: 'animacoes', cur: 'A história começa quando a família dela se muda para São Francisco.' },
+{ p: 'Em Os Incríveis, como se chama a estilista baixinha dos uniformes de herói?', r: 'Edna Moda', x: ['Mirage', 'Helena', 'Violeta'], f: 'Os Incríveis', a: 2004, c: 'animacoes', cur: 'Ela proíbe capas, depois de listar os heróis que morreram por causa delas.' },
+{ p: 'Em O Auto da Compadecida, como se chama o amigo medroso e mentiroso de João Grilo?', r: 'Chicó', x: ['Severino', 'Major Antônio Morais', 'Padre João'], f: 'O Auto da Compadecida', a: 2000, c: 'nacionais', cur: 'Selton Mello vive Chicó, e Matheus Nachtergaele, João Grilo.' },
+{ p: 'Em Cidade de Deus, qual é o apelido do narrador que vira fotógrafo?', r: 'Buscapé', x: ['Zé Pequeno', 'Bené', 'Cabeleira'], f: 'Cidade de Deus', a: 2002, c: 'nacionais', cur: 'O filme é baseado no livro de Paulo Lins.' },
+{ p: 'Em Tropa de Elite, qual é o personagem de Wagner Moura?', r: 'Capitão Nascimento', x: ['Aspirante Matias', 'Aspirante Neto', 'Capitão Fábio'], f: 'Tropa de Elite', a: 2007, c: 'nacionais', cur: 'Matias e Neto são os aspirantes que querem entrar no BOPE.' },
+{ p: 'Em Minha Mãe é uma Peça, como se chama a mãe vivida por Paulo Gustavo?', r: 'Dona Hermínia', x: ['Dona Florinda', 'Dona Bela', 'Dona Lurdes'], f: 'Minha Mãe é uma Peça', a: 2013, c: 'nacionais', cur: 'A personagem nasceu no teatro antes de ir para o cinema.' },
+{ p: 'Quem interpreta Dora, a escritora de cartas de Central do Brasil?', r: 'Fernanda Montenegro', x: ['Fernanda Torres', 'Marília Pêra', 'Regina Casé'], f: 'Central do Brasil', a: 1998, c: 'nacionais', cur: 'Foi a primeira brasileira indicada ao Oscar de melhor atriz.' },
+{ p: 'Quem interpreta a empregada Val em Que Horas Ela Volta?', r: 'Regina Casé', x: ['Fernanda Montenegro', 'Dira Paes', 'Andréa Beltrão'], f: 'Que Horas Ela Volta?', a: 2015, c: 'nacionais', cur: 'O filme é dirigido por Anna Muylaert.' },
+{ p: 'Em Friends, como se chama o café onde a turma se encontra?', r: 'Central Perk', x: ['Monk’s Café', 'MacLaren’s', 'Luke’s'], f: 'Friends', a: 1994, c: 'series', cur: 'Monk’s é de Seinfeld, MacLaren’s é de How I Met Your Mother e Luke’s, de Gilmore Girls.' },
+{ p: 'Em Friends, como se chama o macaco do Ross?', r: 'Marcel', x: ['Abu', 'Bubbles', 'George'], f: 'Friends', a: 1994, c: 'series', cur: 'Marcel é um macaco-prego.' },
+{ p: 'Em Breaking Bad, qual é o apelido de Walter White no tráfico?', r: 'Heisenberg', x: ['Einstein', 'Schrödinger', 'Oppenheimer'], f: 'Breaking Bad', a: 2008, c: 'series', cur: 'Werner Heisenberg foi um físico alemão famoso pelo princípio da incerteza.' },
+{ p: 'Em Game of Thrones, quantos dragões nascem dos ovos de Daenerys?', r: 'Três', x: ['Dois', 'Quatro', 'Cinco'], f: 'Game of Thrones', a: 2011, c: 'series', cur: 'Drogon, Rhaegal e Viserion.' },
+{ p: 'Em que cidade fictícia se passa Stranger Things?', r: 'Hawkins', x: ['Derry', 'Springfield', 'Riverdale'], f: 'Stranger Things', a: 2016, c: 'series', cur: 'Derry é a cidade de It: A Coisa, uma das inspirações da série.' },
+{ p: 'Em Stranger Things, qual é a comida favorita da Eleven?', r: 'Waffles', x: ['Pizza', 'Panquecas', 'Donuts'], f: 'Stranger Things', a: 2016, c: 'series', cur: 'Ela come os waffles congelados da marca Eggo.' },
+{ p: 'Em La Casa de Papel, os assaltantes usam máscara de quem?', r: 'Salvador Dalí', x: ['Pablo Picasso', 'Guy Fawkes', 'Frida Kahlo'], f: 'La Casa de Papel', a: 2017, c: 'series', cur: 'A máscara de Guy Fawkes é a do filme V de Vingança.' },
+{ p: 'Qual música italiana virou o hino dos assaltantes de La Casa de Papel?', r: 'Bella Ciao', x: ['O Sole Mio', 'Volare', 'Funiculì Funiculà'], f: 'La Casa de Papel', a: 2017, c: 'series', cur: 'É uma canção da resistência italiana na Segunda Guerra.' },
+{ p: 'No Chaves, quem vive cobrando o aluguel atrasado do Seu Madruga?', r: 'Senhor Barriga', x: ['Professor Girafales', 'Dona Clotilde', 'Dona Florinda'], f: 'Chaves', a: 1973, c: 'series', cur: 'Seu Madruga deve 14 meses de aluguel.' },
+{ p: 'Qual é a comida favorita do Chaves?', r: 'Sanduíche de presunto', x: ['Torta de frango', 'Churros', 'Pastel de queijo'], f: 'Chaves', a: 1973, c: 'series', cur: 'No original mexicano, o lanche é uma “torta de jamón”.' },
+{ p: 'Em que cidade vivem Os Simpsons?', r: 'Springfield', x: ['Shelbyville', 'Quahog', 'South Park'], f: 'Os Simpsons', a: 1989, c: 'series', cur: 'Shelbyville é a cidade rival; Quahog é a de Uma Família da Pesada.' },
+{ p: 'Onde o Homer Simpson trabalha?', r: 'Numa usina nuclear', x: ['Na taverna do Moe', 'No Jet Market do Apu', 'Na escola de Springfield'], f: 'Os Simpsons', a: 1989, c: 'series', cur: 'Ele cuida da segurança da usina do Sr. Burns.' },
+{ p: 'Onde o Bob Esponja trabalha?', r: 'No Siri Cascudo', x: ['No Balde de Lixo', 'Na Lanchonete do Netuno', 'No Hambúrguer da Fenda'], f: 'Bob Esponja Calça Quadrada', a: 1999, c: 'series', cur: 'O Balde de Lixo é o restaurante rival, do Plankton.' },
+{ p: 'Em Todo Mundo Odeia o Chris, como se chama o pai que sabe o preço de tudo?', r: 'Julius', x: ['Greg', 'Drew', 'Tonya'], f: 'Todo Mundo Odeia o Chris', a: 2005, c: 'series', cur: 'Greg é o melhor amigo do Chris; Drew e Tonya são os irmãos.' },
+{ p: 'Em The Office, em que cidade fica a filial da Dunder Mifflin?', r: 'Scranton', x: ['Stamford', 'Nashua', 'Filadélfia'], f: 'The Office', a: 2005, c: 'series', cur: 'Stamford e Nashua aparecem como outras filiais da empresa.' },
+{ p: 'Qual é a primeira brincadeira de Round 6?', r: 'Batatinha frita 1, 2, 3', x: ['Cabo de guerra', 'Bolinha de gude', 'Ponte de vidro'], f: 'Round 6', a: 2021, c: 'series', cur: 'Uma boneca gigante vira a cabeça para pegar quem se mexe.' },
+{ p: 'Em Pokémon, de que cidade o Ash sai no começo da jornada?', r: 'Cidade de Pallet', x: ['Cidade de Viridian', 'Cidade de Cerulean', 'Cidade de Pewter'], f: 'Pokémon', a: 1997, c: 'series', cur: 'Lá fica o laboratório do Professor Carvalho.' },
+{ p: 'No Castelo Rá-Tim-Bum, quantos anos tem o Nino?', r: '300 anos', x: ['100 anos', '500 anos', '1.000 anos'], f: 'Castelo Rá-Tim-Bum', a: 1994, c: 'series', cur: 'Ele é aprendiz de feiticeiro e chama as crianças para brincar no castelo.' },
+{ p: 'Em O Mágico de Oz, como é a estrada que Dorothy segue?', r: 'De tijolos amarelos', x: ['De tijolos vermelhos', 'De pedras verdes', 'De areia dourada'], f: 'O Mágico de Oz', a: 1939, c: 'classicos', cur: 'A estrada leva à Cidade das Esmeraldas.' },
+{ p: 'Quem interpreta Vito Corleone em O Poderoso Chefão?', r: 'Marlon Brando', x: ['Al Pacino', 'Robert De Niro', 'Robert Duvall'], f: 'O Poderoso Chefão', a: 1972, c: 'classicos', cur: 'Robert De Niro viveu o Vito jovem na Parte II e também ganhou o Oscar.' },
+{ p: 'Em que ano o navio Titanic afundou?', r: '1912', x: ['1905', '1915', '1921'], f: 'Titanic', a: 1997, c: 'classicos', cur: 'Era a viagem inaugural do navio, de Southampton para Nova York.' },
+{ p: 'Em Avatar, como se chama o povo azul de Pandora?', r: 'Na’vi', x: ['Klingons', 'Wookiees', 'Ewoks'], f: 'Avatar', a: 2009, c: 'classicos', cur: 'Wookiees e Ewoks são de Star Wars; Klingons, de Star Trek.' },
+{ p: 'Quem é o pai de Luke Skywalker?', r: 'Darth Vader', x: ['Obi-Wan Kenobi', 'Yoda', 'Han Solo'], f: 'O Império Contra-Ataca', a: 1980, c: 'classicos', cur: 'A revelação foi escondida até de boa parte do elenco durante as filmagens.' },
+{ p: 'Como se chama o martelo do Thor?', r: 'Mjölnir', x: ['Rompe-Tormentas', 'Gungnir', 'Excalibur'], f: 'Thor', a: 2011, c: 'classicos', cur: 'Rompe-Tormentas é o machado que Thor ganha em Vingadores: Guerra Infinita.' },
+{ p: 'Quem interpreta Peter Parker no Homem-Aranha de 2002?', r: 'Tobey Maguire', x: ['Andrew Garfield', 'Tom Holland', 'Jake Gyllenhaal'], f: 'Homem-Aranha', a: 2002, c: 'classicos', cur: 'O filme foi dirigido por Sam Raimi.' },
+{ p: 'Que ator ganhou o Oscar pelo papel principal de Coringa, de 2019?', r: 'Joaquin Phoenix', x: ['Heath Ledger', 'Jared Leto', 'Jack Nicholson'], f: 'Coringa', a: 2019, c: 'classicos', cur: 'Heath Ledger também ganhou um Oscar como Coringa, por O Cavaleiro das Trevas.' },
+{ p: 'Como se chama o navio do Capitão Jack Sparrow?', r: 'Pérola Negra', x: ['Holandês Voador', 'Vingança da Rainha Ana', 'Interceptor'], f: 'Piratas do Caribe: A Maldição do Pérola Negra', a: 2003, c: 'classicos', cur: 'O Holandês Voador é o navio de Davy Jones, na continuação.' },
+{ p: 'Em Gladiador, como se chama o general vivido por Russell Crowe?', r: 'Maximus', x: ['Commodus', 'Marco Aurélio', 'Spartacus'], f: 'Gladiador', a: 2000, c: 'classicos', cur: 'Commodus é o imperador vilão, filho de Marco Aurélio.' },
+{ p: 'Em A Origem, que objeto Cobb usa como totem para saber se está sonhando?', r: 'Um pião', x: ['Um dado', 'Uma moeda', 'Um anel'], f: 'A Origem', a: 2010, c: 'classicos', cur: 'O pião era da esposa dele, Mal.' },
+{ p: 'Quem interpreta o psicólogo de O Sexto Sentido?', r: 'Bruce Willis', x: ['Tom Hanks', 'Kevin Spacey', 'Mel Gibson'], f: 'O Sexto Sentido', a: 1999, c: 'classicos', cur: 'O filme foi escrito e dirigido por M. Night Shyamalan.' },
+{ p: 'Em Náufrago, qual é o nome da bola de vôlei que vira amiga de Chuck?', r: 'Wilson', x: ['Spalding', 'Mikasa', 'Penalty'], f: 'Náufrago', a: 2000, c: 'classicos', cur: 'O nome vem da marca estampada na bola.' },
+{ p: 'Em que cidade Rocky Balboa sobe a famosa escadaria do treino?', r: 'Filadélfia', x: ['Nova York', 'Chicago', 'Boston'], f: 'Rocky: Um Lutador', a: 1976, c: 'classicos', cur: 'É a escadaria do Museu de Arte da Filadélfia.' },
+{ p: 'Em Interestelar, qual é o apelido da filha de Cooper?', r: 'Murph', x: ['Brand', 'Ellie', 'Lois'], f: 'Interestelar', a: 2014, c: 'classicos', cur: 'O nome lembra a Lei de Murphy, como ela mesma reclama.' },
+{ p: 'Quem faz o casal de Ghost: Do Outro Lado da Vida?', r: 'Patrick Swayze e Demi Moore', x: ['Richard Gere e Julia Roberts', 'Tom Cruise e Nicole Kidman', 'Kevin Costner e Whitney Houston'], f: 'Ghost: Do Outro Lado da Vida', a: 1990, c: 'classicos', cur: 'A cena do torno de cerâmica virou paródia em todo lugar.' },
+{ p: 'Quem dirigiu Pulp Fiction?', r: 'Quentin Tarantino', x: ['Martin Scorsese', 'Guy Ritchie', 'Robert Rodriguez'], f: 'Pulp Fiction: Tempo de Violência', a: 1994, c: 'classicos', cur: 'Tarantino ganhou o Oscar de roteiro original pelo filme.' },
+{ p: 'Quem dirigiu Tubarão, E.T. e Jurassic Park?', r: 'Steven Spielberg', x: ['George Lucas', 'James Cameron', 'Ridley Scott'], f: 'Jurassic Park: O Parque dos Dinossauros', a: 1993, c: 'classicos', cur: 'No mesmo ano de Jurassic Park, Spielberg lançou A Lista de Schindler.' },
+{ p: 'Quem dirigiu Titanic e Avatar?', r: 'James Cameron', x: ['Steven Spielberg', 'Christopher Nolan', 'Peter Jackson'], f: 'Avatar', a: 2009, c: 'classicos', cur: 'Cameron também dirigiu O Exterminador do Futuro.' },
+{ p: 'Em que cidade vive o Batman?', r: 'Gotham City', x: ['Metrópolis', 'Star City', 'Central City'], f: 'Batman: O Cavaleiro das Trevas', a: 2008, c: 'classicos', cur: 'Metrópolis é a cidade do Superman.' },
+{ p: 'Que ator brasileiro faz o rei persa Xerxes em 300?', r: 'Rodrigo Santoro', x: ['Wagner Moura', 'Reynaldo Gianecchini', 'Cauã Reymond'], f: '300', a: 2006, c: 'classicos', cur: 'Santoro também participou de Lost, como o personagem Paulo.' },
+{ p: 'Em Jogos Vorazes, de que distrito é Katniss Everdeen?', r: 'Distrito 12', x: ['Distrito 1', 'Distrito 7', 'Distrito 13'], f: 'Jogos Vorazes', a: 2012, c: 'classicos', cur: 'O Distrito 12 vive da mineração de carvão.' },
+{ p: 'Qual foi o primeiro longa-metragem feito todo em computação gráfica?', r: 'Toy Story', x: ['Shrek', 'Vida de Inseto', 'Procurando Nemo'], f: 'Toy Story', a: 1995, c: 'animacoes', cur: 'Foi também o primeiro longa da Pixar.' },
+{ p: 'Qual foi o primeiro longa de animação da Disney?', r: 'Branca de Neve e os Sete Anões', x: ['Pinóquio', 'Fantasia', 'Cinderela'], f: 'Branca de Neve e os Sete Anões', a: 1937, c: 'animacoes', cur: 'Na época, muita gente achou que ninguém aguentaria um desenho tão longo.' },
+{ p: 'Em Shrek 2, como se chama o reino dos pais da Fiona?', r: 'Tão Tão Distante', x: ['Duloc', 'Agrabah', 'Arendelle'], f: 'Shrek 2', a: 2004, c: 'animacoes', cur: 'Duloc é o reino do Lorde Farquaad, no primeiro filme.' },
+{ p: 'Em Aladdin, como se chama o macaquinho do Aladdin?', r: 'Abu', x: ['Rajah', 'Iago', 'Jafar'], f: 'Aladdin', a: 1992, c: 'animacoes', cur: 'Rajah é a tigresa da Jasmine, e Iago, o papagaio do Jafar.' },
+{ p: 'Em A Pequena Sereia, como se chama o caranguejo?', r: 'Sebastião', x: ['Linguado', 'Sabidão', 'Tritão'], f: 'A Pequena Sereia', a: 1989, c: 'animacoes', cur: 'Linguado é o peixinho amigo, Sabidão é a gaivota e Tritão, o pai da Ariel.' },
+{ p: 'Em A Bela e a Fera, como se chama o candelabro?', r: 'Lumière', x: ['Horloge', 'Madame Samovar', 'Zip'], f: 'A Bela e a Fera', a: 1991, c: 'animacoes', cur: 'Horloge é o relógio, Madame Samovar é a chaleira e Zip, a xicrinha.' },
+{ p: 'Em Carros, qual é o número do Relâmpago McQueen?', r: '95', x: ['43', '86', '51'], f: 'Carros', a: 2006, c: 'animacoes', cur: '43 é o número do Rei, 86 é do Chick Hicks e 51, do Doc Hudson.' },
+{ p: 'Em Mogli: O Menino Lobo, quem canta “Somente o Necessário”?', r: 'Balu', x: ['Bagheera', 'Rei Louie', 'Kaa'], f: 'Mogli: O Menino Lobo', a: 1967, c: 'animacoes', cur: 'Na versão original, a música se chama “The Bare Necessities”.' },
+{ p: 'Em Divertida Mente, qual emoção é verde?', r: 'Nojinho', x: ['Medo', 'Raiva', 'Tristeza'], f: 'Divertida Mente', a: 2015, c: 'animacoes', cur: 'Medo é roxo, Raiva é vermelha e Tristeza, azul.' },
+{ p: 'Em Moana, como se chama o semideus?', r: 'Maui', x: ['Tamatoa', 'Te Fiti', 'Heihei'], f: 'Moana: Um Mar de Aventuras', a: 2016, c: 'animacoes', cur: 'Tamatoa é o caranguejo, Te Fiti é a deusa da ilha e Heihei, o galo.' },
+{ p: 'Em A Era do Gelo, como se chama o mamute?', r: 'Manny', x: ['Sid', 'Diego', 'Scrat'], f: 'A Era do Gelo', a: 2002, c: 'animacoes', cur: 'Sid é a preguiça, Diego é o tigre e Scrat, o esquilo da noz.' },
+{ p: 'Em Madagascar, como se chama o leão?', r: 'Alex', x: ['Marty', 'Melman', 'Rei Julien'], f: 'Madagascar', a: 2005, c: 'animacoes', cur: 'Marty é a zebra, Melman é a girafa e Julien, o lêmure rei.' },
+{ p: 'Como se chama o panda de Kung Fu Panda?', r: 'Po', x: ['Shifu', 'Tai Lung', 'Oogway'], f: 'Kung Fu Panda', a: 2008, c: 'animacoes', cur: 'Shifu é o mestre, Tai Lung é o vilão e Oogway, a tartaruga sábia.' },
+{ p: 'Como se chama o vilão de Meu Malvado Favorito?', r: 'Gru', x: ['Vetor', 'Dr. Nefário', 'Bob'], f: 'Meu Malvado Favorito', a: 2010, c: 'animacoes', cur: 'Vetor é o vilão rival, e Bob é um dos Minions.' },
+{ p: 'Em Encanto, de quem a família Madrigal não fala?', r: 'Bruno', x: ['Camilo', 'Agustín', 'Félix'], f: 'Encanto', a: 2021, c: 'animacoes', cur: 'A música “Não Falamos do Bruno” virou febre.' },
+{ p: 'Que filme brasileiro foi indicado a quatro Oscars, incluindo melhor diretor?', r: 'Cidade de Deus', x: ['Central do Brasil', 'Tropa de Elite', 'O Quatrilho'], f: 'Cidade de Deus', a: 2002, c: 'nacionais', cur: 'As indicações foram para direção, roteiro adaptado, fotografia e montagem.' },
+{ p: 'Que ator brasileiro viveu o Capitão Nascimento e, depois, Pablo Escobar em Narcos?', r: 'Wagner Moura', x: ['Rodrigo Santoro', 'Selton Mello', 'Lázaro Ramos'], f: 'Tropa de Elite', a: 2007, c: 'nacionais', cur: 'Para Narcos, ele aprendeu espanhol.' },
+{ p: 'Quem interpreta João Grilo em O Auto da Compadecida?', r: 'Matheus Nachtergaele', x: ['Selton Mello', 'Marco Nanini', 'Lázaro Ramos'], f: 'O Auto da Compadecida', a: 2000, c: 'nacionais', cur: 'A história é baseada na peça de Ariano Suassuna.' },
+{ p: 'Em Se Eu Fosse Você, quem troca de corpo com Tony Ramos?', r: 'Glória Pires', x: ['Fernanda Torres', 'Débora Falabella', 'Regina Casé'], f: 'Se Eu Fosse Você', a: 2006, c: 'nacionais', cur: 'O sucesso rendeu uma continuação, em 2009.' },
+{ p: 'Que dupla sertaneja tem a história contada em 2 Filhos de Francisco?', r: 'Zezé Di Camargo & Luciano', x: ['Chitãozinho & Xororó', 'Leandro & Leonardo', 'Bruno & Marrone'], f: '2 Filhos de Francisco', a: 2005, c: 'nacionais', cur: 'O pai, Francisco, era lavrador em Goiás.' },
+{ p: 'Em Turma da Mônica: Laços, qual cachorro desaparece?', r: 'Floquinho', x: ['Bidu', 'Monicão', 'Rúfius'], f: 'Turma da Mônica: Laços', a: 2019, c: 'nacionais', cur: 'Floquinho é o cachorro do Cebolinha; Bidu é do Franjinha.' },
+{ p: 'Quem estrela Lua de Cristal?', r: 'Xuxa', x: ['Angélica', 'Eliana', 'Mara Maravilha'], f: 'Lua de Cristal', a: 1990, c: 'nacionais', cur: 'Xuxa também canta a música-tema do filme.' },
+{ p: 'Em Meninas Malvadas, em que dia da semana as Poderosas usam rosa?', r: 'Quarta-feira', x: ['Segunda-feira', 'Sexta-feira', 'Domingo'], f: 'Meninas Malvadas', a: 2004, c: 'sessao', cur: 'O 3 de outubro virou o “Dia das Meninas Malvadas” na internet.' },
+{ p: 'Em As Branquelas, qual é a profissão dos irmãos que se disfarçam?', r: 'Agentes do FBI', x: ['Detetives particulares', 'Bombeiros', 'Jornalistas'], f: 'As Branquelas', a: 2004, c: 'sessao', cur: 'Eles se disfarçam para proteger duas herdeiras de um sequestro.' },
+{ p: 'Em Curtindo a Vida Adoidado, de quem é a Ferrari que Ferris pega?', r: 'Do pai do Cameron', x: ['Do diretor da escola', 'Do pai do Ferris', 'Da irmã do Ferris'], f: 'Curtindo a Vida Adoidado', a: 1986, c: 'sessao', cur: 'No fim, a Ferrari atravessa a janela da garagem de ré.' },
+{ p: 'Quem troca de corpo com Jamie Lee Curtis em Sexta-Feira Muito Louca?', r: 'Lindsay Lohan', x: ['Hilary Duff', 'Amanda Bynes', 'Anne Hathaway'], f: 'Sexta-Feira Muito Louca', a: 2003, c: 'sessao', cur: 'A troca acontece depois de um biscoito da sorte.' },
+{ p: 'Em O Diário da Princesa, de que país Mia é princesa?', r: 'Genovia', x: ['Arendelle', 'Zamunda', 'Aldovia'], f: 'O Diário da Princesa', a: 2001, c: 'sessao', cur: 'Zamunda é o reino de Um Príncipe em Nova York.' },
+{ p: 'Em Crepúsculo, para que cidade chuvosa Bella se muda?', r: 'Forks', x: ['Seattle', 'Phoenix', 'Port Angeles'], f: 'Crepúsculo', a: 2008, c: 'sessao', cur: 'Ela vem de Phoenix, no Arizona, onde morava com a mãe.' },
+{ p: 'Em O Diabo Veste Prada, como se chama a editora-chefe da revista?', r: 'Miranda Priestly', x: ['Emily Charlton', 'Andy Sachs', 'Anna Wintour'], f: 'O Diabo Veste Prada', a: 2006, c: 'sessao', cur: 'Emily é a primeira assistente, e Andy, a novata vivida por Anne Hathaway.' },
+{ p: 'Qual é o casal principal de High School Musical?', r: 'Troy e Gabriella', x: ['Ryan e Sharpay', 'Chad e Taylor', 'Zac e Vanessa'], f: 'High School Musical', a: 2006, c: 'sessao', cur: 'Zac Efron e Vanessa Hudgens são os atores que vivem o casal.' },
+{ p: 'Como se chama o mestre de Daniel em Karatê Kid, de 1984?', r: 'Sr. Miyagi', x: ['Sr. Han', 'Sensei Kreese', 'Mestre Shifu'], f: 'Karatê Kid: A Hora da Verdade', a: 1984, c: 'sessao', cur: 'Sr. Han é o mestre vivido por Jackie Chan no Karatê Kid de 2010.' },
+{ p: 'Em Os Goonies, como se chama o pirata dono do tesouro?', r: 'Willy Caolho', x: ['Barba Negra', 'Capitão Gancho', 'Jack Sparrow'], f: 'Os Goonies', a: 1985, c: 'sessao', cur: 'O navio do pirata fica escondido numa caverna embaixo da cidade.' },
+{ p: 'Em Gremlins, como se chama o bichinho fofo do começo?', r: 'Gizmo', x: ['Stripe', 'Furby', 'Yoda'], f: 'Gremlins', a: 1984, c: 'sessao', cur: 'Stripe é o gremlin vilão do moicano branco.' },
+{ p: 'Que ator se disfarça de babá idosa em Uma Babá Quase Perfeita?', r: 'Robin Williams', x: ['Jim Carrey', 'Steve Martin', 'Eddie Murphy'], f: 'Uma Babá Quase Perfeita', a: 1993, c: 'sessao', cur: 'A maquiagem da babá ganhou o Oscar.' },
+{ p: 'Em O Máskara, como se chama o cachorro do Stanley?', r: 'Milo', x: ['Beethoven', 'Max', 'Bidu'], f: 'O Máskara', a: 1994, c: 'sessao', cur: 'Milo também coloca a máscara e vira um cachorro desenho animado.' },
+{ p: 'Que ator vive o falso professor de Escola de Rock?', r: 'Jack Black', x: ['Adam Sandler', 'Will Ferrell', 'Ben Stiller'], f: 'Escola de Rock', a: 2003, c: 'sessao', cur: 'As crianças da banda tocavam os instrumentos de verdade.' },
+{ p: 'Em que museu se passa Uma Noite no Museu?', r: 'Museu de História Natural', x: ['Louvre', 'Museu Britânico', 'MoMA'], f: 'Uma Noite no Museu', a: 2006, c: 'sessao', cur: 'Fica em Nova York, e Ben Stiller é o vigia noturno.' },
+{ p: 'Em Lost, de que companhia aérea é o voo 815?', r: 'Oceanic', x: ['Pan Am', 'Ajira', 'TWA'], f: 'Lost', a: 2004, c: 'series', cur: 'Ajira é a companhia de outro avião que cai na ilha mais tarde.' },
+{ p: 'Em Wandinha, como se chama a mão sem corpo que ajuda a protagonista?', r: 'Mãozinha', x: ['Tropeço', 'Tio Chico', 'Primo Itt'], f: 'Wandinha', a: 2022, c: 'series', cur: 'Tropeço é o mordomo, e Tio Chico é o tio careca da família Addams.' }
+],
+frase: [
+{ t: 'Ao infinito e além!', r: 'Toy Story', a: 1995, c: 'animacoes', quem: 'Buzz Lightyear', cur: 'Buzz passa o filme achando que é um patrulheiro espacial de verdade.' },
+{ t: 'Amigo, estou aqui! Amigo, estou aqui!', r: 'Toy Story', a: 1995, c: 'animacoes', quem: 'música de abertura', cur: 'No original, a canção de Randy Newman se chama “You’ve Got a Friend in Me”.' },
+{ t: 'Hakuna Matata! É lindo dizer!', r: 'O Rei Leão', a: 1994, c: 'animacoes', quem: 'Timão e Pumba', cur: 'A expressão, em suaíli, quer dizer “sem problemas”.' },
+{ t: 'Lembre-se de quem você é.', r: 'O Rei Leão', a: 1994, c: 'animacoes', quem: 'Mufasa, nas nuvens', cur: 'É o conselho que faz Simba voltar para casa.' },
+{ t: 'Que a Força esteja com você.', r: 'Guerra nas Estrelas', a: 1977, c: 'classicos', quem: 'Han Solo, entre outros', cur: 'O 4 de maio virou o dia de Star Wars pelo trocadilho em inglês “May the Fourth”.' },
+{ t: 'Não… Eu sou seu pai.', r: 'O Império Contra-Ataca', a: 1980, c: 'classicos', quem: 'Darth Vader', cur: 'Quase todo mundo cita errado: Vader nunca diz “Luke, eu sou seu pai”.' },
+{ t: 'Eu vejo gente morta.', r: 'O Sexto Sentido', a: 1999, c: 'classicos', quem: 'Cole', cur: 'Haley Joel Osment tinha uns 10 anos quando gravou a cena.' },
+{ t: 'Houston, temos um problema.', r: 'Apollo 13: Do Desastre ao Triunfo', a: 1995, c: 'classicos', quem: 'Jim Lovell (Tom Hanks)', cur: 'Na missão real, a frase foi “Houston, tivemos um problema”.' },
+{ t: 'Vou fazer uma oferta que ele não pode recusar.', r: 'O Poderoso Chefão', a: 1972, c: 'classicos', quem: 'Vito Corleone', cur: 'A oferta termina com a cabeça de um cavalo numa cama.' },
+{ t: 'Mantenha seus amigos por perto e seus inimigos mais perto ainda.', r: 'O Poderoso Chefão: Parte II', a: 1974, c: 'classicos', quem: 'Michael Corleone', cur: 'Foi a primeira continuação a ganhar o Oscar de melhor filme.' },
+{ t: 'Eu voltarei.', r: 'O Exterminador do Futuro', a: 1984, c: 'classicos', quem: 'o T-800', cur: 'Arnold Schwarzenegger repetiu a frase em vários filmes depois.' },
+{ t: 'Hasta la vista, baby.', r: 'O Exterminador do Futuro 2: O Julgamento Final', a: 1991, c: 'classicos', quem: 'o T-800', cur: 'Quem ensina a gíria ao robô é o menino John Connor.' },
+{ t: 'Meu precioso…', r: 'O Senhor dos Anéis: As Duas Torres', a: 2002, c: 'classicos', quem: 'Gollum', cur: 'Gollum foi feito com captura de movimentos do ator Andy Serkis.' },
+{ t: 'Você não vai passar!', r: 'O Senhor dos Anéis: A Sociedade do Anel', a: 2001, c: 'classicos', quem: 'Gandalf, diante do Balrog', cur: 'A cena se passa na ponte de Khazad-dûm, nas Minas de Moria.' },
+{ t: 'Corra, Forrest, corra!', r: 'Forrest Gump: O Contador de Histórias', a: 1994, c: 'classicos', quem: 'Jenny', cur: 'Forrest corre tanto que vira atleta de futebol americano na faculdade.' },
+{ t: 'A vida é como uma caixa de chocolates: você nunca sabe o que vai encontrar.', r: 'Forrest Gump: O Contador de Histórias', a: 1994, c: 'classicos', quem: 'Forrest, lembrando a mãe', cur: 'Ele conta a vida inteira para estranhos num ponto de ônibus.' },
+{ t: 'Eu sou o rei do mundo!', r: 'Titanic', a: 1997, c: 'classicos', quem: 'Jack', cur: 'James Cameron repetiu a frase ao receber o Oscar de melhor diretor.' },
+{ t: 'Continue a nadar, continue a nadar…', r: 'Procurando Nemo', a: 2003, c: 'animacoes', quem: 'Dory', cur: 'Dory ganhou filme próprio em 2016: Procurando Dory.' },
+{ t: 'Por que tão sério?', r: 'Batman: O Cavaleiro das Trevas', a: 2008, c: 'classicos', quem: 'o Coringa', cur: 'Heath Ledger ganhou o Oscar póstumo pelo papel.' },
+{ t: 'Eu sou o Homem de Ferro.', r: 'Homem de Ferro', a: 2008, c: 'classicos', quem: 'Tony Stark', cur: 'Tony revela a identidade secreta logo no fim do primeiro filme.' },
+{ t: 'Wakanda para sempre!', r: 'Pantera Negra', a: 2018, c: 'classicos', quem: 'T’Challa e o povo de Wakanda', cur: 'Foi o primeiro filme de super-herói indicado ao Oscar de melhor filme.' },
+{ t: 'Eu sou inevitável.', r: 'Vingadores: Ultimato', a: 2019, c: 'classicos', quem: 'Thanos', cur: 'Tony Stark responde: “E eu… sou o Homem de Ferro”.' },
+{ t: 'Com grandes poderes vêm grandes responsabilidades.', r: 'Homem-Aranha', a: 2002, c: 'classicos', quem: 'Tio Ben', cur: 'A frase vira o lema de Peter Parker.' },
+{ t: 'Bond. James Bond.', r: '007 Contra o Satânico Dr. No', a: 1962, c: 'classicos', quem: 'James Bond (Sean Connery)', cur: 'Foi o primeiro filme de 007 no cinema.' },
+{ t: 'Wilson! Me desculpa, Wilson!', r: 'Náufrago', a: 2000, c: 'classicos', quem: 'Chuck Noland', cur: 'Wilson é uma bola de vôlei com um rosto pintado de sangue.' },
+{ t: 'Ninguém deixa a Baby de lado.', r: 'Dirty Dancing: Ritmo Quente', a: 1987, c: 'classicos', quem: 'Johnny Castle', cur: 'A música do final, “(I’ve Had) The Time of My Life”, ganhou o Oscar de canção original.' },
+{ t: 'Às quartas-feiras, a gente usa rosa.', r: 'Meninas Malvadas', a: 2004, c: 'sessao', quem: 'Karen, das Poderosas', cur: 'O 3 de outubro virou o “Dia das Meninas Malvadas” na internet.' },
+{ t: 'Pede pra sair!', r: 'Tropa de Elite', a: 2007, c: 'nacionais', quem: 'Capitão Nascimento', cur: 'Os bordões se espalharam antes da estreia por causa de cópias piratas.' },
+{ t: 'Bota na conta do Papa.', r: 'Tropa de Elite', a: 2007, c: 'nacionais', quem: 'Capitão Nascimento', cur: 'A missão do BOPE no filme é garantir a segurança da visita do Papa.' },
+{ t: 'Não sei, só sei que foi assim.', r: 'O Auto da Compadecida', a: 2000, c: 'nacionais', quem: 'Chicó', cur: 'É a resposta de Chicó sempre que alguém duvida das histórias dele.' },
+{ t: 'Dadinho é o c…! Meu nome agora é Zé Pequeno!', r: 'Cidade de Deus', a: 2002, c: 'nacionais', quem: 'Zé Pequeno', cur: 'Leandro Firmino vive Zé Pequeno.' },
+{ t: 'Foi sem querer querendo.', r: 'Chaves', a: 1973, c: 'series', quem: 'Chaves', cur: 'O criador e intérprete do Chaves é Roberto Gómez Bolaños.' },
+{ t: 'Ninguém tem paciência comigo!', r: 'Chaves', a: 1973, c: 'series', quem: 'Chaves', cur: 'Geralmente ele diz isso a caminho do barril.' },
+{ t: 'Bazinga!', r: 'The Big Bang Theory', a: 2007, c: 'series', quem: 'Sheldon Cooper', cur: 'Sheldon usa a palavra para avisar que estava brincando.' },
+{ t: 'O inverno está chegando.', r: 'Game of Thrones', a: 2011, c: 'series', quem: 'Ned Stark', cur: 'É o lema da Casa Stark.' },
+{ t: 'Diga o meu nome.', r: 'Breaking Bad', a: 2008, c: 'series', quem: 'Walter White', cur: 'A resposta que ele quer ouvir é “Heisenberg”.' },
+{ t: 'A gente estava dando um tempo!', r: 'Friends', a: 1994, c: 'series', quem: 'Ross', cur: 'A briga de Ross e Rachel sobre o “tempo” rende piada até o fim da série.' },
+{ t: 'D’oh!', r: 'Os Simpsons', a: 1989, c: 'series', quem: 'Homer Simpson', cur: 'A interjeição do Homer entrou no dicionário Oxford.' },
+{ t: 'Temos que voltar!', r: 'Lost', a: 2004, c: 'series', quem: 'Jack Shephard', cur: 'A frase fecha a terceira temporada, com a primeira cena do futuro.' },
+{ t: 'Amigos não mentem.', r: 'Stranger Things', a: 2016, c: 'series', quem: 'Eleven', cur: 'Eleven tem o número 011 tatuado no pulso.' },
+{ t: 'Batatinha frita, 1, 2, 3!', r: 'Round 6', a: 2021, c: 'series', quem: 'a boneca gigante', cur: 'No original coreano, a brincadeira fala de uma flor que desabrochou.' },
+{ t: 'Que comece o matriarcado!', r: 'La Casa de Papel', a: 2017, c: 'series', quem: 'Nairóbi', cur: 'Nairóbi assume o comando da produção de dinheiro na Casa da Moeda.' },
+{ t: 'Eu estou pronto! Eu estou pronto!', r: 'Bob Esponja Calça Quadrada', a: 1999, c: 'series', quem: 'Bob Esponja', cur: 'É o que ele canta indo trabalhar no Siri Cascudo.' },
+{ t: 'Eu não preciso disso, meu marido tem dois empregos!', r: 'Todo Mundo Odeia o Chris', a: 2005, c: 'series', quem: 'Rochelle', cur: 'Julius, o marido, trabalha de noite e de dia.' },
+{ t: 'Eu tenho a força!', r: 'He-Man e os Mestres do Universo', a: 1983, c: 'series', quem: 'He-Man', cur: 'Antes, o príncipe Adam ergue a espada e grita “Pelos poderes de Grayskull!”.' },
+{ t: 'Kamehameha!', r: 'Dragon Ball Z', a: 1989, c: 'series', quem: 'Goku', cur: 'O golpe foi criado pelo Mestre Kame.' },
+{ t: 'Pokémon, temos que pegar!', r: 'Pokémon', a: 1997, c: 'series', quem: 'música de abertura', cur: 'Ash quer ser o maior Mestre Pokémon.' },
+{ t: 'Ohana quer dizer família. Família quer dizer nunca abandonar ou esquecer.', r: 'Lilo & Stitch', a: 2002, c: 'animacoes', quem: 'Lilo', cur: 'Ohana é uma palavra havaiana.' },
+{ t: 'Livre estou, livre estou! Não posso mais segurar!', r: 'Frozen: Uma Aventura Congelante', a: 2013, c: 'animacoes', quem: 'Elsa', cur: 'A versão original, “Let It Go”, ganhou o Oscar de canção original.' },
+{ t: 'Sem capa!', r: 'Os Incríveis', a: 2004, c: 'animacoes', quem: 'Edna Moda', cur: 'Ela lista os heróis que morreram por causa da capa.' },
+{ t: 'É tão fofinho que eu vou morrer!', r: 'Meu Malvado Favorito', a: 2010, c: 'animacoes', quem: 'Agnes', cur: 'Agnes é a caçula das três meninas que Gru adota.' },
+{ t: 'Espelho, espelho meu, existe alguém mais bela do que eu?', r: 'Branca de Neve e os Sete Anões', a: 1937, c: 'animacoes', quem: 'a Rainha Má', cur: 'No original, ela diz “Espelho mágico na parede”.' },
+{ t: 'Bibbidi-Bobbidi-Boo!', r: 'Cinderela', a: 1950, c: 'animacoes', quem: 'a Fada Madrinha', cur: 'É a música do feitiço que transforma a abóbora em carruagem.' },
+{ t: 'Qualquer um pode cozinhar.', r: 'Ratatouille', a: 2007, c: 'animacoes', quem: 'o chef Gusteau', cur: 'É o título do livro de receitas do Gusteau.' },
+{ t: 'Esquilo!', r: 'Up: Altas Aventuras', a: 2009, c: 'animacoes', quem: 'Dug', cur: 'Dug fala graças a uma coleira tradutora.' },
+{ t: 'Ogros são como cebolas: eles têm camadas.', r: 'Shrek', a: 2001, c: 'animacoes', quem: 'Shrek', cur: 'O Burro sugere que bolo também tem camadas.' },
+{ t: 'Você é um bruxo, Harry.', r: 'Harry Potter e a Pedra Filosofal', a: 2001, c: 'classicos', quem: 'Hagrid', cur: 'Hagrid entrega a carta de Hogwarts no aniversário de 11 anos do Harry.' },
+{ t: 'É Levi-ô-sa, não Levio-sá!', r: 'Harry Potter e a Pedra Filosofal', a: 2001, c: 'classicos', quem: 'Hermione', cur: 'É a aula do feitiço que faz objetos flutuarem.' },
+{ t: 'Dobby é livre!', r: 'Harry Potter e a Câmara Secreta', a: 2002, c: 'classicos', quem: 'Dobby', cur: 'Harry liberta o elfo com uma meia escondida num diário.' },
+{ t: 'Eu sou Groot.', r: 'Guardiões da Galáxia', a: 2014, c: 'classicos', quem: 'Groot', cur: 'Na versão original, Vin Diesel dá voz ao Groot.' },
+{ t: 'Francamente, minha querida, eu não dou a mínima.', r: 'E o Vento Levou', a: 1939, c: 'classicos', quem: 'Rhett Butler', cur: 'Hattie McDaniel ganhou o Oscar por este filme: foi a primeira pessoa negra premiada.' },
+{ t: 'Aqui está o Johnny!', r: 'O Iluminado', a: 1980, c: 'classicos', quem: 'Jack Torrance', cur: 'Jack Nicholson diz a frase depois de abrir a porta a machadadas.' },
+{ t: 'E.T. telefone, minha casa.', r: 'E.T.: O Extraterrestre', a: 1982, c: 'classicos', quem: 'E.T.', cur: 'Ele monta um comunicador com um brinquedo falante e um guarda-chuva.' },
+{ t: 'Bem-vindos ao Jurassic Park.', r: 'Jurassic Park: O Parque dos Dinossauros', a: 1993, c: 'classicos', quem: 'John Hammond', cur: 'O parque fica numa ilha fictícia na Costa Rica.' },
+{ t: 'Vamos precisar de um barco maior.', r: 'Tubarão', a: 1975, c: 'classicos', quem: 'o chefe de polícia Brody', cur: 'A trilha de duas notas de John Williams ganhou o Oscar.' },
+{ t: 'Estradas? Para onde vamos, não precisamos de estradas.', r: 'De Volta para o Futuro', a: 1985, c: 'classicos', quem: 'Doc Brown', cur: 'É a última fala do filme, com o DeLorean decolando.' },
+{ t: 'Siga o coelho branco.', r: 'Matrix', a: 1999, c: 'classicos', quem: 'mensagem na tela do Neo', cur: 'É uma referência a Alice no País das Maravilhas.' },
+{ t: 'A primeira regra do Clube da Luta é: você não fala sobre o Clube da Luta.', r: 'Clube da Luta', a: 1999, c: 'classicos', quem: 'Tyler Durden', cur: 'A segunda regra é exatamente igual à primeira.' },
+{ t: 'Eles podem tirar nossas vidas, mas nunca vão tirar a nossa liberdade!', r: 'Coração Valente', a: 1995, c: 'classicos', quem: 'William Wallace', cur: 'Mel Gibson dirigiu, estrelou e ganhou o Oscar de melhor diretor.' },
+{ t: 'Isto é Esparta!', r: '300', a: 2006, c: 'classicos', quem: 'o rei Leônidas', cur: 'O brasileiro Rodrigo Santoro vive o rei persa Xerxes.' },
+{ t: 'Diga olá para o meu amiguinho!', r: 'Scarface', a: 1983, c: 'classicos', quem: 'Tony Montana', cur: 'Al Pacino vive o protagonista.' },
+{ t: 'Você está falando comigo?', r: 'Taxi Driver', a: 1976, c: 'classicos', quem: 'Travis Bickle', cur: 'Robert De Niro improvisou a cena na frente do espelho.' },
+{ t: 'Bom dia! E, caso eu não te veja: boa tarde, boa noite e durma bem!', r: 'O Show de Truman: O Show da Vida', a: 1998, c: 'classicos', quem: 'Truman Burbank', cur: 'Truman não sabe que a vida dele é um reality show.' },
+{ t: 'Quero jogar um jogo.', r: 'Jogos Mortais', a: 2004, c: 'classicos', quem: 'Jigsaw, pelo boneco Billy', cur: 'O filme foi feito com orçamento baixíssimo e virou uma longa franquia.' },
+{ t: 'Quem você vai chamar? Caça-Fantasmas!', r: 'Os Caça-Fantasmas', a: 1984, c: 'classicos', quem: 'música-tema', cur: 'A música de Ray Parker Jr. foi indicada ao Oscar.' },
+{ t: 'A vida passa muito rápido. Se você não parar e olhar em volta de vez em quando, pode perder.', r: 'Curtindo a Vida Adoidado', a: 1986, c: 'sessao', quem: 'Ferris Bueller, para a câmera', cur: 'Ferris fala com a plateia o filme inteiro.' },
+{ t: 'Fica com o troco, seu animal imundo!', r: 'Esqueceram de Mim', a: 1990, c: 'sessao', quem: 'o gângster do filme que Kevin assiste', cur: 'O filme de gângster em preto e branco foi gravado só para Esqueceram de Mim.' },
+{ t: 'Em que ano estamos?', r: 'Jumanji', a: 1995, c: 'sessao', quem: 'Alan Parrish', cur: 'Ele passou 26 anos preso dentro do jogo.' },
+{ t: 'E assim o leão se apaixonou pelo cordeiro.', r: 'Crepúsculo', a: 2008, c: 'sessao', quem: 'Edward Cullen', cur: 'Robert Pattinson e Kristen Stewart fazem o casal.' },
+{ t: 'Isso é tudo.', r: 'O Diabo Veste Prada', a: 2006, c: 'sessao', quem: 'Miranda Priestly', cur: 'É como Miranda encerra qualquer conversa.' },
+{ t: 'Odeio segundas-feiras.', r: 'Garfield: O Filme', a: 2004, c: 'sessao', quem: 'Garfield', cur: 'Bill Murray dá voz ao Garfield na versão original.' },
+{ t: 'O quê, é difícil?', r: 'Legalmente Loira', a: 2001, c: 'sessao', quem: 'Elle Woods', cur: 'É a resposta dela ao descobrir que entrou em Harvard.' },
+{ t: 'Então você está me dizendo que eu tenho uma chance!', r: 'Debi & Lóide: Dois Idiotas em Apuros', a: 1994, c: 'sessao', quem: 'Lloyd (Jim Carrey)', cur: 'Ela tinha acabado de dizer que a chance era de uma em um milhão.' },
+{ t: 'Passa cera… tira cera.', r: 'Karatê Kid: A Hora da Verdade', a: 1984, c: 'sessao', quem: 'Sr. Miyagi', cur: 'Daniel só entende depois que encerar carros era treino de defesa.' }
+],
+sinopse: [
+{ t: 'Leão adolescente foge de casa achando que a culpa foi dele, vira hippie com um javali e um suricato, e só volta quando a amiga de infância aparece para dar bronca.', r: 'O Rei Leão', a: 1994, c: 'animacoes', cur: 'A história costuma ser comparada a Hamlet, de Shakespeare.' },
+{ t: 'Moça rica conhece rapaz pobre num cruzeiro, e o navio prefere afundar a ver esse romance dar certo. No fim, ela ainda joga no mar uma joia caríssima.', r: 'Titanic', a: 1997, c: 'classicos', cur: 'A joia é o colar Coração do Oceano.' },
+{ t: 'Pai superprotetor atravessa o oceano com uma amiga que esquece tudo, só para descobrir que o filho estava num aquário de dentista.', r: 'Procurando Nemo', a: 2003, c: 'animacoes', cur: 'O endereço decorado é P. Sherman, 42 Wallaby Way, Sydney.' },
+{ t: 'Boneco ciumento faz de tudo para se livrar do brinquedo novo, que nem sabe que é brinquedo.', r: 'Toy Story', a: 1995, c: 'animacoes', cur: 'Foi o primeiro longa feito todo em computação gráfica.' },
+{ t: 'Um grupo de nove anda durante meses para jogar uma joia num vulcão, quando talvez desse para ir de águia.', r: 'O Senhor dos Anéis: A Sociedade do Anel', a: 2001, c: 'classicos', cur: 'A trilogia foi filmada inteira de uma vez, na Nova Zelândia.' },
+{ t: 'Menino que dormia embaixo da escada descobre que é famoso, ganha uma vassoura e vai para uma escola onde a professora vira gato.', r: 'Harry Potter e a Pedra Filosofal', a: 2001, c: 'classicos', cur: 'A professora que vira gato é a McGonagall.' },
+{ t: 'Bilionário ignora todos os avisos, abre um zoológico de bichos extintos e se surpreende quando eles comem os visitantes.', r: 'Jurassic Park: O Parque dos Dinossauros', a: 1993, c: 'classicos', cur: 'Baseado no livro de Michael Crichton.' },
+{ t: 'Família viaja para outro país e só percebe no avião que esqueceu um filho. Sozinho em casa, o menino monta armadilhas medievais contra dois ladrões.', r: 'Esqueceram de Mim', a: 1990, c: 'sessao', cur: 'Os ladrões, Harry e Marv, se chamam “Bandidos Molhados”.' },
+{ t: 'Viúvo rabugento amarra balões na casa para fugir da cidade e descobre que levou junto um escoteiro que não estava nos planos.', r: 'Up: Altas Aventuras', a: 2009, c: 'animacoes', cur: 'Os primeiros minutos contam a vida inteira do casal Carl e Ellie sem diálogo.' },
+{ t: 'Ogro só queria paz no pântano, mas acaba resgatando uma princesa ao lado de um burro que não cala a boca.', r: 'Shrek', a: 2001, c: 'animacoes', cur: 'Ganhou o primeiro Oscar de melhor animação.' },
+{ t: 'Rainha congela o reino porque ninguém ensinou a ela a lidar com as emoções, e a irmã quase casa com um cara que conheceu no mesmo dia.', r: 'Frozen: Uma Aventura Congelante', a: 2013, c: 'animacoes', cur: 'Inspirado no conto “A Rainha da Neve”, de Hans Christian Andersen.' },
+{ t: 'Moça que adora ler fica presa num castelo com um bicho mal-humorado e decide que ele vale a pena quando ganha uma biblioteca enorme.', r: 'A Bela e a Fera', a: 1991, c: 'animacoes', cur: 'Foi a primeira animação indicada ao Oscar de melhor filme.' },
+{ t: 'Rato controla um cozinheiro desastrado puxando o cabelo dele e salva um restaurante em Paris.', r: 'Ratatouille', a: 2007, c: 'animacoes', cur: 'O crítico Anton Ego é conquistado por um prato da infância.' },
+{ t: 'Moça vai a uma festa, perde um sapato, e o príncipe precisa provar o calçado no reino inteiro porque não lembra do rosto dela.', r: 'Cinderela', a: 1950, c: 'animacoes', cur: 'O feitiço da Fada Madrinha acaba à meia-noite.' },
+{ t: 'Funcionário de uma empresa de entregas passa anos numa ilha deserta, e o melhor amigo dele é uma bola de vôlei.', r: 'Náufrago', a: 2000, c: 'classicos', cur: 'Ele trabalha para a FedEx, e um dos pacotes fica fechado até o fim.' },
+{ t: 'Prefeito se recusa a fechar a praia no feriado mesmo com um peixe gigante comendo os banhistas.', r: 'Tubarão', a: 1975, c: 'classicos', cur: 'A cidade fictícia se chama Amity.' },
+{ t: 'Programador descobre que a vida é uma simulação e resolve o problema aprendendo kung fu em poucos segundos.', r: 'Matrix', a: 1999, c: 'classicos', cur: 'Ao acordar do treino, Neo diz: “Eu sei kung fu”.' },
+{ t: 'Adolescente viaja no tempo num carro e a própria mãe se apaixona por ele. Agora precisa juntar os pais para não sumir das fotos.', r: 'De Volta para o Futuro', a: 1985, c: 'classicos', cur: 'Ele vai parar em 1955, quando os pais estavam no colégio.' },
+{ t: 'Homem gentil atravessa os Estados Unidos correndo, conhece presidentes, fica rico com camarão e conta tudo isso para estranhos num ponto de ônibus.', r: 'Forrest Gump: O Contador de Histórias', a: 1994, c: 'classicos', cur: 'O barco de camarão se chama Jenny.' },
+{ t: 'Família de super-heróis vive escondida no subúrbio, e o pai volta à ativa escondido da esposa por pura crise de meia-idade.', r: 'Os Incríveis', a: 2004, c: 'animacoes', cur: 'A estilista Edna Moda proíbe capas.' },
+{ t: 'Pai divorciado se fantasia de senhora idosa para trabalhar como babá dos próprios filhos, e a ex-mulher não percebe por semanas.', r: 'Uma Babá Quase Perfeita', a: 1993, c: 'sessao', cur: 'A maquiagem da babá ganhou o Oscar.' },
+{ t: 'Mãe e filha brigam, comem biscoitos da sorte num restaurante chinês e acordam uma no corpo da outra.', r: 'Sexta-Feira Muito Louca', a: 2003, c: 'sessao', cur: 'É refilmagem de um filme da Disney de 1976.' },
+{ t: 'Adolescente finge estar doente, mata aula, pega emprestada a Ferrari do pai do amigo e ainda canta em cima de um carro alegórico.', r: 'Curtindo a Vida Adoidado', a: 1986, c: 'sessao', cur: 'A música do desfile é “Twist and Shout”.' },
+{ t: 'Menino que só queria ser fotógrafo cresce no meio da guerra do tráfico e tira as fotos da vida dele no meio do caos.', r: 'Cidade de Deus', a: 2002, c: 'nacionais', cur: 'Grande parte do elenco nunca tinha atuado antes.' },
+{ t: 'Capitão estressado precisa achar um substituto antes do filho nascer e testa os candidatos com muito grito.', r: 'Tropa de Elite', a: 2007, c: 'nacionais', cur: 'O filme foi dirigido por José Padilha.' },
+{ t: 'Dois amigos nordestinos aplicam golpes em todo mundo, inclusive um enterro de cachorro em latim, e no fim vão a julgamento no céu.', r: 'O Auto da Compadecida', a: 2000, c: 'nacionais', cur: 'Fernanda Montenegro faz Nossa Senhora, a Compadecida.' },
+{ t: 'Mulher que escreve cartas para quem não sabe escrever acaba atravessando o país com um menino atrás do pai dele.', r: 'Central do Brasil', a: 1998, c: 'nacionais', cur: 'A viagem sai do Rio de Janeiro rumo ao sertão nordestino.' },
+{ t: 'Mãe barulhenta se sente desvalorizada pelos filhos e foge para a casa da tia, para ver se eles sentem falta dela.', r: 'Minha Mãe é uma Peça', a: 2013, c: 'nacionais', cur: 'Paulo Gustavo vive a mãe, Dona Hermínia.' },
+{ t: 'Filha da empregada chega de Pernambuco e quebra todas as regras invisíveis da casa dos patrões, inclusive entrar na piscina.', r: 'Que Horas Ela Volta?', a: 2015, c: 'nacionais', cur: 'A filha, Jéssica, vem a São Paulo para prestar vestibular.' },
+{ t: 'Casal vive brigando até que, durante um fenômeno no céu, cada um acorda no corpo do outro e precisa ir ao trabalho do outro.', r: 'Se Eu Fosse Você', a: 2006, c: 'nacionais', cur: 'Tony Ramos e Glória Pires fazem o casal.' },
+{ t: 'Lavrador faz de tudo para os dois meninos virarem dupla sertaneja, inclusive pedir sem parar a música deles na rádio.', r: '2 Filhos de Francisco', a: 2005, c: 'nacionais', cur: 'É a história de Zezé Di Camargo & Luciano.' },
+{ t: 'Artista de circo mambembe, pago para fazer os outros rirem, entra em crise de identidade no meio da estrada e só queria mesmo um ventilador.', r: 'O Palhaço', a: 2011, c: 'nacionais', cur: 'Selton Mello dirigiu e estrelou.' },
+{ t: 'Moradores de uma cidadezinha do sertão percebem que ela sumiu do mapa, e logo depois que estrangeiros estão caçando gente por esporte.', r: 'Bacurau', a: 2019, c: 'nacionais', cur: 'Ganhou o Prêmio do Júri em Cannes.' },
+{ t: 'Rapaz que joga botão com o avô se apaixona por uma estudante de medicina mais velha, que fala alemão, em Brasília.', r: 'Eduardo e Mônica', a: 2022, c: 'nacionais', cur: 'Inspirado na música da Legião Urbana.' },
+{ t: 'Quatro amigos do bairro entram na floresta atrás de um cachorro sumido, e um plano infalível finalmente parece que vai dar certo.', r: 'Turma da Mônica: Laços', a: 2019, c: 'nacionais', cur: 'O cachorro sumido é o Floquinho, do Cebolinha.' },
+{ t: 'Menina se muda de cidade, e todo o drama é um desentendimento entre cinco funcionários dentro da cabeça dela.', r: 'Divertida Mente', a: 2015, c: 'animacoes', cur: 'Os cinco são Alegria, Tristeza, Raiva, Nojinho e Medo.' },
+{ t: 'Empresa de energia movida a grito de criança entra em pânico quando uma menininha entra na fábrica.', r: 'Monstros S.A.', a: 2001, c: 'animacoes', cur: 'No fim, eles descobrem que risada gera mais energia que grito.' },
+{ t: 'Carro de corrida metido se perde numa cidadezinha esquecida da estrada, é condenado a recapear o asfalto e aprende humildade.', r: 'Carros', a: 2006, c: 'animacoes', cur: 'A cidade se chama Radiator Springs.' },
+{ t: 'Pai viaja pelo espaço para salvar a humanidade, passa poucas horas num planeta e volta mais novo que a filha.', r: 'Interestelar', a: 2014, c: 'classicos', cur: 'No planeta das ondas gigantes, cada hora equivale a sete anos na Terra.' },
+{ t: 'Equipe invade o sonho de um herdeiro para plantar uma ideia, e até hoje ninguém tem certeza se o filme terminou acordado.', r: 'A Origem', a: 2010, c: 'classicos', cur: 'O totem de Cobb é um pião.' },
+{ t: 'Homem com insônia funda uma associação secreta de pancadaria com um vendedor de sabonete muito carismático.', r: 'Clube da Luta', a: 1999, c: 'classicos', cur: 'A primeira regra é não falar sobre ele.' },
+{ t: 'Psicólogo tenta ajudar um menino que diz ver mortos e é o último a entender o próprio filme.', r: 'O Sexto Sentido', a: 1999, c: 'classicos', cur: 'Foi indicado ao Oscar de melhor filme.' },
+{ t: 'Garoto criado por lobos é levado por uma pantera até a vila dos humanos, mas prefere ficar com um urso que só pensa em comer.', r: 'Mogli: O Menino Lobo', a: 1967, c: 'animacoes', cur: 'O vilão é o tigre Shere Khan.' },
+{ t: 'Ladrão de rua acha uma lâmpada mágica, mente para a princesa sobre quem é e gasta um desejo para virar príncipe de mentira.', r: 'Aladdin', a: 1992, c: 'animacoes', cur: 'O último desejo dele é libertar o Gênio.' },
+{ t: 'Moça do fundo do mar troca a voz por pernas para conquistar um rapaz que viu uma vez, e tem três dias para ganhar um beijo.', r: 'A Pequena Sereia', a: 1989, c: 'animacoes', cur: 'A bruxa do mar se chama Úrsula.' },
+{ t: 'Princesa foge da madrasta, vai morar com sete mineradores e aceita uma fruta oferecida por uma estranha.', r: 'Branca de Neve e os Sete Anões', a: 1937, c: 'animacoes', cur: 'Foi o primeiro longa de animação da Disney.' },
+{ t: 'Boneco de madeira mente, o nariz denuncia, e ele acaba engolido por uma baleia junto com o pai.', r: 'Pinóquio', a: 1940, c: 'animacoes', cur: 'Na versão da Disney, a baleia se chama Monstro.' },
+{ t: 'General perde tudo por causa de um imperador mimado e vira lutador de arena para se vingar.', r: 'Gladiador', a: 2000, c: 'classicos', cur: 'Ganhou o Oscar de melhor filme.' },
+{ t: 'Rapaz de fazenda num planeta com dois sóis entra numa batalha espacial por causa de um robô com uma mensagem holográfica.', r: 'Guerra nas Estrelas', a: 1977, c: 'classicos', cur: 'O planeta deserto é Tatooine, e o robô da mensagem é o R2-D2.' },
+{ t: 'Grupo de pessoas com sérios problemas de convivência destrói metade de Nova York para recuperar um cubo azul.', r: 'Os Vingadores', a: 2012, c: 'classicos', cur: 'O cubo é o Tesseract, e o vilão é Loki.' },
+{ t: 'Homem morre, fica preso na Terra como fantasma e precisa de uma vidente picareta para avisar a namorada que ela corre perigo.', r: 'Ghost: Do Outro Lado da Vida', a: 1990, c: 'classicos', cur: 'Whoopi Goldberg ganhou o Oscar como a vidente.' },
+{ t: 'Ex-fuzileiro controla um corpo azul gigante à distância e muda de lado para defender uma árvore.', r: 'Avatar', a: 2009, c: 'classicos', cur: 'Os humanos querem um minério chamado unobtanium.' },
+{ t: 'Garota se oferece no lugar da irmã num reality show em que adolescentes lutam até sobrar um, e vira símbolo de revolução.', r: 'Jogos Vorazes', a: 2012, c: 'classicos', cur: 'O símbolo é um broche de tordo.' },
+{ t: 'Menino esconde um alienígena no armário, enche ele de doce e o ajuda a voltar para casa numa bicicleta voadora.', r: 'E.T.: O Extraterrestre', a: 1982, c: 'classicos', cur: 'O menino se chama Elliott.' },
+{ t: 'Policial vai à festa de Natal da firma da esposa e passa a noite descalço enfrentando bandidos num arranha-céu.', r: 'Duro de Matar', a: 1988, c: 'classicos', cur: 'O vilão, Hans Gruber, é vivido por Alan Rickman.' },
+{ t: 'Filho que não queria nada com os negócios da família acaba virando o chefe mais temido de todos.', r: 'O Poderoso Chefão', a: 1972, c: 'classicos', cur: 'Al Pacino vive Michael Corleone.' },
+{ t: 'Professor de arqueologia com medo de cobra corre de uma pedra gigante e tenta impedir que nazistas peguem uma arca.', r: 'Os Caçadores da Arca Perdida', a: 1981, c: 'classicos', cur: 'Foi o primeiro filme do Indiana Jones.' },
+{ t: 'Boxeador desconhecido ganha a chance de enfrentar o campeão, aguenta até o último round e passa o final gritando o nome da namorada.', r: 'Rocky: Um Lutador', a: 1976, c: 'classicos', cur: 'Sylvester Stallone escreveu o roteiro e fez questão de estrelar.' },
+{ t: 'Boneca perfeita começa a pensar na morte, fica com pé chato e vai ao mundo real resolver a crise.', r: 'Barbie', a: 2023, c: 'classicos', cur: 'Dirigido por Greta Gerwig.' },
+{ t: 'Professor de química descobre um câncer e conclui que o melhor jeito de pagar o tratamento é virar o maior fabricante de drogas do estado.', r: 'Breaking Bad', a: 2008, c: 'series', cur: 'Se passa em Albuquerque, no Novo México.' },
+{ t: 'Seis amigos de Nova York passam dez anos no mesmo café, no mesmo sofá, e de algum jeito pagam apartamentos enormes.', r: 'Friends', a: 1994, c: 'series', cur: 'A série teve dez temporadas.' },
+{ t: 'Várias famílias brigam por uma cadeira feita de espadas, enquanto um exército de mortos de gelo avança e quase ninguém liga.', r: 'Game of Thrones', a: 2011, c: 'series', cur: 'O Trono de Ferro foi forjado com as espadas dos inimigos derrotados.' },
+{ t: 'Um professor e uma gangue com nomes de cidades invadem a Casa da Moeda da Espanha de macacão vermelho.', r: 'La Casa de Papel', a: 2017, c: 'series', cur: 'As máscaras são de Salvador Dalí.' },
+{ t: 'Menino some numa cidadezinha, os amigos procuram de bicicleta e acham uma menina de cabeça raspada, com poderes, que adora waffles.', r: 'Stranger Things', a: 2016, c: 'series', cur: 'O mundo paralelo da série se chama Mundo Invertido.' },
+{ t: 'Menino órfão se esconde num barril de uma vila onde todo mundo deve aluguel e ninguém tem paciência com ele.', r: 'Chaves', a: 1973, c: 'series', cur: 'Ele mora na casa número 8.' },
+{ t: 'Pai de família é responsável pela segurança de uma usina nuclear e dorme no serviço quase todo episódio.', r: 'Os Simpsons', a: 1989, c: 'series', cur: 'O dono da usina é o Sr. Burns.' },
+{ t: 'Pessoas endividadas topam brincadeiras de criança por um prêmio milionário. Perder a brincadeira custa a vida.', r: 'Round 6', a: 2021, c: 'series', cur: 'Os guardas usam máscaras com círculo, triângulo e quadrado.' },
+{ t: 'Avião cai numa ilha com urso polar, fumaça preta e uma escotilha com um botão que precisa ser apertado a cada 108 minutos.', r: 'Lost', a: 2004, c: 'series', cur: 'Os números digitados são 4, 8, 15, 16, 23 e 42.' },
+{ t: 'Câmeras acompanham o dia a dia de um escritório que vende papel, onde o chefe se acha o mais engraçado do mundo.', r: 'The Office', a: 2005, c: 'series', cur: 'O chefe Michael Scott é vivido por Steve Carell.' },
+{ t: 'Adolescente que nunca sorri é mandada para um colégio de excluídos e investiga assassinatos com a ajuda de uma mão sem corpo.', r: 'Wandinha', a: 2022, c: 'series', cur: 'O colégio se chama Nunca Mais.' },
+{ t: 'Engenheiro tatua a planta de uma prisão no corpo e se deixa prender de propósito para tirar o irmão de lá.', r: 'Prison Break', a: 2005, c: 'series', cur: 'O irmão, Lincoln, foi condenado à morte por um crime que não cometeu.' },
+{ t: 'Bicho do mar amarelo e cheio de furos mora num abacaxi e ama o emprego de fritar hambúrguer mais do que qualquer pessoa ama qualquer coisa.', r: 'Bob Esponja Calça Quadrada', a: 1999, c: 'series', cur: 'O vizinho mal-humorado é o Lula Molusco.' },
+{ t: 'Aprendiz de feiticeiro de 300 anos mora numa construção cheia de torres no meio de São Paulo e chama três crianças para brincar depois da aula.', r: 'Castelo Rá-Tim-Bum', a: 1994, c: 'series', cur: 'Foi produzido pela TV Cultura.' },
+{ t: 'Dois irmãos acham um jogo de tabuleiro que solta uma selva dentro de casa e um homem que estava preso lá dentro havia décadas.', r: 'Jumanji', a: 1995, c: 'sessao', cur: 'Robin Williams vive o homem que passou 26 anos no jogo.' },
+{ t: 'Rapaz ganha um bichinho fofo que vem com três regras simples e consegue quebrar todas.', r: 'Gremlins', a: 1984, c: 'sessao', cur: 'Não molhar, não expor à luz e não alimentar depois da meia-noite.' },
+{ t: 'Vigia descobre que, no prédio de exposições onde trabalha, tudo ganha vida depois que escurece, inclusive um esqueleto de T-rex que quer brincar de buscar osso.', r: 'Uma Noite no Museu', a: 2006, c: 'sessao', cur: 'Robin Williams vive o presidente Theodore Roosevelt.' },
+{ t: 'Adolescente quer aprender a lutar e passa dias encerando carros e pintando a cerca de um senhor.', r: 'Karatê Kid: A Hora da Verdade', a: 1984, c: 'sessao', cur: 'O golpe final é o chute da garça.' },
+{ t: 'Menino problemático faz amizade com uma orca presa num parque aquático e a ajuda a pular para a liberdade.', r: 'Free Willy', a: 1993, c: 'sessao', cur: 'A música-tema, “Will You Be There”, é do Michael Jackson.' },
+{ t: 'Adolescente desajeitada descobre que é herdeira do trono de um pequeno país europeu e precisa aprender a se sentar direito.', r: 'O Diário da Princesa', a: 2001, c: 'sessao', cur: 'Julie Andrews vive a avó rainha.' },
+{ t: 'Homem ganha um controle remoto universal e pula tudo o que acha chato, inclusive boa parte da própria vida.', r: 'Click', a: 2006, c: 'sessao', cur: 'Christopher Walken vive o vendedor misterioso do controle.' },
+{ t: 'Repórter reclama tanto de Deus que ganha os poderes dele por uns dias e usa para puxar a Lua mais para perto num encontro romântico.', r: 'Todo Poderoso', a: 2003, c: 'sessao', cur: 'Jennifer Aniston vive a namorada do protagonista.' },
+{ t: 'Dois amigos nada espertos atravessam o país numa van em forma de cachorro para devolver uma maleta cheia de dinheiro.', r: 'Debi & Lóide: Dois Idiotas em Apuros', a: 1994, c: 'sessao', cur: 'Jim Carrey e Jeff Daniels fazem a dupla.' },
+{ t: 'Turma de crianças segue um mapa de tesouro por cavernas cheias de armadilhas para salvar o bairro, perseguida por uma família de bandidos.', r: 'Os Goonies', a: 1985, c: 'sessao', cur: 'Os bandidos são a família Fratelli.' },
+{ t: 'Menino faz um pedido numa máquina de parque de diversões e acorda adulto, arrumando emprego numa fábrica de brinquedos.', r: 'Quero Ser Grande', a: 1988, c: 'sessao', cur: 'Tom Hanks foi indicado ao Oscar pelo papel.' },
+{ t: 'Cantora de cassino testemunha um crime, se esconde num convento vestida de freira e transforma o coral num sucesso.', r: 'Mudança de Hábito', a: 1992, c: 'sessao', cur: 'Whoopi Goldberg vive a falsa irmã Mary Clarence.' },
+{ t: 'Astro do basquete é levado para o mundo dos desenhos para jogar contra alienígenas.', r: 'Space Jam: O Jogo do Século', a: 1996, c: 'sessao', cur: 'O time do Pernalonga se chama Tune Squad.' },
+{ t: 'Menina genial com pais desligados descobre que move coisas com a mente e usa isso contra a diretora da escola.', r: 'Matilda', a: 1996, c: 'sessao', cur: 'Baseado no livro de Roald Dahl.' },
+{ t: 'Dois agentes do FBI se disfarçam de duas herdeiras loiras e quase ninguém percebe nada de estranho.', r: 'As Branquelas', a: 2004, c: 'sessao', cur: 'A cena de “A Thousand Miles” no carro virou meme.' },
+{ t: 'Homem precisa conquistar a mesma mulher todos os dias, porque ela esquece tudo ao dormir.', r: 'Como Se Fosse a Primeira Vez', a: 2004, c: 'sessao', cur: 'Se passa no Havaí.' },
+{ t: 'Advogado que mente o tempo todo passa um dia inteiro sem conseguir mentir, por causa do pedido de aniversário do filho.', r: 'O Mentiroso', a: 1997, c: 'sessao', cur: 'Jim Carrey vive o advogado Fletcher Reede.' },
+{ t: 'Jornalista aceita emprego com uma chefe impossível, aprende a se vestir e vê a vida pessoal ir pelo ralo junto com o celular.', r: 'O Diabo Veste Prada', a: 2006, c: 'sessao', cur: 'No fim, ela joga o celular numa fonte em Paris.' },
+{ t: 'Garota que estudou em casa na África entra num colégio americano, se infiltra no grupo das populares e fica pior que elas.', r: 'Meninas Malvadas', a: 2004, c: 'sessao', cur: 'O caderno das fofocas se chama Livro do Arraso.' },
+{ t: 'Adolescente se muda para uma cidade chuvosa e se apaixona por um colega mais de cem anos mais velho que brilha no sol.', r: 'Crepúsculo', a: 2008, c: 'sessao', cur: 'Baseado no livro de Stephenie Meyer.' },
+{ t: 'Bichão preto e branco que trabalha no restaurante de macarrão do pai é escolhido, meio sem querer, como o grande guerreiro do kung fu.', r: 'Kung Fu Panda', a: 2008, c: 'animacoes', cur: 'O título de Dragão Guerreiro vem com um pergaminho em branco.' },
+{ t: 'Animais de zoológico de Nova York acham que a natureza é um spa e descobrem que o leão sente fome de zebra.', r: 'Madagascar', a: 2005, c: 'animacoes', cur: 'O rei Julien canta “Eu me remexo muito”.' },
+{ t: 'Mamute, preguiça e tigre-dentes-de-sabre atravessam a era glacial para devolver um bebê humano, enquanto um esquilo só quer a noz dele.', r: 'A Era do Gelo', a: 2002, c: 'animacoes', cur: 'O esquilo Scrat não fala nenhuma palavra.' },
+{ t: 'Robô faxineiro passa séculos sozinho na Terra, se apaixona por uma robô moderna e salva humanos que não sabem mais andar.', r: 'WALL·E', a: 2008, c: 'animacoes', cur: 'A robô se chama EVA.' },
+{ t: 'Menino que sonha ser músico vai parar no mundo dos mortos e precisa da bênção de um parente antes do nascer do sol.', r: 'Viva: A Vida é uma Festa', a: 2017, c: 'animacoes', cur: 'O menino se chama Miguel.' },
+{ t: 'Menina havaiana adota um “cachorro” que, na verdade, é um experimento alienígena feito para destruir.', r: 'Lilo & Stitch', a: 2002, c: 'animacoes', cur: 'Stitch é o Experimento 626.' },
+{ t: 'Princesa com um cabelo gigante e mágico passa a vida presa numa torre e aprende a se defender com uma frigideira.', r: 'Enrolados', a: 2010, c: 'animacoes', cur: 'O camaleão dela se chama Pascal.' },
+{ t: 'Coelha policial e raposa trambiqueira investigam um caso numa metrópole onde até a repartição pública é atendida por preguiças.', r: 'Zootopia: Essa Cidade é o Bicho', a: 2016, c: 'animacoes', cur: 'A coelha se chama Judy Hopps.' }
+]
+};
+
+</script>
+<script>
+{
+const app = document.getElementById('app');
+const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const Q = new URLSearchParams(location.search), BOT = Q.get('bot') === '1', FAST = Q.get('fast') === '1';
+const rnd = n => Math.floor(Math.random() * n);
+const emb = a => { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = rnd(i + 1); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+const store = {
+  get(k, d) { try { const v = localStorage.getItem(k); return v ? JSON.parse(v) : d; } catch (e) { return d; } },
+  set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} },
+  del(k) { try { localStorage.removeItem(k); } catch (e) {} }
+};
+// tipos de desafio: nome, ícone, plural, título do destaque no fim
+const TIPOS = {
+  emoji: { nome: 'Emoji', ic: '😀', pl: 'emojis', dest: 'Fluente em emoji' },
+  pergunta: { nome: 'Pergunta', ic: '🧠', pl: 'perguntas', dest: 'Enciclopédia de cinema' },
+  frase: { nome: 'Frase famosa', ic: '💬', pl: 'frases', dest: 'Decorou as falas' },
+  sinopse: { nome: 'Sinopse ruim', ic: '📜', pl: 'sinopses', dest: 'Entendeu a zoeira' }
+};
+const CATS = {
+  classicos: ['Clássicos e blockbusters', '#f3c655'], animacoes: ['Animações', '#3fd0a4'], nacionais: ['Nacionais', '#ff9a4c'],
+  series: ['Séries', '#4ea1ff'], sessao: ['Sessão da Tarde', '#ff7ac8']
+};
+const TIMES = ['Time Pipoca', 'Time Claquete', 'Time Bilheteria', 'Time Trailer'];
+const MAXJ = 10;
+
+// índice de todos os desafios, com id estável (tipo + hash do texto)
+function hash(s) { let h = 5381; for (const ch of s) h = ((h << 5) + h + ch.codePointAt(0)) | 0; return (h >>> 0).toString(36); }
+const ITENS = [], porId = {};
+Object.keys(TIPOS).forEach(t => FILMES[t].forEach((x, i) => {
+  const it = { t, i, c: x.c, id: t[0] + hash(t === 'emoji' ? x.e : t === 'pergunta' ? x.p : x.t) };
+  ITENS.push(it); porId[it.id] = it;
+}));
+const dado = d => FILMES[porId[d.id].t][porId[d.id].i];
+const graf = s => { try { return [...new Intl.Segmenter('pt', { granularity: 'grapheme' }).segment(s)].map(g => g.segment); } catch (e) { return Array.from(s); } };
+
+// desafios já vistos em partidas anteriores (não repetem até acabar o estoque)
+const K_VISTOS = 'qf-vistos-1', K_JOGO = 'qf-jogo-1', K_MUDO = 'qf-mudo';
+const vistos = new Set(BOT ? [] : store.get(K_VISTOS, []));
+const salvaVistos = () => { if (!BOT) store.set(K_VISTOS, [...vistos]); };
+
+// ---------- som (WebAudio, curtinho)
+let ac = null, mudo = store.get(K_MUDO, false);
+function tom(f, d, o = {}) {
+  if (mudo || FAST || BOT) return;
+  try {
+    ac = ac || new (window.AudioContext || window.webkitAudioContext)();
+    if (ac.state === 'suspended') ac.resume();
+    const t0 = ac.currentTime + (o.em || 0), osc = ac.createOscillator(), g = ac.createGain();
+    osc.type = o.tipo || 'square'; osc.frequency.setValueAtTime(f, t0);
+    if (o.ate) osc.frequency.exponentialRampToValueAtTime(o.ate, t0 + d);
+    g.gain.setValueAtTime(.0001, t0); g.gain.exponentialRampToValueAtTime(o.v || .05, t0 + .012); g.gain.exponentialRampToValueAtTime(.0001, t0 + d);
+    osc.connect(g); g.connect(ac.destination); osc.start(t0); osc.stop(t0 + d + .03);
+  } catch (e) {}
+}
+const SOM = {
+  clique: () => tom(520, .05, { v: .03 }),
+  dica: () => { tom(700, .08, { tipo: 'triangle', v: .07 }); tom(1050, .12, { em: .07, tipo: 'triangle', v: .07 }); },
+  revela: () => [392, 523, 659, 784].forEach((f, i) => tom(f, .16, { em: i * .06, tipo: 'triangle', v: .08 })),
+  ponto: () => [523, 659, 784, 1047].forEach((f, i) => tom(f, .14, { em: i * .075, v: .045 })),
+  nada: () => tom(320, .4, { tipo: 'sawtooth', v: .035, ate: 110 }),
+  tic: () => tom(1400, .035, { v: .03 }),
+  tempo: () => { tom(240, .18, { tipo: 'sawtooth', v: .05 }); tom(170, .34, { tipo: 'sawtooth', v: .05, em: .2 }); },
+  meia: () => { for (let i = 0; i < 12; i++) tom(i % 2 ? 784 : 659, .45, { em: i * .26, tipo: 'sine', v: .09 }); },
+  fim: () => [523, 523, 523, 698, 880, 784, 1047].forEach((f, i) => tom(f, i === 6 ? .5 : .14, { em: [0, .14, .28, .42, .62, .82, 1][i], v: .05 }))
+};
+
+// ---------- estado
+let S, salvo = null, zerarArmado = false;
+function jogador(k, nome) { return { k, nome, pts: 0, ac: { emoji: 0, pergunta: 0, frase: 0, sinopse: 0 }, sd: 0, mn: 0, membros: [] }; }
+function turmaToda() { return Turma.principais.map(k => jogador(k, Turma.curto(k))); }
+function timesVazios(n) { return Array.from({ length: n }, (_, i) => jogador(Turma.principais[i], TIMES[i])); }
+function novoEstado() {
+  return { v: 1, tela: 'inicio', cfg: { modo: 'ind', tipos: Object.keys(TIPOS), cats: Object.keys(CATS), alts: true, tempo: 0, fim: 'rodadas', meta: 15, rodadas: 25, meia: true, nTimes: 2 },
+    nomes: '', jog: turmaToda(), rod: 0, d: null, fase: 'desafio', usados: [], ult: null, ant: null, ninguem: 0, aviso: null };
+}
+const filtra = () => ITENS.filter(it => S.cfg.tipos.includes(it.t) && S.cfg.cats.includes(it.c));
+const ineditos = () => filtra().filter(it => !vistos.has(it.id)).length;
+const nomeDe = j => (j.nome || '').trim() || Turma.curto(j.k);
+const eLista = l => l.length > 1 ? l.slice(0, -1).join(', ') + ' e ' + l[l.length - 1] : (l[0] || '');
+
+function sorteia(meia) {
+  S.aviso = null;
+  const usados = new Set(S.usados), pool = filtra();
+  let livres = pool.filter(it => !vistos.has(it.id) && !usados.has(it.id));
+  if (!livres.length) {   // acabou o estoque inédito: recomeça só o que está nos filtros
+    pool.forEach(it => vistos.delete(it.id)); salvaVistos();
+    livres = pool.filter(it => !usados.has(it.id));
+    if (!livres.length) { S.usados = []; livres = pool; }
+    S.aviso = 'Os desafios inéditos destes filtros acabaram. O banco recomeçou do zero.';
+  }
+  const ant = S.d, tipos = [...new Set(livres.map(it => it.t))];
+  let tps = tipos.filter(t => !ant || t !== ant.t); if (!tps.length) tps = tipos;
+  const t = tps[rnd(tps.length)];
+  let cand = livres.filter(it => it.t === t);
+  const outra = cand.filter(it => !ant || it.c !== ant.c); if (outra.length) cand = outra;
+  const it = cand[rnd(cand.length)], x = FILMES[it.t][it.i];
+  vistos.add(it.id); salvaVistos(); S.usados.push(it.id);
+  S.d = { t: it.t, id: it.id, c: it.c, dica: false, esc: null, meia: !!meia, tempo: false,
+    ops: it.t === 'pergunta' ? emb([x.r].concat(x.x)) : null, alts: it.t === 'pergunta' && S.cfg.alts };
+  S.rod++; S.fase = 'desafio';
+}
+// valor do ingresso: 2 pontos; com dica (ou alternativas à vista) cai para 1; a Sessão da Meia-Noite dobra
+const valorBase = d => (d.dica || (d.t === 'pergunta' && d.alts)) ? 1 : 2;
+const valor = (d = S.d) => valorBase(d) * (d.meia ? 2 : 1);
+const lider = () => Math.max(0, ...S.jog.map(j => j.pts));
+
+// ---------- cronômetro
+let tick = null, tFim = 0, tTot = 0, ultSeg = -1, timerDe = null;
+function paraTimer() { clearInterval(tick); tick = null; }
+const segundos = () => +Q.get('tempo') || S.cfg.tempo;
+function ligaTimer() {
+  paraTimer();
+  const seg = segundos();
+  if (!seg || (FAST && !Q.get('tempo'))) return;
+  tTot = seg * 1000; tFim = Date.now() + tTot; ultSeg = -1;
+  tick = setInterval(passo, 100); passo();
+}
+function passo() {
+  if (S.tela !== 'jogo' || S.fase !== 'desafio') { paraTimer(); return; }
+  const resta = tFim - Date.now(), s = Math.max(0, Math.ceil(resta / 1000)), el = document.getElementById('relogio');
+  if (el) { el.querySelector('i').style.transform = `scaleX(${Math.max(0, resta / tTot).toFixed(3)})`; el.querySelector('b').textContent = s; el.classList.toggle('fim', s <= 5); }
+  if (s !== ultSeg) { ultSeg = s; if (s <= 5 && s > 0) SOM.tic(); }
+  if (resta <= 0) { paraTimer(); S.d.tempo = true; SOM.tempo(); revelar(null, true); }
+}
+function syncTimer() {
+  if (S.tela !== 'jogo' || S.fase !== 'desafio') { paraTimer(); return; }
+  const chave = S.rod + '|' + S.d.id;
+  if (timerDe !== chave) { timerDe = chave; ligaTimer(); } else if (tick) passo();
+}
+
+// ---------- jogadas
+function dica() {
+  if (S.fase !== 'desafio' || S.d.dica) return;
+  S.d.dica = true; if (S.d.t === 'pergunta') S.d.alts = true;
+  SOM.dica(); render();
+}
+function revelar(esc, porTempo) {
+  if (S.fase !== 'desafio') return;
+  paraTimer(); S.d.esc = esc == null ? null : esc; S.fase = 'revelado'; revelouAgora = true;
+  if (!porTempo) SOM.revela();
+  render();
+}
+function pontua(i) {
+  if (S.fase !== 'revelado') return;
+  S.ant = JSON.stringify(Object.assign({}, S, { ant: null }));
+  if (i >= 0 && S.jog[i]) {
+    const j = S.jog[i], v = valor();
+    j.pts += v; j.ac[S.d.t]++; if (!S.d.dica) j.sd++; if (S.d.meia) j.mn++;
+    S.ult = { i, v }; SOM.ponto();
+  } else { S.ninguem++; S.ult = { i: -1, v: 0 }; SOM.nada(); }
+  if (S.d.meia) return acabar();
+  if (S.cfg.fim === 'rodadas') {
+    if (S.rod >= S.cfg.rodadas) return acabar();
+    if (S.cfg.meia && S.rod === S.cfg.rodadas - 1) { S.fase = 'anuncio'; SOM.meia(); return render(); }
+  } else if (lider() >= S.cfg.meta) {
+    if (S.cfg.meia) { S.fase = 'anuncio'; SOM.meia(); return render(); }
+    return acabar();
+  }
+  sorteia(false); render();
+}
+function desfazer() {
+  if (!S.ant) return;
+  const agora = S.d ? S.d.id : null, volta = JSON.parse(S.ant);
+  if (agora && volta.d && agora !== volta.d.id) { vistos.delete(agora); salvaVistos(); }
+  S = volta; S.ant = null; S.ult = null; timerDe = null; render();
+}
+function pular() {
+  if (S.fase !== 'desafio') return;
+  paraTimer(); S.rod--; const m = S.d.meia; sorteia(m); render();
+}
+function acabar() { paraTimer(); S.tela = 'fim'; S.fase = 'fim'; store.del(K_JOGO); SOM.fim(); render(); }
+function comecar() {
+  if (!filtra().length) return;
+  S.jog.forEach((j, i) => { j.nome = (j.nome || '').trim() || (S.cfg.modo === 'times' ? TIMES[i] : Turma.curto(j.k)); Object.assign(j, { pts: 0, ac: { emoji: 0, pergunta: 0, frase: 0, sinopse: 0 }, sd: 0, mn: 0 }); });
+  Object.assign(S, { tela: 'jogo', rod: 0, d: null, usados: [], ult: null, ant: null, ninguem: 0, aviso: null });
+  timerDe = null; sorteia(false); render();
+}
+// times: divide os nomes digitados entre os times, em ordem sorteada
+function nomesDigitados() { return S.nomes.split(/[,;\n]+/).map(s => s.trim()).filter(Boolean).slice(0, 40); }
+function montaTimes(sortear) {
+  const n = S.cfg.nTimes, velhos = S.jog;
+  S.jog = Array.from({ length: n }, (_, i) => velhos[i] ? Object.assign(velhos[i], { membros: [] }) : jogador(Turma.principais[i] || Turma.todos[i], TIMES[i]));
+  const nomes = sortear ? emb(nomesDigitados()) : [];
+  nomes.forEach((nm, i) => S.jog[i % n].membros.push(nm));
+}
+
+// ---------- telas
+const ret = (k, l = 64) => `<img class="px" alt="" src="${Turma.retratoURL(k, l)}">`;
+const seg = (nome, atual, ops) => `<div class="seg" role="group">${ops.map(([v, t]) => `<button type="button" data-a="cfg" data-c="${nome}" data-v="${v}" aria-pressed="${String(atual) === String(v)}">${t}</button>`).join('')}</div>`;
+const nTipo = t => filtraCom(t, null), nCat = c => filtraCom(null, c);
+function filtraCom(t, c) { return ITENS.filter(it => (t ? it.t === t : S.cfg.tipos.includes(it.t)) && (c ? it.c === c : S.cfg.cats.includes(it.c))).length; }
+
+function telaInicio() {
+  const times = S.cfg.modo === 'times', total = filtra().length, ined = ineditos();
+  const lista = S.jog.map((j, i) => `
+      <div class="jog"><button type="button" class="av" data-a="troca" data-i="${i}" aria-label="Trocar personagem de ${esc(nomeDe(j))}">${ret(j.k, 96)}</button>
+        <input type="text" id="nome-${i}" data-i="${i}" maxlength="20" value="${esc(j.nome)}" aria-label="Nome ${i + 1}" autocomplete="off">
+        ${times ? '<span></span>' : `<button type="button" class="tira" data-a="tira" data-i="${i}" aria-label="Tirar ${esc(nomeDe(j))}" ${S.jog.length <= 2 ? 'disabled' : ''}>×</button>`}
+        ${times ? `<p class="membros">${j.membros.length ? j.membros.map(esc).map(m => `<b>${m}</b>`).join(', ') : 'Ninguém sorteado ainda.'}</p>` : ''}</div>`).join('');
+  return `
+  <div class="sanefa" aria-hidden="true"></div>
+  <header class="letreiro"><p class="sub">Cine Serra apresenta</p><h1>Qual é o Filme?</h1><p class="sub2">A trivia de cinema da turma. Um aparelho, a mesa toda gritando.</p></header>
+  <section class="painel"><h2>Como joga</h2>
+    <ol class="como">
+      <li><span>Quem segura o aparelho lê o desafio em voz alta ou vira a tela para a mesa.</span></li>
+      <li><span>Quem gritar a resposta certa primeiro leva o ponto. Toque em <b>Revelar</b> e depois no retrato de quem acertou.</span></li>
+      <li><span>Cada desafio vale 2. Pedir dica (ou ver alternativas) derruba para 1. A Sessão da Meia-Noite, no fim, vale o dobro.</span></li>
+    </ol></section>
+  <section class="painel"><h2>${times ? 'Times' : 'Jogadores'}</h2>
+    <div class="linha">${seg('modo', S.cfg.modo, [['ind', 'Cada um por si'], ['times', 'Times']])}
+      ${times ? '' : '<button type="button" class="btn small" data-a="turma">A turma toda</button>'}</div>
+    ${times ? `<label class="f">Quem está na mesa (separe por vírgula ou linha)<textarea id="nomes" placeholder="Ana, Beto, Carla, Duda…" autocomplete="off">${esc(S.nomes)}</textarea></label>
+      <div class="linha"><span class="muted">Times:</span>${seg('nTimes', S.cfg.nTimes, [[2, '2'], [3, '3'], [4, '4']])}<button type="button" class="btn" data-a="sortear">🎲 Sortear times</button></div>` : ''}
+    <div class="jogs">${lista}</div>
+    ${times ? '<p class="muted">Toque no retrato para trocar o mascote do time. Dá para jogar sem digitar nomes.</p>'
+      : `<div class="linha"><button type="button" class="btn small" data-a="mais" ${S.jog.length >= MAXJ ? 'disabled' : ''}>Adicionar jogador</button>
+      <span class="muted">Toque no retrato para trocar de personagem. De 2 a ${MAXJ}.</span></div>`}</section>
+  <section class="painel"><h2>Programação</h2>
+    <div class="ops">
+      <div class="op larga"><span>Desafios</span><div class="chips" role="group" aria-label="Tipos de desafio">${Object.keys(TIPOS).map(t => `<button type="button" class="chip" data-a="tipo" data-c="${t}" aria-pressed="${S.cfg.tipos.includes(t)}" style="--cc:var(--ouro)"><i>${TIPOS[t].ic}</i>${TIPOS[t].nome} <b>${FILMES[t].length}</b></button>`).join('')}</div></div>
+      <div class="op larga"><span>Categorias</span><div class="chips" role="group" aria-label="Categorias">${Object.keys(CATS).map(c => `<button type="button" class="chip" data-a="cat" data-c="${c}" aria-pressed="${S.cfg.cats.includes(c)}" style="--cc:${CATS[c][1]}">${CATS[c][0]} <b>${ITENS.filter(it => it.c === c).length}</b></button>`).join('')}</div>
+        <small class="muted">Sessão da Tarde: os filmes de família dos anos 80, 90 e 2000. Toque para tirar ou devolver.</small></div>
+      <div class="op"><span>Alternativas nas perguntas</span>${seg('alts', S.cfg.alts, [[true, 'Mostrar 4'], [false, 'Resposta aberta']])}<small class="muted">${S.cfg.alts ? 'Com alternativas, a pergunta vale 1.' : 'Aberta vale 2; ver as alternativas derruba para 1.'}</small></div>
+      <div class="op"><span>Cronômetro</span>${seg('tempo', S.cfg.tempo, [[0, 'Sem'], [15, '15 s'], [30, '30 s'], [45, '45 s']])}</div>
+      <div class="op"><span>Fim da partida</span>${seg('fim', S.cfg.fim, [['rodadas', 'Por rodadas'], ['pontos', 'Por pontos']])}
+        ${S.cfg.fim === 'rodadas' ? seg('rodadas', S.cfg.rodadas, [[15, '15'], [25, '25'], [40, '40']]) : seg('meta', S.cfg.meta, [[10, '10 pts'], [15, '15 pts'], [25, '25 pts']])}</div>
+      <div class="op"><span>Sessão da Meia-Noite</span>${seg('meia', S.cfg.meia, [[true, 'Ligada'], [false, 'Desligada']])}<small class="muted">${S.cfg.fim === 'rodadas' ? 'A última rodada vale o dobro.' : 'Quando alguém bater a meta, uma última rodada vale o dobro e pode virar o jogo.'}</small></div>
+    </div></section>
+  <div class="inicio-acoes"><button type="button" class="btn primary" data-a="comecar" ${total ? '' : 'disabled'}>🎟️ Começar a sessão</button>
+    ${salvo ? '<button type="button" class="btn" data-a="continuar">Continuar a partida salva</button>' : ''}</div>
+  <div class="estoque">${total ? `<span><b>${ined}</b> desafios inéditos de <b>${total}</b> com estes filtros.</span>` : '<span>Nenhum desafio com esses filtros. Ligue outro tipo ou categoria.</span>'}
+    <button type="button" class="btn small" data-a="zerar">${zerarArmado ? 'Toque de novo para zerar' : 'Zerar histórico'}</button></div>`;
+}
+
+function placar() {
+  const l = lider();
+  return `<div class="placar" aria-label="Placar">${S.jog.map((j, i) => `<div class="pl${l > 0 && j.pts === l ? ' lider' : ''}${S.ult && S.ult.i === i && S.fase !== 'revelado' ? ' pop' : ''}">${ret(j.k, 52)}<span>${esc(nomeDe(j))}</span><b>${j.pts}</b></div>`).join('')}</div>`;
+}
+function progresso() {
+  const meiaAgora = S.d && S.d.meia;
+  const txt = S.cfg.fim === 'rodadas' ? `Rodada ${S.rod} de ${S.cfg.rodadas}` : `Rodada ${S.rod} · meta ${S.cfg.meta} pontos`;
+  const p = S.cfg.fim === 'rodadas' ? S.rod / S.cfg.rodadas : Math.min(1, lider() / S.cfg.meta);
+  return `<div class="progresso"><span>${meiaAgora ? 'Sessão da Meia-Noite' : txt}</span><div class="trilho"><i style="width:${(meiaAgora ? 100 : p * 100).toFixed(1)}%"></i></div></div>`;
+}
+function toast() {
+  if (!S.ant || !S.ult || (S.fase !== 'desafio' && S.fase !== 'anuncio')) return '';
+  const u = S.ult, j = S.jog[u.i];
+  return `<div class="toast${u.i < 0 ? ' zero' : ''}" aria-live="polite">${j ? ret(j.k, 52) : ''}<span>${j ? `+${u.v} para ${esc(nomeDe(j))}` : 'Ninguém acertou a anterior.'}</span><button type="button" class="btn small" data-a="desfazer">Desfazer</button></div>`;
+}
+function conteudo(d, x) {
+  if (d.t === 'emoji') return `<p class="rotulo">Que filme é esse?</p><div class="emoji${S.fase === 'revelado' ? ' pq' : ''}" role="img" aria-label="Emojis: ${esc(x.e)}">${graf(x.e).map((g, i) => `<span style="animation-delay:${i * 90}ms">${g}</span>`).join('')}</div>`;
+  if (d.t === 'pergunta') return `<p class="rotulo">${x.f && x.f !== x.r ? 'Pergunta de cinema' : 'Pergunta'}</p><p class="pergunta">${esc(x.p)}</p>`;
+  if (d.t === 'frase') return `<p class="rotulo">De que filme ou série é esta fala?</p><blockquote class="frase"><span class="q">“</span>${esc(x.t)}<span class="q">”</span></blockquote>`;
+  return `<p class="rotulo">Sinopse (quase) oficial · que filme é?</p><p class="sinopse">${esc(x.t)}</p>`;
+}
+function alternativas(d, x) {
+  if (!d.alts) return '';
+  const rev = S.fase === 'revelado';
+  return `<div class="alts" role="group" aria-label="Alternativas">${d.ops.map((o, i) => {
+    let cl = '';
+    if (rev) cl = o === x.r ? ' certa' : d.esc === i ? ' errada' : ' apaga';
+    return `<button type="button" class="alt${cl}" data-a="alt" data-i="${i}" ${rev ? 'disabled' : ''}><b>${'ABCD'[i]}</b><span>${esc(o)}</span></button>`;
+  }).join('')}</div>`;
+}
+function textoDica(d, x) {
+  if (d.t === 'emoji') return `💡 ${x.a} · ${x.g}`;
+  if (d.t === 'pergunta') return '';
+  return `💡 ${x.a} · ${CATS[x.c][0]}`;
+}
+function revelacao(d, x) {
+  const meta = d.t === 'pergunta' && x.f && x.f !== x.r ? `${esc(x.f)} (${x.a})` : `${x.a}`;
+  const quem = d.t === 'frase' ? `<p class="meta">Quem diz: ${esc(x.quem)}</p>` : '';
+  return `<div class="revela" aria-live="polite">
+    ${d.tempo ? '<span class="esgotou">Tempo esgotado</span>' : `<p class="rotulo">${d.t === 'pergunta' ? 'Resposta' : 'É…'}</p>`}
+    <p class="titulo">${esc(x.r)}</p>
+    <p class="meta" style="--cc:${CATS[x.c][1]}">${meta} · <i>${CATS[x.c][0]}</i></p>${quem}
+    <p class="cur"><i>🎬</i><span>${esc(x.cur)}</span></p></div>`;
+}
+function telaJogo() {
+  const barra = `<div class="barra"><div class="letreiro mini"><h1>Qual é o Filme?</h1></div>
+    <button type="button" class="btn ic" data-a="som" aria-label="${mudo ? 'Ligar o som' : 'Silenciar'}" aria-pressed="${!mudo}">${mudo ? '🔇' : '🔊'}</button>
+    <button type="button" class="btn small" data-a="menu">Menu</button></div>`;
+  if (S.fase === 'anuncio') {
+    return `${barra}${placar()}${toast()}
+    <section class="tela meia nova anuncio"><p class="relo">00:00</p><h2>Sessão da Meia-Noite</h2>
+      <p class="pergunta" style="font-size:18px;font-weight:400">${S.cfg.fim === 'pontos' ? `${esc(eLista(S.jog.filter(j => j.pts === lider()).map(nomeDe)))} ${S.jog.filter(j => j.pts === lider()).length > 1 ? 'bateram' : 'bateu'} a meta. ` : ''}Última rodada, e ela vale o dobro: dá para virar o jogo.</p>
+      <button type="button" class="btn primary" data-a="rodar">🎞️ Rodar o último filme</button></section>`;
+  }
+  const d = S.d, x = dado(d), rev = S.fase === 'revelado', v = valor(d);
+  const temDica = !d.dica && !(d.t === 'pergunta' && d.alts);
+  const relogio = segundos() && !(FAST && !Q.get('tempo')) && !rev ? `<div class="relogio" id="relogio" aria-label="Tempo restante"><div class="t"><i></i></div><b>${segundos()}</b></div>` : '';
+  const dicaTxt = d.dica ? textoDica(d, x) : '';
+  let acoes;
+  if (!rev) {
+    const dicaBtn = !temDica ? '' : d.t === 'pergunta' ? `<button type="button" class="btn dicab" data-a="dica"><span>🔤 Alternativas</span><small>passa a valer ${v / 2}</small></button>` : `<button type="button" class="btn dicab" data-a="dica"><span>💡 Dica</span><small>passa a valer ${v / 2}</small></button>`;
+    acoes = `<div class="acoes">${dicaBtn}<button type="button" class="btn ${d.alts ? '' : 'primary'}" data-a="revelar">${d.alts ? 'Revelar sem escolher' : 'Revelar'}</button><button type="button" class="btn small pular" data-a="pular">Pular</button></div>`;
+  } else {
+    acoes = `<section class="quem"><h2>Quem acertou primeiro?</h2>
+      <div class="quem-grade">${S.jog.map((j, i) => `<button type="button" class="qb" data-a="quem" data-i="${i}">${ret(j.k, 96)}<span>${esc(nomeDe(j))}</span>${j.membros.length ? `<small>${esc(j.membros.join(', '))}</small>` : `<small>${j.pts} pts</small>`}</button>`).join('')}</div>
+      <button type="button" class="btn ninguem" data-a="quem" data-i="-1">🙈 Ninguém acertou</button></section>`;
+  }
+  return `${barra}${placar()}${progresso()}${toast()}${S.aviso ? `<p class="aviso">${esc(S.aviso)}</p>` : ''}
+  <section class="tela${d.meia ? ' meia' : ''}${rev ? '' : ' nova'}" aria-label="Desafio">
+    <div class="cab"><span class="tipo${d.meia ? ' mn' : ''}"><i>${d.meia ? '🕛' : TIPOS[d.t].ic}</i>${d.meia ? 'Meia-Noite · ' : ''}${TIPOS[d.t].nome}</span>
+      <span class="ingresso${d.meia ? ' x2' : ''}">vale <b>${v}</b></span></div>
+    ${relogio}
+    <div class="palco${d.alts || rev ? ' compacto' : ''}">${conteudo(d, x)}${dicaTxt ? `<p class="dica">${esc(dicaTxt)}</p>` : ''}</div>
+    ${alternativas(d, x)}
+    ${rev ? revelacao(d, x) : ''}
+  </section>
+  ${acoes}`;
+}
+
+function ranking() {
+  const ord = S.jog.map((j, i) => ({ j, i })).sort((a, b) => b.j.pts - a.j.pts);
+  ord.forEach(o => { o.pos = 1 + ord.filter(p => p.j.pts > o.j.pts).length; });
+  return ord;
+}
+function destaques() {
+  const out = [];
+  const add = (tit, ic, campo, fmt) => {
+    const vals = S.jog.map(campo), m = Math.max(...vals);
+    if (m <= 0) return;
+    out.push({ tit, ic, js: S.jog.filter((_, i) => vals[i] === m), txt: fmt(m) });
+  };
+  Object.keys(TIPOS).filter(t => S.cfg.tipos.includes(t)).forEach(t => add(TIPOS[t].dest, TIPOS[t].ic, j => j.ac[t], m => `${m} ${m === 1 ? 'acerto' : 'acertos'} em ${TIPOS[t].pl}`));
+  add('Nem precisou de dica', '🎯', j => j.sd, m => `${m} ${m === 1 ? 'acerto' : 'acertos'} sem dica`);
+  add('Dono da Meia-Noite', '🕛', j => j.mn, () => 'levou a rodada que vale o dobro');
+  return out;
+}
+function telaFim() {
+  const ord = ranking(), top = ord.slice(0, 3), v = ord.filter(o => o.pos === 1);
+  const deg = (o, n) => o ? `<div class="degrau d${n}">${ret(o.j.k, 96)}<span class="nm">${esc(nomeDe(o.j))}</span><span class="pt">${o.j.pts}</span><div class="bloco"><span>${o.pos}<small class="ord">º</small></span></div></div>` : '<div class="degrau vazio"></div>';
+  const vencedor = v.length > 1 ? `Empate no topo: ${esc(eLista(v.map(o => nomeDe(o.j))))}, com ${v[0].j.pts} pontos.` : `${esc(nomeDe(v[0].j))} levou a sessão com ${v[0].j.pts} pontos.`;
+  return `<div class="sanefa" aria-hidden="true"></div>
+  <header class="letreiro"><p class="sub">Fim da sessão</p><h1>E o Oscar vai para…</h1><p class="sub2">${vencedor}</p></header>
+  <section class="painel fim">
+    <div class="podio3">${deg(top[1], 2)}${deg(top[0], 1)}${deg(top[2], 3)}</div>
+    <ol class="lista">${ord.map(o => `<li><span class="pos">${o.pos}<small class="ord">º</small></span>${ret(o.j.k, 72)}<span>${esc(nomeDe(o.j))}${o.j.membros.length ? `<small>${esc(o.j.membros.join(', '))}</small>` : ''}</span><span class="pt">${o.j.pts}</span></li>`).join('')}</ol>
+  </section>
+  ${destaques().length ? `<section class="painel"><h2>Destaques</h2><div class="destaques">${destaques().map(d => `<div class="dest"><div class="avs">${d.js.slice(0, 3).map(j => ret(j.k, 80)).join('')}</div><div><small><i>${d.ic}</i> ${d.tit}</small><span>${esc(eLista(d.js.map(nomeDe)))}</span><em>${d.txt}</em></div></div>`).join('')}</div></section>` : ''}
+  <p class="muted" style="text-align:center">${S.rod} rodadas · a mesa travou em ${S.ninguem} ${S.ninguem === 1 ? 'desafio' : 'desafios'} · ${ineditos()} inéditos ainda no estoque</p>
+  <div class="linha" style="justify-content:center"><button type="button" class="btn primary" data-a="denovo">🍿 Jogar de novo</button><button type="button" class="btn" data-a="trocar">Trocar jogadores</button></div>`;
+}
+function confete() {
+  if (BOT || FAST || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  const cores = ['#f3c655', '#ff5a6e', '#3fd0a4', '#4ea1ff', '#ff7ac8', '#fff'];
+  for (let i = 0; i < 46; i++) {
+    const c = document.createElement('i');
+    c.className = 'confete';
+    c.style.cssText = `left:${Math.random() * 100}vw;background:${cores[i % cores.length]};animation-duration:${2.4 + Math.random() * 2.2}s;animation-delay:${Math.random() * .9}s`;
+    document.body.appendChild(c); setTimeout(() => c.remove(), 6000);
+  }
+}
+
+let BOT_PAUSA = false, botT = null, telaAnt = null;
+function render() {
+  if (BOT_PAUSA) return;
+  app.innerHTML = S.tela === 'jogo' ? telaJogo() : S.tela === 'fim' ? telaFim() : telaInicio();
+  if (S.tela === 'jogo' && !BOT) store.set(K_JOGO, S);
+  if (S.tela !== telaAnt) { window.scrollTo(0, 0); if (S.tela === 'fim') confete(); telaAnt = S.tela; }
+  syncTimer();
+  if (S.tela === 'jogo' && S.fase === 'revelado' && revelouAgora) { revelouAgora = false; const q = app.querySelector('.quem'); if (q && !BOT) q.scrollIntoView({ block: 'end', behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' }); }
+  else if (S.tela === 'jogo' && S.fase !== 'revelado' && novoDesafio()) window.scrollTo(0, 0);
+  bot();
+}
+let revelouAgora = false, ultDes = null;
+function novoDesafio() { const k = S.fase + '|' + S.rod + '|' + (S.d && S.d.id); if (k === ultDes) return false; ultDes = k; return true; }
+
+// ---------- ações
+function proxLivre(de) {
+  const usados = new Set(S.jog.map(j => j.k)), l = Turma.todos, i0 = l.indexOf(de);
+  for (let d = 1; d <= l.length; d++) { const k = l[(i0 + d) % l.length]; if (!usados.has(k)) return k; }
+  return l[(i0 + 1) % l.length];
+}
+function acao(a, el) {
+  const i = +el.dataset.i;
+  if (a !== 'zerar') zerarArmado = false;
+  switch (a) {
+    case 'cfg': {
+      const c = el.dataset.c, v = el.dataset.v;
+      if (c === 'modo') { if (v !== S.cfg.modo) { S.cfg.modo = v; S.jog = v === 'times' ? timesVazios(S.cfg.nTimes) : turmaToda(); if (v === 'times' && nomesDigitados().length) montaTimes(true); } }
+      else if (c === 'nTimes') { S.cfg.nTimes = +v; montaTimes(nomesDigitados().length > 0); }
+      else if (c === 'fim') S.cfg.fim = v;
+      else if (c === 'alts' || c === 'meia') S.cfg[c] = v === 'true';
+      else S.cfg[c] = +v;
+      SOM.clique(); render(); break;
+    }
+    case 'tipo': case 'cat': {
+      const lista = a === 'tipo' ? S.cfg.tipos : S.cfg.cats, k = el.dataset.c;
+      if (lista.includes(k)) { if (lista.length > 1) lista.splice(lista.indexOf(k), 1); }
+      else lista.push(k);
+      SOM.clique(); render(); break;
+    }
+    case 'turma': S.jog = turmaToda(); render(); break;
+    case 'troca': {
+      const j = S.jog[i], k = proxLivre(j.k);
+      if (S.cfg.modo !== 'times' && (!j.nome.trim() || j.nome === Turma.curto(j.k))) j.nome = Turma.curto(k);
+      j.k = k; render(); break;
+    }
+    case 'tira': if (S.jog.length > 2) { S.jog.splice(i, 1); render(); } break;
+    case 'mais': {
+      if (S.jog.length >= MAXJ) break;
+      const k = proxLivre(S.jog[S.jog.length - 1].k);
+      S.jog.push(jogador(k, Turma.curto(k))); render(); break;
+    }
+    case 'sortear': montaTimes(true); SOM.dica(); render(); break;
+    case 'zerar':
+      if (!zerarArmado) { zerarArmado = true; render(); break; }
+      zerarArmado = false; vistos.clear(); salvaVistos(); render(); break;
+    case 'comecar': case 'denovo': comecar(); break;
+    case 'continuar': if (salvo) { S = salvo; salvo = null; timerDe = null; render(); } break;
+    case 'som': mudo = !mudo; store.set(K_MUDO, mudo); if (!mudo) SOM.clique(); render(); break;
+    case 'menu':
+      paraTimer(); salvo = S;
+      S = Object.assign(novoEstado(), { cfg: JSON.parse(JSON.stringify(S.cfg)), nomes: S.nomes, jog: S.jog.map(j => Object.assign(jogador(j.k, j.nome), { membros: j.membros.slice() })) });
+      render(); break;
+    case 'dica': dica(); break;
+    case 'alt': revelar(i); break;
+    case 'revelar': revelar(null); break;
+    case 'pular': pular(); break;
+    case 'quem': pontua(i); break;
+    case 'desfazer': desfazer(); break;
+    case 'rodar': if (S.fase === 'anuncio') { sorteia(true); render(); } break;
+    case 'trocar': S.tela = 'inicio'; S.jog.forEach(j => { j.pts = 0; }); render(); break;
+  }
+}
+app.addEventListener('click', e => { const el = e.target.closest('[data-a]'); if (el && !el.disabled) acao(el.dataset.a, el); });
+app.addEventListener('input', e => {
+  const el = e.target;
+  if (el.id && el.id.startsWith('nome-')) S.jog[+el.dataset.i].nome = el.value;
+  if (el.id === 'nomes') S.nomes = el.value;
+});
+
+// ---------- robô de teste: ?bot=1&fast=1 (&modo=times&times=3&n=6&fim=pontos&meta=10&rodadas=15&alts=0&meia=0&tipos=emoji,frase&cats=nacionais&tempo=2)
+const bs = { tipos: {}, cats: {}, dicas: 0, alts: 0, ninguem: 0, desfeitos: 0, pulos: 0, meia: 0, pontos: 0, passos: 0 };
+const vistoBot = new Set(), saiu = new Set();
+function bot() {
+  if (!BOT) return;
+  clearTimeout(botT);
+  botT = setTimeout(() => {
+    try {
+      if (++bs.passos > 20000) { console.log('BOT_TRAVOU'); return; }
+      if (S.tela === 'inicio') {
+        BOT_PAUSA = true;
+        if (Q.get('modo') === 'times') {
+          S.cfg.nTimes = Math.min(4, Math.max(2, +Q.get('times') || 3));
+          acao('cfg', { dataset: { c: 'modo', v: 'times' } });
+          S.nomes = Q.get('nomes') || 'Ana, Beto, Carla, Duda, Edu, Fê, Gui, Helô, Iara';
+          acao('sortear', { dataset: {} });
+        } else {
+          const n = Math.min(MAXJ, +Q.get('n') || S.jog.length);
+          while (S.jog.length < n) acao('mais', { dataset: {} });
+          while (S.jog.length > n) S.jog.pop();
+        }
+        if (Q.get('fim')) S.cfg.fim = Q.get('fim');
+        if (Q.get('meta')) S.cfg.meta = +Q.get('meta');
+        if (Q.get('rodadas')) S.cfg.rodadas = +Q.get('rodadas');
+        if (Q.get('alts')) S.cfg.alts = Q.get('alts') === '1';
+        if (Q.get('meia')) S.cfg.meia = Q.get('meia') === '1';
+        if (Q.get('tipos')) S.cfg.tipos = Q.get('tipos').split(',').filter(t => TIPOS[t]);
+        if (Q.get('cats')) S.cfg.cats = Q.get('cats').split(',').filter(c => CATS[c]);
+        BOT_PAUSA = false; return comecar();
+      }
+      if (S.tela === 'fim') {
+        const soma = S.jog.reduce((s, j) => s + j.pts, 0);
+        if (soma !== bs.pontos) console.error('ERRO soma de pontos ' + soma + ' x ' + bs.pontos);
+        if (S.cfg.fim === 'rodadas' && S.rod !== S.cfg.rodadas) console.error('ERRO rodadas ' + S.rod);
+        if (S.cfg.fim === 'pontos' && lider() < S.cfg.meta) console.error('ERRO meta não batida');
+        if (!document.querySelector('.podio3')) console.error('ERRO sem pódio');
+        console.log('BOT_FIM ' + JSON.stringify({ modo: S.cfg.modo, placar: ranking().map(o => [o.pos, nomeDe(o.j), o.j.pts, o.j.membros.join('/')]), rodadas: S.rod,
+          cfg: { fim: S.cfg.fim, meta: S.cfg.meta, rodadas: S.cfg.rodadas, meia: S.cfg.meia, alts: S.cfg.alts, tipos: S.cfg.tipos.length, cats: S.cfg.cats.length },
+          stats: bs, destaques: destaques().map(d => d.tit + ': ' + eLista(d.js.map(nomeDe))) }));
+        return;
+      }
+      if (S.fase === 'anuncio') return acao('rodar', { dataset: {} });
+      const d = S.d;
+      if (S.fase === 'desafio') {
+        const k = S.rod + '|' + d.id;
+        if (!vistoBot.has(k)) {
+          vistoBot.add(k);
+          if (S.aviso) saiu.clear();   // o estoque do filtro acabou e recomeçou: repetir é esperado
+          if (!S.cfg.tipos.includes(d.t) || !S.cfg.cats.includes(d.c)) console.error('ERRO desafio fora do filtro ' + d.id);
+          if (saiu.has(d.id)) console.error('ERRO desafio repetido na partida ' + d.id);
+          saiu.add(d.id);
+          bs.tipos[d.t] = (bs.tipos[d.t] || 0) + 1; bs.cats[d.c] = (bs.cats[d.c] || 0) + 1; if (d.meia) bs.meia++;
+          if (!document.querySelector('.tela')) console.error('ERRO sem tela');
+          if (d.t === 'emoji' && !document.querySelector('.emoji span')) console.error('ERRO emoji vazio');
+          if (d.alts && document.querySelectorAll('.alt').length !== 4) console.error('ERRO alternativas');
+          if (d.ops && new Set(d.ops).size !== 4) console.error('ERRO alternativas repetidas');
+          if (document.documentElement.scrollWidth > innerWidth + 1) console.error('ERRO rolagem lateral ' + document.documentElement.scrollWidth);
+        }
+        const r = Math.random();
+        if (S.ant && S.ult && bs.desfeitos < 3 && r < .06) { bs.desfeitos++; bs.pontos -= S.ult.v; saiu.delete(d.id); return desfazer(); }
+        if (r < .1 && bs.pulos < 3) { bs.pulos++; return pular(); }
+        if (!d.dica && !(d.t === 'pergunta' && d.alts) && r < .35) { bs.dicas++; return dica(); }
+        if (d.alts) { bs.alts++; return revelar(rnd(4)); }
+        return revelar(null);
+      }
+      if (S.fase === 'revelado') {
+        if (!document.querySelector('.revela .titulo')) console.error('ERRO sem resposta revelada');
+        if (Math.random() < .2) { bs.ninguem++; return pontua(-1); }
+        const i = rnd(S.jog.length); bs.pontos += valor(); return pontua(i);
+      }
+      console.error('ERRO fase desconhecida ' + S.fase);
+    } catch (e) { console.error('ERRO bot ' + e.message); }
+  }, FAST ? 0 : 500);
+}
+
+// ---------- início
+window.QF = { FILMES, ITENS, estado: () => S };
+function valido(x) { return x && x.v === 1 && x.cfg && x.jog && (x.tela !== 'jogo' || (x.d && porId[x.d.id])); }
+function start(dd) {
+  const sv = store.get(K_JOGO, null);
+  if (valido(dd) && dd.tela) S = dd;
+  else { S = novoEstado(); if (!BOT && valido(sv) && sv.tela === 'jogo') salvo = sv; }
+  render();
+}
+window.claude?.hot?.snapshot?.(() => S);
+window.claude?.hot?.ready ? window.claude.hot.ready(start) : start(window.claude?.hot?.data ?? {});
+}
+</script>
+</body></html>
