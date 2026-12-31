@@ -1,0 +1,2114 @@
+<!DOCTYPE html>
+<html lang="pt-BR"><head><meta name="robots" content="noindex,nofollow"><script>if(top===self&&!location.search)location.replace("../#caso"+(location.hash.length>1?":"+location.hash.slice(1):""))</script><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Caso Criminal</title>
+<meta name="claude:search" content="Jogo de investigação em grupo num aparelho só ou na TV, inspirado no quadro Aculturados desvendando um caso criminal. A mesa lê a abertura do caso, olha a planta do local, conhece os suspeitos e seus álibis e abre pastas de pistas (depoimentos, perícia, objetos, linha do tempo, registros e documentos) até acusar quem, como e por quê. Seis casos com solução única e lógica (O Roubo do Quadro, o bolo da Vó Nena, sabotagem no casamento, sumiço na pousada, o ponche da virada e o golpe do bolão), em dificuldades fácil, médio e difícil. Modo cooperativo ou competitivo com acusação secreta, cronômetro com relógio de parede, bloco de notas, quadro de cortiça com fios vermelhos, revelação passo a passo e nota de detetive.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Jersey+15&family=Rubik:wght@400;600;700;800&display=swap">
+<style>
+/*
+JOGOS DA VIRADA: base visual comum.
+VOICE: grupo de amigos na casa da serra esperando a meia-noite; zoação de grupo de WhatsApp.
+IDEA: noite na serra de Araras: céu azul-petróleo, morro escuro, luzinhas penduradas, tudo em pixel.
+COLOUR: azul da noite, branco de réveillon, dourado de espumante; coral dos fogos só para o que é perigo ou destaque.
+TYPE: Jersey 15 (pixel) nos títulos e números, Rubik no texto.
+LAYOUT: uma tela só por jogo; barra em cima, palco no meio, ações embaixo ao alcance do polegar.
+*/
+:root{color-scheme:dark;
+  --noite:#0c1630;--noite2:#13224b;--morro:#0a2a26;--surface:#172755;--sunk:#091026;--line:#2c3d72;
+  --ink:#f7f0e1;--muted:#a9b5d6;--ouro:#f3c655;--ouro-ink:#2a1d02;--fogo:#ff5a6e;--verde:#3fd0a4;--azul:#4ea1ff;
+  --display:"Jersey 15","Courier New",monospace;--body:"Rubik",system-ui,-apple-system,"Segoe UI",sans-serif;--r:10px}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+html{padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);background:var(--noite)}
+body{margin:0;color:var(--ink);font:16px/1.45 var(--body);overflow-x:clip;
+  background:
+    radial-gradient(1px 1px at 12% 18%,#fff 50%,transparent 51%),radial-gradient(1px 1px at 31% 9%,#fff 50%,transparent 51%),
+    radial-gradient(2px 2px at 54% 14%,#ffe9a8 50%,transparent 51%),radial-gradient(1px 1px at 73% 7%,#fff 50%,transparent 51%),
+    radial-gradient(1px 1px at 88% 21%,#fff 50%,transparent 51%),radial-gradient(2px 2px at 21% 31%,#cfe0ff 50%,transparent 51%),
+    radial-gradient(1px 1px at 64% 28%,#fff 50%,transparent 51%),radial-gradient(1px 1px at 94% 36%,#fff 50%,transparent 51%),
+    linear-gradient(180deg,var(--noite) 0%,var(--noite2) 62%,var(--morro) 100%) fixed}
+h1,h2,h3{font-family:var(--display);font-weight:400;margin:0;line-height:1;text-wrap:balance;letter-spacing:.02em}
+p{margin:0}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer;touch-action:manipulation}
+:focus-visible{outline:3px solid var(--ouro);outline-offset:2px}
+canvas,img.px{image-rendering:pixelated}
+.hidden{display:none!important}
+.muted{color:var(--muted)}
+.num{font-family:var(--display);font-variant-numeric:tabular-nums}
+.wrap{max-width:980px;margin:0 auto;padding:16px max(16px,env(safe-area-inset-left,0px)) 40px max(16px,env(safe-area-inset-right,0px));display:grid;gap:16px}
+.topo{display:flex;flex-wrap:wrap;gap:10px;align-items:end;justify-content:space-between}
+.topo h1{font-size:clamp(40px,9vw,64px);color:var(--ouro);text-shadow:0 3px 0 #7a5a10}
+.topo p{color:var(--muted);max-width:60ch}
+.painel{background:color-mix(in srgb,var(--surface) 94%,transparent);border:2px solid var(--line);border-radius:var(--r);padding:16px;display:grid;gap:12px}
+.painel h2{font-size:28px;color:var(--ouro)}
+.linha{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.btn{border:2px solid var(--line);background:var(--sunk);border-radius:var(--r);padding:9px 16px;font-weight:600;min-height:44px}
+.btn:hover{border-color:var(--muted)}
+.btn.primary{background:var(--ouro);color:var(--ouro-ink);border-color:#fff1bf;font-family:var(--display);font-size:26px;line-height:1;padding:10px 26px;box-shadow:0 4px 0 #8a6614}
+.btn.primary:active{transform:translateY(2px);box-shadow:0 2px 0 #8a6614}
+.btn.perigo{background:var(--fogo);border-color:#ffc0c8;color:#2a0509}
+.btn:disabled{opacity:.4;cursor:not-allowed}
+.btn.small{min-height:36px;padding:5px 12px;font-size:14px}
+.seg{display:inline-flex;flex-wrap:wrap;border:2px solid var(--line);border-radius:var(--r);overflow:hidden}
+.seg button{border:0;background:var(--sunk);padding:8px 14px;min-height:44px;font-weight:600}
+.seg button[aria-pressed=true]{background:var(--ouro);color:var(--ouro-ink)}
+label.f{display:grid;gap:6px;font-weight:600;font-size:14px;color:var(--muted)}
+input[type=text],textarea,select{background:var(--sunk);border:2px solid var(--line);border-radius:var(--r);padding:9px 12px;font-size:16px;width:100%}
+/* ficha de jogador: retrato em pixel + nome */
+.ficha{display:inline-flex;align-items:center;gap:8px;background:var(--sunk);border:2px solid var(--line);border-radius:var(--r);padding:4px 10px 4px 4px;font-weight:600}
+.ficha img,.ficha canvas{width:36px;height:36px;border-radius:6px;flex:none}
+.ficha.on{border-color:var(--ouro);box-shadow:0 0 0 3px color-mix(in srgb,var(--ouro) 30%,transparent)}
+.overlay{position:fixed;inset:0;background:rgba(5,9,22,.86);display:grid;place-items:center;z-index:30;padding:16px;overflow:auto}
+.overlay .painel{max-width:460px;width:100%;text-align:center;justify-items:center}
+/* luzinhas penduradas: fio de lâmpadas no topo de um bloco */
+.luzinhas{height:14px;background:
+  radial-gradient(circle at 50% 70%,var(--ouro) 0 3px,transparent 4px) 0 0/44px 14px repeat-x,
+  linear-gradient(var(--line),var(--line)) 0 3px/100% 2px no-repeat}
+@media (prefers-reduced-motion:reduce){*{animation-duration:.01ms!important;transition-duration:.01ms!important}}
+
+</style>
+<style>
+/* CASO CRIMINAL. IDEA: mesa de delegacia à noite na serra: quadro de cortiça com polaroids em pixel e fios vermelhos,
+   pastas pardas, fichas datilografadas com carimbo CONFIDENCIAL e a planta do local em papel azul.
+   O papel é o único bloco claro da tela; o resto segue a noite do base.css. Uma coluna no celular, duas na TV. */
+:root{--papel:#f2e8cf;--papel2:#e4d4ad;--tinta:#2b2117;--tinta2:#5a4a36;--carimbo:#c0283b;--cortica:#a5743f;--madeira:#3b271a;--parda:#cfa865;--parda2:#b88f4c;
+  --maq:"Courier New",Courier,ui-monospace,monospace;--azulplanta:#0f2d5c}
+.wrap{max-width:1100px}
+.wrap.em-jogo{padding-bottom:0;min-height:100dvh;align-content:start}
+.crim{color:var(--fogo);text-shadow:0 3px 0 #7a1622}
+.topo{position:relative}
+.carimbo{display:inline-block;font:28px/1 var(--display);letter-spacing:.08em;color:var(--carimbo);border:3px solid var(--carimbo);border-radius:6px;padding:4px 10px 2px;
+  transform:rotate(-8deg);opacity:.9;text-transform:uppercase;white-space:nowrap}
+.topo .carimbo{position:absolute;right:4px;top:6px;background:color-mix(in srgb,var(--noite) 70%,transparent);font-size:22px;transform:rotate(9deg)}
+.como{display:grid;gap:6px;padding:0;margin:0;list-style:none;counter-reset:c}
+.como li{counter-increment:c;display:grid;grid-template-columns:28px 1fr;gap:8px;align-items:start}
+.como li::before{content:counter(c);font:26px/1 var(--display);color:var(--ouro)}
+.valores{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+.valor{display:grid;justify-items:center;gap:2px;background:var(--sunk);border:2px solid var(--line);border-radius:var(--r);padding:8px 4px;text-align:center}
+.valor small{font-size:11px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.04em}
+.valor b{font:28px/1 var(--display);font-weight:400;color:var(--ouro)}
+/* arquivo de casos */
+.arquivo{display:grid;gap:14px;grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr));padding-top:10px}
+.pasta-caso{position:relative;text-align:left;border:0;border-radius:4px 10px 10px 10px;background:linear-gradient(170deg,var(--parda),var(--parda2));color:var(--tinta);
+  padding:16px 14px 14px;display:grid;gap:6px;align-content:start;box-shadow:0 5px 0 #0007;min-height:170px}
+.pasta-caso::before{content:attr(data-n);position:absolute;left:0;top:-14px;height:16px;padding:2px 12px 0;border-radius:8px 8px 0 0;background:var(--parda);font:15px/14px var(--display);letter-spacing:.06em;color:var(--tinta2)}
+.pasta-caso[aria-pressed=true]{outline:4px solid var(--ouro);outline-offset:3px}
+.pasta-caso h3{font-size:30px;line-height:.95;color:var(--tinta)}
+.pasta-caso .crime{font-size:14px;line-height:1.35;color:var(--tinta2)}
+.pasta-caso .meta{display:flex;flex-wrap:wrap;gap:6px;align-items:center;font-size:13px;font-weight:700;color:var(--tinta2)}
+.selo{display:inline-flex;align-items:center;gap:5px;border-radius:999px;padding:2px 10px;font:700 12px/1.4 var(--body);text-transform:uppercase;letter-spacing:.05em;border:2px solid currentColor}
+.selo.d1{color:#0f6b4f}.selo.d2{color:#8a5a00}.selo.d3{color:#a31d2e}
+.jogo .selo.d1,.rev .selo.d1{color:var(--verde)}.jogo .selo.d2{color:var(--ouro)}.jogo .selo.d3{color:var(--fogo)}
+.resolvido{position:absolute;right:10px;bottom:10px;font:20px/1 var(--display);color:var(--carimbo);border:3px solid var(--carimbo);border-radius:6px;padding:3px 8px 1px;transform:rotate(-7deg);
+  background:#f2e8cf99;text-align:center;max-width:58%}
+.resolvido small{display:block;font:700 10px/1.2 var(--body);letter-spacing:.04em}
+.pasta-caso.feito{padding-bottom:58px}
+/* montagem */
+.ops{display:grid;gap:16px;grid-template-columns:repeat(auto-fit,minmax(min(100%,280px),1fr))}
+.op{display:grid;gap:6px;align-content:start}
+.op>span{font-weight:600;font-size:14px;color:var(--muted)}
+.op .seg{display:flex}.op .seg button{flex:1 1 auto;padding-inline:10px}
+.op.larga{grid-column:1/-1}
+.op small{font-size:13px;line-height:1.35}
+.jogs{display:grid;gap:8px}
+.jog{display:grid;grid-template-columns:48px 1fr 44px;gap:8px;align-items:center}
+.av{width:48px;height:48px;padding:0;border:2px solid var(--line);border-radius:var(--r);background:var(--sunk);overflow:hidden;flex:none}
+.av img{width:100%;height:100%;display:block}
+.tira{min-height:44px;border:2px solid var(--line);background:var(--sunk);border-radius:var(--r);font-weight:700;color:var(--muted)}
+.pe{position:sticky;bottom:0;z-index:5;display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin:0 -4px;padding:14px 4px calc(10px + env(safe-area-inset-bottom,0px));
+  background:linear-gradient(180deg,transparent,color-mix(in srgb,var(--morro) 94%,transparent) 38%)}
+.pe .btn.primary{flex:2 1 220px;min-height:56px;font-size:30px}
+.pe .btn:not(.primary){flex:1 1 160px}
+.pe small{flex:1 1 100%;text-align:center;color:var(--muted);font-size:13px}
+/* jogo */
+.jogo{display:flex;flex-direction:column;gap:12px;min-height:calc(100dvh - 16px)}
+.barra{display:flex;gap:8px;align-items:center}
+.barra h1{font-size:36px;color:var(--ouro);margin-right:auto;white-space:nowrap}
+.barra .esp{margin-right:auto}
+.relogio{display:inline-flex;align-items:center;gap:6px;background:var(--sunk);border:2px solid var(--line);border-radius:999px;padding:3px 10px 3px 3px;font:22px/1 var(--display);white-space:nowrap}
+.relogio svg{width:34px;height:34px;display:block}
+.relogio.pouco{border-color:var(--ouro);color:var(--ouro)}
+.relogio.zero{border-color:var(--fogo);color:var(--fogo);animation:pisca 1s steps(2) infinite}
+@keyframes pisca{50%{opacity:.55}}
+.prog{font:22px/1 var(--display);color:var(--ink);background:var(--sunk);border:2px solid var(--line);border-radius:8px;padding:6px 9px 4px;white-space:nowrap}
+.prog b{color:var(--ouro);font-weight:400}
+.ico{width:44px;height:44px;padding:0;display:grid;place-items:center;font-size:20px;line-height:1}
+.cab-caso{display:flex;flex-wrap:wrap;gap:4px 10px;align-items:center}
+.cab-caso h2{font-size:clamp(28px,7vw,40px);color:var(--ink);line-height:.95}
+.abas{position:sticky;top:0;z-index:6;display:grid;grid-template-columns:repeat(4,1fr);gap:4px;padding:6px 0;background:linear-gradient(180deg,var(--noite) 70%,transparent)}
+.abas button{min-height:46px;border:2px solid var(--line);background:var(--sunk);border-radius:var(--r);font-weight:700;font-size:15px;padding:4px 2px;display:inline-flex;gap:5px;align-items:center;justify-content:center;white-space:nowrap}
+.abas button[aria-selected=true]{background:var(--ouro);color:var(--ouro-ink);border-color:#fff1bf}
+.abas button b{font:18px/1 var(--display);font-weight:400;background:var(--noite);color:var(--ouro);border-radius:999px;padding:2px 6px 0;min-width:22px}
+.abas button[aria-selected=true] b{background:var(--ouro-ink)}
+/* cortiça */
+.quadro{position:relative;border-radius:10px;border:10px solid var(--madeira);box-shadow:inset 0 0 0 2px #0005,0 6px 0 #0008;padding:18px 12px;
+  background:radial-gradient(circle at 20% 30%,#0000002a 1px,transparent 2px) 0 0/9px 9px,radial-gradient(circle at 60% 70%,#ffffff1f 1px,transparent 2px) 3px 4px/11px 11px,
+  radial-gradient(circle at 40% 50%,#5a3a1a33 2px,transparent 3px) 1px 6px/17px 13px,var(--cortica);display:grid;gap:22px;align-content:start}
+.pino{position:absolute;left:50%;top:-8px;width:16px;height:16px;margin-left:-8px;border-radius:50%;z-index:3;
+  background:radial-gradient(circle at 35% 35%,#ff9aa5,#d0213a 55%,#7a0f1e);box-shadow:0 3px 3px #0007}
+.papel{position:relative;background:var(--papel);color:var(--tinta);border-radius:3px;box-shadow:0 4px 0 #0005,0 10px 18px #0004;font-family:var(--maq)}
+.ficha-bo{padding:22px 16px 16px;transform:rotate(-.6deg);display:grid;gap:10px;font-size:16px;line-height:1.5}
+.ficha-bo .cab{font:700 12px/1.3 var(--body);letter-spacing:.08em;text-transform:uppercase;color:var(--tinta2);border-bottom:2px solid var(--tinta2);padding-bottom:6px;padding-right:140px;min-height:44px}
+.ficha-bo .carimbo{position:absolute;right:10px;top:12px;font-size:20px}
+.ficha-bo dl{display:grid;grid-template-columns:auto 1fr;gap:2px 10px;margin:0;font-size:15px}
+.ficha-bo dt{font-weight:700}.ficha-bo dd{margin:0}
+.ficha-bo .voz{font:600 12px/1 var(--body);letter-spacing:.06em;text-transform:uppercase;color:var(--carimbo)}
+.ficha-bo p{text-wrap:pretty}
+.planta{margin:0;padding:12px;background:var(--azulplanta);border-radius:4px;box-shadow:0 4px 0 #0006,0 10px 18px #0004;transform:rotate(.5deg);position:relative;display:grid;gap:10px}
+.planta h3{font-size:24px;color:#cfe0ff}
+.planta-svg{width:100%;height:auto;display:block;font-family:var(--body)}
+.legenda{list-style:none;margin:0;padding:0;display:grid;gap:4px;grid-template-columns:repeat(auto-fill,minmax(min(100%,240px),1fr));font-size:14px;color:#dfe9ff}
+.legenda li{display:grid;grid-template-columns:24px 1fr;gap:6px;align-items:start;line-height:1.3}
+.legenda b{width:22px;height:22px;border-radius:50%;background:var(--ouro);color:var(--ouro-ink);display:grid;place-items:center;font:700 13px/1 var(--body)}
+.perguntas{padding:20px 16px 14px;transform:rotate(-.4deg);display:grid;gap:8px}
+.perguntas h3{font:26px/1 var(--display);color:var(--tinta)}
+.tres-q{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.tres-q div{border:2px dashed var(--tinta2);border-radius:6px;padding:8px 4px;text-align:center;display:grid;gap:2px}
+.tres-q b{font:30px/1 var(--display);color:var(--carimbo)}
+.tres-q small{font:600 12px/1.2 var(--body);color:var(--tinta2)}
+.perguntas p{font:14px/1.4 var(--body);color:var(--tinta2)}
+/* suspeitos */
+.sus{grid-template-columns:repeat(auto-fill,minmax(min(100%,330px),1fr));gap:26px 18px}
+.fios{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:1;overflow:visible}
+.fios path{fill:none;stroke:#c8102e;stroke-width:1.6;opacity:.45}
+.fios path.forte{stroke-width:3.2;opacity:.95;filter:drop-shadow(0 2px 1px #0006)}
+.sus-item{display:grid;grid-template-columns:118px 1fr;gap:12px;align-items:start;position:relative;z-index:2}
+.polaroid{position:relative;background:#f6f1e6;padding:8px 8px 6px;border-radius:2px;box-shadow:0 4px 0 #0005,0 8px 14px #0005;transform:rotate(var(--rot,-2deg));display:grid;gap:4px;justify-items:center;text-align:center}
+.polaroid img{width:100%;aspect-ratio:1;display:block;border-radius:1px}
+.polaroid b{font:21px/1 var(--display);font-weight:400;color:var(--tinta);overflow-wrap:anywhere}
+.sus-item.m2 .polaroid img{filter:grayscale(1) contrast(.8);opacity:.6}
+.sus-item.m2 .polaroid::after{content:"DESCARTADO";position:absolute;left:4px;right:4px;top:38%;font:17px/1 var(--display);letter-spacing:.04em;color:var(--carimbo);border:3px solid var(--carimbo);border-radius:4px;padding:3px 2px 1px;transform:rotate(-14deg);background:#f6f1e6cc}
+.sus-item.m1 .polaroid{box-shadow:0 0 0 4px var(--fogo),0 8px 14px #0005}
+.sus-ficha{padding:10px 12px 10px;transform:rotate(.6deg);display:grid;gap:6px;font-size:14.5px;line-height:1.42}
+.sus-ficha small{font:700 12px/1.25 var(--body);letter-spacing:.04em;text-transform:uppercase;color:var(--tinta2)}
+.sus-ficha .alibi{font-style:italic}
+.sus-ficha .alibi::before{content:"Álibi: ";font-style:normal;font-weight:700}
+.tri{display:flex;gap:4px;flex-wrap:wrap}
+.tri button{flex:1 1 auto;min-height:44px;border:2px solid var(--tinta2);background:transparent;color:var(--tinta);border-radius:6px;font:700 13px/1 var(--body);padding:4px 6px}
+.tri button[aria-pressed=true].t1{background:var(--fogo);border-color:#7a1622;color:#2a0509}
+.tri button[aria-pressed=true].t2{background:var(--tinta);border-color:var(--tinta);color:var(--papel)}
+.tri button[aria-pressed=true].t0{background:var(--papel2)}
+/* pistas */
+.mesa{border-radius:10px;padding:14px 12px 16px;display:grid;gap:14px;align-content:start;box-shadow:inset 0 0 0 2px #0006,0 6px 0 #0008;
+  background:repeating-linear-gradient(92deg,#ffffff06 0 3px,transparent 3px 14px),repeating-linear-gradient(88deg,#00000018 0 2px,transparent 2px 23px),linear-gradient(180deg,#4a3120,var(--madeira))}
+.mesa-topo{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center;justify-content:space-between}
+.mesa-topo span{font-size:14px;color:#e9dcc6}
+.mesa-topo span b{font:22px/1 var(--display);color:var(--ouro);font-weight:400}
+.banner{border:2px solid var(--fogo);background:color-mix(in srgb,var(--fogo) 18%,var(--sunk));border-radius:var(--r);padding:10px 12px;font-weight:700;text-align:center}
+.pastas{display:grid;gap:22px 12px;grid-template-columns:repeat(auto-fill,minmax(min(46%,190px),1fr));padding-top:12px}
+.pasta{position:relative;text-align:left;border:0;border-radius:3px 8px 8px 8px;min-height:132px;padding:12px 10px 10px;display:grid;gap:4px;align-content:start;color:var(--tinta);
+  background:linear-gradient(170deg,var(--parda),var(--parda2));box-shadow:0 4px 0 #0007,0 8px 12px #0004}
+.pasta::before{content:"";position:absolute;left:0;top:-11px;width:58%;height:13px;border-radius:7px 7px 0 0;background:var(--parda)}
+.pasta .aba{position:absolute;left:8px;top:-9px;font:700 10px/12px var(--body);letter-spacing:.06em;text-transform:uppercase;color:var(--tinta2);white-space:nowrap;max-width:54%;overflow:hidden;text-overflow:ellipsis}
+.pasta .faixa{position:absolute;right:8px;top:8px;width:10px;height:28px;border-radius:2px;background:var(--tc)}
+.pasta .pn{font:30px/1 var(--display);color:var(--tinta2)}
+.pasta .pt{font-weight:700;font-size:14.5px;line-height:1.25;padding-right:12px;text-wrap:balance}
+.pasta .custo{margin-top:auto;font:700 12px/1 var(--body);letter-spacing:.03em;text-transform:uppercase;color:var(--tinta2);padding-top:6px}
+.pasta.fechada .custo.paga{color:#8a1424}
+.pasta.fechada::after{content:"CONFIDENCIAL";position:absolute;right:24px;top:14px;font:15px/1 var(--display);letter-spacing:.05em;color:#8a142444;border:2px solid #8a142433;padding:2px 5px 0;border-radius:3px;transform:rotate(-12deg);pointer-events:none}
+.pasta.aberta{background:linear-gradient(170deg,#efe2c3,#dccaa1)}
+.pasta.aberta::after{content:"";position:absolute;inset:6px -5px -5px 6px;background:var(--papel);border-radius:3px;z-index:-1;box-shadow:0 2px 0 #0004}
+.pasta.aberta .custo{color:#155e47}
+.pasta.sugerida{outline:4px solid var(--ouro);outline-offset:3px;animation:pulsa 1.2s ease-in-out infinite}
+.pasta:disabled{opacity:.55;cursor:not-allowed}
+.pasta:not(:disabled):active{transform:translateY(2px)}
+.pulsa{animation:pulsa 1s ease-in-out infinite}
+@keyframes pulsa{50%{transform:scale(1.03);filter:brightness(1.12)}}
+/* notas */
+.bloco{padding:18px 14px 16px;display:grid;gap:12px;font-family:var(--body)}
+.bloco h3{font:26px/1 var(--display);color:var(--tinta)}
+.nota-sus{display:grid;grid-template-columns:44px 1fr;gap:10px;align-items:center}
+.nota-sus img{width:44px;height:44px;border-radius:4px}
+.nota-sus .nm{font-weight:700;font-size:15px;margin-bottom:4px}
+.nota-sus.m2 .nm{text-decoration:line-through;color:var(--tinta2)}
+.nota-sus.m2 img{filter:grayscale(1);opacity:.6}
+.pautado{min-height:180px;resize:vertical;border:0;border-radius:0;color:var(--tinta);font:17px/28px var(--maq);padding:4px 8px 4px 46px;
+  background:linear-gradient(90deg,transparent 36px,#d9485f88 36px 38px,transparent 38px),repeating-linear-gradient(transparent 0 27px,#3d6fb455 27px 28px),#fbf6e8}
+.pautado:focus-visible{outline:3px solid var(--carimbo)}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chip{min-height:40px;padding:4px 12px;border-radius:999px;border:2px solid var(--tinta2);background:#fff6;color:var(--tinta);font:700 13px/1.2 var(--body);display:inline-flex;gap:6px;align-items:center;text-align:left}
+.chip i{width:9px;height:9px;border-radius:2px;background:var(--tc);flex:none}
+.chip.noite{background:var(--sunk);border-color:var(--line);color:var(--ink)}
+.chip.noite.falsa{border-color:var(--fogo)}
+.rodape{position:sticky;bottom:0;z-index:5;margin:auto -4px 0;display:flex;flex-wrap:wrap;gap:10px;align-items:center;padding:12px 4px calc(12px + env(safe-area-inset-bottom,0px));
+  background:linear-gradient(180deg,transparent,color-mix(in srgb,var(--morro) 94%,transparent) 30%)}
+.rodape .btn{flex:1 1 130px}
+.rodape .btn.primary{flex:3 1 220px;min-height:60px;font-size:31px}
+.dets{display:flex;flex-wrap:wrap;gap:6px;flex:1 1 100%}
+.dets .ficha{font-size:13px;padding:2px 8px 2px 2px}
+.dets .ficha img{width:28px;height:28px}
+.dets .ficha.on{border-color:var(--verde);box-shadow:none}
+.dets .ficha small{color:var(--verde);font-weight:700}
+/* documento aberto */
+.ov{position:fixed;inset:0;z-index:30;background:rgba(5,9,22,.88);overflow:auto;display:grid;place-items:start center;padding:18px 12px 40px}
+.doc{width:100%;max-width:640px;padding:20px 18px 16px;display:grid;gap:12px;margin-top:8px;transform:rotate(-.3deg);
+  background:repeating-linear-gradient(transparent 0 29px,#5a4a3612 29px 30px),var(--papel)}
+.doc .cab{display:flex;flex-wrap:wrap;gap:6px 10px;align-items:center;padding-right:150px;min-height:30px;font:700 12px/1.2 var(--body);letter-spacing:.08em;text-transform:uppercase;color:var(--tinta2)}
+.doc .cab .tp{display:inline-flex;gap:6px;align-items:center}
+.doc .cab .tp i{width:12px;height:12px;border-radius:2px;background:var(--tc)}
+.doc .carimbo{position:absolute;right:12px;top:14px;font-size:20px;mix-blend-mode:multiply}
+.doc h2{font:34px/1 var(--display);color:var(--tinta);text-wrap:balance}
+.doc .corpo{display:grid;gap:10px;font-size:16.5px;line-height:1.5;text-wrap:pretty}
+.doc .nao-aberta{font:700 12px/1.3 var(--body);color:var(--carimbo);text-transform:uppercase;letter-spacing:.05em}
+.tab{width:100%;border-collapse:collapse;font-size:15px;line-height:1.35}
+.tab td,.tab th{border-bottom:1px dashed #5a4a3666;padding:5px 6px;vertical-align:top;text-align:left}
+.tab td:first-child{font-weight:700;white-space:nowrap;width:1%}
+.tab-larga{overflow-x:auto;margin:0 -6px;padding:0 6px}
+.tab-larga .tab{font:12.5px/1.3 var(--body);min-width:320px}
+.tab-larga td,.tab-larga th{padding:5px 3px}
+.tab-larga th{font:700 11px/1.2 var(--body);text-transform:uppercase;letter-spacing:.03em;color:var(--tinta2);border-bottom:2px solid var(--tinta2)}
+.tab-larga td{text-align:center}.tab-larga td:first-child{text-align:left;white-space:normal;width:auto}
+.tab-larga td.s{color:#a31d2e;font-weight:700}
+.doc footer{display:flex;flex-wrap:wrap;gap:10px;justify-content:flex-end;padding-top:4px}
+.doc footer .btn{color:var(--ink);font-family:var(--body)}
+.doc footer .btn.primary{color:var(--ouro-ink)}
+.doc.novo .corpo>*{animation:datilo .42s ease-out both;animation-delay:calc(var(--i,0) * .32s)}
+@keyframes datilo{from{opacity:0;clip-path:inset(0 100% 0 0)}to{opacity:1;clip-path:inset(0 0 0 0)}}
+.caixa{background:var(--surface);border:2px solid var(--line);border-radius:12px;padding:18px 16px;max-width:480px;width:100%;display:grid;gap:12px;text-align:center;justify-items:center;margin-top:12vh}
+.caixa h2{font-size:34px;color:var(--ouro)}
+.caixa p{color:var(--muted)}
+.caixa .linha{justify-content:center;width:100%}
+.caixa .linha .btn{flex:1 1 160px}
+.caixa .resumo{text-align:left;width:100%;display:grid;gap:6px;font-size:15px}
+.caixa .resumo b{color:var(--ouro)}
+.caixa .escolhe{display:grid;gap:8px;width:100%}
+.caixa .escolhe button{display:grid;grid-template-columns:44px 1fr auto;gap:10px;align-items:center;text-align:left;min-height:56px;border:2px solid var(--line);background:var(--sunk);border-radius:var(--r);padding:4px 12px 4px 4px;font-weight:700}
+.caixa .escolhe img{width:44px;height:44px;border-radius:6px}
+.caixa .escolhe small{color:var(--verde)}
+/* acusação */
+.acusa-cab{display:grid;gap:4px}
+.acusa-cab h2{font-size:clamp(32px,8vw,46px);color:var(--fogo);text-shadow:0 3px 0 #5a0f18}
+.acusa-cab p{color:var(--muted)}
+.pergunta{display:grid;gap:10px;background:color-mix(in srgb,var(--surface) 90%,transparent);border:2px solid var(--line);border-radius:12px;padding:14px 12px}
+.pergunta h3{display:flex;align-items:center;gap:10px;font-size:30px;color:var(--ouro)}
+.pergunta h3 b{width:34px;height:34px;border-radius:50%;background:var(--ouro);color:var(--ouro-ink);display:grid;place-items:center;font:24px/1 var(--display);font-weight:400}
+.pergunta.ok h3 b{background:var(--verde)}
+.quem-grid{display:grid;gap:8px;grid-template-columns:repeat(auto-fill,minmax(98px,1fr))}
+.qb{display:grid;justify-items:center;gap:4px;padding:8px 4px;border:2px solid var(--line);background:var(--sunk);border-radius:var(--r);min-height:118px}
+.qb img{width:62px;height:62px;border-radius:6px}
+.qb span{font-weight:700;font-size:13px;line-height:1.15;text-align:center}
+.qb[aria-pressed=true]{border-color:var(--fogo);background:color-mix(in srgb,var(--fogo) 22%,var(--sunk));box-shadow:0 0 0 3px color-mix(in srgb,var(--fogo) 35%,transparent)}
+.qb.m2:not([aria-pressed=true]) img{filter:grayscale(1);opacity:.5}
+.opcoes{display:grid;gap:8px}
+.ob{display:grid;grid-template-columns:34px 1fr;gap:10px;align-items:start;text-align:left;padding:10px 12px 10px 8px;border:2px solid var(--line);background:var(--sunk);border-radius:var(--r);min-height:52px;font-size:15.5px;line-height:1.35}
+.ob b{width:30px;height:30px;border-radius:8px;background:var(--surface);border:2px solid var(--line);display:grid;place-items:center;font:22px/1 var(--display);font-weight:400;color:var(--ouro)}
+.ob[aria-pressed=true]{border-color:var(--fogo);background:color-mix(in srgb,var(--fogo) 18%,var(--sunk))}
+.ob[aria-pressed=true] b{background:var(--fogo);border-color:#ffc0c8;color:#2a0509}
+/* passar o aparelho */
+.passe{flex:1;display:grid;place-content:center;justify-items:center;text-align:center;gap:12px;padding:24px 12px;border:2px dashed var(--line);border-radius:16px;background:color-mix(in srgb,var(--sunk) 70%,transparent)}
+.passe img{width:132px;height:132px;border-radius:14px;border:3px solid var(--ouro);box-shadow:0 6px 0 #0008}
+.passe small{font-size:13px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.08em}
+.passe h2{font-size:clamp(46px,13vw,72px);color:var(--ouro);text-shadow:0 4px 0 #7a5a10;overflow-wrap:anywhere}
+.passe p{color:var(--muted);max-width:36ch}
+.passe .btn.primary{min-height:60px;font-size:30px;min-width:min(100%,260px)}
+.passe .linha{justify-content:center}
+/* revelação */
+.rev{display:grid;gap:14px;align-content:start}
+.rev-passo{font:700 12px/1 var(--body);letter-spacing:.1em;text-transform:uppercase;color:var(--muted)}
+.palco-rev{position:relative;border-radius:14px;padding:20px 14px;display:grid;gap:14px;justify-items:center;text-align:center;overflow:hidden;
+  background:radial-gradient(60% 70% at 50% 18%,#f3c65530,transparent 70%),radial-gradient(120% 100% at 50% 0%,var(--surface),var(--sunk));border:2px solid var(--line)}
+.palco-rev h2{font-size:clamp(40px,11vw,68px);color:var(--ouro);text-shadow:0 4px 0 #7a5a10;line-height:.95}
+.palco-rev p{max-width:62ch;text-wrap:pretty}
+.fila-sus{display:flex;flex-wrap:wrap;justify-content:center;gap:12px}
+.fila-sus .polaroid{width:96px}
+.fila-sus .polaroid b{font-size:17px}
+.culpado{position:relative;width:min(220px,60vw)}
+.culpado .polaroid{--rot:-3deg;animation:surge .5s ease-out both}
+.culpado .polaroid b{font-size:28px}
+.culpado .carimbo{position:absolute;left:50%;top:44%;font-size:34px;background:#f6f1e6dd;transform:translate(-50%,-50%) rotate(-14deg);animation:bate .45s .35s cubic-bezier(.2,1.6,.4,1) both;z-index:4}
+@keyframes bate{from{transform:translate(-50%,-50%) rotate(-14deg) scale(2.6);opacity:0}to{transform:translate(-50%,-50%) rotate(-14deg) scale(1);opacity:1}}
+@keyframes surge{from{transform:scale(.85);opacity:0}to{transform:rotate(var(--rot,0));opacity:1}}
+.certa{border:3px solid var(--verde);background:color-mix(in srgb,var(--verde) 14%,var(--sunk));border-radius:12px;padding:12px 14px;text-align:left;width:100%;display:grid;gap:6px;animation:surge .45s ease-out both}
+.certa small{font:700 12px/1 var(--body);letter-spacing:.08em;text-transform:uppercase;color:var(--verde)}
+.certa b{font-size:18px;line-height:1.3}
+.explica{text-align:left;width:100%;display:grid;gap:10px}
+.explica h3{font-size:24px;color:var(--ouro)}
+.provas{display:flex;flex-wrap:wrap;gap:6px;justify-content:flex-start}
+.erradas{list-style:none;margin:0;padding:0;display:grid;gap:8px;width:100%;text-align:left}
+.erradas li{background:var(--sunk);border:2px solid var(--line);border-radius:var(--r);padding:10px 12px;display:grid;gap:6px}
+.erradas li>b{text-decoration:line-through;text-decoration-color:var(--fogo);color:var(--muted);font-weight:600}
+.erradas li>span{font-size:14.5px}
+.veredito{display:flex;flex-wrap:wrap;gap:6px;justify-content:center}
+.veredito .ficha{font-size:14px;padding:3px 10px 3px 3px}
+.veredito .ficha img{width:30px;height:30px}
+.veredito .ficha.sim{border-color:var(--verde)}.veredito .ficha.nao{border-color:var(--fogo)}
+.veredito .ficha em{font-style:normal;font-weight:800}
+.veredito .ficha.sim em{color:var(--verde)}.veredito .ficha.nao em{color:var(--fogo)}
+.inocentes{display:grid;gap:10px;width:100%;grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr));text-align:left}
+.inocente{display:grid;grid-template-columns:56px 1fr;gap:10px;align-items:start;background:var(--sunk);border:2px solid var(--line);border-radius:var(--r);padding:10px}
+.inocente img{width:56px;height:56px;border-radius:6px}
+.inocente b{display:block}
+.inocente p{font-size:14px;color:var(--muted);margin:2px 0 6px}
+.falsas{list-style:none;margin:0;padding:0;display:grid;gap:8px;width:100%;text-align:left}
+.falsas li{display:grid;gap:6px;background:var(--sunk);border:2px dashed var(--fogo);border-radius:var(--r);padding:10px 12px}
+.falsas li span{font-size:14.5px;color:var(--muted)}
+/* fim */
+.fim{text-align:center;justify-items:center}
+.fim .eb{font-size:13px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.08em}
+.nota-final{display:grid;gap:4px;justify-items:center;margin:6px 0}
+.nota-final .carimbo{font-size:clamp(34px,10vw,56px);padding:8px 16px 4px;transform:rotate(-6deg);background:color-mix(in srgb,var(--carimbo) 10%,transparent);animation:bate2 .5s cubic-bezier(.2,1.6,.4,1) both}
+@keyframes bate2{from{transform:rotate(-6deg) scale(2.4);opacity:0}to{transform:rotate(-6deg) scale(1);opacity:1}}
+.nota-final .num{font-size:clamp(60px,18vw,110px);color:var(--ouro);line-height:.9;text-shadow:0 4px 0 #7a5a10}
+.nota-final p{color:var(--muted);max-width:40ch}
+.conta{width:100%;max-width:440px;border-collapse:collapse;font-size:15px}
+.conta td{padding:6px 8px;border-bottom:1px solid var(--line);text-align:left}
+.conta td:last-child{text-align:right;font:24px/1 var(--display);white-space:nowrap}
+.conta td.sim{color:var(--verde)}.conta td.nao{color:var(--fogo)}
+.conta tr.tot td{border-bottom:0;font-weight:700}.conta tr.tot td:last-child{color:var(--ouro);font-size:32px}
+.escada{list-style:none;margin:0;padding:0;display:grid;gap:4px;width:100%;max-width:440px}
+.escada li{display:flex;justify-content:space-between;gap:8px;padding:5px 12px;border-radius:8px;background:var(--sunk);border:2px solid transparent;font-size:14px;color:var(--muted)}
+.escada li.eu{border-color:var(--ouro);color:var(--ink);font-weight:700}
+.escada li b{font:18px/1 var(--display);font-weight:400}
+.ranking{display:grid;gap:8px;width:100%;margin:0;padding:0;list-style:none;max-width:560px}
+.ranking li{display:grid;grid-template-columns:30px 44px 1fr auto;gap:10px;align-items:center;background:var(--sunk);border:2px solid var(--line);border-radius:var(--r);padding:6px 12px 6px 8px;text-align:left}
+.ranking li.p1{border-color:var(--ouro)}
+.ranking img{width:44px;height:44px;border-radius:6px}
+.ranking .pos,.ranking .pt{font:30px/1 var(--display);color:var(--ouro)}
+.ranking .det{display:block;font-size:12px;color:var(--muted)}
+.ranking .acs{font-weight:800;letter-spacing:.05em}
+.stats{display:flex;flex-wrap:wrap;gap:8px;justify-content:center}
+.stats span{background:var(--sunk);border:2px solid var(--line);border-radius:999px;padding:4px 12px;font-size:14px}
+.stats b{font:20px/1 var(--display);font-weight:400;color:var(--ouro);margin-right:4px}
+.fim .linha{justify-content:center;width:100%}
+.fim .linha .btn{flex:1 1 180px}
+#toast{position:fixed;left:50%;bottom:calc(100px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);z-index:40;max-width:min(92vw,440px);background:var(--ouro);color:var(--ouro-ink);font-weight:700;
+  padding:10px 16px;border-radius:var(--r);box-shadow:0 6px 0 #0008;text-align:center;transition:opacity .3s;pointer-events:none}
+#toast.sai{opacity:0}
+.atalhos{display:none;font-size:12px;color:var(--muted);text-align:center;flex:1 1 100%}
+@media (hover:hover) and (pointer:fine){.atalhos{display:block}}
+@media (min-width:860px){
+  .aba-caso{grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);align-items:start}
+  .aba-caso .perguntas{grid-column:1/-1}
+  .pastas{grid-template-columns:repeat(auto-fill,minmax(200px,1fr))}
+  .pasta{min-height:150px}
+  .doc{padding:26px 28px 20px}
+}
+@media (max-width:520px){.topo .carimbo{position:static;transform:rotate(-4deg);font-size:16px;margin-top:-4px}.ficha-bo{font-size:15px;padding:22px 13px 14px}.tres-q b{font-size:22px}.quadro{padding:16px 8px;border-width:8px}.barra h1{display:none}.valores{grid-template-columns:repeat(2,1fr)}.sus-item{grid-template-columns:104px 1fr}}
+@media (max-width:380px){.abas button{font-size:13.5px}.relogio{font-size:19px}.prog{font-size:19px}}
+@media (prefers-reduced-motion:reduce){.pasta.sugerida,.pulsa{animation:none}}
+</style></head><body>
+<div class="wrap" id="app"></div>
+<script>
+/*
+Turma do Réveillon: personagens comuns aos Jogos da Virada, desenhados em pixel por código (sem foto).
+Uso:
+  Turma.P[chave]                       -> ficha do personagem (nome, curto, cor, ...)
+  Turma.principais / Turma.extras      -> listas de chaves
+  Turma.nome(chave) / Turma.curto(chave)
+  Turma.boneco(ctx, chave, x, y, s, o) -> desenha o boneco de corpo inteiro; (x,y) = pés, s = tamanho do pixel
+                                          o = {frame:0..3 (andar), vira:true (olha p/ esquerda), caido:true, alfa:0..1}
+  Turma.retrato(chave, lado)           -> <canvas> quadrado com rosto e ombros (para fichas, peões, placar)
+  Turma.retratoURL(chave, lado)        -> o mesmo, como data URL (para <img>)
+*/
+const Turma = (() => {
+  const P = {   // aparência igual à do jogo Réveillon na Serra: cor = camisa
+    alto:     { nome: 'Alto', cor: '#3b6fd8', pele: '#e2ae8a', cabelo: '#2a1d16', corte: 'curto', bigode: true, roupa: '#3b6fd8', calca: '#26324d', alt: 3 },
+    querol:   { nome: 'Querol', cor: '#ff5d9e', pele: '#e8b490', cabelo: '#4a2a1a', corte: 'longo', roupa: '#ff5d9e', calca: '#f7f1f4', alt: 0 },
+    cardapio: { nome: 'Cardápio', cor: '#ff8c42', pele: '#f1c6a5', cabelo: '#c2512a', corte: 'curto', sardas: true, roupa: '#ff8c42', calca: '#3a3f4b', alt: 0 },
+    sorvetao: { nome: 'Sorvetão', cor: '#22b8a5', pele: '#dba37c', cabelo: '#1e140f', corte: 'curto', barba: true, roupa: '#22b8a5', calca: '#2c3e50', alt: 1 },
+    suzy:     { nome: 'Suzy Sclaide', curto: 'Suzy', cor: '#9b5de5', pele: '#e9b995', cabelo: '#2b1810', corte: 'longo', roupa: '#9b5de5', calca: '#1f1b2e', alt: -1 },
+    pret:     { nome: 'Pretendente Misteriosa', curto: 'Pretendente', cor: '#d62839', pele: '#e6b08c', cabelo: '#1f1a24', corte: 'longo', oculos: true, roupa: '#d62839', calca: '#d62839', alt: 0 },
+    zelia:    { nome: 'Dona Zélia', curto: 'D. Zélia', cor: '#7b9e3e', pele: '#8d5a3b', cabelo: '#222222', corte: 'lenco', lenco: '#e84a5f', avental: true, roupa: '#7b9e3e', calca: '#4d5b2a', alt: 0 },
+    jorge:    { nome: 'Seu Jorge', curto: 'S. Jorge', cor: '#c9a15a', pele: '#b57a52', cabelo: '#dddddd', corte: 'chapeu', bigode: true, roupa: '#f4f4f4', calca: '#333333', alt: 1 },
+    estag:    { nome: 'A Estagiária', curto: 'Estagiária', cor: '#4cc9f0', pele: '#f0c7a0', cabelo: '#e8c46a', corte: 'coque', oculosClaro: true, roupa: '#4cc9f0', calca: '#22223b', alt: -1 },
+    elisa:    { nome: 'Elisa, a Virgem de Areal', curto: 'Elisa', cor: '#dfe6f5', pele: '#2a2a33', olho: '#ffe9a8', cabelo: '#f6f6f6', corte: 'veu', roupa: '#f6f6f6', calca: '#f6f6f6', alt: 0 },
+    mordomo:  { nome: 'O Mordomo', curto: 'Mordomo', cor: '#9aa3b5', pele: '#d8d2c4', cabelo: '#0e0e12', corte: 'curto', bigode: true, roupa: '#17171d', calca: '#17171d', gravata: true, alt: 3 }
+  };
+  const principais = ['alto', 'querol', 'cardapio', 'sorvetao', 'suzy'];
+  const extras = ['pret', 'zelia', 'jorge', 'estag', 'elisa', 'mordomo'];
+  const nome = k => (P[k] || {}).nome || k;
+  const curto = k => (P[k] || {}).curto || nome(k);
+
+  function escurece(hex, f) {
+    const n = parseInt(hex.slice(1), 16), r = n >> 16, g = (n >> 8) & 255, b = n & 255;
+    const m = v => Math.max(0, Math.min(255, Math.round(v * f)));
+    return '#' + [m(r), m(g), m(b)].map(v => v.toString(16).padStart(2, '0')).join('');
+  }
+
+  // Desenha na grade de pixels: origem nos pés, x para a direita, y para cima.
+  function boneco(ctx, k, x, y, s, o = {}) {
+    const p = P[k] || P.alto, fr = o.frame || 0;
+    ctx.save();
+    ctx.translate(Math.round(x), Math.round(y));
+    if (o.alfa != null) ctx.globalAlpha = o.alfa;
+    if (o.caido) { ctx.rotate(Math.PI / 2); ctx.translate(-s * 2, s * 4); }
+    if (o.vira) ctx.scale(-1, 1);
+    const r = (px, py, w, h, c) => { ctx.fillStyle = c; ctx.fillRect(px * s, -(py + h) * s, w * s, h * s); };
+    const perna = 4 + Math.max(-1, Math.min(2, Math.round(p.alt / 2)));  // altura da perna
+    const tronco = 6 + (p.alt >= 3 ? 1 : 0);
+    const a = fr === 1 ? 1 : 0, b = fr === 3 ? 1 : 0;                     // passo
+    const vestido = k === 'pret' || k === 'elisa';
+    // sombra
+    if (!o.semSombra) { ctx.fillStyle = 'rgba(0,0,0,.28)'; ctx.fillRect(-4 * s, -1 * s, 8 * s, 2 * s); }
+    // pernas e pés
+    if (vestido) {
+      r(-4, 1, 8, perna - 1, p.calca); r(-3, 0, 2, 1 + a, p.pele); r(1, 0, 2, 1 + b, p.pele);
+    } else {
+      r(-3, a, 2, perna - a, p.calca); r(1, b, 2, perna - b, p.calca);
+      r(-3, a, 2, 1, '#1b1b22'); r(1, b, 2, 1, '#1b1b22');
+    }
+    // tronco e braços
+    const yt = perna;
+    r(-4, yt, 8, tronco, p.roupa);
+    r(-4, yt, 8, 1, escurece(p.roupa, .86));
+    if (p.estampa) { r(-2, yt + 2, 1, 1, p.estampa); r(1, yt + 3, 1, 1, p.estampa); r(-1, yt + 4, 1, 1, p.estampa); r(2, yt + 1, 1, 1, p.estampa); }
+    if (p.avental) r(-3, yt, 6, tronco - 1, '#ffffff');
+    if (p.gravata) { r(-1, yt + 2, 2, tronco - 2, '#f4f1e8'); r(-1, yt + tronco - 2, 2, 1, '#a3162a'); }
+    r(-5, yt + 1 + b, 1, tronco - 1 - b, p.roupa); r(4, yt + 1 + a, 1, tronco - 1 - a, p.roupa);
+    r(-5, yt + b, 1, 1, p.pele); r(4, yt + a, 1, 1, p.pele);
+    // cabeça
+    const yc = yt + tronco;
+    r(-4, yc, 8, 7, p.pele);
+    r(-4, yc, 8, 1, escurece(p.pele, .88));
+    if (p.barba) { r(-4, yc, 8, 2, escurece(p.cabelo, 1.25)); r(-1, yc + 1, 2, 1, p.pele); }
+    if (p.bigode) r(-2, yc + 2, 4, 1, p.cabelo);
+    // olhos
+    if (p.oculos) { r(-4, yc + 3, 8, 2, '#0c0c12'); r(-3, yc + 4, 1, 1, '#5a5f7a'); r(1, yc + 4, 1, 1, '#5a5f7a'); }
+    else { r(-3, yc + 3, 1, 2, p.olho || '#1c1a22'); r(2, yc + 3, 1, 2, p.olho || '#1c1a22'); }
+    if (p.oculosClaro) { r(-4, yc + 5, 3, 1, '#222'); r(1, yc + 5, 3, 1, '#222'); r(-4, yc + 2, 3, 1, '#222'); r(1, yc + 2, 3, 1, '#222'); r(-1, yc + 4, 2, 1, '#222'); }
+    if (p.sardas) { r(-2, yc + 2, 1, 1, '#c8774e'); r(1, yc + 2, 1, 1, '#c8774e'); r(-4, yc + 2, 1, 1, '#c8774e'); r(3, yc + 2, 1, 1, '#c8774e'); }
+    // cabelo
+    const c = p.cabelo, cs = escurece(c, .8);
+    switch (p.corte) {
+      case 'curto': r(-4, yc + 5, 8, 2, c); r(-4, yc + 4, 1, 1, c); r(3, yc + 4, 1, 1, c); r(-4, yc + 7, 8, 1, c); break;
+      case 'topete': r(-4, yc + 5, 8, 2, c); r(-4, yc + 7, 8, 1, c); r(0, yc + 8, 4, 1, c); r(-4, yc + 4, 1, 1, c); break;
+      case 'cacheado': r(-5, yc + 5, 10, 3, c); r(-4, yc + 8, 8, 1, c); r(-5, yc + 4, 1, 1, c); r(4, yc + 4, 1, 1, c); r(-3, yc + 9, 2, 1, c); r(1, yc + 9, 2, 1, c); break;
+      case 'longo': r(-5, yc + 5, 10, 2, c); r(-4, yc + 7, 8, 1, c); r(-5, yc - 3, 1, 8, c); r(4, yc - 3, 1, 8, c); r(-5, yc - 3, 1, 1, cs); r(4, yc - 3, 1, 1, cs); break;
+      case 'coque': r(-4, yc + 5, 8, 2, c); r(-4, yc + 7, 8, 1, c); r(-2, yc + 8, 4, 2, c); break;
+      case 'rabo': r(-4, yc + 5, 8, 2, c); r(-4, yc + 7, 8, 1, c); r(4, yc + 2, 2, 5, c); r(5, yc, 1, 2, c); break;
+      case 'bone': r(-4, yc + 5, 8, 2, p.cor); r(-4, yc + 7, 8, 1, p.cor); r(-6, yc + 5, 3, 1, escurece(p.cor, .7)); r(-4, yc + 4, 1, 1, c); r(3, yc + 4, 1, 1, c); break;
+      case 'lenco': r(-4, yc + 5, 8, 2, p.lenco); r(-4, yc + 7, 8, 1, p.lenco); r(-5, yc + 3, 1, 4, p.lenco); r(4, yc + 3, 1, 4, p.lenco); r(-2, yc + 6, 1, 1, '#fff'); r(1, yc + 7, 1, 1, '#fff'); break;
+      case 'chapeu': r(-4, yc + 4, 1, 2, c); r(3, yc + 4, 1, 2, c); r(-4, yc + 6, 8, 5, '#ffffff'); r(-5, yc + 6, 10, 1, '#cfcfcf'); r(-2, yc + 7, 1, 4, '#cfcfcf'); r(1, yc + 7, 1, 4, '#cfcfcf'); break;
+      case 'veu': r(-5, yc + 5, 10, 3, c); r(-5, yc - 5, 1, 10, c); r(4, yc - 5, 1, 10, c); r(-6, yc - 6, 1, 8, '#e6ebf7'); r(5, yc - 6, 1, 8, '#e6ebf7'); r(-4, yc + 5, 8, 1, '#e9d58a'); break;
+    }
+    ctx.restore();
+  }
+
+  function retrato(k, lado = 64, fundo) {
+    const p = P[k] || P.alto, cv = document.createElement('canvas');
+    cv.width = cv.height = lado;
+    const ctx = cv.getContext('2d'), s = lado / 14;
+    ctx.imageSmoothingEnabled = false;
+    ctx.fillStyle = fundo || escurece(p.cor, .55); ctx.fillRect(0, 0, lado, lado);
+    const perna = 4 + Math.max(-1, Math.min(2, Math.round(p.alt / 2))), tronco = 6 + (p.alt >= 3 ? 1 : 0);
+    // enquadra da metade do tronco para cima
+    boneco(ctx, k, lado / 2, lado + (perna + tronco - 3) * s, s, { semSombra: true });
+    return cv;
+  }
+  const cache = {};
+  function retratoURL(k, lado = 64, fundo) {
+    const id = k + '|' + lado + '|' + (fundo || '');
+    return cache[id] || (cache[id] = retrato(k, lado, fundo).toDataURL());
+  }
+  return { P, principais, extras, todos: principais.concat(extras), nome, curto, boneco, retrato, retratoURL, escurece };
+})();
+
+</script>
+<script>
+/*
+CASO CRIMINAL: banco de casos (usado por caso-criminal.html).
+
+FORMATO DE UM CASO
+{
+  id: 'curto', titulo: 'Nome do caso', dif: 1 | 2 | 3 (fácil, médio, difícil), tempo: 'duração estimada',
+  local: 'onde', quando: 'quando', crime: 'resumo de uma linha, SEM entregar a solução',
+  abertura: ['parágrafos lidos em voz alta'],
+  planta: { w, h,                                   // grade em unidades
+            salas:  [[nome, x, y, larg, alt, tipo]], // tipo: '' (cômodo), 'ext' (área externa), 'up' (outro andar)
+            portas: [[x, y, 'h' | 'v']],             // passagem numa parede horizontal (h) ou vertical (v)
+            marcas: [[x, y, 'legenda']] },           // pinos numerados na ordem da lista
+  suspeitos: [{ id, nome, papel, alibi, visual: { cor, pele, cabelo, corte, roupa, calca, alt, ...extras do turma.js } }],
+  pistas: [{ id, tipo: 'depo' | 'pericia' | 'objeto' | 'tempo' | 'registro' | 'doc', titulo,
+             texto: ['parágrafos'], linhas: [[a, b]] (tabela de 2 colunas, opcional),
+             tabela: { cab: [...], linhas: [[...]] } (tabela larga, opcional), essencial: true (opcional) }],
+  como:   [{ id, txt, nao: 'por que não foi assim', pistas: ['ids que derrubam'] }],  // a certa não tem "nao"
+  porque: [{ id, txt, nao, pistas }],
+  solucao: {
+    quem, como, porque,                      // ids da resposta certa
+    quemTxt, comoTxt, porqueTxt,             // explicação da revelação
+    provas: { quem: [ids], como: [ids], porque: [ids] },
+    descartes: { idDoInocente: { pistas: [ids], txt } },   // CADEIA DE PROVA: cada inocente cai por pelo menos uma pista
+    falsas: [{ pista: id, txt }]                             // pistas que enganam, explicadas no fim
+  }
+}
+REGRA DE OURO: solução única e dedutível só pelas pistas. Antes de cada caso há a cadeia de prova por extenso,
+conferida passo a passo; o robô de teste (validar.js no scratchpad) confere ids, opções e cobertura de cada inocente.
+*/
+const CASOS = [
+
+/* ============================================================================================
+CASO 1 · O ROUBO DO QUADRO (fácil)
+CADEIA DE PROVA
+- Janela do crime: o sensor dispara com qualquer vibração na moldura, e só ficou cego sem luz, das 22h05 às 22h09 (q2).
+  Logo, quem cortou a tela estava na Sala Azul nesses quatro minutos.
+- Vera: ao telefone, no 2º andar, sem pausa, durante todo o apagão (q7). Eliminada.
+- Bruno: Dona Cida, testemunha, diz que ele procurou a lanterna na copa até religar (q5); as digitais no disjuntor estão
+  por cima de marcas de luva: ele religou, outra pessoa desligou (q3). Eliminado.
+- Otávio e Heitor: câmera com bateria mostra os dois na varanda das 22h03 às 22h14 (q6). Eliminados.
+- Lia: diz que estava no banheiro, mas Marina passou o apagão sozinha e trancada no único banheiro (q8): álibi falso.
+  Passos do corredor para a Sala Azul (q5), cheiro de solvente no corredor (q4), corte de bisturi de quem conhece tela (q1),
+  saída às 22h20 com o tubo e volta sem ele (q9). Culpada.
+- Como: luz desligada à mão (q3) para cegar o sensor (q2), corte pelo verso (q1), tubo até o carro (q9).
+  Cópia (q1: carimbo de 1974 nas bordas), janela (q1: trancada), guarda-volumes (q9: revistado), senha (q2: nenhuma).
+- Por quê: estrago na restauração (q12) que a vistoria UV de 02/01 revelaria (q11). Não queria vender (q12),
+  foi paga (q12), não é da família (q10, q6), quer esconder e não aparecer (q12).
+- Pistas falsas: q3 (digitais do Bruno), q10 (oferta do Heitor).
+============================================================================================ */
+{
+  id: 'quadro', titulo: 'O Roubo do Quadro', dif: 1, tempo: '20 min',
+  local: 'Casa Brum, galeria num casarão de Itaipava', quando: 'Terça, 30 de dezembro, 22h05',
+  crime: 'Um quadro de R$ 800 mil some da parede durante a festa de abertura de uma exposição.',
+  abertura: [
+    'Itaipava, véspera da véspera do Ano-Novo. A Casa Brum, galeria num casarão de 1910, abriu a exposição de Iolanda Brum com espumante, piano e cem convidados.',
+    'A estrela da noite era "Noite em Araras", óleo de 1974 avaliado em R$ 800 mil, pendurado sozinho na Sala Azul. Atrás da moldura, um sensor de alarme dispara com qualquer vibração.',
+    'Às 22h05 a casa inteira apagou. Quatro minutos de escuro, gritinhos e lanternas de celular. A luz voltou, o piano recomeçou e ninguém reparou em nada.',
+    'Às 22h30, uma convidada entrou na Sala Azul e deu o grito: a moldura continuava na parede, mas a tela tinha sido cortada e levada.',
+    'Cinco pessoas conheciam bem o quadro e estavam na casa. A delegada pede a ajuda da mesa: quem levou, como e por quê?'
+  ],
+  planta: { w: 20, h: 14,
+    salas: [['Varanda', 0, 0, 6, 5, 'ext'], ['Entrada e\nportaria', 0, 5, 6, 5], ['Salão\n(piano e bar)', 6, 0, 8, 10], ['Sala Azul', 14, 0, 6, 6],
+      ['Corredor', 14, 6, 6, 2], ['Banheiro', 14, 8, 3, 5], ['Copa do\nbufê', 17, 8, 3, 5], ['Escritório\n(2º andar)', 0, 10, 6, 4, 'up'], ['Estacionamento', 6, 10, 8, 4, 'ext']],
+    portas: [[6, 2.5, 'v'], [6, 7.5, 'v'], [14, 3, 'v'], [14, 7, 'v'], [17, 6, 'h'], [15.5, 8, 'h'], [18.5, 8, 'h'], [3, 10, 'h']],
+    marcas: [[17, 1.2, 'Moldura do quadro, com o sensor de vibração'], [18.6, 7, 'Quadro de luz'], [19.2, 3, 'Janela da Sala Azul'],
+      [1.2, 1.2, 'Câmera da varanda (funciona com bateria)'], [1.5, 8.6, 'Porteiro e guarda-volumes'], [4.8, 8.6, 'Escada para o escritório']]
+  },
+  suspeitos: [
+    { id: 'vera', nome: 'Vera Lacerda', papel: 'Curadora e sócia da galeria',
+      alibi: 'Na hora do apagão eu estava no escritório, no andar de cima, ao telefone com a seguradora. Desci quando a luz voltou.',
+      visual: { cor: '#5a6fa8', pele: '#e7b996', cabelo: '#8a8f9c', corte: 'coque', roupa: '#1f2a44', calca: '#1f2a44', oculosClaro: true, alt: 0 } },
+    { id: 'bruno', nome: 'Bruno Rocha', papel: 'Garçom do bufê',
+      alibi: 'Eu estava na copa com a Dona Cida. Quando apagou, peguei a lanterna e fui eu que religuei o disjuntor.',
+      visual: { cor: '#7d7d86', pele: '#a86a45', cabelo: '#141014', corte: 'curto', roupa: '#f2f2f2', calca: '#151515', gravata: true, alt: 1 } },
+    { id: 'otavio', nome: 'Otávio Brum', papel: 'Sobrinho e herdeiro da pintora',
+      alibi: 'Fiquei na varanda o tempo todo, fumando com o Dr. Heitor.',
+      visual: { cor: '#b5485d', pele: '#f0c9a8', cabelo: '#c99a3e', corte: 'topete', roupa: '#7b2d3b', calca: '#2a2a33', alt: 2 } },
+    { id: 'heitor', nome: 'Dr. Heitor Sá', papel: 'Colecionador de arte',
+      alibi: 'Na varanda, com o Otávio. Falávamos de futebol, nem vi o apagão direito.',
+      visual: { cor: '#6d6d6d', pele: '#d9a07a', cabelo: '#e0e0e0', corte: 'curto', bigode: true, roupa: '#3c3c3c', calca: '#3c3c3c', gravata: true, alt: 2 } },
+    { id: 'lia', nome: 'Lia Moraes', papel: 'Restauradora contratada pela galeria',
+      alibi: 'Quando a luz caiu eu estava no banheiro do corredor. Fiquei lá dentro até voltar.',
+      visual: { cor: '#2f9d8a', pele: '#c58c62', cabelo: '#3a1f14', corte: 'rabo', roupa: '#2f7d6d', calca: '#22333b', alt: 0 } }
+  ],
+  pistas: [
+    { id: 'q1', tipo: 'pericia', titulo: 'A moldura vazia', essencial: true, texto: [
+      'A tela foi cortada pelo verso, rente ao chassi, num corte reto e contínuo. Foi feito com bisturi de lâmina fina, não com estilete ou faca: quem cortou sabia onde a tela solta sem rasgar a pintura.',
+      'Nas tiras que ficaram presas na moldura há o carimbo do ateliê de Iolanda Brum, 1974. Era a tela original, inteira, até ser cortada.',
+      'A janela da Sala Azul estava trancada por dentro, com poeira intacta no parapeito.'] },
+    { id: 'q2', tipo: 'registro', titulo: 'Central do alarme', essencial: true, texto: [
+      'O sensor fica atrás da moldura e dispara com qualquer vibração nela. Ele só fica cego quando falta luz. Nenhuma senha foi digitada no painel a noite toda.'],
+      linhas: [['21:00', 'Sala Azul armada'], ['22:05:10', 'Sala Azul desarmada por falta de energia'], ['22:09:02', 'Energia de volta: Sala Azul armada'], ['22:09 a 23:10', 'Nenhum disparo']] },
+    { id: 'q3', tipo: 'pericia', titulo: 'Quadro de luz do corredor', texto: [
+      'O disjuntor geral foi abaixado com a mão. Quando ele desarma sozinho, a alavanca para no meio, e não foi o caso.',
+      'Na alavanca, as digitais de Bruno, o garçom, por cima de marcas borradas de outra mão, como as de alguém de luva.'] },
+    { id: 'q4', tipo: 'depo', titulo: 'Bruno Rocha, o garçom', texto: [
+      '"Quando apagou eu estava na copa com uma bandeja de taças. A Dona Cida gritou para eu não me mexer, senão quebrava tudo."',
+      '"Achei a lanterna na gaveta, fui pelo corredor até o quadro de luz e subi a chave. Voltou na hora. No corredor não tinha ninguém, mas estava com um cheiro forte de solvente, tipo removedor de tinta."'] },
+    { id: 'q5', tipo: 'depo', titulo: 'Dona Cida, chef do bufê', essencial: true, texto: [
+      '"O Bruno não saiu do meu lado até achar a lanterna. Foram uns três minutos revirando a gaveta no escuro. Aí ele foi religar a luz."',
+      '"Logo que apagou eu ouvi passos rápidos no corredor, do lado do banheiro para a porta da Sala Azul. Não era o Bruno: ele estava aqui, segurando as taças."'] },
+    { id: 'q6', tipo: 'registro', titulo: 'Câmera da varanda', essencial: true, texto: [
+      'A câmera da varanda funciona com bateria e não apagou. Das 22h03 às 22h14, mostra Otávio e Heitor encostados no parapeito, iluminados pelas brasas dos cigarros e pela lanterna de um celular.',
+      'Nenhum dos dois sai do quadro em nenhum momento. Às 22h06, Heitor aponta para dentro da casa e ri do escuro.'] },
+    { id: 'q7', tipo: 'registro', titulo: 'Ligação gravada pela seguradora', essencial: true, texto: [
+      'A seguradora grava todas as ligações. Vera ligou do telefone fixo do escritório, no 2º andar, das 21h58 às 22h16.',
+      'Ela fala sem parar sobre a reavaliação do valor do quadro. Às 22h05 diz: "Caiu a luz aqui, mas pode continuar, eu estou no escuro mesmo." Não há pausa maior que dez segundos até o fim da ligação.'] },
+    { id: 'q8', tipo: 'depo', titulo: 'Marina, convidada', essencial: true, texto: [
+      '"Eu estava no banheiro do corredor quando a luz caiu. É um banheiro só, individual. Fiquei lá dentro sozinha, com a porta trancada, até a luz voltar."',
+      '"Ninguém bateu, ninguém tentou entrar. Quando saí, o piano já estava tocando de novo."'] },
+    { id: 'q9', tipo: 'tempo', titulo: 'Livro do porteiro', essencial: true, texto: [
+      'Às 23h05 a polícia revistou o guarda-volumes: só havia o guarda-chuva e o paletó.'],
+      linhas: [['20:50', 'Lia Moraes entra com um tubo de papelão comprido ("amostras de restauro")'], ['21:10', 'Dr. Heitor deixa um guarda-chuva no guarda-volumes'],
+        ['21:15', 'Otávio deixa o paletó no guarda-volumes'], ['22:20', 'Lia Moraes sai com o tubo ("vou deixar no carro")'], ['22:26', 'Lia Moraes volta, sem o tubo'],
+        ['22:45', 'A polícia fecha as portas. Ninguém mais sai.']] },
+    { id: 'q10', tipo: 'doc', titulo: 'E-mail do Dr. Heitor', texto: [
+      '15/12, Heitor para Vera: "Ofereço R$ 1 milhão por Noite em Araras. É o quadro da minha vida. Não aceito não como resposta."',
+      '16/12, Vera para Heitor: "Não está à venda, Heitor. A família Brum quer o quadro num museu, e o Otávio concorda."'] },
+    { id: 'q11', tipo: 'doc', titulo: 'E-mail da seguradora', essencial: true, texto: [
+      'Para Vera Lacerda, com cópia para Lia Moraes, 22/12.',
+      '"Confirmamos a vistoria técnica de Noite em Araras para 02/01, com exame de luz ultravioleta para registrar o estado da obra após a restauração. O valor segurado será reavaliado no mesmo dia."'] },
+    { id: 'q12', tipo: 'doc', titulo: 'Caderno de restauro', essencial: true, texto: [
+      'Achado na bolsa de ferramentas que a restauradora deixou no depósito da galeria.',
+      '"27/12. Removedor forte demais. Levantou a tinta do céu, no canto de cima. Retoquei com acrílica para não aparecer."',
+      '"29/12. Sob luz UV o retoque aparece como uma mancha escura. Vistoria dia 2. Se o seguro vir, ninguém nunca mais me contrata. Preciso de uns três dias com o quadro no meu ateliê."',
+      '"PS: a Vera pagou tudo certinho, nem tenho do que reclamar."'] }
+  ],
+  como: [
+    { id: 'c1', txt: 'Apagou a luz no corredor para cegar o alarme, cortou a tela com bisturi e levou a tela enrolada num tubo até o carro.' },
+    { id: 'c2', txt: 'Trocou o original por uma cópia durante a restauração, dias antes, e na festa só cortou a cópia para simular o roubo.', nao: 'As tiras que ficaram na moldura têm o carimbo do ateliê de 1974: a tela original estava lá até ser cortada.', pistas: ['q1'] },
+    { id: 'c3', txt: 'Aproveitou o escuro para abrir a janela da Sala Azul e passar a tela enrolada para um cúmplice que esperava no jardim.', nao: 'A janela estava trancada por dentro, com a poeira intacta.', pistas: ['q1'] },
+    { id: 'c4', txt: 'Cortou a tela no apagão, enrolou dentro de um casaco e deixou no guarda-volumes da entrada para pegar no fim da festa.', nao: 'A polícia revistou o guarda-volumes: só um guarda-chuva e um paletó.', pistas: ['q9'] },
+    { id: 'c5', txt: 'Desarmou o alarme no painel com a senha da galeria, cortou a tela com a luz acesa e saiu com ela pela porta da frente.', nao: 'Ninguém digitou senha nenhuma; o sensor só ficou cego nos quatro minutos sem luz.', pistas: ['q2'] }
+  ],
+  porque: [
+    { id: 'm1', txt: 'Vender o quadro em segredo para um colecionador.', nao: 'O caderno mostra que ela queria o quadro por "uns três dias" no ateliê, não um comprador. Quem queria comprar era Heitor, que estava na varanda.', pistas: ['q12', 'q6'] },
+    { id: 'm2', txt: 'Esconder um estrago que fez na restauração antes da vistoria.' },
+    { id: 'm3', txt: 'Vingança contra a galeria por um pagamento que não chegou.', nao: '"A Vera pagou tudo certinho", escreveu ela mesma.', pistas: ['q12'] },
+    { id: 'm4', txt: 'Devolver o quadro à família Brum, dona original da obra.', nao: 'A família quer o quadro num museu, e o único Brum da casa, Otávio, estava na varanda.', pistas: ['q10', 'q6'] },
+    { id: 'm5', txt: 'Ficar famosa provando que a segurança da galeria era falha.', nao: 'O caderno fala em esconder, não em aparecer: "se o seguro vir, ninguém nunca mais me contrata".', pistas: ['q12'] }
+  ],
+  solucao: {
+    quem: 'lia', como: 'c1', porque: 'm2',
+    quemTxt: 'Lia Moraes, a restauradora. Ela disse que estava no banheiro, mas Marina passou o apagão inteiro trancada lá dentro, sozinha. Os passos que Dona Cida ouviu iam do lado do banheiro para a Sala Azul, o corredor ficou cheirando a solvente, o corte foi de bisturi, feito por quem conhece tela, e foi Lia quem saiu às 22h20 com um tubo comprido e voltou sem ele.',
+    comoTxt: 'Lia abaixou o disjuntor do corredor de luva (as marcas borradas debaixo das digitais do Bruno), entrou na Sala Azul no escuro e cortou a tela pelo verso, rente ao chassi, em menos de quatro minutos. Enrolou a tela, guardou no tubo de "amostras" e às 22h20 levou tudo para o carro, antes de alguém notar o roubo.',
+    porqueTxt: 'Na restauração, Lia estragou um pedaço do céu e escondeu com um retoque. A vistoria com luz ultravioleta do dia 2 ia mostrar tudo, e a carreira dela acabaria. Ela queria o quadro alguns dias no ateliê para consertar antes que alguém visse.',
+    provas: { quem: ['q8', 'q5', 'q4', 'q1', 'q9'], como: ['q2', 'q3', 'q1', 'q9'], porque: ['q11', 'q12'] },
+    descartes: {
+      vera: { pistas: ['q7'], txt: 'Estava ao telefone com a seguradora, no 2º andar, durante todo o apagão. A gravação não tem pausa.' },
+      bruno: { pistas: ['q5', 'q3'], txt: 'Dona Cida garante que ele ficou na copa procurando a lanterna. As digitais dele no disjuntor são de quando religou a luz, por cima das marcas de luva de quem desligou.' },
+      otavio: { pistas: ['q6'], txt: 'A câmera da varanda, que tem bateria, mostra os dois lá fora durante o apagão inteiro.' },
+      heitor: { pistas: ['q6', 'q10'], txt: 'Mesma câmera. A oferta de R$ 1 milhão dava motivo, mas ele não saiu da varanda.' }
+    },
+    falsas: [
+      { pista: 'q3', txt: 'As digitais do Bruno no disjuntor pareciam culpa, mas eram de quem religou a luz. Por baixo delas estavam as marcas de luva de quem desligou.' },
+      { pista: 'q10', txt: 'A oferta de R$ 1 milhão dava ao Heitor um motivo perfeito, mas a câmera da varanda o inocenta.' }
+    ]
+  }
+},
+
+/* ============================================================================================
+CASO 2 · O FIM DO BOLO DA VÓ NENA (fácil)
+CADEIA DE PROVA
+- Janela: bolo inteiro na foto das 16h05 (b1); sumiu às 16h40 (abertura).
+- Ademar e Caio: a live, sem cortes, das 16h às 16h45 mostra Caio jogando e o tio dormindo na rede (b3). Eliminados.
+  A mancha de chantilly do tio é amarela, de limão; o bolo era rosa, de morango (b7).
+- Jéssica: cupom do mercado às 16h22, a 20 min do sítio (b4): não podia estar no sítio entre 16h05 e 16h40. Eliminada.
+- Valdir: segundo Nena, ficou na beira da piscina das 16h até 16h40 e nem foi ao portão (b2). Eliminado.
+- Fabinho: visitou o bolo às 15h50 (b8), mas às 16h05 o bolo estava inteiro (b1); as pegadas são de chinelo 36 e ele usa tênis 43 (b5, b6). Eliminado.
+- Lurdes: disse que falou com o Valdir no portão às 16h15 (b10), mas ele não saiu da piscina (b2): mentiu. Pegadas de chinelo 36,
+  o número dela (b5, b6), rodinhas até o buraco da cerca do terreno dela (b5), carrinho e pano da Nena no story da filha (b12). Culpada.
+- Como: porta dos fundos entreaberta (b1), carrinho pela cerca (b5, b12). Isopor de carro (b4), cachorro (b2, b9),
+  casa principal (b5), porta da frente (b2) caem.
+- Por quê: o neto Davi fazia 7 anos no mesmo dia (b12); ela mentiu que não tinha festa (b10). Gula (b12: bolo inteiro),
+  vingança (b11: ela ganhou o concurso), vender (b12), anel (b8, b1) caem.
+- Pistas falsas: b7, b8, b9, b11.
+============================================================================================ */
+{
+  id: 'bolo', titulo: 'O Fim do Bolo da Vó Nena', dif: 1, tempo: '20 min',
+  local: 'Sítio da família em Secretário, Petrópolis', quando: 'Domingo, 28 de dezembro, entre 16h05 e 16h40',
+  crime: 'O bolo de três andares dos 80 anos da Vó Nena some da edícula uma hora antes do parabéns.',
+  abertura: [
+    'Secretário, fim de tarde de domingo. Oitenta anos da Vó Nena: piscina cheia, churrasco na brasa e a família inteira contando os minutos para o parabéns das 17h.',
+    'O bolo era um monumento: três andares de pão de ló com nozes, recheio de doce de leite e chantilly de morango cor-de-rosa, encomendado na melhor confeitaria de Petrópolis. Esperava sozinho na mesa da edícula, coberto por uma redinha.',
+    'Às 16h40, Seu Valdir foi buscar o bolo para montar a mesa. Encontrou só a bandeja, uns farelos e a vela com o número 80 caída no chão.',
+    'Ninguém viu nada. Mas seis pessoas poderiam ter dado fim ao bolo. Quem foi, como e por quê?'
+  ],
+  planta: { w: 20, h: 14,
+    salas: [['Casa principal', 0, 0, 7, 6], ['Lavanderia', 0, 6, 4, 3], ['Varanda\n(rede)', 7, 0, 4, 6, 'ext'], ['Piscina', 7, 6, 6, 5, 'ext'],
+      ['Edícula\n(bolo)', 14, 2, 6, 5], ['Quintal\nde trás', 14, 7, 6, 3, 'ext'], ['Terreno da\nDona Lurdes', 14, 11, 6, 3, 'ext'], ['Porteira', 0, 11, 6, 3, 'ext']],
+    portas: [[7, 3, 'v'], [14, 4.5, 'v'], [17, 7, 'h'], [18, 11, 'h'], [2, 6, 'h']],
+    marcas: [[17, 3.5, 'Mesa do bolo'], [18.8, 7, 'Porta dos fundos da edícula'], [18, 11, 'Buraco na cerca'], [9, 2, 'Rede do Tio Ademar'],
+      [10, 8.5, 'Vó Nena e Seu Valdir, na beira da piscina'], [2, 7.5, 'Lavanderia (onde estava o Biscoito)'], [3, 12.5, 'Porteira com cadeado']]
+  },
+  suspeitos: [
+    { id: 'ademar', nome: 'Tio Ademar', papel: 'Filho da Vó Nena, guloso assumido',
+      alibi: 'Eu estava dormindo na rede da varanda. Pergunta para qualquer um: eu ronco alto.',
+      visual: { cor: '#3d7ea6', pele: '#d39a72', cabelo: '#2b2b2b', corte: 'curto', bigode: true, roupa: '#3d7ea6', calca: '#c9b28a', alt: 2 } },
+    { id: 'jessica', nome: 'Jéssica', papel: 'Neta, confeiteira de cupcakes',
+      alibi: 'Fui comprar gelo no mercado de Secretário. Saí antes das quatro e voltei quando o bolo já tinha sumido.',
+      visual: { cor: '#d9607e', pele: '#8d5a3b', cabelo: '#1b1210', corte: 'cacheado', roupa: '#ff9bb3', calca: '#3b3b55', alt: 0 } },
+    { id: 'caio', nome: 'Caio', papel: 'Neto, 15 anos, faz live de videogame',
+      alibi: 'Estava fazendo live no quarto de hóspedes. Está gravado, pode ver.',
+      visual: { cor: '#6c3fd1', pele: '#e9b995', cabelo: '#5a3a22', corte: 'bone', roupa: '#222222', calca: '#3a4a6b', alt: -1 } },
+    { id: 'valdir', nome: 'Seu Valdir', papel: 'Marido da Vó Nena',
+      alibi: 'Fiquei na beira da piscina enchendo a boia do bisneto, com a Nena do lado.',
+      visual: { cor: '#c75a34', pele: '#c48a62', cabelo: '#eeeeee', corte: 'curto', bigode: true, roupa: '#e2683c', calca: '#5a5a5a', alt: 0 } },
+    { id: 'fabinho', nome: 'Fabinho', papel: 'Namorado novo da Jéssica',
+      alibi: 'Tomei banho na casa principal depois da piscina. Demorei porque a água estava fria.',
+      visual: { cor: '#2e8b57', pele: '#f0c7a0', cabelo: '#a0522d', corte: 'topete', roupa: '#2e8b57', calca: '#1c2a3a', alt: 2 } },
+    { id: 'lurdes', nome: 'Dona Lurdes', papel: 'Vizinha de cerca',
+      alibi: 'Só passei no portão às 16h15 para pedir uma escada emprestada. Voltei para casa.',
+      visual: { cor: '#7d55b8', pele: '#e2b08e', cabelo: '#b8b8c8', corte: 'cacheado', roupa: '#8e5bd1', calca: '#4b3b66', oculosClaro: true, alt: -1 } }
+  ],
+  pistas: [
+    { id: 'b1', tipo: 'registro', titulo: 'Foto da Vó Nena, 16h05', essencial: true, texto: [
+      'Foto mandada pela Vó Nena no grupo da família, com o horário do celular: o bolo inteiro, três andares, chantilly rosa, a vela 80 no topo.',
+      'Ao fundo, a porta dos fundos da edícula entreaberta para ventilar.',
+      'Legenda: "Meu bolo chegou!!! Ninguém mexe 😍"'] },
+    { id: 'b2', tipo: 'depo', titulo: 'Vó Nena, a aniversariante', essencial: true, texto: [
+      '"Das quatro até quase vinte para as cinco o Valdir ficou do meu lado na beira da piscina, bufando para encher a boia do Theo. Não saiu nem para ir ao portão."',
+      '"O Biscoito estava trancado na lavanderia desde as três, por causa dos fogos do vizinho. Ele morre de medo."',
+      '"Da piscina eu vejo a porta da frente da edícula. Ninguém entrou nem saiu por ali."'] },
+    { id: 'b3', tipo: 'registro', titulo: 'Gravação da live do Caio', essencial: true, texto: [
+      'A live foi das 16h00 às 16h45, sem cortes. Caio aparece o tempo todo no canto da tela, jogando e falando com o chat.',
+      'Pela janela atrás dele dá para ver a varanda: Tio Ademar dorme na rede do começo ao fim. Às 16h20 o chat escreve: "kkkk o tio roncando no fundo".'] },
+    { id: 'b4', tipo: 'doc', titulo: 'Cupom fiscal do mercado', essencial: true, texto: [
+      'Mercado Serrano, Secretário, 28/12, 16h22. Dez sacos de gelo. Pago no cartão, nome no comprovante: Jéssica.',
+      'Do sítio ao mercado são 20 minutos de estrada de terra. O único carro que saiu do sítio à tarde foi o da Jéssica, com o isopor grande vazio, para o gelo.'] },
+    { id: 'b5', tipo: 'pericia', titulo: 'Pegadas atrás da edícula', essencial: true, texto: [
+      'No barro molhado ao lado da torneira, atrás da edícula, há pegadas frescas de chinelo de dedo, tamanho 36.',
+      'Junto delas, dois sulcos finos e paralelos, como de rodinhas pequenas, vão da porta dos fundos até o buraco da cerca que dá para o terreno da Dona Lurdes.'] },
+    { id: 'b6', tipo: 'doc', titulo: 'Calçados de quem estava no sítio', essencial: true, texto: ['Anotado pela Jéssica a pedido da mesa.'],
+      linhas: [['Tio Ademar', 'bota, 42'], ['Caio', 'tênis, 40'], ['Seu Valdir', 'chinelo de dedo, 41'], ['Jéssica', 'sandália, 37'], ['Fabinho', 'tênis, 43'],
+        ['Dona Lurdes', 'chinelo de dedo, 36 (visto no portão)'], ['Vó Nena', 'sapatilha, 35']] },
+    { id: 'b7', tipo: 'objeto', titulo: 'Mancha na camisa do Tio Ademar', texto: [
+      'Na barriga da camisa do Tio Ademar, uma mancha grande de chantilly.',
+      'O chantilly é amarelo-claro e tem gosto de limão. O do bolo era de morango, cor-de-rosa. Os cupcakes que a Jéssica trouxe são de limão.'] },
+    { id: 'b8', tipo: 'objeto', titulo: 'Caixinha no paletó do Fabinho', texto: [
+      'No bolso do paletó do Fabinho, pendurado na casa, uma caixinha de veludo com um anel.',
+      'Ele perguntou três vezes a hora do parabéns e foi à edícula às 15h50 "só para ver o bolo". Acabou confessando: ia pedir a Jéssica em casamento no parabéns e queria ver onde esconder o anel.'] },
+    { id: 'b9', tipo: 'pericia', titulo: 'Marcas de pata na edícula', texto: [
+      'Marcas de pata de cachorro grande no piso da varanda da edícula.',
+      'O barro das marcas está seco e esfarelando: são da manhã, quando choveu e o Biscoito passeou pelo sítio. As pegadas de chinelo do quintal, ao contrário, estão úmidas.'] },
+    { id: 'b10', tipo: 'depo', titulo: 'Dona Lurdes, a vizinha', essencial: true, texto: [
+      '"Vim pedir a escada emprestada lá pelas 16h15. Chamei no portão, o Seu Valdir veio, conversamos rapidinho e eu voltei para casa."',
+      '"Hoje estou sozinha. Minha filha e o neto foram passar o dia fora, não tem festa nenhuma lá em casa."'] },
+    { id: 'b11', tipo: 'doc', titulo: 'Jornal da paróquia, novembro', texto: [
+      '"Concurso de Bolos da Festa de São Pedro: depois de dez anos de reinado da Dona Nena, a campeã de 2026 é Dona Lurdes, com seu bolo de nozes. Dona Nena ficou em segundo e, dizem, não cumprimentou a vencedora."'] },
+    { id: 'b12', tipo: 'registro', titulo: 'Story da Kátia, filha da Dona Lurdes', essencial: true, texto: [
+      'Publicado às 18h12: "Parabéns, meu Davi! 7 aninhos 🎈". A festa é na casa da Dona Lurdes, do outro lado da cerca.',
+      'Na mesa, um bolo de três andares com chantilly cor-de-rosa e o topo coberto por um guardanapo. No canto da foto, um carrinho de feira com um pano de prato xadrez vermelho, igual aos da cozinha da Vó Nena.'] }
+  ],
+  como: [
+    { id: 'k1', txt: 'Entrou pela porta dos fundos da edícula, pôs o bolo num carrinho de feira coberto com pano de prato e saiu pelo buraco da cerca.' },
+    { id: 'k2', txt: 'Escondeu o bolo no isopor grande, levou no porta-malas do carro e saiu pela porteira enquanto todos estavam na piscina.', nao: 'O único carro que saiu foi o da Jéssica, que às 16h22 estava no mercado enchendo o isopor de gelo.', pistas: ['b4'] },
+    { id: 'k3', txt: 'Soltou o cachorro na edícula, deixou que ele derrubasse e comesse o bolo e depois sumiu com a bandeja e os restos.', nao: 'O Biscoito estava trancado na lavanderia desde as 15h, e as marcas de pata são de barro seco da manhã.', pistas: ['b2', 'b9'] },
+    { id: 'k4', txt: 'Levou o bolo debaixo de uma toalha até a casa principal e guardou num armário do quarto para comer mais tarde.', nao: 'As pegadas frescas e as marcas de rodinha saem da edícula para a cerca, não para a casa.', pistas: ['b5'] },
+    { id: 'k5', txt: 'Saiu pela porta da frente da edícula com o bolo nas mãos, coberto pela redinha, e atravessou o gramado até o portão.', nao: 'A Vó Nena via essa porta da beira da piscina e ninguém passou por ali.', pistas: ['b2'] }
+  ],
+  porque: [
+    { id: 'w1', txt: 'Comer escondido, de gula, sem dividir com ninguém.', nao: 'O bolo apareceu inteiro, nos três andares, na foto da festa das 18h12.', pistas: ['b12'] },
+    { id: 'w2', txt: 'Levar o bolo para a festa do neto, no mesmo dia.' },
+    { id: 'w3', txt: 'Vingança pela rivalidade no concurso de bolos.', nao: 'Quem ganhou o último concurso foi a própria Dona Lurdes. Se alguém tinha rancor, era a Nena.', pistas: ['b11'] },
+    { id: 'w4', txt: 'Vender o bolo para uma festa da vizinhança.', nao: 'O bolo foi parar na mesa de aniversário do Davi, não numa venda.', pistas: ['b12'] },
+    { id: 'w5', txt: 'Esconder um anel de noivado dentro do bolo.', nao: 'O anel era do Fabinho e estava no paletó dele; depois da visita dele, às 16h05, o bolo seguia intacto.', pistas: ['b8', 'b1'] }
+  ],
+  solucao: {
+    quem: 'lurdes', como: 'k1', porque: 'w2',
+    quemTxt: 'Dona Lurdes, a vizinha. Ela disse que conversou com o Seu Valdir no portão às 16h15, mas ele não saiu da beira da piscina. As pegadas frescas são de chinelo 36, o número dela, e as marcas de rodinha vão direto para o buraco da cerca do terreno dela.',
+    comoTxt: 'Enquanto todo mundo estava na piscina, Lurdes passou pelo buraco da cerca, chegou à porta dos fundos da edícula, que estava entreaberta, e levou o bolo num carrinho de feira coberto com um pano de prato da Nena. O carrinho e o pano aparecem no story da filha dela.',
+    porqueTxt: 'O neto dela, Davi, fazia 7 anos no mesmo dia, e a festa não tinha bolo. Lurdes mentiu que estava sozinha e sem festa, mas às 18h12 o bolo cor-de-rosa de três andares estava na mesa do Davi, com o 80 escondido debaixo de um guardanapo.',
+    provas: { quem: ['b2', 'b10', 'b5', 'b6'], como: ['b1', 'b5', 'b12'], porque: ['b10', 'b12'] },
+    descartes: {
+      ademar: { pistas: ['b3', 'b7'], txt: 'A live do Caio mostra o tio roncando na rede o tempo todo. A mancha na camisa é de chantilly de limão, dos cupcakes.' },
+      jessica: { pistas: ['b4'], txt: 'Às 16h22 estava no mercado, a 20 minutos dali: não dava para ir e voltar dentro da janela das 16h05 às 16h40.' },
+      caio: { pistas: ['b3'], txt: 'Aparece na própria live, sem cortes, das 16h às 16h45.' },
+      valdir: { pistas: ['b2'], txt: 'Ficou na beira da piscina enchendo a boia, ao lado da Nena, até ir buscar o bolo às 16h40.' },
+      fabinho: { pistas: ['b1', 'b5', 'b6', 'b8'], txt: 'Visitou o bolo às 15h50, mas às 16h05 ele estava intacto. As pegadas são de chinelo 36, e ele calça tênis 43. O anel explica o nervosismo.' }
+    },
+    falsas: [
+      { pista: 'b7', txt: 'A mancha na camisa do guloso da família era a prova perfeita, só que de chantilly de limão, dos cupcakes.' },
+      { pista: 'b8', txt: 'O nervosismo do Fabinho e a visita ao bolo eram por causa do pedido de casamento.' },
+      { pista: 'b9', txt: 'As patas na edícula eram de barro seco da manhã. O Biscoito passou a tarde trancado.' },
+      { pista: 'b11', txt: 'A rivalidade do concurso parecia motivo de vingança, mas quem venceu foi a própria Lurdes.' }
+    ]
+  }
+},
+
+/* ============================================================================================
+CASO 3 · SABOTAGEM NO CASAMENTO (médio)
+CADEIA DE PROVA
+- Hora do roubo: o relógio de pêndulo, acertado de manhã, parou com um esbarrão às 16h12, ao lado do cabideiro (s2).
+  As alianças estavam na caixinha às 15h50 (s4).
+- Carol e Igor: fotos com horário conferido mostram os dois na suíte às 16h12 (Igor no espelho) (s5). Eliminados.
+- Duda: fumava com Seu Arnaldo no jardim dos fundos das 16h às 16h20 (s4). Eliminado.
+- Glória: na capela com a florista das 15h30 às 16h40; nunca foi ao bar (s6). Eliminada.
+- Sônia: na portaria, a 300 m, com a juíza, das 16h05 às 16h25 (s7). Eliminada. A chave-mestra é irrelevante: a sala não tem fechadura (s13).
+- Téo: sumiu do bar das 16h05 às 16h20 levando guardanapos, rumo ao banheiro vizinho da Sala do Relógio (s8);
+  o bilhete foi escrito num guardanapo que só existe no bar (s1); falou em "ouro branco sem pedra" (s10), troca que só
+  noivos, padrinho e Seu Arnaldo conheciam (s9, s4). Culpado.
+- Como: sala sem chave (s3, s13), esbarrão no relógio às 16h12 (s2), bilhete do bar (s1). Chave-mestra (s13, s7), troca na
+  joalheria e sessão de fotos (s4: vistas às 15h50), janela (s4) caem.
+- Por quê: dívida com agiota que ameaçou aparecer no casamento + consulta à loja de ouro (s12). Impedir o casamento era a
+  armação para culpar Glória (s1, s6, s11); ciúme (s5), encobrir perda (s4), fotos (s5) caem.
+- Pistas falsas: s1 (o bilhete), s11 (a frase da Glória), s13 (chave-mestra).
+============================================================================================ */
+{
+  id: 'casamento', titulo: 'Sabotagem no Casamento', dif: 2, tempo: '25 min',
+  local: 'Fazenda Santa Rita, Vassouras', quando: 'Sábado, 27 de dezembro, entre 15h50 e 16h40',
+  crime: 'As alianças somem do bolso do padrinho minutos antes da cerimônia, e no lugar fica um bilhete.',
+  abertura: [
+    'Vassouras, sábado, céu limpo e um calor de derreter maquiagem. Na Fazenda Santa Rita, Bia e Rafael iam dizer sim às 17h, na capelinha do século XIX, para cento e vinte convidados.',
+    'As alianças estavam com o padrinho, Duda, numa caixinha de veludo no bolso do paletó. Às 16h40, quando ele foi conferir, a caixinha estava vazia. Dentro, um guardanapo dobrado com letras de forma: AINDA DÁ TEMPO DE DESISTIR.',
+    'O casamento aconteceu, com alianças emprestadas pelos avós da noiva e muito choro. Mas a família quer saber quem sabotou o dia mais importante da vida dos dois.',
+    'Seis pessoas estavam por perto. Quem pegou as alianças, como e por quê?'
+  ],
+  planta: { w: 20, h: 14,
+    salas: [['Jardim dos fundos', 0, 0, 14, 2, 'ext'], ['Suíte da\nnoiva', 0, 2, 6, 5], ['Sala do\nRelógio', 6, 2, 5, 5], ['Banheiro', 11, 2, 3, 5],
+      ['Corredor da casa-sede', 0, 7, 14, 2], ['Bar do Casório\n(tenda)', 15, 0, 5, 8, 'ext'], ['Jardim', 0, 9, 14, 5, 'ext'], ['Capela', 1, 10, 5, 3.5], ['Portaria\n(a 300 m)', 15, 10, 5, 4]],
+    portas: [[3, 7, 'h'], [8.5, 7, 'h'], [12.5, 7, 'h'], [14, 8, 'v'], [10, 9, 'h'], [3.5, 10, 'h']],
+    marcas: [[7.4, 5.8, 'Cabideiro e relógio de pêndulo'], [10, 2, 'Janela da Sala do Relógio'], [12.2, 1, 'Duda e Seu Arnaldo fumando'],
+      [3, 4.5, 'Maquiagem da noiva'], [17.5, 2.5, 'Balcão do bar'], [3.5, 12, 'Florista e arranjos'], [17.5, 12.3, 'Portaria']]
+  },
+  suspeitos: [
+    { id: 'carol', nome: 'Carol', papel: 'Madrinha e ex-namorada do noivo',
+      alibi: 'Estava na suíte maquiando a Bia desde as três e meia. Não saí de lá.',
+      visual: { cor: '#c2185b', pele: '#f1c6a5', cabelo: '#d4a017', corte: 'longo', roupa: '#c2185b', calca: '#c2185b', alt: 0 } },
+    { id: 'duda', nome: 'Duda', papel: 'Padrinho, guardava as alianças',
+      alibi: 'Deixei o paletó no cabideiro da Sala do Relógio às quatro e fui fumar com o Seu Arnaldo no jardim dos fundos. Voltei às 16h20.',
+      visual: { cor: '#4a4a7a', pele: '#b07850', cabelo: '#20150f', corte: 'curto', barba: true, roupa: '#f5f5f5', calca: '#1b1b2f', gravata: true, alt: 2 } },
+    { id: 'gloria', nome: 'Dona Glória', papel: 'Mãe do noivo',
+      alibi: 'Fiquei na capela arrumando as flores com a florista até quase cinco horas.',
+      visual: { cor: '#6f8f55', pele: '#e0ac85', cabelo: '#6b4f3a', corte: 'coque', roupa: '#5e7d4a', calca: '#5e7d4a', oculosClaro: true, alt: -1 } },
+    { id: 'sonia', nome: 'Sônia', papel: 'Cerimonialista',
+      alibi: 'Rodei a fazenda inteira com o rádio. Às quatro fui para a portaria receber a juíza.',
+      visual: { cor: '#555566', pele: '#7a4a32', cabelo: '#111111', corte: 'coque', roupa: '#1a1a1a', calca: '#1a1a1a', alt: 0 } },
+    { id: 'igor', nome: 'Igor', papel: 'Fotógrafo do casamento',
+      alibi: 'Estava na suíte fotografando a noiva se arrumar. Está tudo na câmera, com horário.',
+      visual: { cor: '#5f6b5a', pele: '#e8b48a', cabelo: '#3b2a20', corte: 'rabo', barba: true, roupa: '#2b2b2b', calca: '#556b2f', alt: 1 } },
+    { id: 'teo', nome: 'Téo', papel: 'Irmão da noiva',
+      alibi: 'Fiquei no bar com os primos o tempo todo, tomando caipirinha.',
+      visual: { cor: '#3a6ea5', pele: '#e9b995', cabelo: '#6a3b1f', corte: 'topete', sardas: true, roupa: '#3a6ea5', calca: '#c8b48a', alt: 1 } }
+  ],
+  pistas: [
+    { id: 's1', tipo: 'objeto', titulo: 'A caixinha e o bilhete', essencial: true, texto: [
+      'Caixinha de veludo azul, vazia. Dentro, um guardanapo de papel com o logo do bar da festa, "Bar do Casório". Escrito em letras de forma, de caneta azul: AINDA DÁ TEMPO DE DESISTIR.',
+      'Os guardanapos com esse logo ficam só no balcão do bar.'] },
+    { id: 's2', tipo: 'pericia', titulo: 'O relógio da Sala do Relógio', essencial: true, texto: [
+      'O relógio de pêndulo, encostado na parede ao lado do cabideiro, parou às 16h12. O pêndulo saiu do eixo com um tranco.',
+      'No vidro, a marca de um esbarrão na altura do ombro de um adulto. Para mexer no paletó pendurado naquele cabideiro, é preciso se espremer entre o relógio e a parede.',
+      'O relógio estava certo: o caseiro deu corda às 8h e acertou pelo celular.'] },
+    { id: 's3', tipo: 'depo', titulo: 'Duda, o padrinho', texto: [
+      '"Às 15h50 mostrei as alianças para o Seu Arnaldo, que pediu para ver. Ouro branco, lisinhas, lindas."',
+      '"Às 16h00 pendurei o paletó no cabideiro e fui fumar com ele no jardim dos fundos, bem embaixo da janela da sala. Voltei às 16h20, vesti o paletó e só abri a caixinha às 16h40."',
+      '"A Sala do Relógio não tem chave: a porta é de correr e fica sempre aberta."'] },
+    { id: 's4', tipo: 'depo', titulo: 'Seu Arnaldo, pai da noiva', essencial: true, texto: [
+      '"Vi as duas alianças às 15h50, dentro da caixinha. O Duda me pediu segredo sobre a troca e eu não contei para ninguém."',
+      '"Das 16h00 às 16h20 fumamos juntos no jardim dos fundos, de frente para a janela da Sala do Relógio. Ninguém entrou nem saiu por aquela janela, e o Duda não saiu do meu lado."'] },
+    { id: 's5', tipo: 'registro', titulo: 'Fotos do Igor, com horário', essencial: true, texto: [
+      'O horário da câmera foi conferido com o do celular do Igor: está certo.'],
+      linhas: [['15:52', 'Bia de roupão; Carol passando base nela'], ['16:03', 'Carol fazendo o olho da Bia'], ['16:08', 'Detalhe do buquê; Carol ao fundo'],
+        ['16:12', 'Bia rindo; no espelho, o reflexo do Igor com a câmera e da Carol com o pincel'], ['16:15', 'Carol prendendo o véu'], ['16:24', 'Bia pronta, abraçada com a Carol']] },
+    { id: 's6', tipo: 'depo', titulo: 'Lena, a florista', essencial: true, texto: [
+      '"A Dona Glória ficou comigo na capela das 15h30 até umas 16h40, mexendo em cada arranjo. Não saiu nem para beber água."',
+      '"Ela não bebe e não chegou perto do bar o dia inteiro. Vive dizendo que o filho é novo demais para casar."'] },
+    { id: 's7', tipo: 'tempo', titulo: 'Livro da portaria', essencial: true, texto: ['A portaria fica a 300 metros da casa-sede, na entrada da fazenda.'],
+      linhas: [['16:05', 'Chega a juíza de paz. Sônia, a cerimonialista, recebe.'], ['16:05 a 16:25', 'Sônia e a juíza resolvem a vaga do carro e a taxa, na portaria.'], ['16:25', 'Sônia leva a juíza até a capela.']] },
+    { id: 's8', tipo: 'depo', titulo: 'Juca, o barman', essencial: true, texto: [
+      '"O Téo pediu uma caipirinha às 16h00, pegou um bolo de guardanapos e saiu às 16h05 dizendo que ia ao banheiro. Voltou às 16h20, suado, e pediu outra."',
+      '"O banheiro dos convidados fica no corredor da casa-sede, do lado da Sala do Relógio. Os primos dele ficaram aqui o tempo todo. Ele, não."'] },
+    { id: 's9', tipo: 'doc', titulo: 'Nota da joalheria e mensagem do noivo', essencial: true, texto: [
+      'Joalheria Vassouras, 27/12, 10h30: troca de um par de alianças de ouro amarelo com pedra por um par de ouro branco liso, sem pedra. Diferença paga: R$ 2.100.',
+      'Mensagem do Rafael para o Duda, 12h02: "Tá contigo! Não conta para ninguém que trocamos, minha mãe vai surtar com o gasto. Só a gente, a Bia e você sabem."'] },
+    { id: 's10', tipo: 'depo', titulo: 'Téo, irmão da noiva', essencial: true, texto: [
+      '"Fiquei no bar com os primos o tempo todo, pode perguntar."',
+      '"Agora, sinceramente: quem ia querer roubar duas argolinhas de ouro branco sem pedra nenhuma? Isso é coisa de quem quer acabar com o casamento. Tipo a Dona Glória, que vive dizendo que ainda dá tempo de desistir."'] },
+    { id: 's11', tipo: 'depo', titulo: 'Bia, a noiva', texto: [
+      '"No jantar de noivado, na frente de todo mundo, a Dona Glória levantou a taça e disse: \'Ainda dá tempo de desistir, meu filho.\' Virou piada na família, todo mundo repete."',
+      '"A Carol é ex do Rafa, mas hoje é minha melhor amiga. Ela chorou o dia inteiro, de emoção. E a Sônia tem a chave de todos os quartos da fazenda, viu?"'] },
+    { id: 's12', tipo: 'doc', titulo: 'Celular do Téo', essencial: true, texto: ['Mostrado pela namorada do Téo no dia seguinte, depois de muita insistência da família.'],
+      linhas: [['26/12, 23:40', 'Número desconhecido: "R$ 9 mil até domingo. Ou eu apareço no casamento da sua irmã."'], ['27/12, 09:15', 'Téo: "segunda eu pago, juro"'],
+        ['27/12, 19:02', 'Téo para "Compro Ouro Vassouras": "vocês abrem na segunda?"']] },
+    { id: 's13', tipo: 'objeto', titulo: 'A chave-mestra da cerimonialista', texto: [
+      'Sônia carrega um molho com as chaves de todos os quartos da casa-sede, inclusive da suíte da noiva.',
+      'A Sala do Relógio é a única sala da casa-sede sem fechadura: a porta é de correr.'] }
+  ],
+  como: [
+    { id: 'o1', txt: 'Saiu do bar "para ir ao banheiro", entrou na Sala do Relógio enquanto o padrinho fumava, pegou as alianças no paletó e deixou o bilhete.' },
+    { id: 'o2', txt: 'Pegou a chave-mestra da cerimonialista, destrancou a Sala do Relógio na hora da maquiagem e tirou as alianças do paletó pendurado.', nao: 'A Sala do Relógio não tem fechadura, não precisava de chave. E a Sônia estava na portaria.', pistas: ['s13', 's7'] },
+    { id: 'o3', txt: 'Trocou a caixinha por outra vazia e igual logo na saída da joalheria, ao meio-dia, e só deixou o bilhete dentro mais tarde.', nao: 'Às 15h50 o Seu Arnaldo viu as duas alianças dentro da caixinha.', pistas: ['s4'] },
+    { id: 'o4', txt: 'Tirou as alianças da caixinha na sessão de fotos dos padrinhos, às 15h, quando o paletó ficou largado numa cadeira.', nao: 'Às 15h50 elas ainda estavam na caixinha.', pistas: ['s4'] },
+    { id: 'o5', txt: 'Esperou o padrinho sair, entrou pela janela da Sala do Relógio vindo do jardim, pegou as alianças e saiu pelo mesmo caminho.', nao: 'Duda e Seu Arnaldo fumavam olhando para essa janela, e ninguém passou por ela.', pistas: ['s4'] }
+  ],
+  porque: [
+    { id: 'p1', txt: 'Impedir o casamento, como dizia o bilhete.', nao: 'O bilhete foi armado para culpar a Dona Glória com a frase que todo mundo conhecia. Ela estava na capela e nunca foi ao bar, de onde saiu o guardanapo.', pistas: ['s1', 's6', 's11'] },
+    { id: 'p2', txt: 'Pagar uma dívida com um agiota.' },
+    { id: 'p3', txt: 'Ciúme da ex-namorada do noivo.', nao: 'A Carol aparece nas fotos da suíte às 16h12, de pincel na mão.', pistas: ['s5'] },
+    { id: 'p4', txt: 'Esconder que tinha perdido as alianças.', nao: 'O Duda mostrou as alianças às 15h50 e às 16h12 fumava com o Seu Arnaldo.', pistas: ['s4'] },
+    { id: 'p5', txt: 'Criar um momento dramático para as fotos.', nao: 'O Igor estava fotografando a noiva: aparece no espelho na foto das 16h12.', pistas: ['s5'] }
+  ],
+  solucao: {
+    quem: 'teo', como: 'o1', porque: 'p2',
+    quemTxt: 'Téo, o irmão da noiva. O relógio marca o roubo às 16h12, quando todos os outros estavam acompanhados. Téo sumiu do bar das 16h05 às 16h20 "para ir ao banheiro", que fica ao lado da Sala do Relógio, levando guardanapos do bar. E ele se entregou no depoimento: falou em "ouro branco sem pedra", mas a troca das alianças era segredo dos noivos, do padrinho e do Seu Arnaldo. Só quem abriu a caixinha podia saber.',
+    comoTxt: 'Às 16h05, Téo deixou o bar com um bolo de guardanapos, entrou na Sala do Relógio, que não tem fechadura, e se espremeu entre o relógio e a parede para mexer no paletó. Foi esse esbarrão que parou o pêndulo às 16h12. Levou as alianças e deixou o bilhete escrito num guardanapo do bar.',
+    porqueTxt: 'Téo devia R$ 9 mil a um agiota que ameaçou aparecer no casamento. Na mesma noite, perguntou a uma loja de compra de ouro se abria na segunda. O bilhete com a frase famosa da Dona Glória era só para jogar a culpa nela.',
+    provas: { quem: ['s2', 's8', 's1', 's10', 's9', 's4'], como: ['s2', 's3', 's8', 's1'], porque: ['s12', 's11'] },
+    descartes: {
+      carol: { pistas: ['s5'], txt: 'Nas fotos das 16h03 às 16h24, inclusive às 16h12, ela está maquiando a noiva.' },
+      duda: { pistas: ['s4'], txt: 'Às 16h12 fumava com o Seu Arnaldo no jardim dos fundos.' },
+      gloria: { pistas: ['s6', 's11'], txt: 'Ficou na capela com a florista e nunca foi ao bar. A frase do bilhete era conhecida de todo mundo desde o jantar de noivado.' },
+      sonia: { pistas: ['s7', 's13'], txt: 'Das 16h05 às 16h25 estava na portaria, a 300 metros, com a juíza. A chave-mestra não serve para nada numa sala sem fechadura.' },
+      igor: { pistas: ['s5'], txt: 'Ele mesmo aparece no espelho da foto das 16h12, na suíte da noiva.' }
+    },
+    falsas: [
+      { pista: 's1', txt: 'O bilhete parecia uma ameaça de quem queria impedir o casamento. Era armação, mas o guardanapo do bar entregou de onde veio.' },
+      { pista: 's11', txt: 'A frase "ainda dá tempo de desistir" apontava para a Dona Glória. Era exatamente o que o Téo queria.' },
+      { pista: 's13', txt: 'A chave-mestra da Sônia parecia importante, mas a Sala do Relógio nem tem fechadura.' }
+    ]
+  }
+},
+
+/* ============================================================================================
+CASO 4 · O SUMIÇO NA POUSADA (médio)
+CADEIA DE PROVA
+- O folheto (v3) dá as regras do papagaio: "Boa noite, Zuleica!" só para a Zuleica; assobio do Flamengo para o Tião;
+  "Ladrão! Ladrão!" para estranho que mexe na gaiola; "Cadê o café?" quando vê luz. Asas aparadas: não voa.
+- Às 1h40 o Coronel disse "Boa noite, Zuleica!" e não houve grito nenhum a noite toda (v2): quem mexeu na gaiola foi a Zuleica.
+- Gustavo e Renata: estranhos fariam o Coronel gritar (v2, v3). Além disso, às 3h10 o Coronel estava na casa principal (v6),
+  com Gustavo longe, de volta só às 5h05 (v5). Eliminados.
+- Mila: ao vivo na varanda do chalé das 0h50 às 2h05, sem sair do quadro (v7). Eliminada.
+- Tião: no forró em Maringá das 0h às 3h30 (v10); e com ele o Coronel assobia (v3). Eliminado.
+- Zuleica: a frase (v2, v3), o Coronel pedindo café na despensa da casa dela às 3h10 (v6), álibi do remédio desmentido pela
+  camareira e pacote de sementes aberto na despensa (v12). Culpada.
+- Como: gaiola aberta sem força, capa dobrada (v1); caminho coberto até a casa e jardim sem pegadas (v4); despensa (v6).
+  Carro (v6, v5), soltar na mata (v3, v6), caixa de transporte (v2, v3, v6), sementes (v3, v4, v8) caem.
+- Por quê: ofício do IBAMA com vistoria às 9h e apreensão de ave sem registro (v11). Vender (v6, v13), viralizar (v7),
+  libertar (v9, v2, v3), vingança (v10) caem.
+- Pistas falsas: v5, v8, v9, v13.
+============================================================================================ */
+{
+  id: 'pousada', titulo: 'O Sumiço na Pousada', dif: 2, tempo: '25 a 30 min',
+  local: 'Pousada Vale das Brumas, Visconde de Mauá', quando: 'Madrugada de 30 de dezembro, entre 23h e 6h30',
+  crime: 'O Coronel, papagaio de 40 anos e alma da pousada, some da gaiola durante a madrugada.',
+  abertura: [
+    'Visconde de Mauá, madrugada de 30 de dezembro. A Pousada Vale das Brumas tem cinco chalés, um café da manhã famoso e uma estrela: o Coronel, papagaio de 40 anos que fala mais do que muita gente.',
+    'Às 23h, Dona Zuleica, a dona, cobriu a gaiola do Coronel com a capa de sempre, na varanda do café, e foi dormir. Às 6h30, a camareira encontrou a gaiola aberta e vazia.',
+    'Zuleica chamou a polícia aos prantos: "Roubaram o Coronel!" Ela tem certeza de que foi um hóspede. Além dela, estavam na pousada o caseiro e três hóspedes com algum interesse no papagaio.',
+    'Quem sumiu com o Coronel, como e por quê?'
+  ],
+  planta: { w: 20, h: 14,
+    salas: [['Casa principal\n(Zuleica)', 0, 0, 7, 5], ['Despensa', 0, 5, 3, 3], ['Recepção', 3, 5, 4, 3], ['Varanda\ndo café', 7, 0, 5, 4], ['Pergolado\n(coberto)', 7, 4, 5, 1.6],
+      ['Chalé 1', 14, 0, 3, 3], ['Chalé 2', 17, 0, 3, 3], ['Chalé 3', 14, 4, 3, 3], ['Chalé 4', 14, 8, 3, 3], ['Chalé 5', 17, 8, 3, 3],
+      ['Lago', 13, 12, 7, 2, 'ext'], ['Casa do\ncaseiro', 0, 10, 4, 4], ['Jardim de terra', 5, 8, 8, 4, 'ext']],
+    portas: [[7, 2, 'v'], [3, 6.5, 'v'], [7, 4.8, 'v'], [5, 8, 'h']],
+    marcas: [[10.4, 3.1, 'Gaiola do Coronel'], [1.5, 6.5, 'Despensa da casa principal'], [11.2, 4.8, 'Caminho coberto até a casa'], [15.5, 1.5, 'Chalé 1: Dr. Otto'],
+      [18.5, 1.5, 'Chalé 2: Gustavo'], [15.5, 9.5, 'Chalé 4: Renata'], [18.5, 9.5, 'Chalé 5: Mila'], [6, 13, 'Portão, com câmera']]
+  },
+  suspeitos: [
+    { id: 'zuleica', nome: 'Dona Zuleica', papel: 'Dona da pousada',
+      alibi: 'Cobri a gaiola às 23h, tomei meu remédio para dormir e só acordei com a Dalva gritando, às 6h30.',
+      visual: { cor: '#b0413e', pele: '#9a6446', cabelo: '#d9d9d9', corte: 'cacheado', roupa: '#c0392b', calca: '#5d4037', alt: 0 } },
+    { id: 'gustavo', nome: 'Gustavo Kraus', papel: 'Hóspede do Chalé 2, colecionador de aves',
+      alibi: 'Saí de carro de madrugada para buscar um amigo na rodoviária de Resende. Não encostei no papagaio.',
+      visual: { cor: '#6b8e23', pele: '#f3cfb3', cabelo: '#8a6d3b', corte: 'curto', barba: true, roupa: '#4e6e3a', calca: '#c2a878', alt: 2 } },
+    { id: 'renata', nome: 'Renata Paiva', papel: 'Hóspede do Chalé 4, veterinária',
+      alibi: 'Dormi cedo, lá pelas onze. Tinha trilha marcada às seis.',
+      visual: { cor: '#2a9d8f', pele: '#dca27f', cabelo: '#1d1d1d', corte: 'rabo', oculosClaro: true, roupa: '#2a9d8f', calca: '#264653', alt: 0 } },
+    { id: 'mila', nome: 'Mila Ventura', papel: 'Hóspede do Chalé 5, influenciadora de viagens',
+      alibi: 'Fiz live da lua até umas duas da manhã e apaguei.',
+      visual: { cor: '#ef476f', pele: '#f5d0b5', cabelo: '#ff8fab', corte: 'longo', roupa: '#ffd166', calca: '#ef476f', alt: -1 } },
+    { id: 'tiao', nome: 'Tião', papel: 'Caseiro, em aviso prévio',
+      alibi: 'Fui para o forró em Maringá. Voltei de madrugada e fui direto dormir.',
+      visual: { cor: '#7f8c3a', pele: '#6f4630', cabelo: '#222222', corte: 'chapeu', bigode: true, roupa: '#7f8c3a', calca: '#4a3b2a', alt: 1 } }
+  ],
+  pistas: [
+    { id: 'v1', tipo: 'pericia', titulo: 'A gaiola', essencial: true, texto: [
+      'A porta da gaiola foi aberta pelo trinco, sem força nenhuma. Não há uma pena no chão nem sinal de briga.',
+      'A capa foi dobrada com capricho e deixada na cadeira ao lado. O comedouro está cheio.',
+      'Para o Coronel sair sem escândalo, quem pegou sabia lidar com ele.'] },
+    { id: 'v2', tipo: 'depo', titulo: 'Dr. Otto, hóspede do Chalé 1', essencial: true, texto: [
+      '"Durmo mal e fico lendo na varanda do chalé, que dá de frente para a varanda do café. À 1h40 ouvi, bem claro, a voz do Coronel: \'Boa noite, Zuleica!\' Depois, silêncio."',
+      '"Não ouvi grito nenhum a noite toda. Às duas começou a chover forte e fui deitar, mas continuei acordado."'] },
+    { id: 'v3', tipo: 'doc', titulo: 'Folheto "Conheça o Coronel"', essencial: true, texto: [
+      'Do balcão da recepção: "O Coronel tem 40 anos e as asas aparadas: não voa, só anda e escala."',
+      '"Ele tem uma frase para cada um da casa. Para a Zuleica: \'Boa noite, Zuleica!\'. Para o Tião, o assobio do hino do Flamengo. Quando um estranho mexe na gaiola, grita \'Ladrão! Ladrão!\' até acordar a serra inteira."',
+      '"De manhã, quando vê uma luz acesa, pergunta: \'Cadê o café?\'"'] },
+    { id: 'v4', tipo: 'registro', titulo: 'Chuva da madrugada e o jardim', texto: [
+      'Às 6h30, o jardim de terra entre a varanda do café e os chalés estava liso, sem uma pegada: a chuva apagou o que passou antes das 4h, e ninguém andou ali depois.',
+      'O único caminho coberto é o pergolado, que liga a varanda do café à casa principal.'],
+      linhas: [['23:00', 'Céu limpo'], ['02:00', 'Começa uma chuva forte'], ['04:00', 'Fim da chuva']] },
+    { id: 'v5', tipo: 'registro', titulo: 'Câmera do portão', texto: ['Nenhum outro carro ou pedestre passou pelo portão a noite toda.'],
+      linhas: [['01:55', 'Sai o carro de Gustavo Kraus (Chalé 2). Vidros escuros.'], ['05:05', 'Volta o carro de Gustavo, com duas pessoas.']] },
+    { id: 'v6', tipo: 'depo', titulo: 'Seu Bené, porteiro da noite', essencial: true, texto: [
+      '"Às 3h10, no meio da chuva, ouvi o Coronel gritar \'Cadê o café?\' lá da casa principal, do lado da despensa, onde tinha acendido uma luz. Achei que a Dona Zuleica tinha levado ele para dentro por causa da chuva."',
+      '"Às 5h10 fiz o check-in do amigo do Gustavo, que chegou com ele de Resende."'] },
+    { id: 'v7', tipo: 'registro', titulo: 'Live da Mila', essencial: true, texto: [
+      'Arquivo do perfil @milaviaja: ao vivo da 0h50 às 2h05, da varanda do Chalé 5. "Lua cheia na serra, gente!"',
+      'Ela não sai do quadro nenhuma vez. À 1h40 está lendo comentários em voz alta. Ao fundo, só sapos. A live acaba quando a chuva começa.'] },
+    { id: 'v8', tipo: 'objeto', titulo: 'Sementes na varanda do Chalé 5', texto: [
+      'Sementes de girassol espalhadas na varanda do Chalé 5, o da Mila.',
+      'Nos stories das 17h, Mila aparece dando sementes para as maritacas: "Olha que fofas!"'] },
+    { id: 'v9', tipo: 'doc', titulo: 'Avaliação no site da pousada', texto: [
+      'Renata Paiva, 28/12, três estrelas: "Pousada linda, café maravilhoso. Mas o papagaio vive numa gaiola pequena demais e sem anilha. Como veterinária, fiquei triste."',
+      'No carro da Renata há uma caixa de transporte de animais, vazia. Ela diz que é do gato, que ficou com a irmã.'] },
+    { id: 'v10', tipo: 'registro', titulo: 'Foto do forró', essencial: true, texto: [
+      'Postada às 2h47 por um amigo, no Forró do Zé, em Maringá: Tião no meio do salão, dançando de chapéu.',
+      'O dono do forró confirma: Tião chegou à meia-noite e saiu às 3h30.'] },
+    { id: 'v11', tipo: 'doc', titulo: 'Ofício na gaveta da recepção', essencial: true, texto: [
+      'Ofício do IBAMA para a Pousada Vale das Brumas, recebido em 26/12:',
+      '"Recebemos denúncia de ave silvestre mantida sem anilha e sem registro. Vistoria agendada para 30/12, às 9h. Constatada a irregularidade, a ave será apreendida e o responsável, multado."'] },
+    { id: 'v12', tipo: 'depo', titulo: 'Dalva, a camareira', essencial: true, texto: [
+      '"Cheguei às 6h30 e dei de cara com a gaiola vazia. Gritei, e a Dona Zuleica apareceu na hora, já de roupa trocada, cabelo penteado e café passado."',
+      '"Engraçado, ela sempre diz que com o remédio só acorda às oito. E na despensa o pacote de semente do Coronel estava aberto, com uma toalha velha do lado."'] },
+    { id: 'v13', tipo: 'doc', titulo: 'Proposta antiga do Gustavo', texto: [
+      'E-mail de março: "Dona Zuleica, ofereço R$ 15 mil pelo Coronel. Tenho viveiro legalizado em Itatiaia."',
+      'Resposta: "O Coronel não tem preço."'] }
+  ],
+  como: [
+    { id: 'u1', txt: 'Levantou a capa, tirou o Coronel da gaiola e levou pelo caminho coberto até a despensa da casa principal, deixando a gaiola aberta.' },
+    { id: 'u2', txt: 'Enrolou o Coronel numa toalha, levou até um carro no estacionamento e saiu com ele pelo portão no meio da madrugada.', nao: 'Às 3h10, com o único carro da noite longe dali, o Coronel gritou "Cadê o café?" na despensa da casa principal.', pistas: ['v6', 'v5'] },
+    { id: 'u3', txt: 'Abriu a gaiola de propósito e soltou o Coronel na mata atrás da pousada, para ele sumir de vez sem deixar rastro.', nao: 'O Coronel tem as asas aparadas e não voa; às 3h10 estava dentro da casa principal.', pistas: ['v3', 'v6'] },
+    { id: 'u4', txt: 'Pôs o Coronel numa caixa de transporte de animais e atravessou o jardim até um dos chalés, onde escondeu a caixa no armário.', nao: 'Com um estranho, o Coronel teria gritado "Ladrão!", e ele foi ouvido na casa principal, não num chalé.', pistas: ['v2', 'v3', 'v6'] },
+    { id: 'u5', txt: 'Espalhou sementes de girassol da gaiola até um chalé e deixou o Coronel seguir a trilha sozinho, sem encostar nele.', nao: 'Ele não voa, o jardim não tinha pegadas, e as sementes do Chalé 5 eram para as maritacas.', pistas: ['v3', 'v4', 'v8'] }
+  ],
+  porque: [
+    { id: 'r1', txt: 'Vender o papagaio para um colecionador de aves.', nao: 'O Coronel ficou na própria pousada, na despensa. A oferta do Gustavo foi recusada meses antes, e ele estava longe.', pistas: ['v6', 'v13'] },
+    { id: 'r2', txt: 'Escapar da fiscalização, porque ele não tem registro.' },
+    { id: 'r3', txt: 'Viralizar com o mistério nas redes sociais.', nao: 'A Mila estava ao vivo no chalé quando o Coronel saiu da gaiola.', pistas: ['v7'] },
+    { id: 'r4', txt: 'Libertar o papagaio de uma gaiola pequena demais.', nao: 'A Renata reclamou da gaiola, mas com ela o Coronel teria gritado "Ladrão!". E ele continuou preso, só que na despensa.', pistas: ['v9', 'v2', 'v3'] },
+    { id: 'r5', txt: 'Vingança contra a dona por ter sido demitido.', nao: 'O Tião estava no forró em Maringá da meia-noite às 3h30.', pistas: ['v10'] }
+  ],
+  solucao: {
+    quem: 'zuleica', como: 'u1', porque: 'r2',
+    quemTxt: 'A própria Dona Zuleica. À 1h40 o Coronel disse "Boa noite, Zuleica!", a frase que só fala para ela, e não gritou "Ladrão!". Às 3h10 ele estava na despensa da casa dela, pedindo café. E o álibi do remédio caiu quando a camareira a encontrou acordada, vestida e com café pronto às 6h30.',
+    comoTxt: 'Zuleica levantou a capa (daí o "Boa noite, Zuleica!"), tirou o Coronel com calma, dobrou a capa, deixou a gaiola aberta e voltou pelo pergolado, o único caminho coberto, até a despensa. A chuva das 2h às 4h deixou o jardim liso, sem uma pegada para os chalés.',
+    porqueTxt: 'O IBAMA vinha às 9h vistoriar a pousada por causa de uma denúncia: o Coronel não tem anilha nem registro e seria apreendido. Zuleica inventou um roubo para o papagaio "sumir" antes da vistoria.',
+    provas: { quem: ['v2', 'v3', 'v6', 'v12'], como: ['v1', 'v2', 'v4', 'v6'], porque: ['v11', 'v12'] },
+    descartes: {
+      gustavo: { pistas: ['v2', 'v3', 'v6', 'v5'], txt: 'Com um estranho, o Coronel teria gritado "Ladrão!". E às 3h10 o papagaio estava na casa principal, enquanto Gustavo só voltou de Resende às 5h05.' },
+      renata: { pistas: ['v2', 'v3', 'v9'], txt: 'Com ela, o Coronel teria gritado "Ladrão!". A reclamação da gaiola e a caixa de transporte eram pistas falsas.' },
+      mila: { pistas: ['v7'], txt: 'Estava ao vivo, sem sair do quadro, da 0h50 às 2h05, inclusive à 1h40.' },
+      tiao: { pistas: ['v10', 'v3'], txt: 'Estava no forró em Maringá até as 3h30, e para ele o Coronel assobia o hino do Flamengo, não diz "Boa noite, Zuleica".' }
+    },
+    falsas: [
+      { pista: 'v5', txt: 'O carro do colecionador saindo de madrugada parecia a fuga perfeita. Era só a carona do amigo, e o Coronel continuou na pousada.' },
+      { pista: 'v8', txt: 'As sementes na varanda da Mila eram das maritacas da tarde.' },
+      { pista: 'v9', txt: 'A veterinária que reclamou da gaiola e tinha uma caixa de transporte no carro: suspeita sob medida, mas o papagaio não gritou.' },
+      { pista: 'v13', txt: 'A oferta de R$ 15 mil do Gustavo era antiga e foi recusada.' }
+    ]
+  }
+},
+
+/* ============================================================================================
+CASO 5 · O PONCHE DA VIRADA (difícil)
+CADEIA DE PROVA
+- Qual bebida: pela tabela (h2), Caetano tomou o ponche 1 e não passou mal (ponche 1 limpo); Teresa e Neide comeram camarão e
+  tomaram espumante e ficaram bem (camarão e espumante limpos); Kiki, vegetariana, só tomou o ponche 2 e o espumante e passou mal.
+  O laxante estava no ponche 2. Efeito em 10 a 20 min (h1) bate com a jarra servida às 22h25 e as cólicas a partir das 22h40.
+- Quando: Rosana preparou a jarra 2 na cozinha diante de Neide e Teresa, sem nada estranho (h3, h13), e levou à varanda às 22h15.
+  Foi batizada na varanda entre 22h15 e 22h25: o vídeo mostra um vulto de camisa vermelha mexendo no ponche durante o drone (h4).
+- Quem estava no jardim no vídeo: Murilo, Rosana, Caetano, Lauro (de vermelho) e Kiki (selfie 22h21) (h4).
+  Só Fred e Lauro usavam camisa vermelha (h5); Lauro aparece no jardim. O vulto era Fred.
+- Neide: na cozinha com Teresa das 22h às 23h40, de uniforme branco (h3, h13). Eliminada.
+- Rosana, Kiki, Murilo: no vídeo do jardim (h4) e passaram mal de verdade, na fila do banheiro (h7, h1). Eliminados.
+- Caetano: no vídeo (h4) e no sofá durante a correria, sob os olhos da Bebel (h9). Eliminado. A maleta destrancada no hall (h6) é pista falsa.
+- O caderno estava no atril às 22h45 (h9). Daí até 23h40 ninguém passou da sala para o escritório (h9); a entrada foi pela
+  varanda lateral, com terra vermelha do canteiro no tapete (h10). Fred saiu pela varanda às 22h55 (h9), mentiu que foi ao banheiro
+  de cima, que está interditado (h7, h8), fingiu passar mal (h1), serviu o ponche sem beber (h5) e tem terra vermelha no sapatênis (h11). Culpado.
+- Como: ponche 2 batizado com o laxante da maleta (h2, h4, h6), roubo pela varanda lateral (h9, h10). Jarra 1 (h2, h9), espumante (h2),
+  cozinha (h3, h13), camarão (h2, h5) caem.
+- Por quê: tentou vender o caderno ao Murilo dez dias antes e insistiu: "tem gente que paga" (h12); dívidas (h13).
+  Crédito da Neide (h13), concurso da Rosana (h9, h10), livro do editor (h12, h4), pegadinha (h12) caem.
+- Pistas falsas: h6 (maleta do médico), h3 (a frase da Neide sobre as receitas).
+============================================================================================ */
+{
+  id: 'ponche', titulo: 'O Ponche da Virada', dif: 3, tempo: '30 a 35 min',
+  local: 'Casa da família Albuquerque, Serra de Araras', quando: 'Réveillon passado, 31/12/2025, entre 22h e 23h40',
+  crime: 'Metade da festa passa mal depois do ponche e, na confusão, o caderno de receitas da avó desaparece.',
+  abertura: [
+    'Serra de Araras, Réveillon do ano passado. Na casa dos Albuquerque, a tradição é sagrada: ceia às 21h30, concurso de ponche e lentilha à meia-noite, pela receita do caderno da Dona Teresa.',
+    'O caderno é a joia da família: sessenta anos de receitas escritas à mão, aberto num atril no escritório. Uma editora queria publicar. Dona Teresa disse não.',
+    'Às 22h40, o desastre: quatro pessoas passaram mal ao mesmo tempo, com cólica e corrida desesperada ao banheiro. O médico da família reconheceu um laxante forte. Nada grave, muita vergonha.',
+    'Às 23h40, quando Dona Teresa foi buscar o caderno para a receita da meia-noite, o atril estava vazio.',
+    'Alguém batizou a festa e levou o caderno. Seis pessoas tinham motivo e oportunidade. Quem foi, como e por quê?'
+  ],
+  planta: { w: 20, h: 14,
+    salas: [['Cozinha', 0, 0, 6, 5], ['Sala\n(sofá)', 6, 0, 5.5, 5], ['Banheiro', 11.5, 0, 2.5, 2.6], ['Escada', 11.5, 2.6, 2.5, 2.4], ['Escritório\n(atril)', 14, 0, 6, 5],
+      ['Varanda (mesa do ponche)', 0, 5, 14, 3, 'ext'], ['Varanda\nlateral', 14, 5, 6, 3, 'ext'], ['Jardim gramado (drone)', 0, 8, 15, 6, 'ext'], ['Hortênsias\n(terra\nvermelha)', 15.5, 8.5, 4.5, 3.5, 'ext']],
+    portas: [[3, 5, 'h'], [9, 5, 'h'], [6, 2.5, 'v'], [14, 2.5, 'v'], [11.5, 1.6, 'v'], [17, 5, 'h'], [14, 6.5, 'v']],
+    marcas: [[3, 6.5, 'Mesa do ponche'], [17.5, 3, 'Atril do caderno'], [8, 3.2, 'Sofá: Dr. Caetano atendendo'], [12.75, 1.9, 'Banheiro de baixo'],
+      [12.75, 4.2, 'Escada para o banheiro de cima e o hall (maleta do médico)'], [18.6, 5, 'Porta do escritório para a varanda lateral'], [7, 11, 'Teste do drone']]
+  },
+  suspeitos: [
+    { id: 'rosana', nome: 'Rosana', papel: 'Cunhada da Dona Teresa, fez o ponche',
+      alibi: 'Fiz as duas jarras de ponche e levei para a varanda. Depois fui ver o drone e passei mal como todo mundo.',
+      visual: { cor: '#e76f51', pele: '#e4b18e', cabelo: '#8b2e1f', corte: 'longo', roupa: '#f4a261', calca: '#6d4c41', alt: 0 } },
+    { id: 'fred', nome: 'Fred', papel: 'Neto da Dona Teresa',
+      alibi: 'Passei mal também. Fui ao banheiro de cima, porque o de baixo estava com fila.',
+      visual: { cor: '#a4161a', pele: '#e9b995', cabelo: '#2c1b12', corte: 'topete', roupa: '#d62828', calca: '#1d3557', alt: 2 } },
+    { id: 'caetano', nome: 'Dr. Caetano', papel: 'Médico e amigo da família',
+      alibi: 'Vi o drone no jardim e, quando começou a correria, atendi todo mundo no sofá da sala.',
+      visual: { cor: '#5c7c8a', pele: '#c68e65', cabelo: '#bdbdbd', corte: 'curto', bigode: true, oculosClaro: true, roupa: '#e8eef2', calca: '#37474f', alt: 2 } },
+    { id: 'kiki', nome: 'Kiki', papel: 'Prima influenciadora, filmou a noite toda',
+      alibi: 'Eu estava filmando o drone e depois passei mal. Está tudo no meu celular.',
+      visual: { cor: '#9d4edd', pele: '#f2cba8', cabelo: '#7b2cbf', corte: 'coque', oculos: true, roupa: '#ff70a6', calca: '#1b263b', alt: -1 } },
+    { id: 'murilo', nome: 'Murilo', papel: 'Editor que queria publicar o caderno',
+      alibi: 'Eu pilotava o drone de luzes no jardim. Depois passei mal. Vergonha total.',
+      visual: { cor: '#2a6f97', pele: '#8a5a3c', cabelo: '#111111', corte: 'curto', barba: true, oculosClaro: true, roupa: '#264653', calca: '#c9ada7', alt: 1 } },
+    { id: 'neide', nome: 'Neide', papel: 'Cozinheira da casa há 25 anos',
+      alibi: 'Fiquei na cozinha com a Dona Teresa, catando lentilha para a meia-noite.',
+      visual: { cor: '#8d6e63', pele: '#7b4b33', cabelo: '#222222', corte: 'lenco', lenco: '#4a90d9', avental: true, roupa: '#f0f0f0', calca: '#f0f0f0', alt: 0 } }
+  ],
+  pistas: [
+    { id: 'h1', tipo: 'doc', titulo: 'Anotações do Dr. Caetano', texto: [
+      'Atendimento no sofá da sala, a partir das 22h40. "Pelo efeito tão rápido, só pode ser Expurgol gotas: age de 10 a 20 minutos depois de engolido."'],
+      linhas: [['Tio Lauro', 'cólica forte, suor frio: laxante'], ['Rosana', 'cólica, febre baixa: laxante'], ['Kiki', 'cólica, chorando: laxante'], ['Murilo', 'cólica: laxante'],
+        ['Fred', 'diz que passou mal. Pressão, pulso e barriga normais, sem cólica. Recusou remédio.']] },
+    { id: 'h2', tipo: 'doc', titulo: 'Quem comeu e bebeu o quê', essencial: true, texto: [
+      'Tabela montada pela Kiki com os vídeos da noite e as perguntas da mesa. "Ponche 1" é a jarra servida às 21h30; "Ponche 2", a segunda jarra, servida às 22h25.'],
+      tabela: { cab: ['', 'Camarão', 'Ponche 1', 'Ponche 2', 'Espumante', 'Passou mal?'], linhas: [
+        ['Dona Teresa', 'sim', 'não', 'não', 'sim', 'não'], ['Tio Lauro', 'sim', 'sim', 'sim', 'sim', 'sim'], ['Rosana', 'sim', 'sim', 'sim', 'sim', 'sim'],
+        ['Kiki (vegetariana)', 'não', 'não', 'sim', 'sim', 'sim'], ['Murilo', 'sim', 'sim', 'sim', 'não', 'sim'], ['Dr. Caetano', 'sim', 'sim', 'não', 'sim', 'não'],
+        ['Neide', 'sim', 'não', 'não', 'sim', 'não'], ['Fred', 'sim', 'sim', 'diz que sim', 'sim', 'diz que sim'], ['Bebel, 12 anos', 'sim', 'não', 'não', 'não', 'não']] } },
+    { id: 'h3', tipo: 'depo', titulo: 'Neide, a cozinheira', texto: [
+      '"Às 22h10 a Rosana fez a segunda jarra aqui na cozinha, na minha frente e da Dona Teresa: abacaxi, vinho, guaraná e gelo. Mais nada. Às 22h15 levou direto para a varanda."',
+      '"Eu e a Dona Teresa ficamos catando lentilha aqui até quase meia-noite. Eu de uniforme branco, como sempre."',
+      '"Aquele caderno? Metade das receitas fui eu que inventei. Todo mundo sabe e ninguém fala."'] },
+    { id: 'h4', tipo: 'registro', titulo: 'Vídeo da Kiki: o teste do drone', essencial: true, texto: [
+      'Gravado no jardim das 22h18 às 22h24, enquanto Murilo testava o drone de luzes da meia-noite.',
+      'No quadro: Murilo com o controle; Rosana, Dr. Caetano e Tio Lauro, de camisa vermelha, aplaudindo. Às 22h21 Kiki vira a câmera para uma selfie.',
+      'Ao fundo, na varanda iluminada, um vulto de camisa vermelha mexe na mesa do ponche e volta para a sombra.'] },
+    { id: 'h5', tipo: 'depo', titulo: 'Kiki, a prima', essencial: true, texto: [
+      '"O Fred não quis ver o drone, disse que ia procurar gelo na varanda. Ele e o Tio Lauro estavam com a mesma camisa vermelha, presente da vó para os dois."',
+      '"Às 22h25 foi o Fred que serviu o ponche novo para todo mundo, copo por copo. Só não pegou o dele."',
+      '"Eu sou vegetariana, nem cheguei perto do camarão."'] },
+    { id: 'h6', tipo: 'pericia', titulo: 'A maleta do Dr. Caetano', texto: [
+      'A maleta ficou no armário do hall desde as 20h, destrancada. Dentro, um frasco de Expurgol gotas pela metade, limpo de digitais.',
+      'Caetano jura que estava cheio: "Trouxe para a Dona Teresa, que sofre do intestino." Todo mundo passa pelo hall para subir a escada.'] },
+    { id: 'h7', tipo: 'tempo', titulo: 'Fila do banheiro', essencial: true, texto: [
+      'Escrita a lápis pela Bebel, 12 anos, que se nomeou fiscal da fila do banheiro de baixo. No rodapé: "Tio Fred disse que ia no de cima."'],
+      linhas: [['22:41', 'Tio Lauro'], ['22:44', 'Kiki'], ['22:47', 'Murilo'], ['22:52', 'Rosana'], ['22:58', 'Tio Lauro de novo'], ['23:03', 'Kiki de novo'],
+        ['23:09', 'Murilo de novo'], ['23:12', 'Rosana de novo'], ['23:20', 'Tio Lauro (DE NOVO!!!)']] },
+    { id: 'h8', tipo: 'objeto', titulo: 'Porta do banheiro de cima', essencial: true, texto: [
+      'Na porta, uma folha presa com fita: "INTERDITADO. Sem água desde o Natal. Encanador dia 3."',
+      'O registro está fechado e amarrado com arame. A privada está seca.'] },
+    { id: 'h9', tipo: 'depo', titulo: 'Bebel, 12 anos', essencial: true, texto: [
+      '"Às 22h45 eu fui no escritório pegar papel e lápis para a lista. O caderno da vó estava aberto no atril, como sempre."',
+      '"Depois fiquei sentada na escada da sala anotando. O Dr. Caetano cuidou de todo mundo no sofá e não saiu de lá. Ninguém passou pela sala para o escritório até a vó ir lá, às 23h40."',
+      '"Às 22h55 o Tio Fred saiu para a varanda, para o lado do escritório, dizendo que ia tomar um ar."'] },
+    { id: 'h10', tipo: 'pericia', titulo: 'O escritório', essencial: true, texto: [
+      'O atril está vazio. A porta que dá para a varanda lateral estava destrancada.',
+      'No tapete, marcas de terra vermelha úmida, da porta da varanda lateral até o atril.',
+      'O único lugar com terra vermelha na casa é o canteiro de hortênsias, logo na saída dessa porta. O jardim do drone é todo gramado.'] },
+    { id: 'h11', tipo: 'objeto', titulo: 'Sapatênis no quarto do Fred', texto: [
+      'Embaixo da cama do Fred, um sapatênis com a sola suja de terra vermelha ainda úmida.',
+      'Fred diz que "deve ter pisado em algum lugar".'] },
+    { id: 'h12', tipo: 'doc', titulo: 'Print enviado por Murilo à Dona Teresa', essencial: true, texto: ['No dia 1º, Murilo mostrou à Dona Teresa uma conversa de dez dias antes.'],
+      linhas: [['20/12, Fred', 'Consigo o caderno da vó para você até dia 2. Mesmo preço que você ofereceu para ela?'], ['20/12, Murilo', 'Só compro com a assinatura da Dona Teresa. Não me procure mais com isso.'],
+        ['20/12, Fred', 'Você que sabe. Tem gente que paga.']] },
+    { id: 'h13', tipo: 'depo', titulo: 'Dona Teresa', essencial: true, texto: [
+      '"A Neide não saiu do meu lado na cozinha das 22h até eu ir buscar o caderno, às 23h40. Nem para ver o drone."',
+      '"O caderno ia ficar para a Neide e para a Bebel. Estava na carta que eu ia ler à meia-noite: se um dia virar livro, a Neide assina comigo."',
+      '"O Fred anda cheio de dívidas. Me pediu dinheiro de novo semana passada."'] }
+  ],
+  como: [
+    { id: 'x1', txt: 'Pingou o laxante da maleta do médico na segunda jarra durante o drone e, na correria, entrou no escritório pela varanda lateral.' },
+    { id: 'x2', txt: 'Pingou o laxante na primeira jarra, antes da ceia, e na correria atravessou a sala até o escritório para pegar o caderno.', nao: 'O Dr. Caetano bebeu da primeira jarra e não passou mal. E a Bebel garante que ninguém passou pela sala para o escritório.', pistas: ['h2', 'h9'] },
+    { id: 'x3', txt: 'Batizou as garrafas de espumante na geladeira e, enquanto todos corriam para o banheiro, foi buscar o caderno no escritório.', nao: 'Dona Teresa, Neide e Dr. Caetano tomaram espumante e ficaram bem.', pistas: ['h2'] },
+    { id: 'x4', txt: 'Pôs o laxante na segunda jarra ainda na cozinha, durante o preparo, e depois pegou o caderno pela porta da varanda lateral.', nao: 'Neide e Dona Teresa viram a Rosana preparar a jarra só com a receita.', pistas: ['h3', 'h13'] },
+    { id: 'x5', txt: 'Não houve laxante nenhum: o camarão da ceia estava estragado, e alguém só aproveitou a confusão para levar o caderno.', nao: 'Kiki é vegetariana, não comeu camarão e passou mal. Dona Teresa comeu camarão e ficou bem.', pistas: ['h2', 'h5'] }
+  ],
+  porque: [
+    { id: 'y1', txt: 'Vender o caderno de receitas para quem pagasse mais.' },
+    { id: 'y2', txt: 'Garantir o crédito das receitas que inventou.', nao: 'A Neide já ia assinar o livro e herdar o caderno, pela carta da Dona Teresa, e não saiu da cozinha.', pistas: ['h13'] },
+    { id: 'y3', txt: 'Estragar o concurso de ponche da Rosana.', nao: 'O laxante foi só a distração: a corrida ao banheiro esvaziou a casa para o roubo do caderno.', pistas: ['h9', 'h10'] },
+    { id: 'y4', txt: 'Publicar as receitas num livro da própria editora.', nao: 'Murilo recusou o negócio por escrito e estava pilotando o drone quando o ponche foi batizado.', pistas: ['h12', 'h4'] },
+    { id: 'y5', txt: 'Uma pegadinha de Réveillon que saiu do controle.', nao: 'O Fred tentou vender o caderno dez dias antes: era plano, não brincadeira.', pistas: ['h12'] }
+  ],
+  solucao: {
+    quem: 'fred', como: 'x1', porque: 'y1',
+    quemTxt: 'Fred, o neto. O vulto de camisa vermelha na varanda às 22h21 não podia ser o Tio Lauro, que aparece aplaudindo o drone no mesmo vídeo. Fred serviu o ponche e não bebeu, fingiu passar mal (o médico não achou nada), disse que foi ao banheiro de cima, que está interditado e seco, e saiu para a varanda às 22h55. A terra vermelha do canteiro estava no tapete do escritório e no sapatênis dele.',
+    comoTxt: 'Fred tirou o Expurgol da maleta destrancada no hall e, durante o teste do drone, pingou na segunda jarra. Às 22h25 serviu todo mundo. Às 22h40 começou a correria; com Bebel e Dr. Caetano presos na sala, ele saiu pela varanda, passou pelo canteiro de hortênsias, entrou no escritório pela porta da varanda lateral e levou o caderno.',
+    porqueTxt: 'Endividado, Fred tentou vender o caderno ao Murilo dez dias antes, ouviu um não e respondeu: "Tem gente que paga." O laxante foi a distração para esvaziar a casa.',
+    provas: { quem: ['h4', 'h5', 'h1', 'h7', 'h8', 'h9', 'h10', 'h11'], como: ['h2', 'h4', 'h5', 'h6', 'h9', 'h10'], porque: ['h12', 'h13'] },
+    descartes: {
+      rosana: { pistas: ['h4', 'h3', 'h7'], txt: 'Estava no vídeo do drone quando a jarra foi batizada, preparou o ponche na frente da Neide e passou mal de verdade.' },
+      caetano: { pistas: ['h4', 'h9', 'h6'], txt: 'Aparece no vídeo do drone e passou a correria no sofá, sob os olhos da Bebel. O frasco da maleta estava ao alcance de qualquer um no hall.' },
+      kiki: { pistas: ['h4', 'h7', 'h2'], txt: 'Filmava o drone, com selfie às 22h21, e passou mal de verdade.' },
+      murilo: { pistas: ['h4', 'h7', 'h12'], txt: 'Pilotava o drone, passou mal e recusou comprar o caderno pelas costas da Dona Teresa.' },
+      neide: { pistas: ['h13', 'h3'], txt: 'Ficou na cozinha com a Dona Teresa das 22h às 23h40, de uniforme branco, não de camisa vermelha.' }
+    },
+    falsas: [
+      { pista: 'h6', txt: 'O laxante saiu da maleta do médico, e ele nem bebeu da segunda jarra. Parecia culpa, mas a maleta estava destrancada no hall, ao alcance de todos.' },
+      { pista: 'h3', txt: '"Metade das receitas é minha" dava motivo à Neide, mas ela ia assinar o livro e não saiu da cozinha.' }
+    ]
+  }
+},
+
+/* ============================================================================================
+CASO 6 · O GOLPE DO BOLÃO DA VIRADA (difícil)
+CADEIA DE PROVA
+- O que aconteceu: o bilhete certo foi fotografado ao ser lacrado em 29/12 (g3); o bilhete achado em 1º/1 é outro, emitido em
+  30/12, às 16h02 (g1), depois do lacre. O envelope é novo, com assinaturas decalcadas da ata original (g4). Troca depois do lacre.
+- Quando: o cofre foi aberto às 3h12 de 1º/1 com o código 2, do síndico (g5), com a câmera da portaria sem energia das 3h05 às 3h20 (g6).
+- Wagner: em Copacabana às 3h11, a 1h40 dali (g8). Eliminado. O código dele ficava num post-it na gaveta de casa, junto da ata original (g15).
+- Célia e Patrícia: brindando no salão às 3h10 (g9); Patrícia só voltou ao apartamento às 4h35 (g10). Eliminadas.
+- Juninho: bastão de ronda no Bloco C às 3h10 e na garagem às 3h14, longe da portaria (g7); o código dele não foi usado (g5). Eliminado.
+- Amadeu: em Niterói desde as 7h do dia 30 (g14), antes até da compra do bilhete falso. Eliminado.
+- Lucas: o cartão do 701, onde só ele ficou (g15, g10), desce às 3h08 e sobe às 3h24, cobrindo o apagão da câmera (g10, g6);
+  tinha acesso ao post-it e à ata original (g15, g4); o bilhete falso foi comprado por um rapaz de boné do Botafogo (g11), que ele nunca tira (g12). Culpado.
+- Como: g1, g4, g5, g6, g7, g15. Vapor (g4), troca no lacre (g3, g1), bolão nunca registrado (g3), porteiro com o código 3 (g5, g7) caem.
+- Por quê: dívida de R$ 23.400 em site de apostas, cobrança judicial, "a virada vai ser minha virada" (g16).
+  Proteger o pai (g13), moto (g12, g7), números "dele" (g14), vingança (g13, g16) caem.
+- Pistas falsas: g13 (acusação contra o síndico), g14 (o bilhete do Amadeu), g12 (moto nova do Juninho), g11 (Patrícia trabalha na lotérica).
+============================================================================================ */
+{
+  id: 'bolao', titulo: 'O Golpe do Bolão da Virada', dif: 3, tempo: '30 a 35 min',
+  local: 'Condomínio Vista Serra, Teresópolis', quando: 'Madrugada de 1º de janeiro de 2026',
+  crime: 'O bilhete premiado do bolão do condomínio é trocado dentro do cofre da portaria.',
+  abertura: [
+    'Teresópolis, Réveillon do ano passado. No Condomínio Vista Serra, doze moradores fizeram um bolão da Mega da Virada: R$ 50 por cota, números escolhidos em reunião e bilhete guardado num envelope lacrado, no cofre da portaria.',
+    'No sorteio da noite de 31, a sorte veio: o bolão acertou a quina. R$ 86 mil para dividir entre os doze. Teve grito na varanda, abraço no elevador e promessa de churrasco.',
+    'Em 1º de janeiro, às 10h, os moradores abriram o cofre para conferir. O envelope estava lá, com as três assinaturas na aba. Mas o bilhete lá dentro tinha outros números.',
+    'Bilhete de loteria é do portador: quem estiver com ele recebe o prêmio. Seis pessoas tinham acesso, motivo ou conhecimento para o golpe. Quem trocou, como e por quê?'
+  ],
+  planta: { w: 20, h: 14,
+    salas: [['Bloco A\n(elevador)', 0, 0, 6, 6], ['Bloco B', 7, 0, 6, 6], ['Bloco C', 14, 0, 6, 6], ['Salão de\nfestas', 6, 8, 5, 4], ['Garagem', 13, 7.5, 7, 3],
+      ['Piscina', 13, 11.2, 4, 2.8, 'ext'], ['Quadra', 17.2, 11.2, 2.8, 2.8, 'ext'], ['Portaria\n(cofre)', 0, 9, 5, 5], ['Jardim', 0, 6, 13, 2, 'ext']],
+    portas: [[3, 6, 'h'], [10, 6, 'h'], [17, 6, 'h'], [2.5, 9, 'h'], [8.5, 8, 'h'], [16.5, 7.5, 'h']],
+    marcas: [[1.4, 12.6, 'Cofre e câmera da portaria'], [3, 2.5, 'Elevador do Bloco A (cartões registrados)'], [8.5, 10, 'Festa da madrugada'],
+      [17, 2.5, 'Bloco C (ponto da ronda)'], [18.6, 12.6, 'Quadra (ponto da ronda)'], [4.5, 13.5, 'Portão de entrada']]
+  },
+  suspeitos: [
+    { id: 'wagner', nome: 'Wagner', papel: 'Síndico, organizou o bolão',
+      alibi: 'Passei a virada em Copacabana com a minha esposa. Só voltei no dia 1º, à tarde.',
+      visual: { cor: '#7d8597', pele: '#d8a27c', cabelo: '#555555', corte: 'curto', bigode: true, roupa: '#f5f5f5', calca: '#f5f5f5', alt: 2 } },
+    { id: 'celia', nome: 'Dona Célia', papel: 'Tesoureira, guardou o envelope no cofre',
+      alibi: 'Fiquei na festa do salão até de manhã. Todo mundo me viu dançando.',
+      visual: { cor: '#c9971a', pele: '#6b4430', cabelo: '#e6e6e6', corte: 'coque', oculosClaro: true, roupa: '#f2c14e', calca: '#f2c14e', alt: -1 } },
+    { id: 'juninho', nome: 'Juninho', papel: 'Porteiro da noite',
+      alibi: 'Eu estava na ronda. A portaria fica vazia uns vinte minutos, é normal.',
+      visual: { cor: '#1f3b73', pele: '#5a3825', cabelo: '#111111', corte: 'bone', roupa: '#1f3b73', calca: '#1f3b73', alt: 1 } },
+    { id: 'patricia', nome: 'Patrícia', papel: 'Moradora, trabalha numa lotérica',
+      alibi: 'Estava na festa do salão com a Célia. Fui eu que percebi a troca, de manhã.',
+      visual: { cor: '#00a896', pele: '#f0c4a0', cabelo: '#3d2314', corte: 'rabo', roupa: '#00a896', calca: '#2b2d42', alt: 0 } },
+    { id: 'amadeu', nome: 'Seu Amadeu', papel: 'Morador, escolheu os números do bolão',
+      alibi: 'Viajei para a casa da minha filha, em Niterói, no dia 30. Voltei só no dia 2.',
+      visual: { cor: '#8d6e63', pele: '#e8c3a0', cabelo: '#f0f0f0', corte: 'curto', barba: true, oculosClaro: true, roupa: '#8d6e63', calca: '#4e342e', alt: -1 } },
+    { id: 'lucas', nome: 'Lucas', papel: 'Filho do síndico, 19 anos',
+      alibi: 'Fiquei em casa jogando online a noite toda. Nem saí do quarto.',
+      visual: { cor: '#2b2b2b', pele: '#d9a47e', cabelo: '#2a1a10', corte: 'bone', roupa: '#111111', estampa: '#ffffff', calca: '#3a3a3a', alt: 1 } }
+  ],
+  pistas: [
+    { id: 'g1', tipo: 'objeto', titulo: 'O bilhete do envelope', essencial: true, texto: [
+      'Bilhete encontrado no envelope em 1º/1, às 10h02.',
+      'Números: 03 · 11 · 19 · 27 · 38 · 50. Aposta simples, "surpresinha" (números escolhidos pela máquina).',
+      'Emitido em 30/12/2025, às 16h02, na Lotérica Sorte Grande, terminal 2.'] },
+    { id: 'g2', tipo: 'doc', titulo: 'Ata da reunião do bolão', texto: [
+      '28/12/2025, salão de festas. Doze cotas de R$ 50. Números escolhidos por Seu Amadeu, "pela numerologia": 07 · 13 · 22 · 31 · 44 · 58.',
+      'O bilhete fica num envelope lacrado no cofre da portaria até o resultado. Assinam: Wagner (síndico), Célia (tesoureira) e Amadeu. A ata original fica com o síndico.'] },
+    { id: 'g3', tipo: 'registro', titulo: 'Foto do lacre, 29/12', essencial: true, texto: [
+      'Foto do celular da Célia, 29/12, 19h: Wagner, Célia e Amadeu na portaria, segurando o bilhete aberto antes de lacrar. Dá para ler os números: 07 · 13 · 22 · 31 · 44 · 58, emitido em 29/12, às 10h13.',
+      'Na foto seguinte, os três assinam a aba do envelope.',
+      'Resultado da Mega da Virada: 07 · 13 · 22 · 31 · 44 · 60. Cinco acertos: quina.'] },
+    { id: 'g4', tipo: 'pericia', titulo: 'As assinaturas da aba', essencial: true, texto: [
+      'Exame do Seu Hermes, calígrafo aposentado do Bloco B: as três assinaturas foram decalcadas. Há risco de grafite por baixo da tinta, e o traço é lento, tremido, sem pressão.',
+      'Comparadas com a ata original, coincidem milímetro a milímetro, como papel vegetal por cima. "Ninguém assina três vezes igual. Isto foi copiado da ata."',
+      'O envelope é novo, igual aos do condomínio, que ficam na gaveta da portaria.'] },
+    { id: 'g5', tipo: 'registro', titulo: 'Registro do cofre eletrônico', essencial: true, texto: ['Cada código é pessoal: o 1 é da Célia, o 2 do Wagner e o 3 dos porteiros.'],
+      linhas: [['29/12, 19:20', 'Código 1 (tesoureira): envelope guardado'], ['31/12, 19:30', 'Código 3 (portaria): chaves do salão de festas'], ['01/01, 03:12', 'Código 2 (síndico)'],
+        ['01/01, 10:02', 'Código 1 (tesoureira): abertura com os moradores']] },
+    { id: 'g6', tipo: 'registro', titulo: 'Gravador da câmera da portaria', essencial: true, texto: [
+      'Câmera 1, portaria e cofre: sem sinal das 3h05 às 3h20 de 1º/1. O cabo de força foi tirado da tomada atrás do balcão e recolocado depois.',
+      'As outras câmeras do condomínio estavam desligadas desde novembro, esperando conserto.'] },
+    { id: 'g7', tipo: 'tempo', titulo: 'Bastão de ronda do Juninho', essencial: true, texto: [
+      'Cada ponto só registra se o bastão encostar no sensor. Do Bloco C, da garagem ou da quadra até a portaria são uns quatro minutos a pé.'],
+      linhas: [['03:02', 'Bloco A'], ['03:06', 'Bloco B'], ['03:10', 'Bloco C'], ['03:14', 'Garagem'], ['03:18', 'Piscina'], ['03:22', 'Quadra'], ['03:30', 'Portaria']] },
+    { id: 'g8', tipo: 'registro', titulo: 'Selfie do síndico em Copacabana', essencial: true, texto: [
+      'Postada por Sandra, a esposa do Wagner, às 3h11 de 1º/1: os dois de branco num quiosque de Copacabana. "Três da manhã e a gente aqui! Feliz 2026!"',
+      'De Teresópolis a Copacabana são 1h40 de carro.'] },
+    { id: 'g9', tipo: 'registro', titulo: 'Fotos da festa no salão', essencial: true, texto: [
+      'Fotos do DJ, com horário: às 3h10, o "brinde da madrugada", com Célia e Patrícia de taça na mão; às 3h25, as duas dançando "Evidências".',
+      'A festa foi até as 4h30.'] },
+    { id: 'g10', tipo: 'registro', titulo: 'Cartões do elevador do Bloco A', essencial: true, texto: [
+      'No Bloco A, os participantes do bolão são o 701 (Wagner, Sandra e o filho, Lucas) e o 504 (Patrícia).'],
+      linhas: [['02:40', 'Apto 302 sobe (casal Pimentel, fora do bolão)'], ['03:08', 'Apto 701 desce do 7º ao térreo'], ['03:24', 'Apto 701 sobe do térreo ao 7º'], ['04:35', 'Apto 504 sobe']] },
+    { id: 'g11', tipo: 'depo', titulo: 'Patrícia, da lotérica', texto: [
+      '"Eu trabalho na Sorte Grande. No dia 30, lá pelas quatro da tarde, um rapaz de boné do Botafogo fez uma surpresinha no terminal 2 e pagou em dinheiro. Nem olhou os números."',
+      '"Não vi o rosto, a fila estava enorme. Só lembro do boné. E em 1º/1, quando abrimos o envelope, vi na hora que o bilhete era outro."'] },
+    { id: 'g12', tipo: 'depo', titulo: 'Juninho, o porteiro', texto: [
+      '"Às 3h14, lá da garagem, vi a luz da portaria acesa. Achei que eu tinha esquecido ligada."',
+      '"O Lucas do 701 vive de boné do Botafogo, nunca tira. Eu só sei o código 3; o do síndico, nunca soube."',
+      '"A moto nova? Comprei com o décimo terceiro e um carnê de 36 vezes."'] },
+    { id: 'g13', tipo: 'doc', titulo: 'Ata da assembleia de novembro', texto: [
+      'Moradores acusam o síndico de gastar o fundo de obras sem nota fiscal. Bate-boca e ameaça de destituição.',
+      'Em 15/12, uma comissão conferiu as contas e aprovou tudo. Assunto encerrado.'] },
+    { id: 'g14', tipo: 'doc', titulo: 'O bilhete do Seu Amadeu', texto: [
+      'Seu Amadeu mostrou um bilhete próprio, comprado em 28/12, com os mesmos números do bolão: "Eu sabia que iam sair!" Ganhou a quina sozinho também.',
+      'Junto, a passagem de ônibus Teresópolis–Niterói de 30/12, às 7h, e a de volta, de 2/1.'] },
+    { id: 'g15', tipo: 'depo', titulo: 'Sandra, esposa do síndico', essencial: true, texto: [
+      '"O Wagner anota o código do cofre num post-it, na gaveta da escrivaninha, junto com a ata original do bolão. Já briguei com ele por isso."',
+      '"O Lucas ficou sozinho em casa no Réveillon. Disse que ia jogar online a noite toda."'] },
+    { id: 'g16', tipo: 'doc', titulo: 'Notificações no tablet da família', essencial: true, texto: [
+      'Sandra fotografou as notificações que apareceram no tablet da sala, ligado à conta do Lucas.'],
+      linhas: [['15/12', 'BetMax: saldo devedor de R$ 23.400. Regularize para evitar cobrança.'], ['27/12', 'BetMax: último aviso antes da cobrança judicial.'],
+        ['30/12, para um amigo', '"A virada vai ser a minha virada, confia."']] }
+  ],
+  como: [
+    { id: 'z1', txt: 'Abriu o cofre com o código do síndico durante a ronda, com a câmera desligada, e deixou um envelope novo com assinaturas copiadas.' },
+    { id: 'z2', txt: 'Abriu o envelope original com vapor durante a madrugada, trocou o bilhete por um qualquer e colou a aba de novo.', nao: 'O envelope é outro: as assinaturas foram decalcadas, não são as originais.', pistas: ['g4'] },
+    { id: 'z3', txt: 'Trocou o bilhete verdadeiro por outro na hora de lacrar o envelope, em 29/12, na frente dos três, com um truque de mão.', nao: 'A foto do lacre mostra o bilhete certo, e o bilhete falso só foi comprado em 30/12, às 16h02, depois do lacre.', pistas: ['g3', 'g1'] },
+    { id: 'z4', txt: 'Nunca registrou o bolão: na lotérica jogou outros números e pôs no envelope um bilhete que não tinha chance nenhuma.', nao: 'O bilhete do bolão existiu: foi fotografado com os números da ata, emitido em 29/12.', pistas: ['g3'] },
+    { id: 'z5', txt: 'O porteiro abriu o cofre com o código da portaria na madrugada, trocou o envelope e voltou para a ronda como se nada fosse.', nao: 'O cofre foi aberto às 3h12 com o código 2, do síndico, e o porteiro estava do outro lado do condomínio.', pistas: ['g5', 'g7'] }
+  ],
+  porque: [
+    { id: 'a1', txt: 'Pagar uma dívida que estava vencendo num site de apostas.' },
+    { id: 'a2', txt: 'Proteger o pai de uma acusação de desvio no condomínio.', nao: 'As contas do síndico foram aprovadas em 15/12: a acusação já estava encerrada.', pistas: ['g13'] },
+    { id: 'a3', txt: 'Juntar dinheiro para pagar a moto nova.', nao: 'A moto do Juninho é paga em carnê, e ele estava na ronda, longe da portaria.', pistas: ['g12', 'g7'] },
+    { id: 'a4', txt: 'Ficar com o prêmio por achar que os números eram seus.', nao: 'Seu Amadeu tem o próprio bilhete premiado e estava em Niterói desde o dia 30.', pistas: ['g14'] },
+    { id: 'a5', txt: 'Vingança contra os vizinhos que acusaram o pai.', nao: 'A briga da assembleia acabou em 15/12, e as mensagens mostram outra urgência: uma dívida de R$ 23 mil vencendo.', pistas: ['g13', 'g16'] }
+  ],
+  solucao: {
+    quem: 'lucas', como: 'z1', porque: 'a1',
+    quemTxt: 'Lucas, o filho do síndico. O cofre foi aberto às 3h12 com o código do pai, que estava em Copacabana. Nessa hora, o cartão do 701, onde só Lucas tinha ficado, desceu às 3h08 e subiu às 3h24, cobrindo o apagão da câmera. O código e a ata original ficavam na gaveta da escrivaninha de casa, e o bilhete falso foi comprado por um rapaz de boné do Botafogo, que Lucas nunca tira.',
+    comoTxt: 'No dia 30, Lucas fez uma surpresinha qualquer na lotérica e, em casa, decalcou as três assinaturas da ata original num envelope novo, igual aos da portaria. Às 3h05, com o Juninho na ronda do outro lado, tirou a câmera da tomada, abriu o cofre às 3h12 com o código do post-it do pai, trocou os envelopes e religou a câmera às 3h20.',
+    porqueTxt: 'Lucas devia R$ 23.400 a um site de apostas, com cobrança judicial batendo na porta. "A virada vai ser a minha virada": o bilhete da quina, que paga a quem estiver com ele, quitaria a dívida.',
+    provas: { quem: ['g5', 'g8', 'g10', 'g15', 'g4', 'g11', 'g12'], como: ['g3', 'g1', 'g2', 'g4', 'g6', 'g5', 'g7', 'g15'], porque: ['g16'] },
+    descartes: {
+      wagner: { pistas: ['g8', 'g15'], txt: 'Às 3h11 estava em Copacabana, a 1h40 dali. O código dele foi usado por quem sabia onde ficava o post-it.' },
+      celia: { pistas: ['g9', 'g5'], txt: 'Brindava no salão às 3h10, e o código dela não foi usado de madrugada.' },
+      juninho: { pistas: ['g7', 'g5', 'g12'], txt: 'O bastão de ronda o põe no Bloco C às 3h10 e na garagem às 3h14, longe da portaria, e o código dele não foi usado. A moto é de carnê.' },
+      patricia: { pistas: ['g9', 'g10'], txt: 'Estava no brinde do salão às 3h10 e só voltou ao apartamento às 4h35.' },
+      amadeu: { pistas: ['g14'], txt: 'Estava em Niterói desde a manhã do dia 30, antes até de o bilhete falso ser comprado, e tem a própria quina.' }
+    },
+    falsas: [
+      { pista: 'g13', txt: 'A acusação de desvio contra o síndico pintava o Wagner como golpista, mas as contas foram aprovadas e ele estava no Rio.' },
+      { pista: 'g14', txt: 'O Amadeu também ganhou com os mesmos números: parecia ganância, mas ele tem o próprio bilhete e estava em Niterói.' },
+      { pista: 'g12', txt: 'A moto nova do porteiro parecia dinheiro do golpe. É de carnê, e o bastão de ronda o inocenta.' },
+      { pista: 'g11', txt: 'Patrícia trabalha na lotérica onde o bilhete falso foi feito: parecia cúmplice, mas é testemunha e estava no salão às 3h10.' }
+    ]
+  }
+}
+];
+
+</script>
+<script>
+{
+const app = document.getElementById('app');
+const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const Q = new URLSearchParams(location.search), BOT = Q.get('bot') === '1', FAST = Q.get('fast') === '1';
+const MOVE = !matchMedia('(prefers-reduced-motion: reduce)').matches;
+const rnd = n => Math.floor(Math.random() * n);
+const emb = a => { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = rnd(i + 1); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+const store = {
+  get(k, d) { try { const v = localStorage.getItem(k); return v ? JSON.parse(v) : d; } catch (e) { return d; } },
+  set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} },
+  del(k) { try { localStorage.removeItem(k); } catch (e) {} }
+};
+const K_JOGO = 'cc-jogo-1', K_PREP = 'cc-prep-1', K_FEITOS = 'cc-feitos-1', K_SOM = 'cc-som-1';
+const GRATIS = 3, CUSTO = 5, PONTOS = { quem: 100, como: 50, porque: 50 };
+const DIF = { 1: 'Fácil', 2: 'Médio', 3: 'Difícil' };
+const TIPOS = { depo: ['Depoimento', '#4ea1ff'], pericia: ['Perícia', '#2fb58c'], objeto: ['Objeto achado', '#e0a92a'], tempo: ['Horários', '#a66bff'], registro: ['Registro', '#ff6f59'], doc: ['Documento', '#7d8fb8'] };
+const NOTAS = [[270, 'Sherlock', 'Solução completa e quase sem gastar pistas. A serra está em boas mãos.'], [230, 'Delegado', 'Caso fechado com folga. Merece a sala com ar-condicionado.'],
+  [180, 'Investigador', 'Faro bom: pegou o culpado e quase tudo o mais.'], [130, 'Detetive de bairro', 'Pegou o culpado, mas deixou o resto da história escapar.'],
+  [60, 'Estagiário da delegacia', 'O culpado escapou, mas ficou boa parte da história. Café para a equipe.'], [0, 'Testemunha confusa', 'Melhor depor do que investigar. Fica para o próximo caso.']];
+const nota = pts => NOTAS.find(n => pts >= n[0]);
+
+// suspeitos entram no turma.js com chave própria, no mesmo estilo de pixel
+const chaveS = (c, s) => 'cc_' + c.id + '_' + s.id;
+CASOS.forEach(c => c.suspeitos.forEach(s => { Turma.P[chaveS(c, s)] = Object.assign({ nome: s.nome, alt: 0 }, s.visual); }));
+
+// ---------- estado
+let S, salvo = null, feitos = store.get(K_FEITOS, {}), somOn = store.get(K_SOM, true);
+const caso = () => CASOS[S.c];
+const susp = id => caso().suspeitos.find(s => s.id === id);
+const pista = id => caso().pistas.find(p => p.id === id);
+const numP = id => caso().pistas.findIndex(p => p.id === id) + 1;
+const opc = (lista, id) => caso()[lista].find(o => o.id === id);
+const comp = () => S.cfg.modo === 'comp';
+const turmaDets = n => Turma.principais.slice(0, n).map(k => ({ k, nome: Turma.curto(k) }));
+function novoEstado() {
+  return {
+    v: 1, tela: 'inicio', sel: 0, c: 0,
+    cfg: { modo: 'coop', tempo: 0, dets: turmaDets(3) },
+    aba: 'caso', abertas: [], marcas: {}, notas: '', ms: 0, dica: null, dicas: 0, esgotou: false, avisou: false,
+    acus: [], rasc: { quem: null, como: null, porque: null }, quemAcusa: -1, ordem: null, rev: 0, ov: null, recem: null, desfaz: null, gravou: false
+  };
+}
+function ajusta(x) {
+  const b = novoEstado();
+  x.cfg = Object.assign(b.cfg, x.cfg || {});
+  if (!Array.isArray(x.cfg.dets) || x.cfg.dets.length < 2) x.cfg.dets = turmaDets(3);
+  Object.keys(b).forEach(k => { if (x[k] === undefined) x[k] = b[k]; });
+  if (!CASOS[x.c]) x.c = 0; if (!CASOS[x.sel]) x.sel = 0;
+  if (!x.ordem) { const c = CASOS[x.c]; x.ordem = { quem: c.suspeitos.map(s => s.id), como: c.como.map(o => o.id), porque: c.porque.map(o => o.id) }; }
+  return x;
+}
+const inv = np => Math.max(0, 100 - CUSTO * Math.max(0, np - GRATIS));
+function pontua(a) {
+  const sol = caso().solucao, q = a.quem === sol.quem, c = a.como === sol.como, p = a.porque === sol.porque, i = inv(a.np);
+  return { q, c, p, inv: i, partes: q + c + p, pts: (q ? i + PONTOS.quem : 0) + (c ? PONTOS.como : 0) + (p ? PONTOS.porque : 0) };
+}
+const essFechadas = () => caso().pistas.filter(p => p.essencial && !S.abertas.includes(p.id));
+const limite = () => S.cfg.tempo * 60000;
+const mmss = ms => { const t = Math.max(0, Math.round(ms / 1000)); return String(Math.floor(t / 60)).padStart(2, '0') + ':' + String(t % 60).padStart(2, '0'); };
+const travados = () => S.acus.map(a => a.d);
+const rodando = () => ['caso', 'acusar', 'passe', 'guardada'].includes(S.tela);
+
+// ---------- som (WebAudio, sutil: máquina de escrever, papel, carimbo)
+let ac = null, ruidoBuf = null;
+function tom(f, d, t = 0, tipo = 'square', v = .06) {
+  const o = ac.createOscillator(), g = ac.createGain(), t0 = ac.currentTime + t;
+  o.type = tipo; o.frequency.setValueAtTime(f, t0);
+  g.gain.setValueAtTime(.0001, t0); g.gain.exponentialRampToValueAtTime(v, t0 + .01); g.gain.exponentialRampToValueAtTime(.0001, t0 + d);
+  o.connect(g).connect(ac.destination); o.start(t0); o.stop(t0 + d + .03);
+}
+function ruido(d, t, f, q, v, tipo = 'bandpass', f2) {
+  if (!ruidoBuf) { ruidoBuf = ac.createBuffer(1, ac.sampleRate, ac.sampleRate); const ch = ruidoBuf.getChannelData(0); for (let i = 0; i < ch.length; i++) ch[i] = Math.random() * 2 - 1; }
+  const s = ac.createBufferSource(), fl = ac.createBiquadFilter(), g = ac.createGain(), t0 = ac.currentTime + t;
+  s.buffer = ruidoBuf; fl.type = tipo; fl.frequency.setValueAtTime(f, t0); if (f2) fl.frequency.exponentialRampToValueAtTime(f2, t0 + d); fl.Q.value = q;
+  g.gain.setValueAtTime(.0001, t0); g.gain.exponentialRampToValueAtTime(v, t0 + .005); g.gain.exponentialRampToValueAtTime(.0001, t0 + d);
+  s.connect(fl).connect(g).connect(ac.destination); s.start(t0, Math.random() * .5); s.stop(t0 + d + .02);
+}
+const SONS = {
+  tecla: n => { let t = 0; for (let i = 0; i < (n || 6); i++) { ruido(.035, t, 2400 + Math.random() * 1400, 2.5, .22); t += .07 + Math.random() * .09; } ruido(.09, t + .05, 5200, 6, .12); },
+  papel: () => ruido(.28, 0, 900, .8, .16, 'bandpass', 3800),
+  abre: () => { ruido(.22, 0, 700, .7, .14, 'bandpass', 2600); tom(330, .08, .05, 'triangle', .04); },
+  carimbo: () => { tom(80, .22, 0, 'sine', .3); ruido(.1, 0, 300, 1, .3, 'lowpass'); },
+  passa: () => { tom(392, .08); tom(523, .1, .07); },
+  revela: () => [784, 659, 523, 392].forEach((f, i) => tom(f, .18, i * .11, 'triangle', .08)),
+  acerto: () => [523, 659, 784, 1047].forEach((f, i) => tom(f, .16, i * .075, 'square', .05)),
+  erro: () => { tom(196, .2, 0, 'sawtooth', .04); tom(147, .26, .13, 'sawtooth', .04); },
+  alarme: () => [0, .2, .4, .6].forEach(t => tom(988, .12, t, 'square', .06)),
+  fim: () => [523, 659, 784, 659, 784, 1047].forEach((f, i) => tom(f, i === 5 ? .5 : .14, i * .12, 'square', .05))
+};
+function som(k, x) {
+  if (FAST || !somOn) return;
+  try { ac = ac || new (window.AudioContext || window.webkitAudioContext)(); if (ac.state === 'suspended') ac.resume(); SONS[k](x); } catch (e) {}
+}
+function vibra(p) { if (FAST) return; try { navigator.vibrate && navigator.vibrate(p); } catch (e) {} }
+function toast(txt) {
+  if (BOT) return;
+  let t = document.getElementById('toast');
+  if (!t) { t = document.createElement('div'); t.id = 'toast'; t.setAttribute('role', 'status'); document.body.appendChild(t); }
+  t.textContent = txt; t.classList.remove('sai');
+  clearTimeout(t._h); t._h = setTimeout(() => t.classList.add('sai'), 2600);
+}
+
+// ---------- relógio do caso (conta só nas telas de investigação; vai junto no estado salvo)
+let ultimoTick = Date.now(), nTick = 0;
+function tickRelogio() {
+  const agora = Date.now(), d = Math.min(30000, agora - ultimoTick); ultimoTick = agora;
+  if (!S || !rodando() || BOT) return;
+  S.ms += d; nTick++;
+  confereTempo(); pintaRelogio();
+  if (nTick % 5 === 0) store.set(K_JOGO, S);
+}
+function confereTempo() {
+  if (S.cfg.tempo && !S.esgotou && S.ms >= limite()) {
+    S.esgotou = true; S.recem = null; som('alarme'); vibra([80, 60, 80]); toast('Tempo esgotado! Hora de acusar.');
+    if (S.tela === 'caso' && !(S.ov && S.ov.t !== 'pista')) render();
+  }
+}
+function ponteiros(ms) {
+  const t = S.cfg.tempo ? Math.max(0, limite() - ms) : ms, seg = (t / 1000) % 60, min = (t / 60000) % 60;
+  return { m: min * 6, s: Math.floor(seg) * 6 };
+}
+function relogioSVG() {
+  const p = ponteiros(S.ms);
+  const marcas = Array.from({ length: 12 }, (_, i) => `<rect x="19" y="4" width="2" height="${i % 3 ? 3 : 5}" fill="#a9b5d6" transform="rotate(${i * 30} 20 20)"/>`).join('');
+  return `<svg viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="20" r="18" fill="#f2e8cf" stroke="#3b271a" stroke-width="3"/>${marcas}
+    <rect id="pm" x="18.8" y="8" width="2.4" height="13" rx="1" fill="#2b2117" transform="rotate(${p.m} 20 20)"/>
+    <rect id="ps" x="19.4" y="5" width="1.2" height="16" fill="#c0283b" transform="rotate(${p.s} 20 20)"/><circle cx="20" cy="20" r="2.2" fill="#2b2117"/></svg>`;
+}
+function pintaRelogio() {
+  const box = document.getElementById('relogio'); if (!box) return;
+  const p = ponteiros(S.ms), t = S.cfg.tempo ? limite() - S.ms : S.ms;
+  const pm = box.querySelector('#pm'), ps = box.querySelector('#ps');
+  if (pm) pm.setAttribute('transform', `rotate(${p.m} 20 20)`); if (ps) ps.setAttribute('transform', `rotate(${p.s} 20 20)`);
+  box.querySelector('b').textContent = mmss(t);
+  box.classList.toggle('pouco', !!S.cfg.tempo && t > 0 && t <= 3 * 60000);
+  box.classList.toggle('zero', !!S.cfg.tempo && t <= 0);
+}
+
+// ---------- desfazer
+const foto = () => JSON.stringify({ tela: S.tela, abertas: S.abertas, acus: S.acus, rev: S.rev, ov: S.ov, recem: null, dica: S.dica, rasc: S.rasc, quemAcusa: S.quemAcusa });
+function desfazer() {
+  if (!S.desfaz) return;
+  Object.assign(S, JSON.parse(S.desfaz)); S.desfaz = null; som('papel'); render();
+}
+
+// ---------- jogadas
+function comecar() {
+  const c = CASOS[S.sel];
+  if (!c) return;
+  S.c = S.sel; S.tela = 'caso'; S.aba = 'caso';
+  S.abertas = []; S.marcas = {}; S.notas = ''; S.ms = 0; S.dica = null; S.dicas = 0; S.esgotou = false; S.avisou = false;
+  S.acus = []; S.rasc = { quem: null, como: null, porque: null }; S.quemAcusa = -1; S.rev = 0; S.ov = null; S.recem = null; S.desfaz = null; S.gravou = false;
+  S.ordem = { quem: emb(c.suspeitos.map(s => s.id)), como: emb(c.como.map(o => o.id)), porque: emb(c.porque.map(o => o.id)) };
+  S.cfg.dets.forEach((d, i) => { d.nome = (d.nome || '').trim() || Turma.curto(d.k) || 'Detetive ' + (i + 1); });
+  ultimoTick = Date.now(); som('papel'); render();
+}
+function abrirPista(id) {
+  const p = pista(id); if (!p) return;
+  if (S.abertas.includes(id)) { S.ov = { t: 'pista', id }; S.recem = null; som('papel'); render(); return; }
+  if (S.esgotou || S.tela !== 'caso') return;
+  S.desfaz = foto();
+  S.abertas.push(id); if (S.dica === id) S.dica = null;
+  S.ov = { t: 'pista', id }; S.recem = id;
+  som('abre'); setTimeout(() => som('tecla', 4 + 2 * p.texto.length), 220); vibra(12); render();
+}
+function marca(id, v) { S.marcas[id] = S.marcas[id] === v ? 0 : v; som('tecla', 1); render(); }
+function pedirDica() {
+  const f = essFechadas();
+  if (!f.length) { toast('O delegado diz: vocês já abriram todas as pistas essenciais.'); return; }
+  S.dica = f[rnd(f.length)].id; S.dicas++; S.aba = 'pistas'; som('papel');
+  toast('O delegado sugere a pista ' + String(numP(S.dica)).padStart(2, '0') + '.'); render();
+}
+function querAcusar() {
+  if (comp() && S.acus.length >= S.cfg.dets.length) return;
+  if (!S.avisou && essFechadas().length && !S.esgotou) { S.ov = { t: 'aviso' }; render(); return; }
+  irAcusar();
+}
+function irAcusar() {
+  S.ov = null; S.avisou = true; S.rasc = { quem: null, como: null, porque: null };
+  if (comp()) { S.ov = { t: 'quem' }; render(); return; }
+  S.tela = 'acusar'; som('papel'); render();
+}
+function escolheDet(i) {
+  if (!S.cfg.dets[i] || travados().includes(i)) return;
+  S.quemAcusa = i; S.ov = null; S.tela = 'passe'; som('passa'); render();
+}
+function guardar() {
+  const r = S.rasc; if (!r.quem || !r.como || !r.porque) return;
+  const a = { d: comp() ? S.quemAcusa : -1, quem: r.quem, como: r.como, porque: r.porque, ms: Math.round(S.ms), np: S.abertas.length };
+  S.ov = null;
+  if (comp()) {
+    const k = S.acus.findIndex(x => x.d === a.d);
+    if (k >= 0) S.acus.splice(k, 1, a); else S.acus.push(a);
+    S.tela = 'guardada'; som('carimbo'); vibra(30); render(); return;
+  }
+  S.desfaz = foto();
+  S.acus = [a]; S.tela = 'rev'; S.rev = 0; som('carimbo'); vibra(30); render();
+}
+function revelacao() { S.tela = 'rev'; S.rev = 0; S.ov = null; S.desfaz = null; som('revela'); render(); }
+function revProx() {
+  if (S.rev < 4) {
+    S.rev++; S.desfaz = null;
+    if (S.rev === 1) { som('carimbo'); vibra([40, 30, 60]); } else som('papel');
+    render(); window.scrollTo(0, 0); return;
+  }
+  S.tela = 'fim'; gravaFeito(); som('fim'); render();
+}
+function gravaFeito() {
+  if (S.gravou) return; S.gravou = true;
+  const res = S.acus.map(a => Object.assign({ a }, pontua(a))).sort((x, y) => y.pts - x.pts);
+  if (!res.length) return;
+  const melhor = res[0], id = caso().id, ant = feitos[id];
+  if (!BOT && (!ant || melhor.pts > ant.pts)) { feitos[id] = { pts: melhor.pts, nota: nota(melhor.pts)[1], modo: S.cfg.modo, quando: new Date().toISOString().slice(0, 10) }; store.set(K_FEITOS, feitos); }
+  if (BOT) feitos[id] = { pts: melhor.pts, nota: nota(melhor.pts)[1] };
+  store.del(K_JOGO); salvo = null;
+}
+
+// ---------- pedaços de tela
+const retS = (s, l = 128) => `<img class="px" alt="" src="${Turma.retratoURL(chaveS(caso(), s), l)}">`;
+const retT = (k, l = 64) => `<img class="px" alt="" src="${Turma.retratoURL(k, l)}">`;
+const seg = (nome, atual, ops, rot) => `<div class="seg" role="group"${rot ? ` aria-label="${esc(rot)}"` : ''}>${ops.map(([v, t]) => `<button type="button" data-a="cfg" data-c="${nome}" data-v="${v}" aria-pressed="${String(atual) === String(v)}">${t}</button>`).join('')}</div>`;
+const n2 = n => String(n).padStart(2, '0');
+const chipP = (id, noite, falsa) => { const p = pista(id), t = TIPOS[p.tipo]; return `<button type="button" class="chip${noite ? ' noite' : ''}${falsa ? ' falsa' : ''}" data-a="ver" data-p="${id}" style="--tc:${t[1]}"><i></i>${n2(numP(id))} · ${esc(p.titulo)}</button>`; };
+const rots = ['-2.5deg', '1.8deg', '-1.2deg', '2.4deg', '-1.8deg', '1.1deg'];
+
+function telaInicio() {
+  const c = S.cfg, sel = CASOS[S.sel];
+  const cards = CASOS.map((k, i) => {
+    const f = feitos[k.id];
+    return `<button type="button" class="pasta-caso${f ? ' feito' : ''}" data-a="sel" data-i="${i}" data-n="CASO ${n2(i + 1)}" aria-pressed="${S.sel === i}">
+      <h3>${esc(k.titulo)}</h3>
+      <span class="meta"><span class="selo d${k.dif}">${DIF[k.dif]}</span>${esc(k.tempo)}</span>
+      <span class="crime">${esc(k.crime)}</span>
+      ${f ? `<span class="resolvido">RESOLVIDO<small>${esc(f.nota)} · ${f.pts} pts</small></span>` : ''}</button>`;
+  }).join('');
+  const dets = c.modo === 'comp' ? `<div class="op larga"><span>Detetives (cada um acusa escondido)</span><div class="jogs">${c.dets.map((d, i) => `
+      <div class="jog"><button type="button" class="av" data-a="troca" data-i="${i}" aria-label="Trocar o retrato de ${esc(d.nome)}">${retT(d.k, 96)}</button>
+        <input type="text" id="nome-${i}" data-i="${i}" maxlength="16" value="${esc(d.nome)}" aria-label="Nome do detetive ${i + 1}" autocomplete="off">
+        <button type="button" class="tira" data-a="tira" data-i="${i}" aria-label="Tirar ${esc(d.nome)}" ${c.dets.length <= 2 ? 'disabled' : ''}>×</button></div>`).join('')}</div>
+      <div class="linha"><button type="button" class="btn small" data-a="mais" ${c.dets.length >= 4 ? 'disabled' : ''}>Adicionar detetive</button>
+      <small class="muted">De 2 a 4 detetives ou times. Toque no retrato para trocar.</small></div></div>` : '';
+  return `
+  <div class="luzinhas" aria-hidden="true"></div>
+  <header class="topo"><div><h1>Caso <span class="crim">Criminal</span></h1><p>A mesa vira delegacia: leiam o caso, abram as pastas de pistas, discutam e acusem. Quem foi, como e por quê?</p></div>
+    <span class="carimbo" aria-hidden="true">Confidencial</span></header>
+  <section class="painel"><h2>Como joga</h2>
+    <ol class="como">
+      <li>Leiam a abertura do caso em voz alta e olhem a planta do local.</li>
+      <li>Conheçam os suspeitos e abram as pastas de pistas, uma a uma. As ${GRATIS} primeiras são de graça; cada pista a mais custa ${CUSTO} pontos.</li>
+      <li>Usem o bloco de notas para descartar suspeitos e anotar contradições.</li>
+      <li>Acusem: quem, como e por quê. Errar o culpado faz perder os pontos de investigação.</li>
+    </ol>
+    <div class="valores"><div class="valor"><small>Investigação</small><b>100</b></div><div class="valor"><small>Quem</small><b>+${PONTOS.quem}</b></div><div class="valor"><small>Como</small><b>+${PONTOS.como}</b></div><div class="valor"><small>Por quê</small><b>+${PONTOS.porque}</b></div></div>
+  </section>
+  <section class="painel"><h2>Arquivo de casos</h2><div class="arquivo">${cards}</div></section>
+  <section class="painel"><h2>Investigação</h2>
+    <div class="ops">
+      <div class="op"><span>Modo</span>${seg('modo', c.modo, [['coop', 'Cooperativo'], ['comp', 'Competitivo']], 'Modo')}
+        <small class="muted">${c.modo === 'coop' ? 'A mesa investiga junta e faz uma acusação só.' : 'Todos veem as mesmas pistas, mas cada detetive acusa escondido, passando o aparelho, na hora que quiser. Quem acusa mais cedo, com menos pistas abertas, guarda mais pontos.'}</small></div>
+      <div class="op"><span>Cronômetro do caso</span>${seg('tempo', c.tempo, [[0, 'Sem'], [15, '15 min'], [25, '25 min']], 'Cronômetro')}
+        <small class="muted">${c.tempo ? `Em ${c.tempo} minutos as pastas se fecham e é hora de acusar.` : 'O relógio de parede só conta o tempo gasto.'}</small></div>
+      <div class="op"><span>Som</span>${seg('som', somOn ? 1 : 0, [[1, 'Ligado'], [0, 'Mudo']], 'Som')}</div>
+      ${dets}
+    </div>
+  </section>
+  <div class="pe"><button type="button" class="btn primary" data-a="comecar">Abrir o caso</button>
+    ${salvo ? `<button type="button" class="btn" data-a="continuar">Continuar: ${esc(CASOS[salvo.c].titulo)}</button>` : ''}
+    <small>Caso ${n2(S.sel + 1)} · ${esc(sel.titulo)} · ${DIF[sel.dif]}, ${esc(sel.tempo)}</small></div>`;
+}
+
+function barra() {
+  const pts = inv(S.abertas.length);
+  return `<div class="barra"><h1>Caso <span class="crim">Criminal</span></h1><span class="esp"></span>
+    <span class="relogio" id="relogio" title="${S.cfg.tempo ? 'Tempo que falta' : 'Tempo do caso'}">${relogioSVG()}<b>${mmss(S.cfg.tempo ? limite() - S.ms : S.ms)}</b></span>
+    <span class="prog" title="Pontos de investigação"><b>${pts}</b> pts</span>
+    <button type="button" class="btn ico" data-a="som" aria-label="${somOn ? 'Silenciar' : 'Ligar o som'}" aria-pressed="${!somOn}">${somOn ? '🔊' : '🔇'}</button>
+    <button type="button" class="btn small" data-a="menu">Menu</button></div>`;
+}
+
+function plantaSVG(pl) {
+  const U = 30, W = pl.w * U, H = pl.h * U, pd = 8, fundo = '#0f2d5c';
+  const ordem = pl.salas.slice().sort((a, b) => (a[5] === 'ext' ? 0 : a[5] === 'up' ? 2 : 1) - (b[5] === 'ext' ? 0 : b[5] === 'up' ? 2 : 1));
+  let s = `<svg class="planta-svg" viewBox="${-pd} ${-pd} ${W + 2 * pd} ${H + 2 * pd}" role="img" aria-label="Planta do local">
+    <defs><pattern id="grade" width="${U}" height="${U}" patternUnits="userSpaceOnUse"><path d="M ${U} 0 L 0 0 0 ${U}" fill="none" stroke="#9fc3ff1f" stroke-width="1"/></pattern></defs>
+    <rect x="${-pd}" y="${-pd}" width="${W + 2 * pd}" height="${H + 2 * pd}" fill="url(#grade)"/>`;
+  ordem.forEach(([nome, x, y, w, h, t]) => {
+    const ext = t === 'ext', up = t === 'up';
+    s += `<rect x="${x * U}" y="${y * U}" width="${w * U}" height="${h * U}" fill="${ext ? '#3fd0a412' : up ? '#f3c65510' : '#ffffff0c'}" stroke="${ext ? '#3fd0a499' : up ? '#f3c655' : '#d6e6ff'}" stroke-width="${ext ? 2 : 3}" ${ext || up ? 'stroke-dasharray="7 6"' : ''}/>`;
+  });
+  pl.portas.forEach(([x, y, o]) => {
+    s += o === 'h' ? `<rect x="${x * U - 15}" y="${y * U - 4}" width="30" height="8" fill="${fundo}"/><path d="M ${x * U - 15} ${y * U} h 30" stroke="#d6e6ff55" stroke-width="1.5" stroke-dasharray="3 3"/>`
+      : `<rect x="${x * U - 4}" y="${y * U - 15}" width="8" height="30" fill="${fundo}"/><path d="M ${x * U} ${y * U - 15} v 30" stroke="#d6e6ff55" stroke-width="1.5" stroke-dasharray="3 3"/>`;
+  });
+  ordem.forEach(([nome, x, y, w, h, t]) => {
+    const linhas = nome.split('\n'), maior = Math.max(...linhas.map(l => l.length)), fs = Math.max(11, Math.min(19, Math.floor((w * U - 10) / (maior * .6)))), cor = t === 'ext' ? '#8ff0cf' : t === 'up' ? '#f3c655' : '#e8f0ff';
+    linhas.forEach((l, i) => { s += `<text x="${x * U + 7}" y="${y * U + fs + 5 + i * (fs + 3)}" fill="${cor}" font-size="${fs}" font-weight="700"${t === 'up' ? ' font-style="italic"' : ''}>${esc(l)}</text>`; });
+  });
+  pl.marcas.forEach(([x, y], i) => {
+    s += `<circle cx="${x * U}" cy="${y * U}" r="13" fill="#f3c655" stroke="#2a1d02" stroke-width="2.5"/><text x="${x * U}" y="${y * U + 5}" text-anchor="middle" font-size="15" font-weight="800" fill="#2a1d02">${i + 1}</text>`;
+  });
+  return s + '</svg>';
+}
+
+function abaCaso() {
+  const c = caso();
+  return `<div class="quadro aba-caso">
+    <article class="papel ficha-bo"><i class="pino"></i><span class="carimbo">Confidencial</span>
+      <div class="cab">Delegacia da Serra · Boletim de ocorrência nº ${n2(S.c + 1)}/2026</div>
+      <dl><dt>Local</dt><dd>${esc(c.local)}</dd><dt>Quando</dt><dd>${esc(c.quando)}</dd><dt>Caso</dt><dd>${DIF[c.dif]} · ${esc(c.tempo)}</dd></dl>
+      <span class="voz">Leia em voz alta</span>
+      ${c.abertura.map(p => `<p>${esc(p)}</p>`).join('')}
+    </article>
+    <figure class="planta"><i class="pino"></i><h3>Planta do local</h3>${plantaSVG(c.planta)}
+      <ol class="legenda">${c.planta.marcas.map((m, i) => `<li><b>${i + 1}</b><span>${esc(m[2])}</span></li>`).join('')}</ol></figure>
+    <article class="papel perguntas"><i class="pino"></i><h3>O que a mesa precisa descobrir</h3>
+      <div class="tres-q"><div><b>Quem?</b><small>${c.suspeitos.length} suspeitos</small></div><div><b>Como?</b><small>${c.como.length} hipóteses</small></div><div><b>Por quê?</b><small>${c.porque.length} motivos</small></div></div>
+      <p>${c.pistas.length} pastas de pistas na mesa; algumas enganam. As ${GRATIS} primeiras saem de graça, as outras custam ${CUSTO} pontos cada. Na dúvida, peçam uma dica ao delegado na aba Pistas.</p></article>
+  </div>`;
+}
+function triBtns(id) {
+  const m = S.marcas[id] || 0, nm = esc(susp(id).nome);
+  return `<div class="tri" role="group" aria-label="Marcar ${nm}">
+    <button type="button" class="t1" data-a="marca" data-s="${id}" data-v="1" aria-pressed="${m === 1}">Suspeito</button>
+    <button type="button" class="t2" data-a="marca" data-s="${id}" data-v="2" aria-pressed="${m === 2}">Descartado</button></div>`;
+}
+function abaSus() {
+  return `<div class="quadro sus" id="quadro-sus"><svg class="fios" id="fios" aria-hidden="true"></svg>
+    ${caso().suspeitos.map((s, i) => `<div class="sus-item m${S.marcas[s.id] || 0}">
+      <div class="polaroid" style="--rot:${rots[i % rots.length]}"><i class="pino" data-m="${S.marcas[s.id] || 0}"></i>${retS(s)}<b>${esc(s.nome)}</b></div>
+      <div class="papel sus-ficha"><small>${esc(s.papel)}</small><p class="alibi">“${esc(s.alibi)}”</p>${triBtns(s.id)}</div></div>`).join('')}
+  </div>`;
+}
+function abaPistas() {
+  const c = caso(), ab = S.abertas.length, gr = Math.max(0, GRATIS - ab);
+  return `<div class="mesa">
+    <div class="mesa-topo"><span><b>${ab}</b> de ${c.pistas.length} abertas · ${gr ? `${gr === 1 ? 'mais 1 grátis' : `mais ${gr} grátis`}` : `cada nova custa ${CUSTO} pts`}</span>
+      <button type="button" class="btn small" data-a="dica">Dica do delegado</button></div>
+    ${S.esgotou ? '<div class="banner">Tempo esgotado: as pastas fechadas estão lacradas. Hora de acusar!</div>' : ''}
+    <div class="pastas">${c.pistas.map((p, i) => {
+      const a = S.abertas.includes(p.id), t = TIPOS[p.tipo], paga = !a && ab >= GRATIS;
+      return `<button type="button" class="pasta ${a ? 'aberta' : 'fechada'}${S.dica === p.id ? ' sugerida' : ''}" data-a="${a ? 'ver' : 'abrir'}" data-p="${p.id}" style="--tc:${t[1]}" ${!a && S.esgotou ? 'disabled' : ''}
+        aria-label="Pista ${i + 1}, ${t[0]}: ${esc(p.titulo)}${a ? ', aberta' : paga ? ', custa ' + CUSTO + ' pontos' : ', grátis'}">
+        <span class="aba">${t[0]}</span><i class="faixa"></i><span class="pn">${n2(i + 1)}</span><span class="pt">${esc(p.titulo)}</span>
+        <span class="custo${paga ? ' paga' : ''}">${a ? 'Aberta · reler' : S.dica === p.id ? 'O delegado sugere' : paga ? `Abrir · −${CUSTO} pts` : 'Abrir · grátis'}</span></button>`;
+    }).join('')}</div></div>`;
+}
+function abaNotas() {
+  const c = caso();
+  return `<div class="papel bloco"><i class="pino"></i>
+    <h3>Suspeitos</h3>
+    ${c.suspeitos.map(s => `<div class="nota-sus m${S.marcas[s.id] || 0}">${retS(s, 88)}<div><div class="nm">${esc(s.nome)}</div>${triBtns(s.id)}</div></div>`).join('')}
+    <h3>Anotações da mesa</h3>
+    <textarea id="notas" class="pautado" rows="7" placeholder="Horários, contradições, quem mentiu..." aria-label="Anotações da mesa">${esc(S.notas)}</textarea>
+    <h3>Pistas abertas</h3>
+    ${S.abertas.length ? `<div class="chips">${S.abertas.map(id => chipP(id)).join('')}</div>` : '<p class="muted" style="color:var(--tinta2)">Nenhuma pista aberta ainda.</p>'}
+  </div>`;
+}
+function rodapeCaso() {
+  if (!comp()) return `<div class="rodape"><button type="button" class="btn primary${S.esgotou ? ' pulsa' : ''}" id="principal" data-a="acusar">Acusar</button>
+    <span class="atalhos">Teclas 1 a 4: abas · A: acusar · Esc: fechar a pasta</span></div>`;
+  const T = travados(), todos = T.length >= S.cfg.dets.length;
+  const fichas = S.cfg.dets.map((d, i) => { const a = S.acus.find(x => x.d === i); return `<span class="ficha${a ? ' on' : ''}">${retT(d.k, 56)}${esc(d.nome)}${a ? ` <small>🔒 ${mmss(a.ms)}</small>` : ''}</span>`; }).join('');
+  return `<div class="rodape"><div class="dets" aria-label="Acusações">${fichas}</div>
+    ${todos ? '<button type="button" class="btn primary pulsa" id="principal" data-a="revelar">Abrir a revelação</button>'
+      : `<button type="button" class="btn primary${S.esgotou ? ' pulsa' : ''}" id="principal" data-a="acusar">Fazer minha acusação</button>`}</div>`;
+}
+function telaCaso() {
+  const c = caso(), ab = S.abertas.length;
+  const tabs = [['caso', 'Caso'], ['susp', 'Suspeitos'], ['pistas', `Pistas <b>${ab}</b>`], ['notas', 'Notas']];
+  const corpo = S.aba === 'susp' ? abaSus() : S.aba === 'pistas' ? abaPistas() : S.aba === 'notas' ? abaNotas() : abaCaso();
+  return `<div class="jogo">${barra()}
+    <div class="cab-caso"><span class="selo d${c.dif}">${DIF[c.dif]}</span><h2>${esc(c.titulo)}</h2></div>
+    <div class="abas" role="tablist">${tabs.map(([k, t]) => `<button type="button" role="tab" data-a="aba" data-v="${k}" aria-selected="${S.aba === k}">${t}</button>`).join('')}</div>
+    ${corpo}
+    ${rodapeCaso()}</div>`;
+}
+
+function telaAcusar() {
+  const c = caso(), r = S.rasc, det = comp() ? S.cfg.dets[S.quemAcusa] : null, L = 'ABCDEF';
+  const quem = S.ordem.quem.map(id => { const s = susp(id); return `<button type="button" class="qb m${S.marcas[id] || 0}" data-a="escolhe" data-q="quem" data-v="${id}" aria-pressed="${r.quem === id}">${retS(s, 96)}<span>${esc(s.nome)}</span></button>`; }).join('');
+  const ops = (q, lista) => S.ordem[q].map((id, i) => `<button type="button" class="ob" data-a="escolhe" data-q="${q}" data-v="${id}" aria-pressed="${r[q] === id}"><b>${L[i]}</b><span>${esc(opc(lista, id).txt)}</span></button>`).join('');
+  const ok = r.quem && r.como && r.porque;
+  return `<div class="jogo">${barra()}
+    <div class="acusa-cab"><h2>${det ? 'Acusação secreta' : 'Acusação da mesa'}</h2>
+      <p>${det ? `<b style="color:var(--ink)">${esc(det.nome)}</b>, só você olha. Escolha uma resposta para cada pergunta.` : 'Discutam e escolham uma resposta para cada pergunta. Depois de confirmar, não dá para mudar.'}</p></div>
+    <section class="pergunta${r.quem ? ' ok' : ''}"><h3><b>1</b>Quem?</h3><div class="quem-grid">${quem}</div></section>
+    <section class="pergunta${r.como ? ' ok' : ''}"><h3><b>2</b>Como?</h3><div class="opcoes">${ops('como', 'como')}</div></section>
+    <section class="pergunta${r.porque ? ' ok' : ''}"><h3><b>3</b>Por quê?</h3><div class="opcoes">${ops('porque', 'porque')}</div></section>
+    <div class="rodape"><button type="button" class="btn primary" id="principal" data-a="confirmar" ${ok ? '' : 'disabled'}>${ok ? (det ? 'Guardar acusação' : 'Confirmar acusação') : 'Falta responder'}</button>
+      <button type="button" class="btn" data-a="voltar">Voltar às pistas</button></div></div>`;
+}
+function telaPasse() {
+  const d = S.cfg.dets[S.quemAcusa];
+  return `<div class="jogo">${barra()}<div class="passe"><small>Acusação secreta</small>${retT(d.k, 160)}<h2>${esc(d.nome)}</h2>
+    <p>Passe o aparelho para <b style="color:var(--ink)">${esc(d.nome)}</b>. Os outros detetives não olham a tela.</p>
+    <button type="button" class="btn primary" id="principal" data-a="soueu">Sou ${esc(d.nome)}</button>
+    <button type="button" class="btn" data-a="voltar">Cancelar</button></div></div>`;
+}
+function telaGuardada() {
+  const d = S.cfg.dets[S.quemAcusa], a = S.acus.find(x => x.d === S.quemAcusa), todos = S.acus.length >= S.cfg.dets.length;
+  const falta = S.cfg.dets.filter((_, i) => !travados().includes(i)).map(x => esc(x.nome));
+  return `<div class="jogo">${barra()}<div class="passe"><small>Acusação guardada</small>${retT(d.k, 160)}<h2>${esc(d.nome)}</h2>
+    <span class="carimbo">Lacrada</span>
+    <p>Travada aos ${mmss(a.ms)} de caso, com ${a.np} ${a.np === 1 ? 'pista aberta' : 'pistas abertas'}. Devolva o aparelho para a mesa.</p>
+    ${todos ? '<button type="button" class="btn primary" id="principal" data-a="revelar">Abrir a revelação</button>' : `<button type="button" class="btn primary" id="principal" data-a="voltar">Voltar à investigação</button><p>Ainda faltam: ${falta.join(', ')}.</p>`}
+    <div class="linha"><button type="button" class="btn small" data-a="refazer">Refazer minha acusação</button></div></div></div>`;
+}
+
+// ---------- revelação
+function veredito(campo) {
+  const sol = caso().solucao;
+  if (!comp()) { const a = S.acus[0], ok = a[campo] === sol[campo]; return `<div class="veredito"><span class="ficha ${ok ? 'sim' : 'nao'}" style="padding:6px 14px">A mesa <em>${ok ? '✓ acertou' : '✗ errou'}</em></span></div>`; }
+  return `<div class="veredito">${S.acus.slice().sort((x, y) => x.d - y.d).map(a => { const d = S.cfg.dets[a.d], ok = a[campo] === sol[campo]; return `<span class="ficha ${ok ? 'sim' : 'nao'}">${retT(d.k, 56)}${esc(d.nome)} <em>${ok ? '✓' : '✗'}</em></span>`; }).join('')}</div>`;
+}
+function hipoteses(lista, certo) {
+  return `<ul class="erradas">${caso()[lista].filter(o => o.id !== certo).map(o => `<li><b>${esc(o.txt)}</b><span>${esc(o.nao)}</span><div class="provas">${o.pistas.map(id => chipP(id, true)).join('')}</div></li>`).join('')}</ul>`;
+}
+function telaRev() {
+  const c = caso(), sol = c.solucao, cul = susp(sol.quem), passos = ['Hora da verdade', 'Quem', 'Como', 'Por quê', 'Inocentes e pistas falsas'];
+  let corpo = '', botao = 'Próximo';
+  if (S.rev === 0) {
+    const resumo = comp() ? `<p>${S.acus.length} acusações lacradas. Vamos abrir uma por uma, junto com a solução.</p>`
+      : (() => { const a = S.acus[0]; return `<div class="caixa" style="margin:0;max-width:560px"><div class="resumo"><span>Quem: <b>${esc(susp(a.quem).nome)}</b></span><span>Como: <b>${esc(opc('como', a.como).txt)}</b></span><span>Por quê: <b>${esc(opc('porque', a.porque).txt)}</b></span></div></div>`; })();
+    corpo = `<div class="palco-rev"><h2>Quem foi?</h2><div class="fila-sus">${c.suspeitos.map((s, i) => `<div class="polaroid" style="--rot:${rots[i % rots.length]}">${retS(s, 96)}<b>${esc(s.nome)}</b></div>`).join('')}</div>${resumo}</div>`;
+    botao = 'Revelar o culpado';
+  } else if (S.rev === 1) {
+    corpo = `<div class="palco-rev"><div class="culpado"><div class="polaroid">${retS(cul, 192)}<b>${esc(cul.nome)}</b></div><span class="carimbo">Culpado</span></div>
+      <p class="muted">${esc(cul.papel)}</p>${veredito('quem')}
+      <div class="explica"><p>${esc(sol.quemTxt)}</p><h3>Pistas que provam</h3><div class="provas">${sol.provas.quem.map(id => chipP(id, true)).join('')}</div></div></div>`;
+  } else if (S.rev === 2) {
+    corpo = `<div class="palco-rev"><h2>Como?</h2><div class="certa"><small>O que aconteceu</small><b>${esc(opc('como', sol.como).txt)}</b></div>${veredito('como')}
+      <div class="explica"><p>${esc(sol.comoTxt)}</p><h3>Pistas que provam</h3><div class="provas">${sol.provas.como.map(id => chipP(id, true)).join('')}</div>
+      <h3>Por que não foi de outro jeito</h3>${hipoteses('como', sol.como)}</div></div>`;
+  } else if (S.rev === 3) {
+    corpo = `<div class="palco-rev"><h2>Por quê?</h2><div class="certa"><small>O motivo</small><b>${esc(opc('porque', sol.porque).txt)}</b></div>${veredito('porque')}
+      <div class="explica"><p>${esc(sol.porqueTxt)}</p><h3>Pistas que provam</h3><div class="provas">${sol.provas.porque.map(id => chipP(id, true)).join('')}</div>
+      <h3>Os outros motivos</h3>${hipoteses('porque', sol.porque)}</div></div>`;
+  } else {
+    corpo = `<div class="palco-rev"><h2>Os inocentes</h2>
+      <div class="inocentes">${c.suspeitos.filter(s => s.id !== sol.quem).map(s => { const d = sol.descartes[s.id]; return `<div class="inocente">${retS(s, 96)}<div><b>${esc(s.nome)}</b><p>${esc(d.txt)}</p><div class="provas">${d.pistas.map(id => chipP(id, true)).join('')}</div></div></div>`; }).join('')}</div>
+      <h2 style="font-size:clamp(32px,8vw,48px)">Pistas falsas</h2>
+      <ul class="falsas">${sol.falsas.map(f => `<li>${chipP(f.pista, true, true)}<span>${esc(f.txt)}</span></li>`).join('')}</ul></div>`;
+    botao = comp() ? 'Ver o ranking' : 'Ver a nota';
+  }
+  return `<div class="jogo rev">${barra()}<span class="rev-passo">Revelação · ${S.rev + 1} de 5 · ${passos[S.rev]}</span>${corpo}
+    <div class="rodape"><button type="button" class="btn primary" id="principal" data-a="revprox">${botao}</button>
+      ${S.rev === 0 && S.desfaz && !comp() ? '<button type="button" class="btn" data-a="desfazer">Desfazer acusação</button>' : ''}</div></div>`;
+}
+
+function telaFim() {
+  const c = caso(), ess = c.pistas.filter(p => p.essencial), essA = ess.filter(p => S.abertas.includes(p.id)).length;
+  const stats = `<div class="stats"><span><b>${S.abertas.length}</b>de ${c.pistas.length} pistas</span><span><b>${essA}</b>de ${ess.length} essenciais</span><span><b>${mmss(S.ms)}</b>de caso</span>${S.dicas ? `<span><b>${S.dicas}</b>${S.dicas === 1 ? 'dica' : 'dicas'} do delegado</span>` : ''}</div>`;
+  const botoes = `<div class="linha"><button type="button" class="btn primary" data-a="outro">Outro caso</button><button type="button" class="btn" data-a="rever">Rever a solução</button><button type="button" class="btn" data-a="denovo">Jogar de novo</button></div>`;
+  if (!comp()) {
+    const a = S.acus[0], r = pontua(a), n = nota(r.pts);
+    const linha = (t, ok, v) => `<tr><td>${t}</td><td class="${ok ? 'sim' : 'nao'}">${v}</td></tr>`;
+    return `<section class="painel fim"><div class="luzinhas" style="width:100%" aria-hidden="true"></div><span class="eb">Caso ${n2(S.c + 1)} encerrado · ${esc(c.titulo)}</span>
+      <div class="nota-final"><span class="carimbo">${esc(n[1])}</span><span class="num">${r.pts}</span><p>${esc(n[2])}</p></div>
+      <table class="conta">
+        ${linha(`Investigação (100 − ${CUSTO} × ${Math.max(0, a.np - GRATIS)} pistas pagas)`, r.q, r.q ? r.inv : `<s>${r.inv}</s> 0`)}
+        ${linha('Quem: ' + esc(susp(a.quem).nome), r.q, r.q ? '+' + PONTOS.quem : '0')}
+        ${linha('Como', r.c, r.c ? '+' + PONTOS.como : '0')}
+        ${linha('Por quê', r.p, r.p ? '+' + PONTOS.porque : '0')}
+        <tr class="tot"><td>Total</td><td>${r.pts}</td></tr></table>
+      ${stats}
+      <ul class="escada">${NOTAS.map(x => `<li class="${x === n ? 'eu' : ''}"><span>${esc(x[1])}</span><b>${x[0]}+</b></li>`).join('')}</ul>
+      ${botoes}</section>`;
+  }
+  const res = S.acus.map(a => Object.assign({ a, d: S.cfg.dets[a.d] }, pontua(a))).sort((x, y) => y.pts - x.pts || x.a.ms - y.a.ms);
+  const venc = res[0], emp = res[1] && res[1].pts === venc.pts && res[1].a.ms === venc.a.ms;
+  const ic = (ok, l) => `<span style="color:var(${ok ? '--verde' : '--fogo'})">${l}</span>`;
+  return `<section class="painel fim"><div class="luzinhas" style="width:100%" aria-hidden="true"></div><span class="eb">Caso ${n2(S.c + 1)} encerrado · ${esc(c.titulo)}</span>
+    <div class="nota-final">${retT(venc.d.k, 160).replace('<img', '<img style="width:110px;height:110px;border-radius:12px;border:3px solid var(--ouro)"')}
+      <h1 style="font-size:clamp(40px,11vw,72px);color:var(--ouro)">${emp ? 'Empate!' : esc(venc.d.nome) + ' venceu!'}</h1>
+      <span class="carimbo">${esc(nota(venc.pts)[1])}</span></div>
+    <ol class="ranking">${res.map((x, i) => `<li class="${i === 0 ? 'p1' : ''}"><span class="pos">${i + 1}</span>${retT(x.d.k, 88)}<span><b>${esc(x.d.nome)}</b>
+      <span class="det"><span class="acs">${ic(x.q, 'QUEM')} · ${ic(x.c, 'COMO')} · ${ic(x.p, 'POR QUÊ')}</span><br>${esc(nota(x.pts)[1])} · aos ${mmss(x.a.ms)} · ${x.a.np} pistas</span></span><span class="pt">${x.pts}</span></li>`).join('')}</ol>
+    <p class="muted" style="font-size:14px">Pontos: investigação no momento da acusação (só conta se acertar o culpado) + ${PONTOS.quem} quem + ${PONTOS.como} como + ${PONTOS.porque} por quê. Empate: quem acusou antes.</p>
+    ${stats}${botoes}</section>`;
+}
+
+// ---------- janelas por cima
+function telaDoc(id) {
+  const p = pista(id), t = TIPOS[p.tipo], novo = S.recem === id && MOVE && !FAST, aberta = S.abertas.includes(id);
+  let i = 0;
+  const par = p.texto.map(x => `<p style="--i:${i++}">${esc(x)}</p>`).join('');
+  const lin = p.linhas ? `<table class="tab" style="--i:${i++}"><tbody>${p.linhas.map(([a, b]) => `<tr><td>${esc(a)}</td><td>${esc(b)}</td></tr>`).join('')}</tbody></table>` : '';
+  const tab = p.tabela ? `<div class="tab-larga" style="--i:${i++}"><table class="tab"><thead><tr>${p.tabela.cab.map(h => `<th>${esc(h)}</th>`).join('')}</tr></thead><tbody>${p.tabela.linhas.map(l => `<tr>${l.map((v, k) => `<td class="${k && /^sim$/.test(v) && k === l.length - 1 ? 's' : ''}">${esc(v)}</td>`).join('')}</tr>`).join('')}</tbody></table></div>` : '';
+  const undo = S.recem === id && S.desfaz && S.tela === 'caso' ? '<button type="button" class="btn" data-a="desfazer">Abri sem querer · desfazer</button>' : '';
+  return `<div class="ov" role="dialog" aria-modal="true" aria-labelledby="doc-t" data-a="fecha-fundo">
+    <article class="papel doc${novo ? ' novo' : ''}" style="--tc:${t[1]}"><span class="carimbo">Confidencial</span>
+      <div class="cab"><span class="tp"><i></i>${t[0]}</span><span>Pista ${n2(numP(id))}</span></div>
+      <h2 id="doc-t">${esc(p.titulo)}</h2>
+      ${!aberta ? '<span class="nao-aberta">Esta pasta não foi aberta durante a investigação</span>' : ''}
+      <div class="corpo">${par}${lin}${tab}</div>
+      <footer>${undo}<button type="button" class="btn primary" id="fechar" data-a="fecha">Fechar</button></footer></article></div>`;
+}
+function janela() {
+  const o = S.ov; if (!o) return '';
+  if (o.t === 'pista' && pista(o.id)) return telaDoc(o.id);
+  if (o.t === 'aviso') {
+    const f = essFechadas().length;
+    return `<div class="ov" role="dialog" aria-modal="true" aria-labelledby="av-t"><div class="caixa"><span class="carimbo">Atenção</span><h2 id="av-t">Ainda dá para investigar</h2>
+      <p>${f === 1 ? 'Uma pista essencial continua fechada.' : `${f} pistas essenciais continuam fechadas.`} Um bom detetive abriria mais antes de acusar. O delegado pode apontar uma delas.</p>
+      <div class="linha"><button type="button" class="btn primary" data-a="aviso-volta">Voltar às pistas</button><button type="button" class="btn" data-a="aviso-segue">Acusar assim mesmo</button></div></div></div>`;
+  }
+  if (o.t === 'quem') {
+    return `<div class="ov" role="dialog" aria-modal="true" aria-labelledby="qa-t"><div class="caixa"><h2 id="qa-t">Quem vai acusar?</h2><p>A acusação é secreta. Quem acusa agora trava os pontos de investigação deste momento.</p>
+      <div class="escolhe">${S.cfg.dets.map((d, i) => { const a = S.acus.find(x => x.d === i); return `<button type="button" data-a="det" data-i="${i}" ${a ? 'disabled' : ''}>${retT(d.k, 88)}<span>${esc(d.nome)}</span>${a ? `<small>🔒 ${mmss(a.ms)}</small>` : ''}</button>`; }).join('')}</div>
+      <div class="linha"><button type="button" class="btn" data-a="fecha">Cancelar</button></div></div></div>`;
+  }
+  if (o.t === 'confirma') {
+    const r = S.rasc, det = comp() ? S.cfg.dets[S.quemAcusa] : null;
+    return `<div class="ov" role="dialog" aria-modal="true" aria-labelledby="cf-t"><div class="caixa"><h2 id="cf-t">${det ? 'Lacrar a acusação?' : 'Acusação final?'}</h2>
+      <div class="resumo"><span>Quem: <b>${esc(susp(r.quem).nome)}</b></span><span>Como: <b>${esc(opc('como', r.como).txt)}</b></span><span>Por quê: <b>${esc(opc('porque', r.porque).txt)}</b></span></div>
+      <p>${det ? 'Fica lacrada até a revelação.' : 'Depois de confirmar, começa a revelação.'}</p>
+      <div class="linha"><button type="button" class="btn primary" data-a="guardar">${det ? 'Lacrar' : 'Confirmar'}</button><button type="button" class="btn" data-a="fecha">Voltar</button></div></div></div>`;
+  }
+  return '';
+}
+
+// ---------- fios vermelhos entre as polaroids
+function desenhaFios() {
+  const q = document.getElementById('quadro-sus'), svg = document.getElementById('fios'); if (!q || !svg) return;
+  const r0 = q.getBoundingClientRect();
+  const pinos = [...q.querySelectorAll('.pino')].map(p => { const r = p.getBoundingClientRect(); return { x: r.left + r.width / 2 - r0.left, y: r.top + r.height / 2 - r0.top, m: +p.dataset.m }; });
+  svg.setAttribute('viewBox', `0 0 ${r0.width} ${r0.height}`);
+  const curva = (a, b, f) => `<path class="${f ? 'forte' : ''}" d="M ${a.x} ${a.y} Q ${(a.x + b.x) / 2} ${Math.max(a.y, b.y) + 26 + Math.abs(a.x - b.x) * .06} ${b.x} ${b.y}"/>`;
+  let h = '';
+  const vivos = pinos.filter(p => p.m !== 2);
+  for (let i = 0; i < vivos.length - 1; i++) h += curva(vivos[i], vivos[i + 1], false);
+  const sus = pinos.filter(p => p.m === 1);
+  for (let i = 0; i < sus.length - 1; i++) h += curva(sus[i], sus[i + 1], true);
+  if (sus.length > 2) h += curva(sus[sus.length - 1], sus[0], true);
+  svg.innerHTML = h;
+}
+let fiosT = null;
+addEventListener('resize', () => { clearTimeout(fiosT); fiosT = setTimeout(desenhaFios, 120); });
+
+// ---------- render
+let BOT_PAUSA = false, botT = null, ultimaTela = '', ultimaAba = '';
+function render() {
+  if (BOT_PAUSA) return;
+  const foco = document.activeElement && document.activeElement.id;
+  app.className = 'wrap' + (S.tela !== 'inicio' && S.tela !== 'fim' ? ' em-jogo' : '');
+  const T = { inicio: telaInicio, caso: telaCaso, acusar: telaAcusar, passe: telaPasse, guardada: telaGuardada, rev: telaRev, fim: telaFim };
+  app.innerHTML = (T[S.tela] || telaInicio)() + (S.tela === 'inicio' ? '' : janela());
+  if (S.tela !== ultimaTela || (S.tela === 'caso' && S.aba !== ultimaAba)) { if (S.tela !== ultimaTela || window.scrollY > 200) window.scrollTo(0, 0); ultimaTela = S.tela; ultimaAba = S.aba; }
+  document.body.style.overflow = S.ov ? 'hidden' : '';
+  if (S.tela === 'caso' && S.aba === 'susp') requestAnimationFrame(desenhaFios);
+  if (S.tela !== 'inicio' && S.tela !== 'fim' && !BOT) store.set(K_JOGO, S);
+  else if (S.tela === 'inicio' && !BOT) store.set(K_PREP, { cfg: S.cfg, sel: S.sel });
+  if (S.ov) { const f = document.getElementById('fechar') || app.querySelector('.ov .btn.primary'); if (f && !BOT) f.focus({ preventScroll: true }); }
+  else if (foco && foco !== 'principal') { const el = document.getElementById(foco); if (el && el.focus) el.focus({ preventScroll: true }); }
+  bot();
+}
+
+// ---------- ações
+function proxLivre(de) {
+  const usados = new Set(S.cfg.dets.map(d => d.k)), l = Turma.todos, i0 = l.indexOf(de);
+  for (let d = 1; d <= l.length; d++) { const k = l[(i0 + d) % l.length]; if (!usados.has(k)) return k; }
+  return l[(i0 + 1) % l.length];
+}
+function acao(a, d) {
+  const i = +d.i;
+  switch (a) {
+    case 'cfg': {
+      const c = d.c, v = d.v;
+      if (c === 'modo') S.cfg.modo = v;
+      else if (c === 'som') { somOn = v === '1'; store.set(K_SOM, somOn); if (somOn) som('tecla', 3); }
+      else S.cfg[c] = +v;
+      render(); break;
+    }
+    case 'sel': if (CASOS[i]) { S.sel = i; som('papel'); render(); } break;
+    case 'troca': { const x = S.cfg.dets[i], k = proxLivre(x.k); if (!x.nome.trim() || x.nome === Turma.curto(x.k)) x.nome = Turma.curto(k); x.k = k; render(); break; }
+    case 'tira': if (S.cfg.dets.length > 2) { S.cfg.dets.splice(i, 1); render(); } break;
+    case 'mais': if (S.cfg.dets.length < 4) { const k = proxLivre(S.cfg.dets[S.cfg.dets.length - 1].k); S.cfg.dets.push({ k, nome: Turma.curto(k) }); render(); } break;
+    case 'comecar': comecar(); break;
+    case 'continuar': if (salvo) { S = ajusta(salvo); salvo = null; ultimoTick = Date.now(); render(); } break;
+    case 'aba': S.aba = d.v; S.ov = null; render(); break;
+    case 'abrir': abrirPista(d.p); break;
+    case 'ver': S.ov = { t: 'pista', id: d.p }; S.recem = null; som('papel'); render(); break;
+    case 'fecha': S.ov = null; S.recem = null; render(); break;
+    case 'fecha-fundo': if (S.ov && S.ov.t === 'pista') { S.ov = null; S.recem = null; render(); } break;
+    case 'marca': marca(d.s, +d.v); break;
+    case 'dica': pedirDica(); break;
+    case 'acusar': querAcusar(); break;
+    case 'aviso-volta': S.ov = null; S.avisou = true; S.aba = 'pistas'; render(); break;
+    case 'aviso-segue': irAcusar(); break;
+    case 'det': escolheDet(i); break;
+    case 'soueu': S.tela = 'acusar'; S.rasc = { quem: null, como: null, porque: null }; som('papel'); render(); break;
+    case 'escolhe': S.rasc[d.q] = d.v; som('tecla', 2); render(); break;
+    case 'confirmar': if (S.rasc.quem && S.rasc.como && S.rasc.porque) { S.ov = { t: 'confirma' }; render(); } break;
+    case 'guardar': guardar(); break;
+    case 'voltar': S.tela = 'caso'; S.ov = null; S.rasc = { quem: null, como: null, porque: null }; render(); break;
+    case 'refazer': S.tela = 'acusar'; S.rasc = { quem: null, como: null, porque: null }; render(); break;
+    case 'revelar': if (S.acus.length) revelacao(); break;
+    case 'revprox': revProx(); break;
+    case 'desfazer': desfazer(); break;
+    case 'som': somOn = !somOn; store.set(K_SOM, somOn); if (somOn) som('tecla', 3); render(); break;
+    case 'menu': {
+      salvo = S.tela === 'fim' ? null : S;
+      S = Object.assign(novoEstado(), { cfg: JSON.parse(JSON.stringify(S.cfg)), sel: S.c });
+      render(); break;
+    }
+    case 'outro': S = Object.assign(novoEstado(), { cfg: JSON.parse(JSON.stringify(S.cfg)), sel: (S.c + 1) % CASOS.length }); salvo = null; render(); break;
+    case 'rever': S.tela = 'rev'; S.rev = 1; render(); break;
+    case 'denovo': S.sel = S.c; comecar(); break;
+  }
+}
+app.addEventListener('click', e => {
+  const el = e.target.closest('[data-a]'); if (!el || el.disabled) return;
+  if (el.dataset.a === 'fecha-fundo' && e.target !== el) return;   // clique dentro do papel não fecha
+  acao(el.dataset.a, el.dataset);
+});
+app.addEventListener('input', e => {
+  const el = e.target;
+  if (el.id === 'notas') { S.notas = el.value; if (!BOT) store.set(K_JOGO, S); }
+  if (el.id && el.id.startsWith('nome-') && S.cfg.dets[+el.dataset.i]) { S.cfg.dets[+el.dataset.i].nome = el.value; if (!BOT) store.set(K_PREP, { cfg: S.cfg, sel: S.sel }); }
+});
+document.addEventListener('keydown', e => {
+  if (e.key === 'Escape' && S.ov) { e.preventDefault(); acao('fecha', {}); return; }
+  if (S.tela !== 'caso' || S.ov || e.repeat || e.metaKey || e.ctrlKey || e.altKey) return;
+  if (e.target.closest && e.target.closest('input,textarea')) return;
+  const abas = ['caso', 'susp', 'pistas', 'notas'];
+  if (/^[1-4]$/.test(e.key)) { acao('aba', { v: abas[+e.key - 1] }); return; }
+  if (e.key === 'a' || e.key === 'A') { const b = document.getElementById('principal'); if (b) b.click(); }
+});
+setInterval(tickRelogio, 1000);
+
+// ---------- robô de teste: ?bot=1&fast=1&caso=1..6&modo=competitivo&n=2..4&acerta=1|0&tempo=15
+const stats = { passos: 0, abertas: 0, desfeitos: 0, avisos: 0, dicas: 0, abas: 0, marcas: 0, revs: 0, refeitas: 0 };
+const B = { alvo: null, desfez: false, aviso: 0, testouDica: false, travas: [], refez: false, testouDesfazAcus: false, lerFechadas: false };
+function falha(msg) { console.error('ERRO ' + msg); BOT_PAUSA = true; }
+function confere() {
+  const c = caso(), ids = new Set(c.pistas.map(p => p.id));
+  if (new Set(S.abertas).size !== S.abertas.length) return falha('pista aberta duas vezes');
+  if (S.abertas.some(id => !ids.has(id))) return falha('pista inexistente aberta');
+  if (Object.keys(S.marcas).some(k => !susp(k))) return falha('marca de suspeito inexistente');
+  if (S.esgotou && S.cfg.tempo && S.ms < limite()) return falha('esgotou antes da hora');
+  const box = document.querySelector('.prog b');
+  if (box && +box.textContent !== inv(S.abertas.length)) return falha('pontos da barra ' + box.textContent + ' != ' + inv(S.abertas.length));
+  return true;
+}
+function chuta(lista, certo, p) { return Math.random() < p ? certo : emb(lista.filter(x => x !== certo))[0]; }
+function botPreenche() {
+  const c = caso(), sol = c.solucao, ac = Q.get('acerta'), p = ac === '1' ? 1 : ac === '0' ? 0 : .65;
+  BOT_PAUSA = true;
+  acao('escolhe', { q: 'quem', v: chuta(c.suspeitos.map(s => s.id), sol.quem, p) });
+  acao('escolhe', { q: 'como', v: chuta(c.como.map(o => o.id), sol.como, p) });
+  acao('escolhe', { q: 'porque', v: chuta(c.porque.map(o => o.id), sol.porque, p) });
+  BOT_PAUSA = false;
+}
+function esperado(a) {   // recalcula pela regra escrita, sem usar pontua()
+  const sol = caso().solucao, base = 100 - 5 * Math.max(0, a.np - 3);
+  return (a.quem === sol.quem ? Math.max(0, base) + 100 : 0) + (a.como === sol.como ? 50 : 0) + (a.porque === sol.porque ? 50 : 0);
+}
+function bot() {
+  if (!BOT) return;
+  clearTimeout(botT);
+  botT = setTimeout(() => {
+    if (++stats.passos > 4000) { console.log('BOT_TRAVOU ' + S.tela); return; }
+    if (S.tela === 'inicio') {
+      const qc = Q.get('caso'), idx = qc ? (isNaN(+qc) ? CASOS.findIndex(c => c.id === qc) : +qc - 1) : 0;
+      BOT_PAUSA = true;
+      acao('sel', { i: Math.max(0, idx) });
+      if (Q.get('modo') === 'competitivo') {
+        acao('cfg', { c: 'modo', v: 'comp' });
+        const n = Math.min(4, Math.max(2, +Q.get('n') || 3));
+        while (S.cfg.dets.length < n) acao('mais', {});
+        while (S.cfg.dets.length > n) acao('tira', { i: S.cfg.dets.length - 1 });
+        acao('troca', { i: 0 });
+      }
+      if (Q.get('tempo')) acao('cfg', { c: 'tempo', v: Q.get('tempo') });
+      BOT_PAUSA = false;
+      return acao('comecar', {});
+    }
+    if (S.tela === 'fim') return fimBot();
+    if (confere() !== true) return;
+    S.ms += 20000 + rnd(25000); confereTempo();   // tempo de mentira para testar o relógio e o desempate
+    const c = caso(), sol = c.solucao;
+    if (!B.alvo) {
+      const ess = c.pistas.filter(p => p.essencial).map(p => p.id), out = c.pistas.filter(p => !p.essencial && Math.random() < .45).map(p => p.id);
+      B.alvo = emb(ess.concat(out));
+      if (comp()) { const n = S.cfg.dets.length; B.travas = Array.from({ length: n }, (_, i) => Math.round(B.alvo.length * (i + 1) / n) - (i < n - 1 ? rnd(3) : 0)); }
+    }
+    if (S.ov) {
+      const o = S.ov;
+      if (o.t === 'pista') {
+        if (S.recem && S.desfaz && !B.desfez && S.tela === 'caso' && Math.random() < .3) { B.desfez = true; stats.desfeitos++; const n = S.abertas.length; acao('desfazer', {}); if (S.abertas.length !== n - 1) falha('desfazer não fechou a pista'); return; }
+        return acao('fecha', {});
+      }
+      if (o.t === 'aviso') { stats.avisos++; const volta = B.aviso === 1; B.aviso = 2; return acao(volta ? 'aviso-volta' : 'aviso-segue', {}); }
+      if (o.t === 'quem') { const livre = S.cfg.dets.map((_, i) => i).filter(i => !travados().includes(i)); return acao('det', { i: livre[0] }); }
+      if (o.t === 'confirma') return acao('guardar', {});
+    }
+    if (S.tela === 'caso') {
+      const r = Math.random();
+      if (r < .08) { stats.abas++; return acao('aba', { v: ['caso', 'susp', 'pistas', 'notas'][rnd(4)] }); }
+      if (r < .16) { const ino = Object.keys(sol.descartes), s = ino[rnd(ino.length)]; stats.marcas++; if ((S.marcas[s] || 0) !== 2) return acao('marca', { s, v: 2 }); }
+      if (r < .19) { S.notas = 'Robô: ' + S.abertas.length + ' pistas.'; return acao('aba', { v: 'notas' }); }
+      if (!B.testouDica && S.abertas.length >= 2) { B.testouDica = true; stats.dicas++; const antes = S.dicas; acao('dica', {}); if (essFechadas().length && S.dicas !== antes + 1) falha('dica não contou'); return; }
+      if (!B.aviso && !S.avisou && S.abertas.length >= 4 && essFechadas().length) { B.aviso = 1; return acao('acusar', {}); }
+      if (comp()) {
+        const k = S.acus.length;
+        if (k < S.cfg.dets.length && (S.abertas.length >= B.travas[k] || S.esgotou || S.abertas.length >= B.alvo.length)) return acao('acusar', {});
+        if (k >= S.cfg.dets.length) return acao('revelar', {});
+      }
+      const prox = B.alvo.find(id => !S.abertas.includes(id));
+      if (prox && !S.esgotou) {
+        if (S.abertas.length >= GRATIS && S.esgotou) return falha('abriu com tempo esgotado');
+        stats.abertas++; return acao('abrir', { p: prox });
+      }
+      if (S.esgotou && prox) { BOT_PAUSA = true; const n = S.abertas.length; abrirPista(prox); BOT_PAUSA = false; if (S.abertas.length !== n) return falha('abriu pista com o tempo esgotado'); }
+      return acao('acusar', {});
+    }
+    if (S.tela === 'passe') return acao('soueu', {});
+    if (S.tela === 'acusar') { botPreenche(); return acao('confirmar', {}); }
+    if (S.tela === 'guardada') {
+      if (!B.refez && S.acus.length === 1) { B.refez = true; stats.refeitas++; return acao('refazer', {}); }
+      return acao(S.acus.length >= S.cfg.dets.length ? 'revelar' : 'voltar', {});
+    }
+    if (S.tela === 'rev') {
+      if (S.rev === 0 && !comp() && S.desfaz && !B.testouDesfazAcus) { B.testouDesfazAcus = true; acao('desfazer', {}); if (S.tela !== 'acusar' && S.tela !== 'caso') falha('desfazer acusação não voltou'); return; }
+      if (S.rev === 4 && !B.lerFechadas) { B.lerFechadas = true; const f = c.pistas.find(p => !S.abertas.includes(p.id)); if (f) { acao('ver', { p: f.id }); if (!document.querySelector('.nao-aberta')) falha('pasta fechada sem aviso na revelação'); return; } }
+      stats.revs++; return acao('revprox', {});
+    }
+  }, FAST ? 0 : 350);
+}
+function fimBot() {
+  const c = caso(), res = S.acus.map(a => { const r = pontua(a), e = esperado(a); return { det: a.d >= 0 ? S.cfg.dets[a.d].nome : 'mesa', quem: a.quem, como: a.como, porque: a.porque, np: a.np, ms: a.ms, pts: r.pts, esperado: e, nota: nota(r.pts)[1], ok: r.pts === e }; });
+  const tela = document.querySelector(comp() ? '.ranking .pt' : '.conta tr.tot td:last-child');
+  const mostrado = tela ? +tela.textContent : null, maior = Math.max(...res.map(r => r.pts));
+  const okTela = mostrado === (comp() ? Math.max(...res.map(r => r.pts)) : res[0].pts);
+  const ok = res.every(r => r.ok) && okTela && res.length === (comp() ? S.cfg.dets.length : 1) && feitos[c.id] && feitos[c.id].pts === maior;
+  if (!ok) console.error('ERRO pontuação ' + JSON.stringify({ res, mostrado }));
+  console.log('BOT_FIM ' + JSON.stringify({ caso: c.id, modo: S.cfg.modo, tempo: S.cfg.tempo, esgotou: S.esgotou, abertas: S.abertas.length, de: c.pistas.length, acus: res, mostrado, ok, stats }));
+}
+
+// ---------- início
+window.CC = { CASOS, estado: () => S, pontua: a => pontua(a) };
+function start(d) {
+  const ok = x => x && x.cfg && x.tela && (x.tela === 'inicio' || CASOS[x.c]);
+  const sv = store.get(K_JOGO, null);
+  if (ok(d)) S = ajusta(d);
+  else {
+    S = novoEstado();
+    const prep = !BOT && store.get(K_PREP, null);
+    if (prep && prep.cfg) { S.cfg = Object.assign(S.cfg, prep.cfg); if (CASOS[prep.sel]) S.sel = prep.sel; S = ajusta(S); }
+    if (ok(sv) && sv.tela !== 'inicio' && sv.tela !== 'fim' && !BOT) { salvo = ajusta(sv); S.sel = salvo.c; }
+  }
+  render();
+}
+window.claude?.hot?.snapshot?.(() => S);
+window.claude?.hot?.ready ? window.claude.hot.ready(start) : start(window.claude?.hot?.data ?? {});
+}
+</script>
+</body></html>
