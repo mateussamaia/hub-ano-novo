@@ -1,0 +1,1940 @@
+<!DOCTYPE html>
+<html lang="pt-BR"><head><meta name="robots" content="noindex,nofollow"><script>if(top===self&&!location.search)location.replace("../#verbete"+(location.hash.length>1?":"+location.hash.slice(1):""))</script><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,interactive-widget=resizes-content">
+<title>Verbete Falso</title>
+<meta name="claude:search" content="Jogo de festa de palavras raras do português para a mesa toda num aparelho só. Modo Blefe: cada um escreve escondido uma definição inventada, o jogo embaralha com a verdadeira e cada um vota na que acha certa; ganha ponto quem acerta e quem engana. Modo Rápido: a palavra com quatro definições, uma verdadeira e três falsas, para a TV. Mais de 270 verbetes reais com exemplo de uso, Mordomo que mente junto em mesa pequena, pódio com Dicionário ambulante, Mentiroso profissional e Caiu em tudo. Inspirado no quadro Verbete falso, do Aculturados.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Jersey+15&family=Rubik:wght@400;600;700;800&display=swap">
+<style>
+/*
+JOGOS DA VIRADA: base visual comum.
+VOICE: grupo de amigos na casa da serra esperando a meia-noite; zoação de grupo de WhatsApp.
+IDEA: noite na serra de Araras: céu azul-petróleo, morro escuro, luzinhas penduradas, tudo em pixel.
+COLOUR: azul da noite, branco de réveillon, dourado de espumante; coral dos fogos só para o que é perigo ou destaque.
+TYPE: Jersey 15 (pixel) nos títulos e números, Rubik no texto.
+LAYOUT: uma tela só por jogo; barra em cima, palco no meio, ações embaixo ao alcance do polegar.
+*/
+:root{color-scheme:dark;
+  --noite:#0c1630;--noite2:#13224b;--morro:#0a2a26;--surface:#172755;--sunk:#091026;--line:#2c3d72;
+  --ink:#f7f0e1;--muted:#a9b5d6;--ouro:#f3c655;--ouro-ink:#2a1d02;--fogo:#ff5a6e;--verde:#3fd0a4;--azul:#4ea1ff;
+  --display:"Jersey 15","Courier New",monospace;--body:"Rubik",system-ui,-apple-system,"Segoe UI",sans-serif;--r:10px}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+html{padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);background:var(--noite)}
+body{margin:0;color:var(--ink);font:16px/1.45 var(--body);overflow-x:clip;
+  background:
+    radial-gradient(1px 1px at 12% 18%,#fff 50%,transparent 51%),radial-gradient(1px 1px at 31% 9%,#fff 50%,transparent 51%),
+    radial-gradient(2px 2px at 54% 14%,#ffe9a8 50%,transparent 51%),radial-gradient(1px 1px at 73% 7%,#fff 50%,transparent 51%),
+    radial-gradient(1px 1px at 88% 21%,#fff 50%,transparent 51%),radial-gradient(2px 2px at 21% 31%,#cfe0ff 50%,transparent 51%),
+    radial-gradient(1px 1px at 64% 28%,#fff 50%,transparent 51%),radial-gradient(1px 1px at 94% 36%,#fff 50%,transparent 51%),
+    linear-gradient(180deg,var(--noite) 0%,var(--noite2) 62%,var(--morro) 100%) fixed}
+h1,h2,h3{font-family:var(--display);font-weight:400;margin:0;line-height:1;text-wrap:balance;letter-spacing:.02em}
+p{margin:0}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer;touch-action:manipulation}
+:focus-visible{outline:3px solid var(--ouro);outline-offset:2px}
+canvas,img.px{image-rendering:pixelated}
+.hidden{display:none!important}
+.muted{color:var(--muted)}
+.num{font-family:var(--display);font-variant-numeric:tabular-nums}
+.wrap{max-width:980px;margin:0 auto;padding:16px max(16px,env(safe-area-inset-left,0px)) 40px max(16px,env(safe-area-inset-right,0px));display:grid;gap:16px}
+.topo{display:flex;flex-wrap:wrap;gap:10px;align-items:end;justify-content:space-between}
+.topo h1{font-size:clamp(40px,9vw,64px);color:var(--ouro);text-shadow:0 3px 0 #7a5a10}
+.topo p{color:var(--muted);max-width:60ch}
+.painel{background:color-mix(in srgb,var(--surface) 94%,transparent);border:2px solid var(--line);border-radius:var(--r);padding:16px;display:grid;gap:12px}
+.painel h2{font-size:28px;color:var(--ouro)}
+.linha{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.btn{border:2px solid var(--line);background:var(--sunk);border-radius:var(--r);padding:9px 16px;font-weight:600;min-height:44px}
+.btn:hover{border-color:var(--muted)}
+.btn.primary{background:var(--ouro);color:var(--ouro-ink);border-color:#fff1bf;font-family:var(--display);font-size:26px;line-height:1;padding:10px 26px;box-shadow:0 4px 0 #8a6614}
+.btn.primary:active{transform:translateY(2px);box-shadow:0 2px 0 #8a6614}
+.btn.perigo{background:var(--fogo);border-color:#ffc0c8;color:#2a0509}
+.btn:disabled{opacity:.4;cursor:not-allowed}
+.btn.small{min-height:36px;padding:5px 12px;font-size:14px}
+.seg{display:inline-flex;flex-wrap:wrap;border:2px solid var(--line);border-radius:var(--r);overflow:hidden}
+.seg button{border:0;background:var(--sunk);padding:8px 14px;min-height:44px;font-weight:600}
+.seg button[aria-pressed=true]{background:var(--ouro);color:var(--ouro-ink)}
+label.f{display:grid;gap:6px;font-weight:600;font-size:14px;color:var(--muted)}
+input[type=text],textarea,select{background:var(--sunk);border:2px solid var(--line);border-radius:var(--r);padding:9px 12px;font-size:16px;width:100%}
+/* ficha de jogador: retrato em pixel + nome */
+.ficha{display:inline-flex;align-items:center;gap:8px;background:var(--sunk);border:2px solid var(--line);border-radius:var(--r);padding:4px 10px 4px 4px;font-weight:600}
+.ficha img,.ficha canvas{width:36px;height:36px;border-radius:6px;flex:none}
+.ficha.on{border-color:var(--ouro);box-shadow:0 0 0 3px color-mix(in srgb,var(--ouro) 30%,transparent)}
+.overlay{position:fixed;inset:0;background:rgba(5,9,22,.86);display:grid;place-items:center;z-index:30;padding:16px;overflow:auto}
+.overlay .painel{max-width:460px;width:100%;text-align:center;justify-items:center}
+/* luzinhas penduradas: fio de lâmpadas no topo de um bloco */
+.luzinhas{height:14px;background:
+  radial-gradient(circle at 50% 70%,var(--ouro) 0 3px,transparent 4px) 0 0/44px 14px repeat-x,
+  linear-gradient(var(--line),var(--line)) 0 3px/100% 2px no-repeat}
+@media (prefers-reduced-motion:reduce){*{animation-duration:.01ms!important;transition-duration:.01ms!important}}
+
+</style>
+<style>
+/* VERBETE FALSO. IDEA: fichas de dicionário antigo (papel creme, margem vermelha, carimbo) espalhadas
+   sobre a noite da serra. A verdadeira ganha carimbo verde; as mentiras, carimbo coral com o nome do autor. */
+:root{--papel:#f4ead3;--papel2:#e9dcbd;--tinta:#2b2216;--tinta2:#6a5838;--margem:#d77a6c;--selo-v:#1f7a52;--selo-f:#b8332b;
+  --serif:"Iowan Old Style","Palatino Linotype",Palatino,"Book Antiqua",Georgia,"Noto Serif","Times New Roman",serif}
+.wrap{max-width:1040px}
+.wrap.em-jogo{padding-bottom:0;min-height:100dvh;align-content:start}
+.logo{display:flex;align-items:center;gap:12px}
+.logo svg{width:52px;height:52px;flex:none;image-rendering:pixelated;filter:drop-shadow(0 3px 0 #0006)}
+.topo h1 .f{color:var(--fogo);text-shadow:0 3px 0 #7a1622}
+.como{display:grid;gap:6px;padding:0;margin:0;list-style:none;counter-reset:c}
+.como li{counter-increment:c;display:grid;grid-template-columns:28px 1fr;gap:8px;align-items:start}
+.como li::before{content:counter(c);font:26px/1 var(--display);color:var(--ouro)}
+.valores{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.valor{display:grid;justify-items:center;gap:2px;background:var(--sunk);border:2px solid var(--line);border-radius:var(--r);padding:8px 6px;text-align:center}
+.valor small{font-size:12px;font-weight:600;color:var(--muted);line-height:1.2}
+.valor b{font:30px/1 var(--display);font-weight:400;color:var(--ouro)}
+.modos{display:grid;gap:10px;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr))}
+.modo{text-align:left;display:grid;grid-template-columns:54px 1fr;gap:12px;align-items:center;padding:12px;border-radius:12px;border:2px solid var(--line);background:var(--sunk);color:var(--ink);min-height:84px}
+.modo b{display:block;font:30px/1 var(--display);font-weight:400;color:var(--ink)}
+.modo span{display:block;font-size:14px;color:var(--muted);line-height:1.3;margin-top:3px}
+.modo i{width:54px;height:54px;border-radius:10px;display:grid;place-items:center;font:34px/1 var(--display);font-style:normal;background:var(--surface);border:2px solid var(--line);color:var(--muted)}
+.modo[aria-pressed=true]{border-color:var(--ouro);background:color-mix(in srgb,var(--ouro) 12%,var(--sunk));box-shadow:0 0 0 3px color-mix(in srgb,var(--ouro) 25%,transparent)}
+.modo[aria-pressed=true] b{color:var(--ouro)}
+.modo[aria-pressed=true] i{background:var(--papel);color:var(--tinta);border-color:#fff1bf}
+/* montagem (igual ao 3 Dicas) */
+.jogs{display:grid;gap:8px}
+.jog{display:grid;grid-template-columns:48px 1fr 44px;gap:8px;align-items:center}
+.av{width:48px;height:48px;padding:0;border:2px solid var(--line);border-radius:var(--r);background:var(--sunk);overflow:hidden;flex:none}
+.av img{width:100%;height:100%;display:block}
+.tira{min-height:44px;border:2px solid var(--line);background:var(--sunk);border-radius:var(--r);font-weight:700;color:var(--muted)}
+textarea{resize:vertical;min-height:84px;line-height:1.35;color:var(--ink);font-weight:400}
+.times{display:grid;gap:10px;grid-template-columns:repeat(auto-fit,minmax(min(100%,230px),1fr))}
+.time{border:2px solid var(--tc);border-radius:var(--r);background:color-mix(in srgb,var(--tc) 12%,var(--sunk));padding:10px;display:grid;gap:8px;align-content:start}
+.time-cab{display:grid;grid-template-columns:48px 1fr;gap:8px;align-items:center}
+.membros{display:flex;flex-wrap:wrap;gap:6px}
+.membro{min-height:44px;padding:6px 12px;border-radius:999px;border:2px solid var(--line);background:var(--sunk);font-weight:600;font-size:15px}
+.membro::after{content:" ›";color:var(--muted)}
+.vazio{font-size:14px;color:var(--muted);padding:10px 0}
+.ops{display:grid;gap:16px;grid-template-columns:repeat(auto-fit,minmax(min(100%,280px),1fr))}
+.op{display:grid;gap:6px;align-content:start}
+.op>span{font-weight:600;font-size:14px;color:var(--muted)}
+.op .seg{display:flex}
+.op .seg button{flex:1 1 auto;padding-inline:10px}
+.op.larga{grid-column:1/-1}
+.op small{font-size:13px;line-height:1.35}
+.vistas{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;border-top:1px solid var(--line);padding-top:12px}
+.aviso{color:var(--fogo);font-weight:600;font-size:14px}
+.pe{position:sticky;bottom:0;z-index:5;display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin:0 -4px;padding:14px 4px calc(10px + env(safe-area-inset-bottom,0px));
+  background:linear-gradient(180deg,transparent,color-mix(in srgb,var(--morro) 94%,transparent) 38%)}
+.pe .btn.primary{flex:2 1 220px;min-height:56px;font-size:30px}
+.pe .btn:not(.primary){flex:1 1 160px}
+/* jogo */
+.jogo{display:flex;flex-direction:column;gap:12px;min-height:calc(100dvh - 16px)}
+.barra{display:flex;gap:8px;align-items:center}
+.barra h1{font-size:clamp(26px,7.4vw,38px);color:var(--ouro);margin-right:auto;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.barra h1 .f{color:var(--fogo)}
+.prog{font:20px/1 var(--display);color:var(--ink);background:var(--sunk);border:2px solid var(--line);border-radius:8px;padding:5px 9px;white-space:nowrap}
+.prog.dese{border-color:var(--fogo);color:var(--fogo)}
+.ico{width:44px;height:44px;padding:0;display:grid;place-items:center;font-size:20px;line-height:1;flex:none}
+.etapas{display:flex;gap:4px;justify-content:center;align-items:center;font-size:12px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.05em;flex-wrap:wrap}
+.etapas span{padding:3px 8px;border-radius:999px;border:1px solid var(--line)}
+.etapas span.on{background:var(--ouro);color:var(--ouro-ink);border-color:#fff1bf}
+.etapas span.ok{color:var(--ink);border-color:var(--muted)}
+.etapas i{font-style:normal;opacity:.5}
+/* ficha de verbete (papel) */
+.ficha-v{position:relative;background:
+    repeating-linear-gradient(180deg,transparent 0 27px,color-mix(in srgb,#8fb3d9 28%,transparent) 27px 28px) 0 46px/100% calc(100% - 46px) no-repeat,
+    radial-gradient(120% 80% at 30% 0%,#fbf4e2,var(--papel) 60%,var(--papel2));
+  color:var(--tinta);border-radius:6px;padding:16px 16px 16px 34px;box-shadow:0 6px 0 #0008,inset 0 0 0 1px #d6c49d;font-family:var(--serif);overflow:hidden}
+.ficha-v::before{content:"";position:absolute;left:22px;top:0;bottom:0;width:2px;background:var(--margem);opacity:.75}
+.ficha-v::after{content:"";position:absolute;right:0;top:0;width:26px;height:26px;background:linear-gradient(225deg,var(--noite) 50%,#d9c79f 50%);box-shadow:-2px 2px 3px #0003}
+.vb-eb{font:600 11px/1 var(--body);letter-spacing:.12em;text-transform:uppercase;color:var(--tinta2)}
+.vb-p{font-weight:700;font-size:clamp(34px,10vw,56px);line-height:1;letter-spacing:-.01em;overflow-wrap:anywhere;margin:6px 0 4px;text-wrap:balance}
+.vb-s{font-size:16px;color:var(--tinta2);letter-spacing:.04em}
+.vb-c{font-style:italic;font-size:17px;color:#7a3b2a}
+.vb-linha{display:flex;flex-wrap:wrap;gap:4px 12px;align-items:baseline}
+.vb-d{font-size:19px;line-height:1.4;margin-top:8px}
+.vb-d b{font:700 15px/1 var(--body);color:var(--margem);margin-right:6px}
+.vb-e{font-size:16px;line-height:1.4;font-style:italic;color:var(--tinta2);margin-top:8px;padding-top:8px;border-top:1px dashed #cdb98d}
+.vb-e small{font:700 11px/1 var(--body);font-style:normal;letter-spacing:.1em;text-transform:uppercase;margin-right:6px}
+.ficha-v.mini{padding:10px 14px 10px 32px}
+.ficha-v.mini .vb-p{font-size:clamp(28px,8.4vw,40px);margin:2px 0}
+.ficha-v.mini::after{width:18px;height:18px}
+.dica-est{font-size:14px;color:var(--muted);line-height:1.35}
+.dica-est b{color:var(--ink)}
+/* passar o aparelho */
+.passe{flex:1;display:grid;place-content:center;justify-items:center;text-align:center;gap:12px;padding:24px 12px;border:2px dashed var(--line);border-radius:16px;
+  background:repeating-linear-gradient(135deg,transparent 0 16px,rgba(255,255,255,.025) 16px 32px),color-mix(in srgb,var(--surface) 70%,transparent);animation:surge .4s ease-out}
+.passe img{width:132px;height:132px;border-radius:14px;border:3px solid var(--ouro);box-shadow:0 6px 0 #0008}
+.passe small{font-size:13px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.08em}
+.passe h2{font-size:clamp(46px,13vw,72px);color:var(--ouro);text-shadow:0 4px 0 #7a5a10;overflow-wrap:anywhere}
+.passe p{color:var(--muted);max-width:34ch}
+.passe .btn.primary{min-height:60px;font-size:30px;min-width:240px}
+.passe .fila{display:flex;gap:4px;flex-wrap:wrap;justify-content:center;max-width:320px}
+.passe .fila img{width:28px;height:28px;border-radius:6px;border:2px solid var(--line);box-shadow:none}
+.passe .fila img.ja{opacity:.35;filter:grayscale(1)}
+.passe .fila img.vez{border-color:var(--ouro)}
+/* escrever */
+.escreve{display:grid;gap:10px;align-content:start}
+.escreve label{display:grid;gap:6px;font-weight:700;font-size:14px;color:var(--muted)}
+.escreve textarea{background:var(--papel);color:var(--tinta);border:2px solid #d6c49d;font:19px/1.4 var(--serif);min-height:112px;padding:12px 14px;box-shadow:inset 0 2px 0 #0000000f}
+.escreve textarea::placeholder{color:#9c8a66;font-style:italic}
+.escreve textarea:focus{border-color:var(--ouro);outline:none;box-shadow:0 0 0 3px color-mix(in srgb,var(--ouro) 35%,transparent)}
+.conta{font:600 12px/1 var(--body);color:var(--muted);text-align:right}
+.escreve .acoes{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.escreve .acoes .btn{font-size:14px;line-height:1.15;padding:8px 10px}
+.escreve .btn.primary{min-height:58px;font-size:30px;width:100%}
+.btn.on{border-color:var(--verde);background:color-mix(in srgb,var(--verde) 20%,var(--sunk))}
+.sabe{font-size:14px;line-height:1.35;border:2px solid var(--verde);background:color-mix(in srgb,var(--verde) 12%,var(--sunk));border-radius:var(--r);padding:8px 12px}
+/* lista de definições (fichinhas) */
+.defs{list-style:none;margin:0;padding:0;display:grid;gap:10px}
+.def{position:relative}
+.def>.cx{position:relative;width:100%;text-align:left;display:grid;grid-template-columns:40px 1fr;gap:10px;align-items:start;padding:12px 14px 12px 10px;border-radius:8px;border:0;
+  background:linear-gradient(90deg,var(--papel2) 0 50px,var(--papel) 50px);color:var(--tinta);box-shadow:0 4px 0 #0007,inset 0 0 0 1px #d6c49d;font:18px/1.4 var(--serif);min-height:56px}
+.def .n{font:34px/1 var(--display);color:var(--margem);text-align:center;padding-top:1px}
+.def button.cx:disabled{cursor:default}
+.def.sel>.cx{box-shadow:0 4px 0 #0007,0 0 0 4px var(--ouro);transform:translateY(-1px)}
+.def.sel .n{color:var(--tinta)}
+.def.sel>.cx::after{content:"✓";position:absolute;right:10px;top:8px;width:28px;height:28px;border-radius:50%;background:var(--ouro);color:var(--ouro-ink);display:grid;place-items:center;font:800 16px/1 var(--body)}
+.def.sua>.cx{opacity:.5}
+.def .tag{position:absolute;right:10px;top:-9px;font:800 11px/1 var(--body);text-transform:uppercase;letter-spacing:.05em;padding:4px 8px;border-radius:6px;background:var(--azul);color:#04122a}
+.def.apaga>.cx{opacity:.6;filter:saturate(.55)}
+.def.certa>.cx{box-shadow:0 4px 0 #0007,0 0 0 4px var(--verde)}
+.def.agora>.cx{animation:pula .5s cubic-bezier(.2,.9,.3,1.3)}
+.def.fechada .quem-foi{display:none}
+.carimbo{position:absolute;right:10px;bottom:8px;transform:rotate(-9deg);border:3px solid currentColor;border-radius:6px;padding:1px 8px 0;font:24px/1 var(--display);letter-spacing:.06em;text-transform:uppercase;
+  color:var(--selo-f);background:color-mix(in srgb,var(--papel) 70%,transparent);pointer-events:none;animation:carimba .35s cubic-bezier(.3,1.6,.5,1) both}
+.carimbo.v{color:var(--selo-v)}
+.def.revelada>.cx{padding-bottom:44px}
+.defs.compacta{gap:8px}
+.defs.compacta .def>.cx{padding:9px 12px 9px 8px;font-size:16px;grid-template-columns:30px 1fr}
+.defs.compacta .def .n{font-size:26px}
+.defs.compacta .def.apaga>.cx{padding-right:84px}
+.defs.compacta .def.certa>.cx{padding-bottom:40px}
+.defs.compacta .def.apaga .carimbo{bottom:auto;top:50%;margin-top:-13px;font-size:18px;padding:1px 6px 0}
+.quem-tit{flex-wrap:wrap}
+@keyframes carimba{from{transform:rotate(-9deg) scale(2.2);opacity:0}to{transform:rotate(-9deg) scale(1);opacity:1}}
+@keyframes pula{0%{transform:scale(.97)}60%{transform:scale(1.02)}100%{transform:none}}
+@keyframes surge{from{transform:scale(.9);opacity:0}to{transform:none;opacity:1}}
+.quem-foi{display:flex;flex-wrap:wrap;gap:6px 10px;align-items:center;padding:8px 4px 0;font-size:14px;color:var(--muted)}
+.quem-foi .autor{display:inline-flex;align-items:center;gap:6px;font-weight:700;color:var(--ink)}
+.quem-foi img{width:28px;height:28px;border-radius:6px}
+.quem-foi .caiu{display:inline-flex;gap:3px;align-items:center;flex-wrap:wrap}
+.quem-foi .caiu img{width:24px;height:24px;border-radius:5px;border:2px solid var(--line)}
+.quem-foi .mais{font:22px/1 var(--display);color:var(--verde);margin-left:auto}
+.quem-foi .mais.f{color:var(--fogo)}
+.corrige{display:grid;gap:8px;border:2px dashed var(--line);border-radius:var(--r);padding:10px 12px}
+.corrige small{font-size:13px;color:var(--muted);line-height:1.35}
+.corrige .linha{gap:6px}
+.corrige .ficha{min-height:44px;cursor:pointer;font-size:14px}
+.corrige .ficha[aria-pressed=true]{border-color:var(--verde);background:color-mix(in srgb,var(--verde) 20%,var(--sunk))}
+.corrige .ficha img{width:30px;height:30px}
+/* rodapé fixo */
+.rodape{position:sticky;bottom:0;z-index:5;margin:auto -4px 0;display:flex;flex-wrap:wrap;gap:10px;padding:12px 4px calc(12px + env(safe-area-inset-bottom,0px));
+  background:linear-gradient(180deg,transparent,color-mix(in srgb,var(--morro) 94%,transparent) 30%)}
+.rodape .btn{flex:1 1 130px}
+.rodape .btn.primary{flex:3 1 220px;min-height:60px;font-size:30px}
+.info{font-size:14px;color:var(--muted);text-align:center}
+.info b{color:var(--ink)}
+/* quem acertou (modo rápido) */
+.quem-tit{display:flex;justify-content:space-between;align-items:baseline;gap:8px}
+.quem-tit h3{font-size:26px;color:var(--ouro)}
+.quem-tit small{font-size:13px;color:var(--muted);text-align:right}
+.quem{display:grid;grid-template-columns:repeat(auto-fill,minmax(78px,1fr));gap:8px}
+.tj{position:relative;width:100%;min-height:96px;display:grid;justify-items:center;align-content:center;gap:3px;padding:8px 4px 6px;border-radius:var(--r);border:2px solid var(--line);background:var(--sunk);color:var(--ink)}
+.tj img{width:46px;height:46px;border-radius:8px}
+.tj .nm{font-size:13px;font-weight:700;max-width:100%;padding:0 4px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.tj .pt{font:22px/1 var(--display);color:var(--ouro)}
+.tj[aria-pressed=true]{border-color:var(--verde);background:color-mix(in srgb,var(--verde) 22%,var(--sunk))}
+.tj[aria-pressed=true]::after{content:"✓";position:absolute;right:5px;top:5px;width:24px;height:24px;border-radius:50%;background:var(--verde);color:#032118;display:grid;place-items:center;font:800 14px/1 var(--body)}
+.tj .mb{font-size:11px;color:var(--muted);max-width:100%;padding:0 4px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+/* resultado da palavra */
+.res{display:grid;gap:12px;align-items:start}
+.res .col{display:grid;gap:12px}
+.ganhos{display:grid;gap:6px}
+.ganho{display:grid;grid-template-columns:40px 1fr auto;gap:10px;align-items:center;background:var(--sunk);border:2px solid var(--line);border-radius:var(--r);padding:6px 12px 6px 6px;animation:surge .4s ease-out both}
+.ganho img{width:40px;height:40px;border-radius:6px}
+.ganho b{font-size:16px}
+.ganho span{display:block;font-size:12px;color:var(--muted);line-height:1.25}
+.ganho .pts{font:32px/1 var(--display);color:var(--verde)}
+.ganho .pts.zero{color:var(--muted)}
+.academia{display:grid;grid-template-columns:56px 1fr;gap:12px;align-items:center;border:2px solid var(--fogo);background:color-mix(in srgb,var(--fogo) 12%,var(--sunk));border-radius:var(--r);padding:10px 12px;animation:surge .5s ease-out}
+.academia img{width:56px;height:56px;border-radius:8px}
+.academia b{display:block;font:28px/1 var(--display);font-weight:400;color:var(--fogo)}
+.academia span{font-size:14px;color:var(--muted)}
+.zap{display:grid;grid-template-columns:36px 1fr;gap:8px;align-items:start}
+.zap img{width:36px;height:36px;border-radius:50%}
+.zap div{background:#1d3a34;border-radius:0 12px 12px 12px;padding:7px 10px 6px;justify-self:start;max-width:100%}
+.zap b{display:block;font-size:13px;color:var(--verde)}
+.placar{display:flex;flex-wrap:wrap;gap:6px}
+.placar .ficha{font-size:14px;padding:3px 9px 3px 3px}
+.placar .ficha img{width:28px;height:28px}
+.placar .ficha b{font:22px/1 var(--display);font-weight:400;color:var(--ouro);margin-left:2px}
+.placar .ficha.on{border-color:var(--verde);box-shadow:0 0 0 3px color-mix(in srgb,var(--verde) 25%,transparent)}
+.prox{font-size:14px;color:var(--muted);text-align:center}
+.prox b{color:var(--ink)}
+.fogos{position:absolute;inset:0;pointer-events:none}
+.fogos i{position:absolute;left:50%;top:40%;width:7px;height:7px;background:var(--c);opacity:0;animation:estoura 1.1s var(--t) ease-out forwards}
+@keyframes estoura{0%{transform:translate(-50%,-50%);opacity:1}80%{opacity:1}100%{transform:translate(calc(-50% + var(--dx)),calc(-50% + var(--dy)));opacity:0}}
+.revela-cx{position:relative}
+/* fim */
+.fim{text-align:center;justify-items:center}
+.fim .eb{font-size:13px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.08em}
+.fim h1{font-size:clamp(44px,12vw,80px);color:var(--ouro);text-shadow:0 4px 0 #7a5a10;overflow-wrap:anywhere}
+.podio3{display:grid;grid-template-columns:repeat(3,1fr);align-items:end;gap:8px;width:100%;max-width:420px;margin-top:4px;border-bottom:3px solid var(--line)}
+.degrau{display:grid;justify-items:center;gap:6px;animation:surge .5s ease-out both}
+.degrau:nth-child(1){animation-delay:.25s}.degrau:nth-child(3){animation-delay:.45s}
+.degrau img{width:60px;height:60px;border-radius:8px;border:2px solid var(--line)}
+.degrau.p1 img{width:78px;height:78px;border-color:var(--ouro)}
+.degrau .nm{font-weight:700;font-size:14px;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.degrau .bloco{width:100%;border-radius:8px 8px 0 0;background:var(--surface);border:2px solid var(--line);border-bottom:0;display:grid;place-items:center;align-content:center;gap:2px;font:38px/1 var(--display);color:var(--ouro)}
+.degrau .bloco small{font:600 12px/1 var(--body);color:var(--muted)}
+.degrau.p1 .bloco{border-color:#fff1bf;background:var(--ouro);color:var(--ouro-ink);box-shadow:inset 0 -10px 0 #0000001f}
+.degrau.p1 .bloco small{color:var(--ouro-ink)}
+.degrau .bloco.h1{height:112px}.degrau .bloco.h2{height:82px}.degrau .bloco.h3{height:58px}
+.degrau.vazio{visibility:hidden}
+.podio{display:grid;gap:8px;width:100%;margin:0;padding:0;list-style:none}
+.podio li{display:grid;grid-template-columns:30px 40px 1fr auto;gap:10px;align-items:center;background:var(--sunk);border:2px solid var(--line);border-radius:var(--r);padding:6px 12px 6px 8px;text-align:left}
+.podio li.p1{border-color:var(--ouro)}
+.podio img{width:40px;height:40px;border-radius:6px}
+.podio .pos,.podio .pt{font:28px/1 var(--display);color:var(--ouro)}
+.podio .det{display:block;font-size:12px;color:var(--muted)}
+.ord{font:700 .6em/1 var(--body);position:relative;top:-.42em;margin-left:1px}
+.premios{display:grid;gap:10px;width:100%;grid-template-columns:repeat(auto-fit,minmax(min(100%,250px),1fr))}
+.premio{background:var(--sunk);border:2px solid var(--line);border-radius:var(--r);padding:12px;display:grid;gap:8px;text-align:left;align-content:start}
+.premio.ouro{border-color:var(--ouro)}
+.premio h3{font-size:26px;color:var(--ouro)}
+.premio p{font-size:14px;color:var(--muted)}
+.premio .quem3{display:flex;flex-wrap:wrap;gap:6px}
+.premio .quem3 .ficha img{width:30px;height:30px}
+.fim .linha{justify-content:center;width:100%}
+.fim .linha .btn{flex:1 1 180px}
+#toast{position:fixed;left:50%;bottom:calc(96px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);z-index:40;max-width:min(92vw,440px);background:var(--ouro);color:var(--ouro-ink);font-weight:700;
+  padding:10px 16px;border-radius:var(--r);box-shadow:0 6px 0 #0008;text-align:center;transition:opacity .3s;pointer-events:none}
+#toast.sai{opacity:0}
+@media (min-width:860px){
+  .res{grid-template-columns:minmax(0,1.1fr) minmax(0,.9fr)}
+  .duas{display:grid;grid-template-columns:minmax(0,.9fr) minmax(0,1.1fr);gap:16px;align-items:start}
+  .def>.cx{font-size:21px}
+  .defs.compacta .def>.cx{font-size:19px}
+  .vb-d{font-size:22px}
+  .quem{grid-template-columns:repeat(auto-fill,minmax(110px,1fr))}
+  .tj{min-height:118px}.tj img{width:60px;height:60px}.tj .nm{font-size:15px}
+}
+@media (max-width:859px){.duas{display:grid;gap:12px}}
+@media (max-width:380px){.prog{font-size:17px}.def>.cx{font-size:17px}.escreve .acoes .btn{font-size:13px}}
+</style></head><body>
+<div class="wrap" id="app"></div>
+<script>
+/*
+Turma do Réveillon: personagens comuns aos Jogos da Virada, desenhados em pixel por código (sem foto).
+Uso:
+  Turma.P[chave]                       -> ficha do personagem (nome, curto, cor, ...)
+  Turma.principais / Turma.extras      -> listas de chaves
+  Turma.nome(chave) / Turma.curto(chave)
+  Turma.boneco(ctx, chave, x, y, s, o) -> desenha o boneco de corpo inteiro; (x,y) = pés, s = tamanho do pixel
+                                          o = {frame:0..3 (andar), vira:true (olha p/ esquerda), caido:true, alfa:0..1}
+  Turma.retrato(chave, lado)           -> <canvas> quadrado com rosto e ombros (para fichas, peões, placar)
+  Turma.retratoURL(chave, lado)        -> o mesmo, como data URL (para <img>)
+*/
+const Turma = (() => {
+  const P = {   // aparência igual à do jogo Réveillon na Serra: cor = camisa
+    alto:     { nome: 'Alto', cor: '#3b6fd8', pele: '#e2ae8a', cabelo: '#2a1d16', corte: 'curto', bigode: true, roupa: '#3b6fd8', calca: '#26324d', alt: 3 },
+    querol:   { nome: 'Querol', cor: '#ff5d9e', pele: '#e8b490', cabelo: '#4a2a1a', corte: 'longo', roupa: '#ff5d9e', calca: '#f7f1f4', alt: 0 },
+    cardapio: { nome: 'Cardápio', cor: '#ff8c42', pele: '#f1c6a5', cabelo: '#c2512a', corte: 'curto', sardas: true, roupa: '#ff8c42', calca: '#3a3f4b', alt: 0 },
+    sorvetao: { nome: 'Sorvetão', cor: '#22b8a5', pele: '#dba37c', cabelo: '#1e140f', corte: 'curto', barba: true, roupa: '#22b8a5', calca: '#2c3e50', alt: 1 },
+    suzy:     { nome: 'Suzy Sclaide', curto: 'Suzy', cor: '#9b5de5', pele: '#e9b995', cabelo: '#2b1810', corte: 'longo', roupa: '#9b5de5', calca: '#1f1b2e', alt: -1 },
+    pret:     { nome: 'Pretendente Misteriosa', curto: 'Pretendente', cor: '#d62839', pele: '#e6b08c', cabelo: '#1f1a24', corte: 'longo', oculos: true, roupa: '#d62839', calca: '#d62839', alt: 0 },
+    zelia:    { nome: 'Dona Zélia', curto: 'D. Zélia', cor: '#7b9e3e', pele: '#8d5a3b', cabelo: '#222222', corte: 'lenco', lenco: '#e84a5f', avental: true, roupa: '#7b9e3e', calca: '#4d5b2a', alt: 0 },
+    jorge:    { nome: 'Seu Jorge', curto: 'S. Jorge', cor: '#c9a15a', pele: '#b57a52', cabelo: '#dddddd', corte: 'chapeu', bigode: true, roupa: '#f4f4f4', calca: '#333333', alt: 1 },
+    estag:    { nome: 'A Estagiária', curto: 'Estagiária', cor: '#4cc9f0', pele: '#f0c7a0', cabelo: '#e8c46a', corte: 'coque', oculosClaro: true, roupa: '#4cc9f0', calca: '#22223b', alt: -1 },
+    elisa:    { nome: 'Elisa, a Virgem de Areal', curto: 'Elisa', cor: '#dfe6f5', pele: '#2a2a33', olho: '#ffe9a8', cabelo: '#f6f6f6', corte: 'veu', roupa: '#f6f6f6', calca: '#f6f6f6', alt: 0 },
+    mordomo:  { nome: 'O Mordomo', curto: 'Mordomo', cor: '#9aa3b5', pele: '#d8d2c4', cabelo: '#0e0e12', corte: 'curto', bigode: true, roupa: '#17171d', calca: '#17171d', gravata: true, alt: 3 }
+  };
+  const principais = ['alto', 'querol', 'cardapio', 'sorvetao', 'suzy'];
+  const extras = ['pret', 'zelia', 'jorge', 'estag', 'elisa', 'mordomo'];
+  const nome = k => (P[k] || {}).nome || k;
+  const curto = k => (P[k] || {}).curto || nome(k);
+
+  function escurece(hex, f) {
+    const n = parseInt(hex.slice(1), 16), r = n >> 16, g = (n >> 8) & 255, b = n & 255;
+    const m = v => Math.max(0, Math.min(255, Math.round(v * f)));
+    return '#' + [m(r), m(g), m(b)].map(v => v.toString(16).padStart(2, '0')).join('');
+  }
+
+  // Desenha na grade de pixels: origem nos pés, x para a direita, y para cima.
+  function boneco(ctx, k, x, y, s, o = {}) {
+    const p = P[k] || P.alto, fr = o.frame || 0;
+    ctx.save();
+    ctx.translate(Math.round(x), Math.round(y));
+    if (o.alfa != null) ctx.globalAlpha = o.alfa;
+    if (o.caido) { ctx.rotate(Math.PI / 2); ctx.translate(-s * 2, s * 4); }
+    if (o.vira) ctx.scale(-1, 1);
+    const r = (px, py, w, h, c) => { ctx.fillStyle = c; ctx.fillRect(px * s, -(py + h) * s, w * s, h * s); };
+    const perna = 4 + Math.max(-1, Math.min(2, Math.round(p.alt / 2)));  // altura da perna
+    const tronco = 6 + (p.alt >= 3 ? 1 : 0);
+    const a = fr === 1 ? 1 : 0, b = fr === 3 ? 1 : 0;                     // passo
+    const vestido = k === 'pret' || k === 'elisa';
+    // sombra
+    if (!o.semSombra) { ctx.fillStyle = 'rgba(0,0,0,.28)'; ctx.fillRect(-4 * s, -1 * s, 8 * s, 2 * s); }
+    // pernas e pés
+    if (vestido) {
+      r(-4, 1, 8, perna - 1, p.calca); r(-3, 0, 2, 1 + a, p.pele); r(1, 0, 2, 1 + b, p.pele);
+    } else {
+      r(-3, a, 2, perna - a, p.calca); r(1, b, 2, perna - b, p.calca);
+      r(-3, a, 2, 1, '#1b1b22'); r(1, b, 2, 1, '#1b1b22');
+    }
+    // tronco e braços
+    const yt = perna;
+    r(-4, yt, 8, tronco, p.roupa);
+    r(-4, yt, 8, 1, escurece(p.roupa, .86));
+    if (p.estampa) { r(-2, yt + 2, 1, 1, p.estampa); r(1, yt + 3, 1, 1, p.estampa); r(-1, yt + 4, 1, 1, p.estampa); r(2, yt + 1, 1, 1, p.estampa); }
+    if (p.avental) r(-3, yt, 6, tronco - 1, '#ffffff');
+    if (p.gravata) { r(-1, yt + 2, 2, tronco - 2, '#f4f1e8'); r(-1, yt + tronco - 2, 2, 1, '#a3162a'); }
+    r(-5, yt + 1 + b, 1, tronco - 1 - b, p.roupa); r(4, yt + 1 + a, 1, tronco - 1 - a, p.roupa);
+    r(-5, yt + b, 1, 1, p.pele); r(4, yt + a, 1, 1, p.pele);
+    // cabeça
+    const yc = yt + tronco;
+    r(-4, yc, 8, 7, p.pele);
+    r(-4, yc, 8, 1, escurece(p.pele, .88));
+    if (p.barba) { r(-4, yc, 8, 2, escurece(p.cabelo, 1.25)); r(-1, yc + 1, 2, 1, p.pele); }
+    if (p.bigode) r(-2, yc + 2, 4, 1, p.cabelo);
+    // olhos
+    if (p.oculos) { r(-4, yc + 3, 8, 2, '#0c0c12'); r(-3, yc + 4, 1, 1, '#5a5f7a'); r(1, yc + 4, 1, 1, '#5a5f7a'); }
+    else { r(-3, yc + 3, 1, 2, p.olho || '#1c1a22'); r(2, yc + 3, 1, 2, p.olho || '#1c1a22'); }
+    if (p.oculosClaro) { r(-4, yc + 5, 3, 1, '#222'); r(1, yc + 5, 3, 1, '#222'); r(-4, yc + 2, 3, 1, '#222'); r(1, yc + 2, 3, 1, '#222'); r(-1, yc + 4, 2, 1, '#222'); }
+    if (p.sardas) { r(-2, yc + 2, 1, 1, '#c8774e'); r(1, yc + 2, 1, 1, '#c8774e'); r(-4, yc + 2, 1, 1, '#c8774e'); r(3, yc + 2, 1, 1, '#c8774e'); }
+    // cabelo
+    const c = p.cabelo, cs = escurece(c, .8);
+    switch (p.corte) {
+      case 'curto': r(-4, yc + 5, 8, 2, c); r(-4, yc + 4, 1, 1, c); r(3, yc + 4, 1, 1, c); r(-4, yc + 7, 8, 1, c); break;
+      case 'topete': r(-4, yc + 5, 8, 2, c); r(-4, yc + 7, 8, 1, c); r(0, yc + 8, 4, 1, c); r(-4, yc + 4, 1, 1, c); break;
+      case 'cacheado': r(-5, yc + 5, 10, 3, c); r(-4, yc + 8, 8, 1, c); r(-5, yc + 4, 1, 1, c); r(4, yc + 4, 1, 1, c); r(-3, yc + 9, 2, 1, c); r(1, yc + 9, 2, 1, c); break;
+      case 'longo': r(-5, yc + 5, 10, 2, c); r(-4, yc + 7, 8, 1, c); r(-5, yc - 3, 1, 8, c); r(4, yc - 3, 1, 8, c); r(-5, yc - 3, 1, 1, cs); r(4, yc - 3, 1, 1, cs); break;
+      case 'coque': r(-4, yc + 5, 8, 2, c); r(-4, yc + 7, 8, 1, c); r(-2, yc + 8, 4, 2, c); break;
+      case 'rabo': r(-4, yc + 5, 8, 2, c); r(-4, yc + 7, 8, 1, c); r(4, yc + 2, 2, 5, c); r(5, yc, 1, 2, c); break;
+      case 'bone': r(-4, yc + 5, 8, 2, p.cor); r(-4, yc + 7, 8, 1, p.cor); r(-6, yc + 5, 3, 1, escurece(p.cor, .7)); r(-4, yc + 4, 1, 1, c); r(3, yc + 4, 1, 1, c); break;
+      case 'lenco': r(-4, yc + 5, 8, 2, p.lenco); r(-4, yc + 7, 8, 1, p.lenco); r(-5, yc + 3, 1, 4, p.lenco); r(4, yc + 3, 1, 4, p.lenco); r(-2, yc + 6, 1, 1, '#fff'); r(1, yc + 7, 1, 1, '#fff'); break;
+      case 'chapeu': r(-4, yc + 4, 1, 2, c); r(3, yc + 4, 1, 2, c); r(-4, yc + 6, 8, 5, '#ffffff'); r(-5, yc + 6, 10, 1, '#cfcfcf'); r(-2, yc + 7, 1, 4, '#cfcfcf'); r(1, yc + 7, 1, 4, '#cfcfcf'); break;
+      case 'veu': r(-5, yc + 5, 10, 3, c); r(-5, yc - 5, 1, 10, c); r(4, yc - 5, 1, 10, c); r(-6, yc - 6, 1, 8, '#e6ebf7'); r(5, yc - 6, 1, 8, '#e6ebf7'); r(-4, yc + 5, 8, 1, '#e9d58a'); break;
+    }
+    ctx.restore();
+  }
+
+  function retrato(k, lado = 64, fundo) {
+    const p = P[k] || P.alto, cv = document.createElement('canvas');
+    cv.width = cv.height = lado;
+    const ctx = cv.getContext('2d'), s = lado / 14;
+    ctx.imageSmoothingEnabled = false;
+    ctx.fillStyle = fundo || escurece(p.cor, .55); ctx.fillRect(0, 0, lado, lado);
+    const perna = 4 + Math.max(-1, Math.min(2, Math.round(p.alt / 2))), tronco = 6 + (p.alt >= 3 ? 1 : 0);
+    // enquadra da metade do tronco para cima
+    boneco(ctx, k, lado / 2, lado + (perna + tronco - 3) * s, s, { semSombra: true });
+    return cv;
+  }
+  const cache = {};
+  function retratoURL(k, lado = 64, fundo) {
+    const id = k + '|' + lado + '|' + (fundo || '');
+    return cache[id] || (cache[id] = retrato(k, lado, fundo).toDataURL());
+  }
+  return { P, principais, extras, todos: principais.concat(extras), nome, curto, boneco, retrato, retratoURL, escurece };
+})();
+
+</script>
+<script>
+/*
+VERBETE FALSO: banco de palavras raras e verdadeiras do português.
+(Inspirado no quadro "Verbete falso", do canal Aculturados.)
+
+Formato de cada item de VERBETES:
+  {
+    p: "palavra",                       // como está no dicionário
+    s: "pa·la·vra",                     // separação silábica (sílaba separada por ·)
+    c: "s.m.",                          // classe gramatical abreviada (ver CLASSES_VF abaixo)
+    d: "Definição verdadeira.",         // curta, no estilo de dicionário (Houaiss, Aurélio, Michaelis)
+    e: "Frase de exemplo com a palavra.",
+    f: ["Falsa 1.", "Falsa 2.", "Falsa 3."]   // inventadas, no mesmo estilo e tamanho da verdadeira
+  }
+
+Regras do banco:
+- Só entra palavra cuja definição está nos dicionários. Na dúvida, fica de fora.
+- Palavras que um grupo de 25 a 35 anos provavelmente não conhece (nada de "procrastinar").
+- As falsas não podem ser um sentido real da palavra; podem (e devem) brincar com o som dela.
+- As falsas têm tamanho e forma parecidos com a verdadeira, para o Modo Rápido não entregar pela cara.
+- Cada palavra aparece uma vez só. Para acrescentar, copie um item, troque o texto e mantenha a vírgula.
+*/
+const CLASSES_VF = {
+  "s.m.": "substantivo masculino",
+  "s.f.": "substantivo feminino",
+  "s.2g.": "substantivo de dois gêneros",
+  "s.f.pl.": "substantivo feminino plural",
+  "adj.": "adjetivo",
+  "adj. e s.m.": "adjetivo e substantivo masculino",
+  "adj. e s.2g.": "adjetivo e substantivo de dois gêneros",
+  "v.": "verbo",
+  "v. pron.": "verbo pronominal"
+};
+
+const VERBETES = [
+  // ---------- corpo e reações
+  { p: "borborigmo", s: "bor·bo·rig·mo", c: "s.m.", d: "Ruído produzido pelos gases nos intestinos; o ronco da barriga.", e: "No silêncio da reunião, um borborigmo entregou que ele tinha pulado o almoço.",
+    f: ["Redemoinho que se forma na água quando se tira a tampa do ralo.", "Bolinho de fubá frito com erva-doce, típico das festas juninas.", "Gagueira passageira causada por susto; tartamudez nervosa."] },
+  { p: "esternutação", s: "es·ter·nu·ta·ção", c: "s.f.", d: "Ato ou efeito de espirrar; espirro.", e: "A poeira do sótão provocou uma esternutação atrás da outra.",
+    f: ["Ato ou efeito de estalar os dedos.", "Ato ou efeito de assobiar; assobio.", "Ato ou efeito de cochilar sentado."] },
+  { p: "eructação", s: "e·ruc·ta·ção", c: "s.f.", d: "Saída ruidosa, pela boca, de gases do estômago; arroto.", e: "Depois do terceiro refrigerante, veio uma eructação que fez a mesa inteira se virar.",
+    f: ["Erupção de lama quente em terreno vulcânico; lamaçal fervente.", "Saída de água pelas folhas das plantas durante a madrugada.", "Pedido formal de desculpas diante de testemunhas; retratação."] },
+  { p: "pandiculação", s: "pan·di·cu·la·ção", c: "s.f.", d: "Ato de espreguiçar-se, esticando braços e pernas, em geral com bocejo.", e: "Acordou com uma pandiculação tão longa que derrubou o abajur.",
+    f: ["Ato de balançar as pernas sentado, por nervosismo, tédio ou impaciência.", "Ato de cozinhar devagar em panela de barro tampada com folha de bananeira.", "Ato de enrolar uma mecha de cabelo no dedo enquanto se pensa; cacoete."] },
+  { p: "singulto", s: "sin·gul·to", c: "s.m.", d: "Contração involuntária do diafragma, com um som característico; soluço.", e: "Riu tanto da piada do tio que ficou com singulto o resto da noite.",
+    f: ["Canto solitário de um pássaro na madrugada, pouco antes do amanhecer.", "Movimento de vaivém do corpo de quem reza em pé; balanço ritual.", "Sininho preso ao pescoço de cabras e carneiros; cincerro pequeno."] },
+  { p: "lipotimia", s: "li·po·ti·mi·a", c: "s.f.", d: "Perda súbita e passageira dos sentidos; desmaio.", e: "Com o calor da missa do galo, a tia teve uma lipotimia e foi amparada no banco.",
+    f: ["Acúmulo de gordura nas pálpebras, comum com a idade.", "Medo exagerado de engordar; pavor da balança.", "Tristeza que bate no último dia das férias."] },
+  { p: "epistaxe", s: "e·pis·ta·xe", c: "s.f.", d: "Sangramento pelo nariz; hemorragia nasal.", e: "O ar seco da serra deu epistaxe no caçula.",
+    f: ["Erro de pontuação que muda o sentido da frase.", "Carta sem assinatura nem remetente; anônimo.", "Pausa longa no meio do discurso, para efeito."] },
+  { p: "glabela", s: "gla·be·la", c: "s.f.", d: "Região da testa entre as sobrancelhas, logo acima do nariz.", e: "Franziu tanto a glabela com a conta do restaurante que ganhou duas rugas novas.",
+    f: ["Tigelinha de barro usada para servir azeite; galheteiro rústico.", "Pele fina que se solta da casca do pão ainda quente.", "Covinha que aparece no queixo ou nas bochechas de algumas pessoas."] },
+  { p: "lúnula", s: "lú·nu·la", c: "s.f.", d: "Mancha esbranquiçada em forma de meia-lua na base da unha.", e: "A manicure caprichou tanto que dava para ver a lúnula de cada dedo.",
+    f: ["Lua que aparece no céu ainda de dia; lua da tarde.", "Brinco em forma de meia-lua usado pelas meninas na primeira comunhão.", "Cada uma das manchas escuras da superfície da Lua."] },
+  { p: "hálux", s: "há·lux", c: "s.m.", d: "O dedo grande do pé; dedão.", e: "Topou o hálux na quina da mesa e soltou um palavrão.",
+    f: ["Halo de luz em volta da Lua.", "Bafo quente que sai da boca no frio.", "Crosta de sal na carne-seca."] },
+  { p: "agulheta", s: "a·gu·lhe·ta", c: "s.f.", d: "Ponteira de metal ou plástico na ponta do cadarço ou do cordão.", e: "Perdeu a agulheta do cadarço e não conseguia mais passar no ilhós.",
+    f: ["Dor fina e passageira nas costelas, comum em quem corre; pontada.", "Pontinha de cabelo que fica arrepiada no alto da cabeça; redemoinho.", "Primeiro gole de café da manhã, tomado ainda pelando, antes do pão."] },
+  { p: "muxoxo", s: "mu·xo·xo", c: "s.m.", d: "Estalo feito com a língua e os lábios em sinal de desdém ou impaciência.", e: "Quando pediram para ela lavar a louça, respondeu só com um muxoxo.",
+    f: ["Travesseirinho de painço aquecido usado para aliviar cólica de bebê.", "Doce de coco queimado vendido em tabuleiro na praia; cocada preta.", "Cochilo curto tirado sentado, logo depois do almoço; pestana."] },
+  { p: "engulho", s: "en·gu·lho", c: "s.m.", d: "Ânsia de vômito, náusea; nojo.", e: "O cheiro do ovo estragado deu engulho em todo mundo.",
+    f: ["Gula de quem come escondido.", "Engano na hora de dividir a conta.", "Rolo de lã para tricô; novelo."] },
+  { p: "vagido", s: "va·gi·do", c: "s.m.", d: "Choro de recém-nascido.", e: "O primeiro vagido do bebê emocionou a família inteira.",
+    f: ["Voo lento de ave cansada.", "Assobio do vento na fresta.", "Sono leve; cochilo de doente."] },
+  { p: "quebranto", s: "que·bran·to", c: "s.m.", d: "Mau-olhado; moleza e abatimento atribuídos a ele.", e: "A avó benzeu o bebê com arruda para tirar o quebranto.",
+    f: ["Quebra de um acordo ou de um contrato; rompimento.", "Pão doce de massa folhada que se parte com as mãos.", "Barulho de louça caindo no chão da cozinha."] },
+
+  // ---------- comida, bebida e festa
+  { p: "regabofe", s: "re·ga·bo·fe", c: "s.m.", d: "Festa com muita comida e bebida; comilança, farra.", e: "A ceia virou um regabofe que só terminou com o sol nascendo.",
+    f: ["Tapa na cara dado com as costas da mão; bofetão.", "Bolo de carne moída assado em forma de pudim.", "Desentendimento entre vizinhos por causa de barulho."] },
+  { p: "patuscada", s: "pa·tus·ca·da", c: "s.f.", d: "Reunião alegre de amigos com comes e bebes; farra.", e: "Combinaram uma patuscada na varanda para esperar a meia-noite.",
+    f: ["Tombo ridículo num piso molhado; escorregão.", "Prato de pato cozido com arroz e linguiça.", "Troca de farpas entre duas pessoas que se odeiam."] },
+  { p: "carraspana", s: "car·ras·pa·na", c: "s.f.", d: "Bebedeira, embriaguez; porre.", e: "Voltou da festa com uma carraspana que durou até o almoço.",
+    f: ["Tosse seca que arranha a garganta.", "Carroça grande puxada por bois.", "Raspa do fundo do tacho; rapa."] },
+  { p: "abrideira", s: "a·bri·dei·ra", c: "s.f.", d: "Dose de cachaça tomada antes da refeição, para abrir o apetite.", e: "Antes do feijão, o avô sempre servia uma abrideira para os genros.",
+    f: ["Primeira música do baile, dançada só pelos donos da festa; abertura.", "Pedra grande que marca a entrada de uma fazenda.", "Primeiro banho de mar do ano, tomado ainda em jejum."] },
+  { p: "zurrapa", s: "zur·ra·pa", c: "s.f.", d: "Vinho ordinário, de má qualidade ou estragado.", e: "Trouxeram uma zurrapa tão ruim que nem para o molho servia.",
+    f: ["Zumbido que fica no ouvido depois de um show.", "Rasteira dada de propósito numa briga; banda.", "Pano velho usado para encerar o assoalho."] },
+  { p: "enófilo", s: "e·nó·fi·lo", c: "s.m.", d: "Pessoa que aprecia e entende de vinhos.", e: "O enófilo da turma cheirou a rolha antes de deixar alguém beber.",
+    f: ["Pessoa que tem pavor de lugares cheios.", "Pessoa que coleciona canetas-tinteiro.", "Pessoa que enjoa em qualquer viagem."] },
+  { p: "tertúlia", s: "ter·tú·li·a", c: "s.f.", d: "Reunião de amigos para conversar, sobretudo sobre literatura ou arte.", e: "Depois do jantar, a varanda virou uma tertúlia sobre livros e fofocas.",
+    f: ["Tartaruga pequena de água doce, de casco mole, comum nos rios do Sul.", "Bolo de três camadas recheado com doce de leite e coberto de suspiro.", "Ferida na boca causada por comida quente demais; afta de queimadura."] },
+  { p: "convescote", s: "con·ves·co·te", c: "s.m.", d: "Piquenique; refeição festiva ao ar livre.", e: "Fizeram um convescote na beira da cachoeira, com toalha xadrez e tudo.",
+    f: ["Colete acolchoado usado por baixo da armadura.", "Biscoito de polvilho em forma de argola; rosquinha.", "Reunião de padres para escolher um bispo."] },
+  { p: "pantagruélico", s: "pan·ta·gru·é·li·co", c: "adj.", d: "Diz-se de refeição enorme, farta e exagerada.", e: "A ceia de Natal da avó era sempre pantagruélica.",
+    f: ["Diz-se de quem tem pavor de altura e de pontes.", "Diz-se de roupa larga demais, que arrasta no chão.", "Diz-se de bicho que vive em pântanos e brejos."] },
+  { p: "acepipe", s: "a·ce·pi·pe", c: "s.m.", d: "Petisco, iguaria delicada; tira-gosto.", e: "Antes da ceia, serviram acepipes de queijo, salame e azeitona.",
+    f: ["Cachimbo de barro dos tropeiros; pito.", "Apito de bambu para chamar passarinho.", "Gancho de ferro que prende a rede."] },
+  { p: "aluá", s: "a·lu·á", c: "s.m.", d: "Bebida fermentada de milho, arroz ou casca de abacaxi, com açúcar ou rapadura.", e: "Na festa junina, o aluá de abacaxi acabou antes do quentão.",
+    f: ["Pequena lua desenhada com urucum nos tecidos e nas cerâmicas indígenas.", "Pássaro de canto noturno e melancólico do sertão nordestino.", "Tempero de folhas de coentro, cebolinha e pimenta-de-cheiro socadas no pilão."] },
+  { p: "jacuba", s: "ja·cu·ba", c: "s.f.", d: "Refresco ou mingau de farinha de mandioca com água e açúcar ou rapadura.", e: "Os tropeiros tomavam jacuba para aguentar o dia na estrada.",
+    f: ["Ave grande e barulhenta, parente do jacu, que vive nas matas do Sul.", "Cesto de cipó trançado para carregar a mandioca da roça; jacá.", "Rede de dormir feita de fibra de buriti, típica dos ribeirinhos do Norte."] },
+  { p: "mondongo", s: "mon·don·go", c: "s.m.", d: "Tripas e miúdos de boi ou de porco; dobradinha.", e: "A sopa de mondongo da avó fazia sucesso nas noites frias da serra.",
+    f: ["Monte de lixo acumulado num terreno baldio; lixão.", "Dança de roda acompanhada de tambores de couro.", "Tambor pequeno feito de cabaça e pele de bode."] },
+  { p: "ludopédio", s: "lu·do·pé·di·o", c: "s.m.", d: "Nome erudito, criado no lugar do estrangeirismo, para o futebol.", e: "O avô dizia que ia assistir a uma partida de ludopédio no domingo.",
+    f: ["Jogo de tabuleiro com dados em que as peças andam aos pulos.", "Inflamação nos pés causada por sapatos apertados demais.", "Estudo científico das brincadeiras e dos jogos infantis."] },
+
+  // ---------- preguiça, pressa e cansaço
+  { p: "azáfama", s: "a·zá·fa·ma", c: "s.f.", d: "Grande pressa, correria; trabalho intenso e apressado.", e: "Às onze da noite do dia 31, a cozinha era pura azáfama.",
+    f: ["Cheiro de comida queimada que se espalha pela casa; fumaceira.", "Tapete de palha usado na porta das casas do interior.", "Doença das plantas que deixa as folhas amareladas."] },
+  { p: "ripanço", s: "ri·pan·ço", c: "s.m.", d: "Descanso, preguiça; estado de quem não está fazendo nada.", e: "Depois da virada, o dia primeiro é de ripanço total.",
+    f: ["Prato de costela de porco assada na brasa; costelão.", "Briga entre crianças por causa de brinquedo; birra.", "Tecido grosso de algodão usado em saco de farinha."] },
+  { p: "mandrião", s: "man·dri·ão", c: "adj. e s.m.", d: "Que ou quem não gosta de trabalhar; preguiçoso, vadio.", e: "O primo mandrião só levantou da rede para comer.",
+    f: ["Que ou quem manda em tudo e em todos; mandão.", "Macaco de focinho colorido das florestas africanas.", "Que ou quem anda sempre bem vestido e perfumado."] },
+  { p: "pachorra", s: "pa·chor·ra", c: "s.f.", d: "Lentidão, calma excessiva; paciência.", e: "Com toda a pachorra do mundo, ele terminou o café antes de sair do incêndio.",
+    f: ["Gorro de lã com abas sobre as orelhas.", "Cachorra que acabou de dar cria.", "Tapa dado com a mão aberta; bofetada."] },
+  { p: "modorra", s: "mo·dor·ra", c: "s.f.", d: "Sonolência pesada; moleza, apatia.", e: "Depois do almoço de domingo, uma modorra tomou conta da sala.",
+    f: ["Morro baixo coberto de capim.", "Porta lateral nos fundos da igreja.", "Febre alta e passageira de bebês."] },
+  { p: "sopitar", s: "so·pi·tar", c: "v.", d: "Fazer adormecer; acalmar, conter (um sentimento).", e: "Tentou sopitar a raiva, mas acabou falando o que não devia.",
+    f: ["Molhar o pão ou a torrada na sopa antes de comer.", "Assobiar baixinho para chamar alguém sem fazer alarde.", "Dar tapinhas nas costas do bebê para ele arrotar."] },
+  { p: "remanchar", s: "re·man·char", c: "v.", d: "Demorar-se, fazer as coisas com lentidão; enrolar.", e: "Ficou remanchando na cama até o meio-dia.",
+    f: ["Costurar um remendo; consertar roupa rasgada.", "Manchar de novo o que acabou de ser lavado.", "Remar contra a correnteza; subir o rio a remo."] },
+  { p: "esfalfar", s: "es·fal·far", c: "v.", d: "Cansar em excesso, extenuar.", e: "Esfalfou-se subindo a serra a pé com o isopor nas costas.",
+    f: ["Perder a fala de susto; emudecer.", "Cortar o capim alto com foice.", "Falar só para encher linguiça."] },
+  { p: "refestelar-se", s: "re·fes·te·lar-se", c: "v. pron.", d: "Estirar-se comodamente; acomodar-se com todo o conforto.", e: "Refestelou-se na rede e não saiu mais de lá até o ano seguinte.",
+    f: ["Fazer uma segunda festa para quem faltou à primeira.", "Enfeitar-se com fitas coloridas para o carnaval.", "Comer de novo, no dia seguinte, o que sobrou da festa."] },
+  { p: "gazetear", s: "ga·ze·te·ar", c: "v.", d: "Faltar às aulas ou ao trabalho para vadiar; matar aula.", e: "Gazeteava as aulas de sexta para pegar onda.",
+    f: ["Escrever notícias para um jornal de bairro; noticiar.", "Encher de gás os balões de uma festa de criança.", "Olhar fixamente para alguém sem piscar; encarar."] },
+  { p: "flanar", s: "fla·nar", c: "v.", d: "Passear sem rumo, por prazer; vaguear à toa.", e: "Passaram a tarde flanando pelas ruas de Petrópolis.",
+    f: ["Fritar em pouco óleo, virando dos dois lados.", "Cobrir um doce com calda; caramelizar.", "Lixar a madeira antes de passar o verniz."] },
+
+  // ---------- verbos
+  { p: "jeremiar", s: "je·re·mi·ar", c: "v.", d: "Lamentar-se sem parar; lamuriar-se, choramingar.", e: "Passou a viagem inteira jeremiando por causa do trânsito na serra.",
+    f: ["Rezar em voz alta, de joelhos, na porta da igreja.", "Andar de um lado para o outro; zanzar sem sair do lugar.", "Comer devagar, mastigando cada garfada muitas vezes."] },
+  { p: "ababelar", s: "a·ba·be·lar", c: "v.", d: "Tornar confuso, desordenado, como na torre de Babel.", e: "Os três explicando ao mesmo tempo ababelaram as regras do jogo.",
+    f: ["Encher de baba; babar em alguém ou em alguma coisa.", "Embalar uma criança no colo até ela pegar no sono.", "Acabar com as forças de alguém; deixar exausto."] },
+  { p: "abespinhar", s: "a·bes·pi·nhar", c: "v.", d: "Irritar, enfurecer; deixar alguém zangado.", e: "Qualquer piada sobre o time dele já o abespinhava.",
+    f: ["Tirar os espinhos do peixe antes de servir.", "Cobrir o alto de um muro com cacos de vidro.", "Plantar roseiras em volta da casa; ajardinar."] },
+  { p: "zurzir", s: "zur·zir", c: "v.", d: "Açoitar, chicotear; criticar com dureza.", e: "O crítico zurziu o filme sem a menor piedade.",
+    f: ["Zumbir como mosquito perto do ouvido.", "Ferver em fogo baixo; apurar o caldo.", "Rodar um pião com a ponta dos dedos."] },
+  { p: "tergiversar", s: "ter·gi·ver·sar", c: "v.", d: "Usar evasivas e rodeios para fugir de um assunto.", e: "Perguntaram onde ele estava, e ele tergiversou falando do tempo.",
+    f: ["Escrever versos sem rima, de tamanhos diferentes.", "Discutir com alguém só pelo prazer de discutir.", "Dividir uma herança em partes iguais entre irmãos."] },
+  { p: "obnubilar", s: "ob·nu·bi·lar", c: "v.", d: "Obscurecer, turvar (a vista ou o entendimento).", e: "A paixão obnubilou o juízo dele por completo.",
+    f: ["Tornar sem efeito um contrato; anular um acordo.", "Pedir alguma coisa com insistência irritante.", "Polir um metal até ele ficar espelhado."] },
+  { p: "defenestrar", s: "de·fe·nes·trar", c: "v.", d: "Atirar alguém ou algo pela janela; tirar alguém de um cargo.", e: "Irritado com o despertador, quase o defenestrou às seis da manhã.",
+    f: ["Tirar as grades das janelas de uma casa antiga.", "Proteger-se de um golpe de espada usando um escudo de metal.", "Descascar frutas com uma faca pequena e afiada; desbastar."] },
+  { p: "escafeder-se", s: "es·ca·fe·der-se", c: "v. pron.", d: "Fugir às pressas; sumir sem ser visto.", e: "Quando falaram em lavar a louça, ele se escafedeu.",
+    f: ["Rolar escada abaixo, degrau por degrau.", "Comer escondido o doce guardado para a visita.", "Coçar-se com força; esfregar uma picada."] },
+  { p: "perlustrar", s: "per·lus·trar", c: "v.", d: "Percorrer examinando com atenção; observar com minúcia.", e: "Perlustrou a estante inteira atrás do livro perdido.",
+    f: ["Dar brilho aos móveis com cera e flanela; lustrar.", "Enfeitar com pérolas um vestido de noiva; perolar.", "Iluminar uma sala com dezenas de velas acesas."] },
+  { p: "dessedentar", s: "des·se·den·tar", c: "v.", d: "Matar a sede de; saciar.", e: "A água da bica dessedentou os ciclistas no alto da serra.",
+    f: ["Tirar alguém da cadeira.", "Arrancar um dente; extrair.", "Desfazer costura de seda."] },
+  { p: "bruxulear", s: "bru·xu·le·ar", c: "v.", d: "Oscilar (a luz fraca de uma chama), como se fosse apagar; tremeluzir.", e: "A vela bruxuleava na mesa da varanda.",
+    f: ["Fazer simpatias e feitiços escondido dos outros; mandingar.", "Sussurrar um segredo no ouvido de alguém para ninguém mais ouvir.", "Varrer o chão de terra batida com vassoura de palha de coqueiro."] },
+  { p: "ciciar", s: "ci·ci·ar", c: "v.", d: "Falar muito baixo, sussurrar; produzir som brando.", e: "As folhas ciciavam com a brisa da noite.",
+    f: ["Cortar o cabelo bem rente à cabeça; tosar.", "Pular num pé só, como no jogo de amarelinha; saltitar.", "Picar fumo de rolo com canivete afiado."] },
+  { p: "ulular", s: "u·lu·lar", c: "v.", d: "Uivar; soltar gritos longos e lamentosos.", e: "O vento ululava entre as frestas da casa velha.",
+    f: ["Balançar o corpo de um lado para o outro.", "Encher de óleo uma lamparina de lata.", "Arrastar os pés ao andar, por cansaço."] },
+  { p: "vadear", s: "va·de·ar", c: "v.", d: "Atravessar (rio ou riacho) a pé, por um trecho raso.", e: "Vadearam o córrego com as botas penduradas no pescoço.",
+    f: ["Ficar à toa, sem fazer nada o dia inteiro; vadiar.", "Abrir caminho no meio do mato fechado com facão.", "Andar de joelhos até o altar para pagar uma promessa."] },
+  { p: "trasfegar", s: "tras·fe·gar", c: "v.", d: "Passar um líquido de um recipiente para outro, separando a borra.", e: "O vinicultor trasfegou o vinho para outro barril.",
+    f: ["Trocar de roupa às pressas, escondido atrás de uma porta.", "Carregar a mudança de uma casa para a outra num carro de boi.", "Esfregar o chão de pedra com escova dura e sabão de coco."] },
+  { p: "empulhar", s: "em·pu·lhar", c: "v.", d: "Enganar, lograr; fazer troça de alguém.", e: "Tentou empulhar o vendedor com uma nota de três reais.",
+    f: ["Empurrar alguém com força numa fila.", "Encher um colchão de palha; empalhar.", "Embrulhar um presente em papel de seda."] },
+  { p: "obtemperar", s: "ob·tem·pe·rar", c: "v.", d: "Responder com moderação, ponderando; replicar com humildade.", e: "Ouviu as acusações e obtemperou que ninguém ali estava errado sozinho.",
+    f: ["Ajustar a temperatura do forno a lenha; regular o fogo.", "Misturar tintas até chegar exatamente à cor desejada.", "Temperar a carne na véspera de assar, com alho e vinho."] },
+  { p: "abiscoitar", s: "a·bis·coi·tar", c: "v.", d: "Conseguir, ganhar (algo), geralmente com sorte ou esperteza.", e: "O primo abiscoitou o melhor presente do amigo secreto.",
+    f: ["Molhar o biscoito no café com leite antes de comer.", "Encher a boca de comida de uma vez só; empanturrar-se.", "Esconder os doces dos irmãos mais novos; açambarcar."] },
+  { p: "escalavrar", s: "es·ca·la·vrar", c: "v.", d: "Esfolar, arranhar; ferir de leve a pele.", e: "Escalavrou o joelho jogando bola no cimento.",
+    f: ["Subir a escada de dois em dois degraus.", "Gravar o nome numa árvore; entalhar.", "Lavar com escova dura e sabão de coco."] },
+  { p: "estiolar", s: "es·ti·o·lar", c: "v.", d: "Fazer definhar (planta privada de luz); enfraquecer, perder o vigor.", e: "Sem sol nenhum, a samambaia estiolou no banheiro.",
+    f: ["Esticar um tecido molhado no varal para secar ao sol; estender.", "Furar papel ou couro com a ponta de um estilete.", "Guardar uma bebida no gelo até ficar estupidamente gelada."] },
+  { p: "fenecer", s: "fe·ne·cer", c: "v.", d: "Morrer, extinguir-se; chegar ao fim.", e: "As flores do arranjo feneceram antes da meia-noite.",
+    f: ["Recolher e secar o feno do campo.", "Ficar vermelho de vergonha; corar.", "Falar fanhoso; falar pelo nariz."] },
+  { p: "desopilar", s: "de·so·pi·lar", c: "v.", d: "Desobstruir; aliviar, alegrar.", e: "Uma boa gargalhada desopila o fígado.",
+    f: ["Tirar as pilhas de um aparelho.", "Desmanchar uma pilha de pratos.", "Despentear; bagunçar o cabelo."] },
+  { p: "tremelicar", s: "tre·me·li·car", c: "v.", d: "Tremer de leve e repetidamente; tiritar.", e: "Saiu da piscina tremelicando de frio.",
+    f: ["Mexer o doce até dar ponto de bala.", "Tamborilar os dedos na mesa; batucar.", "Piscar os olhos várias vezes seguidas."] },
+  { p: "assomar", s: "as·so·mar", c: "v.", d: "Aparecer, surgir (no alto ou ao longe); mostrar-se.", e: "Um vulto assomou na janela da casa abandonada.",
+    f: ["Somar de cabeça números enormes; calcular.", "Assar bem devagar, em forno baixo, por horas a fio; cozer.", "Ficar com a pele ardida de sol; tostar-se."] },
+  { p: "ressumar", s: "res·su·mar", c: "v.", d: "Deixar sair gota a gota; deixar transparecer.", e: "O texto ressumava saudade em cada linha.",
+    f: ["Fazer um resumo; repetir em poucas palavras.", "Somar de novo para conferir a conta.", "Ressoar como um sino de igreja; ecoar."] },
+  { p: "triscar", s: "tris·car", c: "v.", d: "Tocar de leve, roçar.", e: "A bola só triscou na trave e saiu.",
+    f: ["Riscar fósforo três vezes.", "Cortar em três partes.", "Cantar como passarinho."] },
+
+  // ---------- lugares, objetos e coisas
+  { p: "gazua", s: "ga·zu·a", c: "s.f.", d: "Gancho de ferro usado para abrir fechaduras sem a chave.", e: "O ladrão abriu a porta com uma gazua em menos de um minuto.",
+    f: ["Tecido fino e transparente usado em cortinas.", "Ave pernalta de bico longo, comum nos mangues.", "Moringa de barro para guardar água fresca; quartinha."] },
+  { p: "sovela", s: "so·ve·la", c: "s.f.", d: "Haste de ferro pontuda usada pelo sapateiro para furar o couro.", e: "O sapateiro abriu um furo novo no cinto com a sovela.",
+    f: ["Sopa rala de legumes servida aos doentes; caldo de hospital.", "Pequena vela de sebo carregada nas procissões.", "Sobra de massa que se corta em volta da pizza."] },
+  { p: "azorrague", s: "a·zor·ra·gue", c: "s.m.", d: "Chicote formado por várias tiras de couro presas a um cabo.", e: "No filme, o capataz estalava o azorrague para assustar a tropa.",
+    f: ["Ave de rapina das serras, parente próxima do gavião.", "Molho apimentado de origem árabe servido com carne.", "Tapete grosso de lã usado sobre o chão de pedra; alcatifa."] },
+  { p: "borzeguim", s: "bor·ze·guim", c: "s.m.", d: "Botina de cano alto, fechada com cordões.", e: "Calçou os borzeguins e saiu para a trilha da cachoeira.",
+    f: ["Pequeno barco a remo para pesca de rio.", "Doce português de massa folhada com creme.", "Músico que toca rabeca nas festas de rua."] },
+  { p: "talagarça", s: "ta·la·gar·ça", c: "s.f.", d: "Tecido de fios ralos e cruzados que serve de base para bordados.", e: "A avó bordava flores em talagarça nas tardes de domingo.",
+    f: ["Ave de pescoço comprido que vive nos alagados do Sul; garça-moura.", "Taça de vidro alta e fina usada para servir licor.", "Queimadura leve causada pela alça de uma panela quente."] },
+  { p: "baldaquino", s: "bal·da·qui·no", c: "s.m.", d: "Cobertura ornamental, sustentada por colunas, sobre altar, trono ou cama; dossel.", e: "A cama da pousada tinha um baldaquino com cortinas de renda.",
+    f: ["Balde pequeno de madeira, com alça de corda, usado para tirar leite de cabra.", "Personagem mascarado e trapalhão da comédia italiana, sempre com fome.", "Sininho de prata tocado pelo coroinha na hora da consagração; campainha."] },
+  { p: "turíbulo", s: "tu·rí·bu·lo", c: "s.m.", d: "Vaso de metal, pendurado em correntes, onde se queima incenso nas cerimônias.", e: "O coroinha balançava o turíbulo e a igreja se enchia de fumaça.",
+    f: ["Turbante de pano usado pelos peregrinos que atravessam o deserto.", "Cada um dos tubos de metal de um órgão de igreja, do mais grave ao mais agudo.", "Caixa de madeira onde se guardam as esmolas da missa; cofre da paróquia."] },
+  { p: "palimpsesto", s: "pa·limp·ses·to", c: "s.m.", d: "Pergaminho cujo texto original foi raspado para se escrever outro por cima.", e: "Com luz ultravioleta, acharam um texto antigo escondido no palimpsesto.",
+    f: ["Palavra ou frase que se lê igual de trás para a frente, como “ovo”.", "Poema em que as letras iniciais de cada verso, lidas de cima a baixo, formam um nome.", "Folha grossa dobrada ao meio que serve de capa a um caderno escolar."] },
+  { p: "calepino", s: "ca·le·pi·no", c: "s.m.", d: "Dicionário, sobretudo de latim; caderno de apontamentos.", e: "O professor nunca saía de casa sem o seu calepino.",
+    f: ["Fogareiro de ferro para esquentar o quarto; braseiro.", "Peixinho prateado de água doce, comum em lagoas.", "Chapéu de palha de abas muito largas; sombreiro."] },
+  { p: "crestomatia", s: "cres·to·ma·ti·a", c: "s.f.", d: "Coletânea de trechos escolhidos de vários autores, para estudo.", e: "Aprendeu português numa velha crestomatia cheia de Camões e Vieira.",
+    f: ["Inflamação da pele causada por excesso de sol; queimadura.", "Arte de trançar cestos e balaios de palha e de taquara.", "Medo doentio de lugares cheios de gente; pavor de multidão."] },
+  { p: "alfarrábio", s: "al·far·rá·bi·o", c: "s.m.", d: "Livro antigo ou muito usado, em geral de pouco valor.", e: "O sebo da esquina vivia lotado de alfarrábios empoeirados.",
+    f: ["Doce árabe de mel, gergelim e amêndoas torradas.", "Rabino que interpreta e comenta as escrituras.", "Capa comprida e escura usada pelos mouros; albornoz."] },
+  { p: "andrajo", s: "an·dra·jo", c: "s.m.", d: "Roupa velha e esfarrapada; trapo.", e: "O mendigo do conto vestia andrajos e falava como um rei.",
+    f: ["Andorinha de cauda bifurcada.", "Andor enfeitado da procissão.", "Raio que cai sem chuva; corisco."] },
+  { p: "escabelo", s: "es·ca·be·lo", c: "s.m.", d: "Banquinho para descansar os pés.", e: "A avó lia com os pés apoiados no escabelo.",
+    f: ["Penteado despenteado de propósito.", "Escova de crina para cavalos.", "Piolho grande que vive nos cabelos."] },
+  { p: "berloque", s: "ber·lo·que", c: "s.m.", d: "Pequeno enfeite pendurado em pulseira, corrente ou relógio.", e: "A pulseira dela tinha um berloque para cada viagem.",
+    f: ["Rolo de madeira para abrir massa de pastel; pau de macarrão.", "Chapéu redondo de feltro, sem abas, usado pelos pintores.", "Campainha de metal de bicicleta antiga; buzina de mão."] },
+  { p: "trapizonga", s: "tra·pi·zon·ga", c: "s.f.", d: "Geringonça; objeto malfeito ou complicado.", e: "Montou uma trapizonga de cabos e fita adesiva para a TV funcionar.",
+    f: ["Trapézio de circo com dois balanços presos.", "Dança de umbigada do interior de Minas Gerais.", "Pano velho de chão; esfregão esfiapado."] },
+  { p: "cangalhas", s: "can·ga·lhas", c: "s.f.pl.", d: "Armação posta no lombo dos animais para levar carga; óculos (popular).", e: "O avô procurava as cangalhas que estavam na própria cabeça.",
+    f: ["Galinhas-d’angola criadas soltas no terreiro, que gritam ao ver gente.", "Lascas de cana que sobram depois da moenda; bagaço seco.", "Pernas compridas e finas de quem é muito alto; varetas (popular)."] },
+  { p: "bodoque", s: "bo·do·que", c: "s.m.", d: "Forquilha com elástico para atirar pedrinhas; estilingue.", e: "Quando menino, derrubava qualquer manga com o bodoque.",
+    f: ["Bode novo, ainda sem chifres, criado solto no pasto; cabrito.", "Pancada dada com a cabeça; cabeçada (popular).", "Odre de couro de cabra usado para carregar vinho."] },
+  { p: "zarabatana", s: "za·ra·ba·ta·na", c: "s.f.", d: "Tubo comprido usado para atirar dardos com o sopro.", e: "Na aldeia, o caçador acertou o alvo com a zarabatana.",
+    f: ["Dança cigana acompanhada de pandeiro e castanholas.", "Sapato de corda com sola de juta; alpargata.", "Barata grande e cascuda que vive nas matas."] },
+  { p: "tramela", s: "tra·me·la", c: "s.f.", d: "Peça de madeira que gira num prego para fechar portas e janelas.", e: "Fechou a porteira com a tramela para o bezerro não fugir.",
+    f: ["Cada um dos fios que, cruzados, formam a trama de um tecido.", "Trancinha fina feita numa mecha do cabelo; tranceta.", "Doce de caramelo duro com amendoim torrado; pé de moleque."] },
+  { p: "grimpa", s: "grim·pa", c: "s.f.", d: "Cata-vento no alto de torres e telhados; o ponto mais alto.", e: "O galo de lata girava na grimpa da igreja.",
+    f: ["Garra afiada de um bicho feroz, como a onça ou o gavião.", "Corda grossa com nós, usada para escalar paredões.", "Grito dos bugios na mata fechada ao entardecer."] },
+  { p: "mourão", s: "mou·rão", c: "s.m.", d: "Estaca grossa fincada no chão, que sustenta cercas ou em que se amarram animais.", e: "Amarrou o cavalo no mourão da porteira e entrou para o café.",
+    f: ["Pão grande e redondo, de casca grossa, assado no forno de barro da fazenda.", "Galo velho que já não canta e só serve para a panela.", "Bebida forte feita de amora fermentada em barril de carvalho; licor caseiro."] },
+  { p: "gualdrapa", s: "gual·dra·pa", c: "s.f.", d: "Manta que cobre a sela e as ancas do cavalo.", e: "Nas cavalhadas, cada cavalo usava uma gualdrapa bordada.",
+    f: ["Trapo velho usado para limpar o chão.", "Guarda que vigiava os portões da cidade.", "Dança espanhola com muito sapateado; jota."] },
+  { p: "jaez", s: "ja·ez", c: "s.m.", d: "Arreio de cavalo; espécie, laia, qualidade.", e: "Não ando com gente desse jaez.",
+    f: ["Jarra de barro para água; moringa.", "Lenço colorido amarrado na cabeça das ciganas.", "Ataque de riso incontrolável em hora imprópria."] },
+  { p: "lupanar", s: "lu·pa·nar", c: "s.m.", d: "Prostíbulo, bordel; casa de tolerância.", e: "O romance se passa num lupanar do Rio antigo.",
+    f: ["Toca de lobos na encosta do morro.", "Estudo da Lua e de suas fases; selenologia.", "Mirante de onde se avista o mar ao longe."] },
+  { p: "nosocômio", s: "no·so·cô·mi·o", c: "s.m.", d: "Hospital; casa de saúde.", e: "Depois do tombo na escada, foi levado ao nosocômio mais próximo.",
+    f: ["Comício; reunião política.", "Caderninho de anotações.", "Indigestão; empanzinamento."] },
+  { p: "xenodóquio", s: "xe·no·dó·qui·o", c: "s.m.", d: "Hospedaria para estrangeiros e peregrinos.", e: "Na Idade Média, os peregrinos dormiam no xenodóquio do mosteiro.",
+    f: ["Medo exagerado de pessoas desconhecidas.", "Caixa onde se guardam documentos antigos.", "Lugar onde se doam roupas aos pobres."] },
+  { p: "tugúrio", s: "tu·gú·ri·o", c: "s.m.", d: "Casebre, choupana; abrigo pobre e pequeno.", e: "Viviam num tugúrio de pau a pique no alto do morro.",
+    f: ["Ave grande de bico enorme e colorido.", "Cano de esgoto que passa sob a rua.", "Discurso fúnebre lido à beira do túmulo."] },
+  { p: "valhacouto", s: "va·lha·cou·to", c: "s.m.", d: "Refúgio, esconderijo, sobretudo de fugitivos.", e: "A casa abandonada da estrada virou valhacouto de ladrões.",
+    f: ["Valentão que vive arrumando briga no bar.", "Vale estreito e fundo entre duas montanhas.", "Cerca de pedras empilhadas sem argamassa."] },
+  { p: "soalheiro", s: "so·a·lhei·ro", c: "s.m.", d: "Lugar onde bate sol; roda de gente que se junta para falar da vida alheia.", e: "As vizinhas se reuniam no soalheiro da praça para comentar os namoros.",
+    f: ["Sola de sapato feita de borracha de pneu velho, típica das sandálias.", "Palheiro onde se guarda o feno para os animais no inverno; paiol.", "Soldado que fazia a ronda pelas muralhas da cidade durante a noite."] },
+  { p: "mafuá", s: "ma·fu·á", c: "s.m.", d: "Parque de diversões popular, feira com brinquedos; confusão, bagunça.", e: "No interior, o mafuá chegava junto com a festa do padroeiro.",
+    f: ["Mofo esverdeado que nasce no pão velho; bolor (popular).", "Feitiço feito com ervas e enterrado no quintal do inimigo em noite sem lua.", "Doce de mamão verde ralado com cravo e canela; doce de corte."] },
+  { p: "mamulengo", s: "ma·mu·len·go", c: "s.m.", d: "Teatro popular de bonecos do Nordeste, sobretudo de Pernambuco.", e: "Na feira de Caruaru, a criançada se juntou em volta do mamulengo.",
+    f: ["Doce de mamão verde com coco ralado e cravo.", "Dança de roda das quebradeiras de coco do Maranhão.", "Lagarto pequeno e listrado que vive nas pedras da caatinga."] },
+
+  // ---------- palavras e conversa
+  { p: "quiproquó", s: "qui·pro·quó", c: "s.m.", d: "Confusão de uma coisa ou pessoa com outra; mal-entendido.", e: "Os dois foram a restaurantes diferentes, e o quiproquó rendeu boas risadas.",
+    f: ["Troca de favores entre políticos e empresários; toma lá dá cá.", "Barulho de galinhas assustadas no galinheiro.", "Dinheiro juntado entre amigos para um presente."] },
+  { p: "busílis", s: "bu·sí·lis", c: "s.m.", d: "O ponto principal de uma dificuldade; o xis da questão.", e: "O busílis da viagem era decidir quem ia dirigir na volta.",
+    f: ["Ônibus pequeno que leva gente da cidade para o interior; jardineira.", "Bolsa de couro usada a tiracolo pelos carteiros.", "Espinha que nasce bem na ponta do nariz."] },
+  { p: "galimatias", s: "ga·li·ma·ti·as", c: "s.m.", d: "Discurso confuso e sem sentido; palavreado ininteligível.", e: "O manual do aparelho era um galimatias impossível de seguir.",
+    f: ["Galinha-d’angola criada solta no quintal da fazenda.", "Doença que ataca os cascos e faz o gado mancar.", "Enfeites de papel pendurados no teto de uma festa junina."] },
+  { p: "algaravia", s: "al·ga·ra·vi·a", c: "s.f.", d: "Linguagem confusa e incompreensível; gritaria de muitas vozes.", e: "Com todo mundo falando ao mesmo tempo, a ceia virou uma algaravia.",
+    f: ["Planta aquática que forma tapetes verdes nas lagoas.", "Bolsa de couro onde o tropeiro guarda o fumo e a palha; picuá.", "Febre alta acompanhada de delírio e calafrios."] },
+  { p: "logomaquia", s: "lo·go·ma·qui·a", c: "s.f.", d: "Discussão em torno de palavras, sem chegar ao fundo da questão.", e: "A reunião virou logomaquia: discutiram uma hora se era meta ou objetivo.",
+    f: ["Arte de desenhar marcas e logotipos para empresas e produtos.", "Máquina de calcular antiga, toda de engrenagens.", "Medo paralisante de falar diante de muita gente; pânico de palco."] },
+  { p: "circunlóquio", s: "cir·cun·ló·qui·o", c: "s.m.", d: "Rodeio de palavras para dizer o que podia ser dito de modo simples.", e: "Depois de muito circunlóquio, admitiu que tinha esquecido o presente.",
+    f: ["Passeio em volta da praça no fim da tarde de domingo.", "Desenho perfeito feito com compasso, régua e muita paciência.", "Conversa animada de muita gente sentada em roda, depois do jantar."] },
+  { p: "vaniloquência", s: "va·ni·lo·quên·ci·a", c: "s.f.", d: "Palavreado vazio e pretensioso.", e: "O discurso do candidato foi pura vaniloquência.",
+    f: ["Mania de se olhar no espelho.", "Aroma doce que lembra baunilha.", "Fluência em muitas línguas."] },
+  { p: "diatribe", s: "di·a·tri·be", c: "s.f.", d: "Crítica violenta e amarga, falada ou escrita.", e: "Publicou uma diatribe contra o síndico no grupo do prédio.",
+    f: ["Dieta de três dias à base de sopas.", "Disputa entre três tribos por terras; guerra tribal.", "Dor aguda que vem e vai em pontadas."] },
+  { p: "panegírico", s: "pa·ne·gí·ri·co", c: "s.m.", d: "Discurso ou texto em louvor de alguém; elogio exagerado.", e: "O tio fez um panegírico da avó que levou todos às lágrimas.",
+    f: ["Painel de azulejos portugueses pintados à mão, em azul e branco.", "Remédio caseiro de ervas para dor de barriga e má digestão.", "Dança circular dos camponeses gregos na colheita da uva."] },
+  { p: "exórdio", s: "e·xór·di·o", c: "s.m.", d: "Começo de um discurso; introdução, preâmbulo.", e: "Depois de um exórdio de vinte minutos, ele finalmente fez o brinde.",
+    f: ["Ritual para expulsar maus espíritos de uma casa; descarrego.", "Saída em massa de um povo da sua terra natal.", "Racha entre os membros de uma ordem religiosa; cisma."] },
+  { p: "rifão", s: "ri·fão", c: "s.m.", d: "Provérbio, ditado popular.", e: "A avó tinha um rifão pronto para cada situação.",
+    f: ["Rifle antigo de cano curto.", "Sorteio de prêmios na quermesse.", "Peixe de rio com bigodes longos."] },
+  { p: "remoque", s: "re·mo·que", c: "s.m.", d: "Dito picante; indireta mordaz.", e: "Ignorou o remoque da sogra e continuou servindo a farofa.",
+    f: ["Barco pequeno rebocado por outro.", "Reforço de couro no salto do sapato.", "Golpe rápido de remo; remada."] },
+  { p: "chalaça", s: "cha·la·ça", c: "s.f.", d: "Gracejo, dito zombeteiro; piada grosseira.", e: "Respondeu à pergunta séria do pai com uma chalaça.",
+    f: ["Chaleira de ferro esmaltado com bico curvo.", "Rede de pesca puxada por dois barcos.", "Chácara pequena na saída da cidade; sítio."] },
+  { p: "mofa", s: "mo·fa", c: "s.f.", d: "Zombaria, escárnio.", e: "Fez mofa do penteado do primo a noite toda.",
+    f: ["Bolor esverdeado.", "Peixe-boi de rio.", "Unha amarelada."] },
+  { p: "apupo", s: "a·pu·po", c: "s.m.", d: "Vaia; grito de zombaria.", e: "O juiz saiu de campo sob apupos da torcida inteira.",
+    f: ["Pássaro de crista em leque.", "Fruto amarelo do Norte.", "Travesseiro de penas."] },
+  { p: "cacófato", s: "ca·có·fa·to", c: "s.m.", d: "Som feio ou palavra inconveniente formada pela junção de sílabas vizinhas, como em “boca dela”.", e: "Ao elogiar a boca dela, ele não percebeu o cacófato e a mesa caiu na risada.",
+    f: ["Boato inventado que se espalha pela cidade como se fosse verdade comprovada.", "Erro de digitação que troca uma letra e muda completamente o sentido da palavra.", "Voz desafinada e esganiçada de quem insiste em cantar no karaokê da festa, mesmo sem saber a letra."] },
+  { p: "arenga", s: "a·ren·ga", c: "s.f.", d: "Discurso longo e enfadonho; discussão, briga.", e: "Ninguém aguentava mais a arenga do tio sobre o preço da gasolina.",
+    f: ["Peixe pequeno de escamas prateadas; sardinha.", "Areia fina e branca da beira do rio, usada em obras.", "Cesto de vime para carregar areia."] },
+  { p: "parlenda", s: "par·len·da", c: "s.f.", d: "Versinho infantil rimado, recitado em brincadeiras (“uni, duni, tê”).", e: "As crianças escolheram quem começava recitando uma parlenda.",
+    f: ["Conversa reservada entre dois deputados no plenário; cochicho.", "Lenda assustadora contada à beira da fogueira.", "Parede fina de taipa que divide dois cômodos."] },
+  { p: "chorrilho", s: "chor·ri·lho", c: "s.m.", d: "Série, sequência contínua de coisas (em geral ruins).", e: "Ouviu um chorrilho de reclamações sobre o trânsito da serra.",
+    f: ["Linguiça fininha frita na brasa; chouricinho.", "Choro manhoso e arrastado de criança mimada.", "Tecido de lã grossa e áspera usado em cobertores."] },
+  { p: "rocambolesco", s: "ro·cam·bo·les·co", c: "adj.", d: "Cheio de peripécias inverossímeis e reviravoltas; mirabolante.", e: "Contou uma história rocambolesca para explicar o atraso.",
+    f: ["Enrolado sobre si mesmo, como um caracol ou uma folha seca.", "Que fala alto e gesticula sem parar; espalhafatoso.", "Que vive entre rochas e pedreiras, como certos lagartos."] },
+  { p: "dédalo", s: "dé·da·lo", c: "s.m.", d: "Labirinto; emaranhado de caminhos; confusão.", e: "As vielas de Paraty formavam um dédalo para o turista.",
+    f: ["Dedal de couro usado pelas costureiras; dedeira.", "Gaita de sopro dos pastores gregos.", "Remendo que tapa um furo na roupa."] },
+  { p: "sesquipedal", s: "ses·qui·pe·dal", c: "adj.", d: "Enorme, desmedido; (palavra) muito comprida.", e: "Usou uma palavra sesquipedal só para impressionar a sogra.",
+    f: ["Que tem seis pés ou seis patas, como os insetos.", "Que acontece a cada século e meio.", "Que pedala muito rápido na subida da serra."] },
+
+  // ---------- gente: jeitos e defeitos
+  { p: "bilontra", s: "bi·lon·tra", c: "s.m.", d: "Espertalhão, velhaco, malandro.", e: "Aquele bilontra vendeu o mesmo carro para duas pessoas.",
+    f: ["Lontra pequena do Pantanal.", "Lençol de duas cores; colcha.", "Jogo de bolinhas de gude."] },
+  { p: "parlapatão", s: "par·la·pa·tão", c: "s.m.", d: "Fanfarrão, mentiroso, contador de vantagem.", e: "O parlapatão jurava que tinha jogado no Flamengo.",
+    f: ["Pato grande criado solto no quintal.", "Câmara de vereadores de cidade pequena.", "Papagaio que repete tudo o que ouve."] },
+  { p: "papalvo", s: "pa·pal·vo", c: "adj. e s.m.", d: "Tolo, ingênuo, fácil de enganar.", e: "O papalvo acreditou que o bilhete premiado era verdadeiro.",
+    f: ["Papel pardo de embrulhar pão.", "Ave branca de bico largo e chato.", "Bolo de fubá assado na folha de bananeira."] },
+  { p: "pascácio", s: "pas·cá·ci·o", c: "s.m.", d: "Indivíduo tolo, palerma.", e: "Ficou parado feito um pascácio enquanto o ônibus ia embora.",
+    f: ["Cordeiro assado de Páscoa.", "Pasto onde o gado dorme.", "Padre da missa do galo."] },
+  { p: "basbaque", s: "bas·ba·que", c: "s.2g.", d: "Pessoa que se espanta com tudo e fica de boca aberta; pasmado.", e: "Uma roda de basbaques se formou em volta do mágico de rua.",
+    f: ["Bastão curto de madeira usado pelos guardas noturnos.", "Bacia de lata para lavar os pés antes de dormir.", "Bebida de milho fermentado servida em cuias nas festas do Norte."] },
+  { p: "apedeuta", s: "a·pe·deu·ta", c: "adj. e s.2g.", d: "Que ou quem não tem instrução; ignorante.", e: "Chamou o adversário de apedeuta no meio do debate.",
+    f: ["Que ou quem anda descalço por promessa.", "Que ou quem cuida da saúde dos pés.", "Que ou quem perdeu o apetite; inapetente."] },
+  { p: "nefelibata", s: "ne·fe·li·ba·ta", c: "adj. e s.2g.", d: "Que ou quem vive nas nuvens; sonhador, alheio à realidade.", e: "O nefelibata da turma esqueceu de novo onde estacionou o carro.",
+    f: ["Que ou quem dorme de dia e vive à noite; notívago.", "Que ou quem é viciado em jogos de azar e apostas; jogador inveterado.", "Que ou quem anda descalço em brasas sem se queimar."] },
+  { p: "cabotino", s: "ca·bo·ti·no", c: "adj. e s.m.", d: "Que ou quem se exibe e faz alarde dos próprios méritos.", e: "Cabotino, ele postava print de cada elogio que recebia.",
+    f: ["Que ou quem trabalha em navios que navegam junto à costa.", "Que ou quem tem a cabeça grande demais; cabeçudo.", "Que ou quem usa o cabelo comprido, preso num rabo."] },
+  { p: "pernóstico", s: "per·nós·ti·co", c: "adj.", d: "Que fala difícil para se exibir; pedante, presunçoso.", e: "O cunhado pernóstico corrigia a pronúncia de todo mundo.",
+    f: ["Que tem as pernas finas e compridas; pernalta.", "Que prevê o futuro pelos sonhos; adivinho.", "Que dorme sempre de barriga para cima, roncando."] },
+  { p: "filáucia", s: "fi·láu·ci·a", c: "s.f.", d: "Amor-próprio exagerado; vaidade, presunção.", e: "Com toda a sua filáucia, achou que a festa era em sua homenagem.",
+    f: ["Fio de seda finíssimo usado em bordados.", "Amizade sincera e duradoura entre duas pessoas.", "Fila longa e lenta na porta de um banco."] },
+  { p: "bazófia", s: "ba·zó·fi·a", c: "s.f.", d: "Vaidade, fanfarronice; conversa de quem conta vantagem.", e: "Toda aquela bazófia sobre o carro novo, e o carro era alugado.",
+    f: ["Bolsa de palha para levar as compras da feira.", "Baú de madeira onde se guardam roupas de cama e enxoval de noiva.", "Prato de bacalhau desfiado com batata palha."] },
+  { p: "sobranceiro", s: "so·bran·cei·ro", c: "adj.", d: "Que está no alto, dominando o que está em volta; altivo, arrogante.", e: "A casa, sobranceira ao vale, tinha a melhor vista dos fogos.",
+    f: ["Que tem as sobrancelhas grossas e juntas no meio.", "Que sobrou de uma refeição e foi guardado na geladeira.", "Que se veste de preto o tempo todo, como se estivesse de luto."] },
+  { p: "gárrulo", s: "gár·ru·lo", c: "adj.", d: "Que fala muito; tagarela.", e: "O papagaio gárrulo não deixou ninguém dormir.",
+    f: ["Que tem as garras afiadas.", "Que é baixinho e atarracado.", "Que bebe direto da garrafa."] },
+  { p: "boquirroto", s: "bo·quir·ro·to", c: "adj.", d: "Que fala demais e não guarda segredo; indiscreto.", e: "Não conta nada para ele: é boquirroto e espalha tudo.",
+    f: ["Que tem os lábios rachados pelo frio e pelo vento.", "Que mastiga de boca aberta, fazendo barulho.", "Que tem os dentes tortos e falhados; banguela."] },
+  { p: "tartamudo", s: "tar·ta·mu·do", c: "adj. e s.m.", d: "Que gagueja; gago.", e: "Ficava tartamudo sempre que a moça da padaria sorria.",
+    f: ["Que ficou mudo de susto.", "Lento como tartaruga.", "Que fala sozinho."] },
+  { p: "tatibitate", s: "ta·ti·bi·ta·te", c: "adj. e s.2g.", d: "Que fala trocando os sons, como criança pequena; acanhado.", e: "Falava com o cachorro num tom tatibitate.",
+    f: ["Que bate o pé no ritmo de qualquer música; batuqueiro.", "Que caminha sempre na ponta dos pés, sem fazer barulho.", "Que é pequenininho e muito magricela; mirrado."] },
+  { p: "sorumbático", s: "so·rum·bá·ti·co", c: "adj.", d: "Tristonho, sombrio, de cara fechada.", e: "Depois que o time perdeu, passou o jantar sorumbático.",
+    f: ["Que sofre de insônia há anos.", "Que gosta de rum e de bebida forte.", "Que vive em lugares úmidos e escuros."] },
+  { p: "casmurro", s: "cas·mur·ro", c: "adj. e s.m.", d: "Teimoso; fechado em si mesmo, calado e de poucos amigos.", e: "O vizinho casmurro nem respondeu ao feliz ano-novo.",
+    f: ["Ciumento a ponto de imaginar traições que não existem.", "Que mora numa casa velha caindo aos pedaços.", "Que bebe todas as noites sem falhar uma."] },
+  { p: "caturra", s: "ca·tur·ra", c: "adj. e s.2g.", d: "Teimoso, apegado a velhos hábitos; implicante.", e: "O avô, caturra, ainda pagava as contas no banco com cheque.",
+    f: ["Gaiola grande de bambu para galinhas; capoeira.", "Que ri de tudo, até de notícia triste em velório.", "Mulher que ajuda nos partos feitos em casa; parteira."] },
+  { p: "rezingão", s: "re·zin·gão", c: "adj. e s.m.", d: "Que resmunga muito; resmungão.", e: "O porteiro rezingão reclamou até do bom-dia.",
+    f: ["Que reza alto na igreja para ser ouvido.", "Que tem a voz fina e esganiçada.", "Que acorda antes de todo mundo."] },
+  { p: "bisonho", s: "bi·so·nho", c: "adj.", d: "Inexperiente, novato; acanhado.", e: "O estagiário bisonho mandou o e-mail para a empresa inteira.",
+    f: ["Sonolento, que vive bocejando.", "Que tem dois chifres iguais e curvos.", "Que mora no mato, longe da cidade."] },
+  { p: "atilado", s: "a·ti·la·do", c: "adj.", d: "Esperto, sagaz; cuidadoso, caprichado.", e: "Um leitor atilado logo percebe quem é o assassino.",
+    f: ["Que tem o corpo coberto de tatuagens.", "Bárbaro, violento, como Átila, o huno.", "Que anda sempre atrasado para tudo."] },
+  { p: "finório", s: "fi·nó·ri·o", c: "adj. e s.m.", d: "Esperto, astuto, que se faz de bobo para levar vantagem.", e: "O finório fingiu que não sabia jogar e levou todas as fichas.",
+    f: ["Que se veste com roupas finas e caras; grã-fino.", "Que é muito magro, frágil e delicado; franzino.", "Que deixa tudo para a última hora e ainda acha que vai dar tempo."] },
+  { p: "azougue", s: "a·zou·gue", c: "s.m.", d: "Mercúrio (metal); pessoa muito viva, inquieta e esperta.", e: "A sobrinha de cinco anos era um azougue: não parava um minuto.",
+    f: ["Ave azul de cauda longa e canto estridente do cerrado.", "Açougue pequeno de beira de estrada, que vende carne-seca.", "Lenço de seda amarrado na cabeça; turbante."] },
+  { p: "frajola", s: "fra·jo·la", c: "adj.", d: "Elegante, bem-vestido; janota.", e: "Apareceu frajola, de sapato bicolor, para a festa da virada.",
+    f: ["Que tem o pelo malhado de preto e branco.", "Frágil, que se quebra fácil.", "Festeiro; que não perde uma festa."] },
+  { p: "garrido", s: "gar·ri·do", c: "adj.", d: "Vistoso, enfeitado, de cores vivas; elegante.", e: "Usava um lenço garrido, vermelho e amarelo.",
+    f: ["Que se agarra a tudo com medo de cair.", "Que é teimoso e nunca volta atrás.", "Que fala com sotaque muito carregado; arrastado."] },
+  { p: "estróina", s: "es·trói·na", c: "adj. e s.2g.", d: "Que leva vida desregrada; gastador, boêmio, extravagante.", e: "O sobrinho estróina torrou o décimo terceiro numa noite só.",
+    f: ["Que ronca tão alto que acorda a casa inteira.", "Que tem estrias e marcas por todo o corpo.", "Que conserta telhados, calhas e goteiras; telhadeiro."] },
+  { p: "frascário", s: "fras·cá·ri·o", c: "adj. e s.m.", d: "Dado a farras e aventuras amorosas; libertino.", e: "O personagem frascário da novela namorava três ao mesmo tempo.",
+    f: ["Que coleciona frascos de perfume vazios.", "Que vende remédio milagroso na praça.", "Que trabalha na colheita de uvas; vindimador."] },
+  { p: "perdulário", s: "per·du·lá·ri·o", c: "adj. e s.m.", d: "Que gasta demais; esbanjador.", e: "O perdulário torrou a herança em menos de um ano.",
+    f: ["Que vive perdendo as próprias coisas.", "Que pede perdão por qualquer coisa.", "Que é dono de muitas terras e gado."] },
+  { p: "badameco", s: "ba·da·me·co", c: "s.m.", d: "Indivíduo sem importância e pretensioso.", e: "Um badameco qualquer quis furar a fila do churrasco.",
+    f: ["Boneco de madeira que bate no tambor.", "Bolinho de bacalhau frito no azeite.", "Bêbado que canta alto pela rua."] },
+  { p: "labrego", s: "la·bre·go", c: "adj. e s.m.", d: "Rústico, grosseiro, mal-educado.", e: "Comeu de boca aberta, como um labrego, na frente dos sogros.",
+    f: ["Que engana os outros só na lábia.", "Cão de caça de pelo comprido.", "Que tem os lábios grossos."] },
+  { p: "mequetrefe", s: "me·que·tre·fe", c: "s.m.", d: "Pessoa intrometida e sem importância; joão-ninguém.", e: "Um mequetrefe qualquer resolveu dar palpite na receita da avó.",
+    f: ["Pequeno embrulho de doces de festa; saquinho.", "Chinelo de pano usado dentro de casa; pantufa.", "Brinquedo de madeira que gira no chão; pião."] },
+  { p: "sevandija", s: "se·van·di·ja", c: "s.2g.", d: "Parasita, verme; pessoa vil, que vive à custa dos outros.", e: "O sevandija do cunhado comeu, bebeu e saiu sem ajudar em nada.",
+    f: ["Espada curta e curva dos guerreiros árabes; cimitarra pequena.", "Sobremesa portuguesa de leite, ovos e canela.", "Lagarto grande e cinzento das restingas."] },
+  { p: "intrujão", s: "in·tru·jão", c: "s.m.", d: "Trapaceiro, mentiroso; quem compra objetos roubados.", e: "O intrujão vendia relógios falsificados na praia.",
+    f: ["Intrometido que entra sem bater na porta e senta sem ser convidado.", "Garrafão de vinho de cinco litros.", "Tambor grande da bateria da escola de samba."] },
+  { p: "sicofanta", s: "si·co·fan·ta", c: "s.2g.", d: "Delator, caluniador; impostor.", e: "O sicofanta correu contar ao chefe quem tinha saído mais cedo.",
+    f: ["Figueira selvagem da Mata Atlântica.", "Fantasma que aparece em casa abandonada.", "Pessoa que interpreta os sonhos alheios."] },
+  { p: "biltre", s: "bil·tre", c: "s.m.", d: "Homem vil, canalha, infame.", e: "Só um biltre deixaria a louça toda para a anfitriã.",
+    f: ["Coador de pano para café.", "Bilhete de loteria premiado.", "Passarinho canoro do cerrado."] },
+  { p: "sabujo", s: "sa·bu·jo", c: "s.m.", d: "Cão de caça de faro apurado; bajulador servil.", e: "Cercado de sabujos, o chefe só ouvia elogios.",
+    f: ["Sabão de cinza e sebo feito em casa.", "Tecido grosso de lã crua, usado em capas de pastor; burel.", "Sapo grande das matas úmidas; cururu."] },
+  { p: "zoilo", s: "zoi·lo", c: "s.m.", d: "Crítico invejoso e maldizente.", e: "Os zoilos de plantão falaram mal do bolo antes de provar.",
+    f: ["Tratador de bichos do zoológico.", "Besouro pequeno de casca brilhante.", "Homem de olhos muito esbugalhados."] },
+  { p: "epígono", s: "e·pí·go·no", c: "s.m.", d: "Seguidor ou imitador de um mestre, sobretudo de geração posterior.", e: "Os epígonos de Drummond nunca chegaram aos pés dele.",
+    f: ["Inscrição gravada na lápide de um túmulo; epitáfio.", "Figura geométrica com muitos lados e ângulos iguais; polígono regular.", "Último capítulo de um livro, depois do fim da história."] },
+  { p: "apaniguado", s: "a·pa·ni·gua·do", c: "s.m.", d: "Protegido, favorito de alguém poderoso.", e: "Os cargos foram todos para os apaniguados do prefeito.",
+    f: ["Pessoa que entrou em pânico; apavorado.", "Quem vive enrolado em panos e mantas.", "Quem faz pão em casa para vender."] },
+  { p: "prosélito", s: "pro·sé·li·to", c: "s.m.", d: "Pessoa convertida a uma religião, doutrina ou ideia; adepto.", e: "O novo prosélito da corrida acordava às cinco da manhã.",
+    f: ["Texto curto escrito em prosa, sem rima; crônica.", "Selo de cera vermelha que fecha uma carta antiga.", "Vendedor que bate de porta em porta oferecendo produtos."] },
+  { p: "incréu", s: "in·créu", c: "adj. e s.m.", d: "Que não crê; descrente.", e: "Até o tio incréu pulou sete ondas na virada.",
+    f: ["Que não tem cura; incurável.", "Cruel, sem coração.", "Que não sabe ler."] },
+  { p: "zagal", s: "za·gal", c: "s.m.", d: "Pastor jovem; ajudante de pastor.", e: "O zagal tocava flauta enquanto as ovelhas pastavam.",
+    f: ["Zagueiro de futebol de várzea.", "Cinto largo de couro cru; guaiaca.", "Jogo espanhol de cartas."] },
+  { p: "fâmulo", s: "fâ·mu·lo", c: "s.m.", d: "Criado, servente.", e: "O fâmulo serviu o chá na varanda.",
+    f: ["Fã que segue o ídolo.", "Fumo de rolo fininho.", "Caçula da família."] },
+  { p: "amanuense", s: "a·ma·nu·en·se", c: "s.2g.", d: "Funcionário que copia ou registra documentos à mão; escrevente.", e: "O amanuense passava o dia inteiro copiando certidões.",
+    f: ["Pessoa que faz massagem só com as mãos, sem óleo.", "Pessoa que cria abelhas sem ferrão; meliponicultor.", "Pessoa que trabalha na colheita, na seca e na torra do amendoim."] },
+  { p: "almocreve", s: "al·mo·cre·ve", c: "s.m.", d: "Pessoa que conduz animais de carga; tropeiro.", e: "O almocreve levava o café da fazenda até o porto.",
+    f: ["Criado que servia o almoço no palácio.", "Escrivão que copiava à mão as leis do reino.", "Travesseiro pequeno recheado de crina."] },
+  { p: "rábula", s: "rá·bu·la", c: "s.m.", d: "Advogado sem diploma; advogado que enrola com argumentos.", e: "O rábula da cidade arrumava desculpa para qualquer processo.",
+    f: ["Fábula curta com uma moral no final; apólogo.", "Raiz grossa e ardida do rabanete, usada em conserva.", "Rabeca pequena de três cordas, tocada nas folias de reis."] },
+  { p: "sátrapa", s: "sá·tra·pa", c: "s.m.", d: "Governador de província na antiga Pérsia; déspota, mandachuva.", e: "O síndico agia como um sátrapa, multando todo mundo.",
+    f: ["Trapaceiro profissional que rouba no jogo de cartas com baralho marcado.", "Ser dos bosques, metade homem e metade bode.", "Trapo velho que acaba virando pano de chão."] },
+  { p: "sicário", s: "si·cá·ri·o", c: "s.m.", d: "Assassino contratado; matador de aluguel.", e: "No filme de máfia, o sicário esperava no carro.",
+    f: ["Cigarro de palha de milho; palheiro.", "Secretário particular de um bispo; sacristão.", "Vendedor de figos e tâmaras na feira."] },
+  { p: "petiz", s: "pe·tiz", c: "s.m.", d: "Criança, menino.", e: "Os petizes corriam pelo quintal soltando estalinhos.",
+    f: ["Petisco de festa.", "Peixe de aquário.", "Pedido por escrito."] },
+  { p: "mancebo", s: "man·ce·bo", c: "s.m.", d: "Moço, rapaz; cabide de pé.", e: "O mancebo pediu a moça em casamento na noite de Réveillon.",
+    f: ["Cavalo manco de uma pata.", "Mancha escura na pele.", "Manteiga de leite de cabra."] },
+  { p: "barregã", s: "bar·re·gã", c: "s.f.", d: "Concubina, amante.", e: "Na novela de época, todos sabiam que ela era a barregã do coronel.",
+    f: ["Barraca de feira.", "Peixeira do cais.", "Dança da colheita."] },
+
+  // ---------- adjetivos
+  { p: "ignívomo", s: "ig·ní·vo·mo", c: "adj.", d: "Que vomita fogo.", e: "O dragão ignívomo do filme incendiou a vila inteira.",
+    f: ["Que resiste ao fogo.", "Que não come carne.", "Que ignora o próprio nome."] },
+  { p: "imarcescível", s: "i·mar·ces·cí·vel", c: "adj.", d: "Que não murcha; que não perde o viço; incorruptível.", e: "Falava daquele amor como de uma flor imarcescível.",
+    f: ["Que não pode ser medido nem contado; incontável.", "Que não tem marca nem assinatura do autor.", "Que nunca entrou no mar; que tem medo de onda."] },
+  { p: "coruscante", s: "co·rus·can·te", c: "adj.", d: "Que brilha muito; reluzente, cintilante.", e: "Os fogos deixaram o céu da serra coruscante por dez minutos.",
+    f: ["Que corre muito, veloz como um raio; ligeiro.", "Que canta em coro com outras vozes.", "Que é cascudo e áspero ao toque."] },
+  { p: "caliginoso", s: "ca·li·gi·no·so", c: "adj.", d: "Escuro, tenebroso; coberto de névoa.", e: "Subiram a serra numa noite caliginosa, sem enxergar a estrada.",
+    f: ["Que tem calos nas mãos e nos pés.", "Que é muito quente e abafado.", "Que tem muitas cáries nos dentes."] },
+  { p: "tonitruante", s: "to·ni·tru·an·te", c: "adj.", d: "Que troveja; estrondoso, retumbante.", e: "Discursou com voz tonitruante para a varanda inteira ouvir.",
+    f: ["Que dá tontura e enjoo; nauseante.", "Que tem tom esverdeado, como água parada.", "Que se repete sem parar; monótono."] },
+  { p: "plúmbeo", s: "plúm·be·o", c: "adj.", d: "De chumbo ou da cor do chumbo; pesado.", e: "O céu plúmbeo anunciava chuva para a virada.",
+    f: ["Leve como uma pluma; levíssimo.", "Coberto de penas; emplumado.", "Que faz barulho de água corrente; murmurante."] },
+  { p: "nédio", s: "né·di·o", c: "adj.", d: "Lustroso, luzidio; gordo e bem nutrido.", e: "O gato nédio dormia no sofá depois da ceia.",
+    f: ["Que está no meio-termo; mediano.", "Que cheira a mofo; bolorento.", "Que nasceu em noite de lua nova; noturno."] },
+  { p: "hirsuto", s: "hir·su·to", c: "adj.", d: "Que tem pelos longos, duros e espessos; eriçado.", e: "O tio hirsuto apareceu de regata na festa.",
+    f: ["Que tem os dedos tortos e nodosos; artrítico.", "Que é alegre, brincalhão e falante.", "Que vive em cavernas e grutas; troglodita."] },
+  { p: "espadaúdo", s: "es·pa·da·ú·do", c: "adj.", d: "Que tem os ombros largos.", e: "O segurança espadaúdo mal passava pela porta.",
+    f: ["Que luta bem com espada.", "Que tem as costas curvas.", "Que fala de modo ríspido."] },
+  { p: "escanifrado", s: "es·ca·ni·fra·do", c: "adj.", d: "Muito magro, descarnado.", e: "O cachorro chegou escanifrado e saiu da festa redondo.",
+    f: ["Coberto de escamas.", "Escrito em código secreto.", "Que vive nos esgotos."] },
+  { p: "zambeta", s: "zam·be·ta", c: "adj. e s.2g.", d: "Que tem as pernas tortas; cambaio.", e: "O zagueiro zambeta driblava melhor do que muito atacante.",
+    f: ["Que anda sempre com sono.", "Que samba com muito gingado.", "Que tem um olho de cada cor; bicolor."] },
+  { p: "melífluo", s: "me·lí·flu·o", c: "adj.", d: "Doce como mel; (voz, fala) suave e delicada, às vezes em excesso.", e: "Com voz melíflua, pediu mais um pedaço de pudim.",
+    f: ["Que escorre devagar, como lava de um vulcão; viscoso.", "Que tem cheiro de melão bem maduro; adocicado e enjoativo.", "Que tem muitos fios embaraçados; emaranhado."] },
+  { p: "flébil", s: "flé·bil", c: "adj.", d: "Choroso, lamentoso; fraco.", e: "Ouviu-se ao longe o som flébil de uma viola.",
+    f: ["Que se dobra sem quebrar.", "Que tem as veias saltadas.", "Que está ardendo em febre."] },
+  { p: "tíbio", s: "tí·bi·o", c: "adj.", d: "Morno; frouxo, sem entusiasmo.", e: "A piada do chefe recebeu um aplauso tíbio.",
+    f: ["Relativo ao osso da canela.", "Que tem cheiro de tabaco.", "Que tem a pele bronzeada."] },
+  { p: "fátuo", s: "fá·tu·o", c: "adj.", d: "Presunçoso, vaidoso e tolo; passageiro.", e: "O sujeito fátuo achava que todo elogio era pouco.",
+    f: ["Que brilha no escuro por um instante; luminoso.", "Farto, abundante; repleto.", "Que tem cheiro de podre; fétido."] },
+  { p: "inane", s: "i·na·ne", c: "adj.", d: "Vazio, oco; fútil, sem valor.", e: "Passaram uma hora numa conversa inane sobre horóscopo.",
+    f: ["Que não tem nome conhecido.", "Que não envelhece nunca.", "Que vive isolado de todos."] },
+  { p: "soez", s: "so·ez", c: "adj.", d: "Vil, baixo, desprezível; grosseiro.", e: "Contou uma piada soez na frente da avó.",
+    f: ["Sozinho, sem companhia; só.", "Suave e silencioso; manso.", "Que dorme em pé, como os cavalos; sonâmbulo."] },
+  { p: "tredo", s: "tre·do", c: "adj.", d: "Traiçoeiro, falso, desleal.", e: "O vilão tredo sorria enquanto preparava a armadilha.",
+    f: ["Que tem três pontas.", "Que tem medo de tudo; trêmulo.", "Teimoso como uma mula."] },
+  { p: "ominoso", s: "o·mi·no·so", c: "adj.", d: "De mau agouro; ameaçador, detestável.", e: "Um silêncio ominoso tomou a sala quando o chefe entrou.",
+    f: ["Que pode tudo; todo-poderoso.", "Que come de tudo, sem escolher; voraz.", "Que não fala, mudo por opção."] },
+  { p: "aziago", s: "a·zi·a·go", c: "adj.", d: "De mau agouro; infeliz, azarento.", e: "Sexta-feira 13 de agosto: dia aziago para marcar casamento.",
+    f: ["Que tem azia depois de comer.", "Que é muito ácido, azedo.", "Que é azulado como o mar; anil."] },
+  { p: "sáfaro", s: "sá·fa·ro", c: "adj.", d: "(Terra) estéril, que não dá fruto; (pessoa) arisco, esquivo.", e: "Ninguém plantava nada naquele chão sáfaro.",
+    f: ["Que tem a cor amarelo-ouro do açafrão; alaranjado.", "Que é esperto, malandro e atrevido com os mais velhos.", "Que mora à beira-mar desde menino; caiçara."] },
+  { p: "ubérrimo", s: "u·bér·ri·mo", c: "adj.", d: "Muito fértil; abundantíssimo.", e: "O vale ubérrimo dava três colheitas por ano.",
+    f: ["Que tem tetas enormes, como a vaca leiteira.", "Que é o primeiro de todos, o mais antigo.", "Que está encharcado, muito úmido."] },
+  { p: "impoluto", s: "im·po·lu·to", c: "adj.", d: "Sem mancha; puro, honrado.", e: "Apresentou-se como um político impoluto.",
+    f: ["Que não pode ser vendido.", "Que não sabe nadar.", "Que não tem pelo nenhum."] },
+  { p: "ínclito", s: "ín·cli·to", c: "adj.", d: "Ilustre, célebre, notável.", e: "O ínclito professor foi homenageado na formatura.",
+    f: ["Que está inclinado; torto.", "Que está incluído; anexo.", "Que tem queixo saliente."] },
+  { p: "conspícuo", s: "cons·pí·cu·o", c: "adj.", d: "Que salta à vista; notável, ilustre.", e: "Um chapéu conspícuo destacava a tia na multidão.",
+    f: ["Que conspira em segredo; intrigante.", "Que tem a forma de um cone.", "Que é cuidadoso com dinheiro."] },
+  { p: "lábil", s: "lá·bil", c: "adj.", d: "Que se altera com facilidade; instável, passageiro.", e: "Tinha um humor lábil: ria e chorava no mesmo minuto.",
+    f: ["Relativo aos lábios e à boca; labial.", "Que trabalha sem parar; laborioso.", "Que tem habilidade com as mãos; jeitoso, caprichoso."] },
+  { p: "sôfrego", s: "sô·fre·go", c: "adj.", d: "Que come ou bebe com avidez; ansioso, impaciente.", e: "Atacou a rabanada, sôfrego, antes da meia-noite.",
+    f: ["Que sofre calado, sem reclamar de nada; resignado.", "Que fala bem devagar, medindo cada palavra.", "Que dorme pesado como pedra; dorminhoco."] },
+  { p: "mavioso", s: "ma·vi·o·so", c: "adj.", d: "Suave, harmonioso, terno (som, voz).", e: "Um canto mavioso de sabiá anunciou o amanhecer.",
+    f: ["Que tem manchas roxas na pele.", "Que se ofende com qualquer coisa.", "Que é mau por natureza."] },
+  { p: "sibilino", s: "si·bi·li·no", c: "adj.", d: "Enigmático, de sentido obscuro, difícil de entender.", e: "A tia deu uma resposta sibilina sobre o novo namorado.",
+    f: ["Que assobia sem querer ao falar; sibilante.", "Que vem da Sibéria ou de lá perto; gelado, siberiano.", "Que tem a forma de uma serpente; serpentino."] },
+  { p: "fescenino", s: "fes·ce·ni·no", c: "adj.", d: "Obsceno, licencioso, cheio de malícia (sobretudo versos).", e: "No fim da noite, o tio declamou uns versos fesceninos.",
+    f: ["Relativo às festas juninas e à quadrilha.", "Que tem feições delicadas; feminino.", "Que vive escondido nas frestas das pedras; rupícola."] },
+  { p: "nefando", s: "ne·fan·do", c: "adj.", d: "Abominável, execrável; que nem se deve dizer.", e: "Pôr uva-passa no arroz é um crime nefando, segundo o primo.",
+    f: ["Que não tem fundo; abissal.", "Que tem o nariz enorme; narigudo.", "Que não pode ser desfeito nem revogado; irrevogável."] },
+  { p: "falaz", s: "fa·laz", c: "adj.", d: "Enganador, ilusório; que ilude.", e: "Não confie nas promessas falazes do anúncio.",
+    f: ["Que fala muito e alto.", "Que tem falhas nos dentes; banguela.", "Que falta aos compromissos."] },
+  { p: "canhestro", s: "ca·nhes·tro", c: "adj.", d: "Desajeitado, sem habilidade; acanhado.", e: "Fez um laço canhestro no presente de Natal.",
+    f: ["Que tem o rosto queimado de sol.", "Que se acha mestre em tudo; sabichão.", "Que vive bebendo cachaça."] },
+  { p: "mortiço", s: "mor·ti·ço", c: "adj.", d: "Sem brilho, apagado; prestes a se extinguir.", e: "O olhar mortiço denunciava a noite sem dormir.",
+    f: ["Que tem gosto e cheiro de morango.", "Que se finge de morto para escapar.", "Que mora no alto do morro, longe de tudo."] },
+  { p: "riçado", s: "ri·ça·do", c: "adj.", d: "Crespo, encaracolado (cabelo, pelo).", e: "O bebê tinha o cabelo riçado igual ao do avô.",
+    f: ["Coberto de grãos de arroz cru.", "Riscado de caneta; rabiscado.", "Que enriqueceu do nada; novo-rico."] },
+  { p: "supimpa", s: "su·pim·pa", c: "adj.", d: "Excelente, ótimo, muito bom (popular).", e: "A farofa da tia estava supimpa.",
+    f: ["Cheio de espinhas no rosto (popular).", "Muito apimentado, que arde (popular).", "Exibido, metido a besta (popular)."] },
+  { p: "chué", s: "chu·é", c: "adj.", d: "Ordinário, sem graça, de pouco valor (popular).", e: "O presente era tão chué que ele fingiu que tinha perdido.",
+    f: ["Molhado de chuva; encharcado (popular).", "Ciumento, enjoado, cheio de manha (popular).", "Que tem o nariz chato e largo (popular)."] },
+  { p: "zureta", s: "zu·re·ta", c: "adj. e s.2g.", d: "Adoidado, maluco (popular).", e: "O cachorro ficou zureta com o barulho dos fogos.",
+    f: ["De olhos azuis (popular).", "De cabelo arrepiado.", "De voz rouca (popular)."] },
+
+  // ---------- natureza e tempo
+  { p: "bátega", s: "bá·te·ga", c: "s.f.", d: "Pancada de chuva forte e passageira; aguaceiro.", e: "Uma bátega desabou bem na hora dos fogos.",
+    f: ["Bata comprida e rodada usada pelas baianas.", "Barco pequeno de pesca a vela; jangada.", "Batida forte de tambor no desfile; rufo."] },
+  { p: "arrebol", s: "ar·re·bol", c: "s.m.", d: "Vermelhidão do céu ao nascer ou ao pôr do sol.", e: "Brindaram no terraço sob o arrebol do último dia do ano.",
+    f: ["Laço de fita no cabelo das meninas.", "Rede de arrasto para pescar camarão.", "Redemoinho de vento e areia no deserto; tufão."] },
+  { p: "plenilúnio", s: "ple·ni·lú·ni·o", c: "s.m.", d: "Lua cheia; fase em que a Lua aparece toda iluminada.", e: "No plenilúnio, a trilha da serra fica clara como de dia.",
+    f: ["Reunião plenária de uma assembleia; sessão geral.", "Noite sem lua nenhuma no céu; escuridão total.", "Eclipse que escurece o Sol por alguns minutos."] },
+  { p: "rocio", s: "ro·ci·o", c: "s.m.", d: "Orvalho; umidade da noite em gotinhas.", e: "De manhã cedo, o rocio cobria a grama do jardim.",
+    f: ["Riacho raso que seca no verão.", "Faísca que salta da fogueira; fagulha.", "Rosa silvestre que nasce nas serras."] },
+  { p: "estio", s: "es·ti·o", c: "s.m.", d: "O verão; tempo seco e quente.", e: "No estio, o rio ficava tão baixo que dava para atravessar a pé.",
+    f: ["Estilo de cada escritor.", "Estaca que segura a parreira.", "Pano de limpar pincéis."] },
+  { p: "procela", s: "pro·ce·la", c: "s.f.", d: "Tempestade no mar; borrasca.", e: "O barco enfrentou uma procela na travessia para a ilha.",
+    f: ["Fila de fiéis em procissão.", "Vasilha de louça fina.", "Leitão que ainda mama."] },
+  { p: "caxinguelê", s: "ca·xin·gue·lê", c: "s.m.", d: "Pequeno esquilo brasileiro; serelepe.", e: "Um caxinguelê desceu da árvore para roubar uma noz da mesa.",
+    f: ["Chocalho de percussão feito de cabaça.", "Bolinho de mandioca recheado de carne.", "Cesto de palha para carregar frutas."] },
+  { p: "mutuca", s: "mu·tu·ca", c: "s.f.", d: "Mosca grande de picada dolorosa, que ataca pessoas e animais.", e: "A mutuca picou o cavalo e ele saiu em disparada.",
+    f: ["Feitiço feito com o cabelo da vítima, enterrado no quintal.", "Rolinha de penas pintadas de branco que vive nos telhados.", "Pequena mochila de palha trançada levada a tiracolo."] },
+
+  // ---------- sentimentos, situações e vícios
+  { p: "aleivosia", s: "a·lei·vo·si·a", c: "s.f.", d: "Traição, perfídia; acusação falsa.", e: "Comer o último pedaço do pavê sem dividir foi pura aleivosia.",
+    f: ["Fraqueza nas pernas por falta de comer.", "Leveza de quem anda na ponta dos pés.", "Praga das videiras que seca os cachos."] },
+  { p: "cizânia", s: "ci·zâ·ni·a", c: "s.f.", d: "Discórdia, desavença; joio (planta).", e: "O comentário sobre a herança semeou a cizânia na família.",
+    f: ["Ave pernalta de bico longo, parecida com a cegonha.", "Cozido de grão-de-bico com linguiça e couve.", "Inflamação dolorida nas gengivas; gengivite."] },
+  { p: "quizila", s: "qui·zi·la", c: "s.f.", d: "Antipatia, implicância; desavença, briga.", e: "A quizila entre os dois tios começou num jogo de truco.",
+    f: ["Doce baiano de coco com gengibre e cravo.", "Peixe pequeno de água salobra; manjuba.", "Tambor grande de couro usado no maracatu."] },
+  { p: "arrufo", s: "ar·ru·fo", c: "s.m.", d: "Pequena zanga, amuo passageiro, sobretudo entre namorados.", e: "Depois de um arrufo por causa da playlist, fizeram as pazes no brinde.",
+    f: ["Penteado bem armado com laquê, típico dos anos 60.", "Babado franzido na gola de uma blusa de festa; jabô.", "Ruído do vento nas folhas secas; farfalhar."] },
+  { p: "desiderato", s: "de·si·de·ra·to", c: "s.m.", d: "Aquilo que se deseja; aspiração, objetivo.", e: "Passar o Réveillon na serra era o seu grande desiderato.",
+    f: ["Desordem total, bagunça sem conserto.", "Ordem dada por escrito a um subordinado.", "Desânimo que vem depois de um fracasso."] },
+  { p: "alvitre", s: "al·vi·tre", c: "s.m.", d: "Sugestão, opinião, parecer.", e: "Seguiu o alvitre do avô e não vendeu o terreno.",
+    f: ["Pedra branca que marca a trilha.", "Ave pequena de peito branco.", "Antiga moeda de prata portuguesa."] },
+  { p: "tirocínio", s: "ti·ro·cí·ni·o", c: "s.m.", d: "Aprendizado, prática inicial de uma profissão; discernimento.", e: "Com o tirocínio de quem já viu muita coisa, ela percebeu o golpe.",
+    f: ["Competição de tiro ao alvo em parque de diversões; quermesse.", "Inflamação da glândula tireoide, que incha o pescoço.", "Decisão tirada na sorte entre duas pessoas."] },
+  { p: "sinecura", s: "si·ne·cu·ra", c: "s.f.", d: "Emprego que rende bem e exige pouco ou nenhum trabalho.", e: "Arrumou uma sinecura na repartição e nunca mais suou.",
+    f: ["Doença sem cura conhecida pela medicina.", "Tratamento com ervas feito por benzedeiras.", "Sininho tocado no fim da missa de domingo; sineta da sacristia."] },
+  { p: "veleidade", s: "ve·lei·da·de", c: "s.f.", d: "Vontade passageira, capricho; intenção que não vai adiante.", e: "Teve a veleidade de começar a dieta no dia 31.",
+    f: ["Leveza de quem anda rápido; agilidade nos passos.", "Vaidade de quem se acha jovem; coqueteria.", "Arte de navegar a vela, aproveitando o vento; náutica."] },
+  { p: "lucubração", s: "lu·cu·bra·ção", c: "s.f.", d: "Trabalho intelectual feito à noite; meditação profunda.", e: "As lucubrações da madrugada viraram um livro de poemas.",
+    f: ["Lubrificação das engrenagens de máquinas antigas.", "Lucro rápido obtido com especulação; agiotagem.", "Toca funda escavada na terra por tatus e coelhos."] },
+  { p: "lenitivo", s: "le·ni·ti·vo", c: "s.m.", d: "Aquilo que acalma ou alivia; consolo.", e: "A música foi o lenitivo daquela semana difícil.",
+    f: ["Tecido grosso de linho cru; aniagem.", "Lenço de papel perfumado com lavanda.", "Fermento natural usado no pão caseiro."] },
+  { p: "gáudio", s: "gáu·di·o", c: "s.m.", d: "Alegria, júbilo; folguedo.", e: "Para gáudio das crianças, os fogos começaram mais cedo.",
+    f: ["Farol de pedra no alto da costa.", "Tributo pago ao senhor das terras.", "Tecido de gaze todo bordado."] },
+  { p: "enfaro", s: "en·fa·ro", c: "s.m.", d: "Fastio, tédio, aborrecimento.", e: "Assistiu ao discurso do cunhado com visível enfaro.",
+    f: ["Cheiro de comida estragada.", "Infarto leve, sem sequelas.", "Saco de farinha de mandioca."] },
+  { p: "desdita", s: "des·di·ta", c: "s.f.", d: "Infelicidade, má sorte, desgraça.", e: "Por desdita, choveu justo na hora dos fogos.",
+    f: ["Ato de desmentir o que foi dito.", "Ditado popular sem sentido nenhum.", "Fim de uma ditadura."] },
+  { p: "inópia", s: "i·nó·pi·a", c: "s.f.", d: "Extrema pobreza, penúria; escassez.", e: "Depois das festas, a conta bancária entrou em inópia.",
+    f: ["Falta de opinião própria; indecisão.", "Dificuldade de enxergar de perto.", "Medo de ficar sozinho; solidão."] },
+  { p: "opróbrio", s: "o·pró·bri·o", c: "s.m.", d: "Desonra extrema, vergonha pública; ignomínia.", e: "Perder de sete a um em casa foi um opróbrio nacional.",
+    f: ["Elogio feito em público, diante de todos.", "Ofício religioso rezado de madrugada.", "Obra de caridade feita em segredo."] },
+  { p: "desdouro", s: "des·dou·ro", c: "s.m.", d: "Perda de prestígio; descrédito, desonra.", e: "Pedir ajuda não é desdouro para ninguém.",
+    f: ["Raspagem do dourado de uma moldura.", "Dia de descanso depois da festa; folga.", "Fim da colheita do trigo; ceifa."] },
+  { p: "dislate", s: "dis·la·te", c: "s.m.", d: "Disparate, despropósito, asneira.", e: "Ouviu calado todo aquele dislate sobre a Terra ser plana.",
+    f: ["Desvio de rota de um navio.", "Doença que seca o leite da vaca.", "Leite desnatado em pó."] },
+  { p: "vitupério", s: "vi·tu·pé·ri·o", c: "s.m.", d: "Insulto, ofensa grave; ato vergonhoso.", e: "O técnico ouviu vitupérios da arquibancada inteira.",
+    f: ["Vitória conseguida a duras penas.", "Vidro colorido de vitral de igreja.", "Elogio exagerado e bajulador."] },
+  { p: "mendacidade", s: "men·da·ci·da·de", c: "s.f.", d: "Hábito de mentir; falsidade.", e: "A mendacidade do personagem era o que movia a trama.",
+    f: ["Vida de quem pede esmola.", "Sabor forte de hortelã.", "Quantidade pequena de algo."] },
+  { p: "ludíbrio", s: "lu·dí·bri·o", c: "s.m.", d: "Engano, logro; zombaria.", e: "O tal investimento milagroso era um ludíbrio.",
+    f: ["Jogo de tabuleiro com dados.", "Embriaguez leve e alegre.", "Luz fraca de candeeiro."] },
+  { p: "patranha", s: "pa·tra·nha", c: "s.f.", d: "Mentira, história inventada para enganar.", e: "Aquela história de que viu um disco voador é patranha.",
+    f: ["Aranha grande de patas peludas.", "Patroa de uma casa de fazenda; sinhá.", "Pedaço de terra herdado do pai; quinhão."] },
+  { p: "esparrela", s: "es·par·re·la", c: "s.f.", d: "Armadilha para pegar pássaros; cilada, logro.", e: "Caiu na esparrela do falso sorteio pelo celular.",
+    f: ["Trepadeira de flores roxas; glicínia.", "Vareta de bambu usada para soltar pipa.", "Grelha de ferro para assar peixe; parrilha."] },
+  { p: "trampolinice", s: "tram·po·li·ni·ce", c: "s.f.", d: "Trapaça, fraude, artimanha.", e: "Descobriram a trampolinice na contagem dos votos do bolão.",
+    f: ["Mania de pular de lugares altos.", "Brincadeira de criança com corda.", "Tombo de quem pisa em falso."] },
+  { p: "zumbaia", s: "zum·bai·a", c: "s.f.", d: "Cortesia exagerada; bajulação.", e: "Fez tanta zumbaia para o chefe que ganhou o apelido de capacho.",
+    f: ["Zumbido de abelhas no enxame.", "Dança de roda de origem africana.", "Panela de barro para moqueca."] },
+  { p: "carantonha", s: "ca·ran·to·nha", c: "s.f.", d: "Careta; cara feia ou assustadora.", e: "A criança fez uma carantonha quando viu o jiló no prato.",
+    f: ["Caranguejo grande dos mangues.", "Canto triste das lavadeiras.", "Pano de segurar panela quente."] },
+  { p: "garatuja", s: "ga·ra·tu·ja", c: "s.f.", d: "Rabisco, desenho malfeito; letra ilegível.", e: "A receita do médico era uma garatuja indecifrável.",
+    f: ["Garrafa de vidro forrada de palha.", "Tartaruga pequena de água doce.", "Arapuca de taquara para pegar passarinho."] },
+  { p: "barafunda", s: "ba·ra·fun·da", c: "s.f.", d: "Confusão, balbúrdia; mistura desordenada de pessoas ou coisas.", e: "A gaveta da cozinha era uma barafunda de pilhas e elásticos.",
+    f: ["Barra de ferro que tranca a porta por dentro; tranca.", "Funda de couro trançado usada por pastores para atirar pedras.", "Saco fundo de rede usado na pesca de camarão."] },
+  { p: "mixórdia", s: "mi·xór·di·a", c: "s.f.", d: "Mistura confusa de coisas; comida ou bebida malfeita.", e: "Misturou as sobras da ceia numa mixórdia que chamou de risoto.",
+    f: ["Doença que faz o gado babar e emagrecer; febre aftosa.", "Mesquinharia de quem não divide nada; sovinice.", "Corda grossa usada para amarrar navios no cais."] },
+  { p: "salseiro", s: "sal·sei·ro", c: "s.m.", d: "Confusão, briga, bate-boca; chuva forte e passageira.", e: "A discussão sobre o amigo secreto virou um salseiro.",
+    f: ["Canteiro onde se planta salsinha e cebolinha.", "Dançarino de salsa e merengue; bailarino.", "Pote de barro onde se guarda o sal grosso para o churrasco."] },
+  { p: "chusma", s: "chus·ma", c: "s.f.", d: "Grande quantidade de pessoas ou coisas; multidão.", e: "Uma chusma de sobrinhos invadiu a piscina.",
+    f: ["Chuva fina e fria que cai de madrugada; chuvisco.", "Brasa que ainda não apagou; tição.", "Fumaça preta e grossa que sai da chaminé."] },
+  { p: "caterva", s: "ca·ter·va", c: "s.f.", d: "Bando de gente desordeira; súcia, corja.", e: "Uma caterva de penetras apareceu na hora da ceia.",
+    f: ["Gruta escavada pelo mar; furna.", "Cachoeira baixa num rio; corredeira.", "Erva amarga usada em chá para o fígado."] },
+  { p: "cáfila", s: "cá·fi·la", c: "s.f.", d: "Caravana de camelos; bando de gente ordinária.", e: "A cáfila atravessou o deserto rumo ao oásis.",
+    f: ["Cafeteira de cobre de origem árabe; bule.", "Pano bordado que cobre a bandeja do café.", "Tecido macio feito de pelo de cabra; caxemira."] },
+  { p: "bruaá", s: "bru·a·á", c: "s.m.", d: "Ruído confuso de muitas vozes ao mesmo tempo; burburinho.", e: "Um bruaá tomou a sala quando ela anunciou o noivado.",
+    f: ["Bruma espessa que cobre o mar ao amanhecer; cerração marítima.", "Grito de espanto de quem vê uma assombração.", "Reza feita por benzedeira para tirar mau-olhado."] },
+  { p: "bafio", s: "ba·fi·o", c: "s.m.", d: "Cheiro de mofo, de lugar fechado e úmido.", e: "A casa de praia, fechada o ano todo, tinha um bafio danado.",
+    f: ["Bafo quente de quem acabou de acordar.", "Sopro leve de vento no fim da tarde.", "Fio de barba que nasce encravado."] },
+  { p: "fancaria", s: "fan·ca·ri·a", c: "s.f.", d: "Trabalho malfeito, de qualidade inferior; coisa feita às pressas para vender.", e: "Aquele tênis de marca comprado na praia era pura fancaria.",
+    f: ["Loja de fantasias e artigos de carnaval, com máscaras, confetes e serpentinas.", "Grupo de fãs que segue um mesmo artista de cidade em cidade.", "Fanfarra de cornetas e tambores que toca no desfile da escola."] },
+  { p: "alvíssaras", s: "al·vís·sa·ras", c: "s.f.pl.", d: "Prêmio dado a quem traz boa notícia ou acha algo perdido.", e: "Ofereceu alvíssaras a quem achasse o cachorro fugido.",
+    f: ["Manchinhas brancas que aparecem nas unhas; leuconíquia.", "Primeiras flores brancas da primavera nas serras.", "Rendas brancas que enfeitam as toalhas de altar."] },
+  { p: "preito", s: "prei·to", c: "s.m.", d: "Homenagem, tributo.", e: "A festa foi um preito aos noventa anos do avô.",
+    f: ["Prato raso de barro.", "Disputa por herança.", "Cor quase preta."] },
+  { p: "coima", s: "coi·ma", c: "s.f.", d: "Multa, pena em dinheiro.", e: "Estacionou na vaga de idoso e levou uma coima.",
+    f: ["Coisa sem importância.", "Rede de algodão cru.", "Cama feita no chão."] },
+  { p: "adarme", s: "a·dar·me", c: "s.m.", d: "Antiga unidade de peso; porção mínima, migalha.", e: "Não tem um adarme de paciência com os sobrinhos.",
+    f: ["Alarme que toca de madrugada; despertador.", "Fivela de metal do cinto; presilha.", "Faca de lâmina curta e larga; punhal."] },
+  { p: "acicate", s: "a·ci·ca·te", c: "s.m.", d: "Espora de uma só ponta; estímulo, incentivo.", e: "A aposta foi o acicate que faltava para ele correr a São Silvestre.",
+    f: ["Ácido forte usado para limpar metais.", "Bolinho de milho frito no azeite de dendê.", "Cicatriz redonda deixada por uma vacina."] },
+
+  // ---------- religião, história e erudição
+  { p: "jaculatória", s: "ja·cu·la·tó·ri·a", c: "s.f.", d: "Oração curta e fervorosa.", e: "A avó soltava uma jaculatória a cada trovão.",
+    f: ["Ave grande parente do jacu.", "Discurso longo de acusação.", "Pia de pedra da água benta."] },
+  { p: "hagiografia", s: "ha·gi·o·gra·fi·a", c: "s.f.", d: "Biografia de santos; biografia elogiosa demais.", e: "O documentário sobre o cantor era mais hagiografia do que jornalismo.",
+    f: ["Estudo das águas subterrâneas; hidrogeologia.", "Arte de desenhar mapas antigos; cartografia.", "Ciência que estuda o envelhecimento."] },
+  { p: "arúspice", s: "a·rús·pi·ce", c: "s.m.", d: "Sacerdote da Roma antiga que fazia previsões pelas entranhas de animais.", e: "Como um arúspice, ele olhava o fundo da xícara para prever o ano.",
+    f: ["Soldado romano encarregado de carregar o estandarte da legião nas batalhas.", "Escravo que servia o vinho nos banquetes dos senadores romanos.", "Juiz romano que decidia as brigas por terra entre vizinhos."] },
+  { p: "lábaro", s: "lá·ba·ro", c: "s.m.", d: "Estandarte, bandeira.", e: "“O lábaro que ostentas estrelado”, diz o Hino Nacional.",
+    f: ["Lábio de baixo saliente.", "Trabalho pesado na roça.", "Labirinto de cerca viva."] },
+  { p: "ósculo", s: "ós·cu·lo", c: "s.m.", d: "Beijo, sobretudo o de amizade ou respeito.", e: "Despediu-se da avó com um ósculo na testa.",
+    f: ["Pequeno osso do ouvido, junto ao martelo.", "Lente de aumento usada por relojoeiros.", "Mancha escura que aparece na pele com a idade."] },
+  { p: "conúbio", s: "co·nú·bi·o", c: "s.m.", d: "Casamento; união.", e: "O conúbio dos dois foi celebrado na capela da serra.",
+    f: ["Nuvem de temporal.", "Cone de amendoim.", "Briga de vizinhos."] },
+  { p: "tálamo", s: "tá·la·mo", c: "s.m.", d: "Leito conjugal; o casamento.", e: "Os versos do poema falavam do tálamo dos recém-casados.",
+    f: ["Calço de madeira para segurar porta.", "Folha comprida de palmeira para telhado.", "Talho fundo na casca de uma árvore."] },
+  { p: "hebdomadário", s: "heb·do·ma·dá·ri·o", c: "adj. e s.m.", d: "Que sai ou acontece uma vez por semana; semanário.", e: "O hebdomadário da cidade chega às bancas toda sexta.",
+    f: ["Que tem a forma de um hexágono perfeito.", "Que se refere aos músculos do abdômen; abdominal.", "Que ocupa um prédio de sete andares."] },
+  { p: "numismata", s: "nu·mis·ma·ta", c: "s.2g.", d: "Pessoa que estuda ou coleciona moedas e medalhas.", e: "O numismata pagou uma fortuna por uma moeda de 1922.",
+    f: ["Pessoa que interpreta os números da sorte; numerólogo.", "Pessoa que mata insetos por profissão.", "Pessoa que cuida de ninhos de passarinho."] },
+  { p: "columbófilo", s: "co·lum·bó·fi·lo", c: "adj. e s.m.", d: "Que ou quem cria pombos, sobretudo pombos-correio.", e: "O columbófilo soltou os pombos e eles voltaram sozinhos para casa.",
+    f: ["Que ou quem adora balançar em redes e gangorras.", "Que ou quem estuda as viagens de Cristóvão Colombo.", "Que ou quem coleciona colunas de jornal recortadas."] },
+  { p: "ailurófilo", s: "ai·lu·ró·fi·lo", c: "adj. e s.m.", d: "Que ou quem gosta muito de gatos.", e: "A casa do ailurófilo tinha sete gatos e nenhum sofá inteiro.",
+    f: ["Que ou quem coleciona selos raros.", "Que ou quem gosta muito de alho.", "Que ou quem é fascinado por aviões."] },
+  { p: "dipsomania", s: "dip·so·ma·ni·a", c: "s.f.", d: "Impulso incontrolável e periódico de beber álcool em excesso.", e: "O médico explicou que dipsomania não é o mesmo que gostar de cerveja.",
+    f: ["Mania de mergulhar qualquer comida em molhos e caldos.", "Medo exagerado e paralisante de lugares altos; vertigem.", "Vontade incontrolável de dormir durante o dia."] },
+  { p: "triscaidecafobia", s: "tris·cai·de·ca·fo·bi·a", c: "s.f.", d: "Medo irracional do número 13.", e: "Por triscaidecafobia, o prédio pulou do 12º para o 14º andar.",
+    f: ["Medo irracional de multidões.", "Medo irracional de ser tocado.", "Medo irracional de tropeçar."] },
+];
+
+</script>
+<script>
+{
+const app = document.getElementById('app');
+const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const Q = new URLSearchParams(location.search), BOT = Q.get('bot') === '1', FAST = Q.get('fast') === '1';
+const MOVE = !matchMedia('(prefers-reduced-motion: reduce)').matches;
+const rnd = n => Math.floor(Math.random() * n);
+const emb = a => { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = rnd(i + 1); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+const norm = s => String(s).toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-z0-9]+/g, ' ').trim();
+const store = {
+  get(k, d) { try { const v = localStorage.getItem(k); return v ? JSON.parse(v) : d; } catch (e) { return d; } },
+  set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} },
+  del(k) { try { localStorage.removeItem(k); } catch (e) {} }
+};
+const K_JOGO = 'vf-jogo-1', K_PREP = 'vf-prep-1', K_VISTAS = 'vf-vistas-1', K_SOM = 'vf-som-1';
+const VB = VERBETES, porP = {}; VB.forEach((v, i) => { porP[v.p] = i; });
+const TIMES = ['Time Aurélio', 'Time Houaiss', 'Time Michaelis', 'Time Caldas Aulete'];
+const FIM = { blefe: { pal: [5, 8, 12], pts: [15, 25, 35] }, rapido: { pal: [10, 20, 30], pts: [5, 10, 15] } };
+const MIN = { blefe: 3, rapido: 2 };
+const PALAVRAS_TXT = n => n === 1 ? 'palavra' : 'palavras';
+const ZOA = {
+  nada: ['A Academia agradece a participação de todos.', 'Ninguém acertou. O dicionário segue invicto.', 'Zero acertos. O Aurélio manda um abraço.',
+    'A mesa inteira foi enganada. Por um dicionário.', 'Placar da rodada: Academia 1 x 0 turma.', 'Vou contar para a professora de português de vocês.',
+    'Ninguém? Nem chutando? A Academia está rindo de vocês.', 'Essa palavra existe, juro. Vocês é que não.'],
+  enganou: ['{n} enganou {k} pessoas. Cuidado com o que {n} te promete em 2027.', 'Com {k} vítimas, {n} já pode escrever o próprio dicionário.',
+    '{n} mente com cara de verbete. Preocupante.', '{k} caíram na de {n}. Que talento perigoso.', '{n} inventou e {k} assinaram embaixo.',
+    'Se mentir desse jeito no amigo secreto, ninguém percebe. Né, {n}?'],
+  mordomo: ['O Mordomo enganou {k}. Até o Mordomo, gente.', '{k} caíram na do Mordomo. Ele nem se esforçou.', 'O Mordomo serve o espumante e ainda engana {k}.'],
+  sabia: ['{n} sabia de verdade. Alguém confisca o celular.', '{n} acertou de cara. Leu o dicionário no banheiro, certeza.', 'Quem fala assim, {n}? Professor de português?'],
+  todos: ['Todo mundo acertou. Ou estava fácil, ou a mentirada estava fraca.', 'Mesa culta. Ou mentirosos preguiçosos.', 'Ninguém caiu em nada. Que turma desconfiada.'],
+  normal: ['Rodada honesta. Pouca mentira colou.', '{n} foi direto na verdadeira. Desconfio.', 'Uns acertam, outros escrevem. Assim caminha a serra.',
+    'Teve gente que caiu bonito. Não vou dizer quem. Mentira, vou: olhem a lista.'],
+  rTodos: ['Todo mundo acertou. Essa estava fácil, vai.', 'Unanimidade! Até o Mordomo sabia essa.', 'Mesa inteira de dicionário ambulante.'],
+  rUm: ['Só {n} acertou. O resto vai ler mais em 2027.', '{n} sozinho contra a Academia. E ganhou.', 'Só {n}. Os outros caíram feito patinhos.'],
+  rAlguns: ['{k} acertaram. O resto vai rever as amizades.', 'Metade sabia, metade chutou. Clássico de Réveillon.', '{k} acertos. Respeitável para quem já bebeu.']
+};
+
+// ---------- estado
+let S, salvo = null, vistas = new Set(store.get(K_VISTAS, [])), somOn = store.get(K_SOM, true);
+const verb = () => VB[porP[S.r.w]];
+const blefe = () => S.cfg.modo === 'blefe';
+const times = () => S.cfg.modo === 'rapido' && S.cfg.fmt === 'times';
+const novoJog = (k, nome) => ({ k, nome, pts: 0, ac: 0, eng: 0, caiu: 0, er: 0, seq: 0, best: 0, membros: [] });
+const turmaToda = () => Turma.principais.map(k => novoJog(k, Turma.curto(k)));
+const umTime = i => Object.assign(novoJog(Turma.principais[i % Turma.principais.length], TIMES[i]), {});
+function novoEstado() {
+  return {
+    v: 1, tela: 'inicio',
+    cfg: { modo: 'blefe', fmt: 'ind', fim: 'pal', nPal: 8, meta: 25, mordomo: 'auto', nTimes: 2 },
+    jog: turmaToda(), nomesTxt: '', np: 0, nr: 0, r: null, hist: [], desfaz: null
+  };
+}
+function ajusta(x) {   // estados salvos de versões anteriores continuam valendo
+  const base = novoEstado();
+  x.cfg = Object.assign(base.cfg, x.cfg || {});
+  if (!FIM[x.cfg.modo]) x.cfg.modo = 'blefe';
+  x.jog = (x.jog || []).map(j => Object.assign(novoJog(j.k || 'alto', j.nome || ''), j));
+  if (x.jog.length < 2) x.jog = base.jog;
+  ['nomesTxt', 'np', 'nr', 'hist'].forEach(k => { if (x[k] == null) x[k] = base[k]; });
+  return x;
+}
+const mordomoOn = () => blefe() && (S.cfg.mordomo === 'auto' ? S.jog.length <= 4 : S.cfg.mordomo === '1');
+const novas = () => VB.filter(v => !vistas.has(norm(v.p))).length;
+const listaTxt = t => String(t).replace(/\s*;\s*/g, ', ');      // nas listas, ";" vira "," para a verdadeira não se entregar pela pontuação
+function polir(t) {
+  t = String(t).replace(/\s+/g, ' ').trim();
+  if (!t) return t;
+  t = t[0].toUpperCase() + t.slice(1);
+  if (!/[.!?…]$/.test(t)) t += '.';
+  return t;
+}
+
+function sorteia() {
+  const naPartida = new Set(S.hist.map(h => h.w).concat(S.r ? [S.r.w] : []));
+  let livres = VB.filter(v => !vistas.has(norm(v.p)) && !naPartida.has(v.p));
+  if (!livres.length) {   // acabou o banco: recomeça, sem repetir dentro da partida
+    vistas = new Set();
+    livres = VB.filter(v => !naPartida.has(v.p));
+    if (!livres.length) livres = VB.slice();
+    toast('Todas as palavras já saíram. O dicionário recomeçou.');
+  }
+  const v = livres[rnd(livres.length)];
+  vistas.add(norm(v.p)); store.set(K_VISTAS, [...vistas]);
+  return v.p;
+}
+const ordemDa = nr => { const n = S.jog.length, o = []; for (let i = 0; i < n; i++) o.push((nr + i) % n); return o; };
+function novaRodada() {
+  const w = sorteia();
+  S.desfaz = null;
+  if (blefe()) {
+    S.r = { m: 'blefe', w, fase: 'palavra', tipo: 'e', ordem: ordemDa(S.nr), pos: 0, defs: {}, rasc: '', sabe: false, ideia: null,
+      mi: mordomoOn() ? rnd(3) : -1, ops: null, vot: [], votos: {}, sel: null, corr: [], seq: null, rev: 0, res: null, zoa: null };
+  } else {
+    const v = VB[porP[w]];
+    S.r = { m: 'rapido', w, fase: 'pergunta', ops: emb([{ t: 'v', txt: v.d }].concat(v.f.map(t => ({ t: 'f', txt: t })))), marc: [], res: null, zoa: null };
+  }
+}
+
+// ---------- som (WebAudio, curtinho)
+let ac = null;
+function tom(f, d, t = 0, tipo = 'square', v = .07) {
+  const o = ac.createOscillator(), g = ac.createGain(), t0 = ac.currentTime + t;
+  o.type = tipo; o.frequency.setValueAtTime(f, t0);
+  g.gain.setValueAtTime(.0001, t0); g.gain.exponentialRampToValueAtTime(v, t0 + .012); g.gain.exponentialRampToValueAtTime(.0001, t0 + d);
+  o.connect(g).connect(ac.destination); o.start(t0); o.stop(t0 + d + .03);
+}
+const SONS = {
+  toque: () => { tom(660, .06, 0, 'triangle', .06); },
+  passa: () => { tom(392, .08); tom(523, .1, .07); },
+  pronto: () => { tom(523, .08); tom(784, .12, .07); },
+  carimbo: () => { tom(110, .09, 0, 'sawtooth', .06); tom(82, .12, .04, 'square', .05); },
+  verdade: () => [523, 659, 784, 1047].forEach((f, i) => tom(f, .16, i * .075)),
+  academia: () => { tom(196, .2, 0, 'sawtooth', .045); tom(147, .3, .14, 'sawtooth', .045); },
+  fim: () => [523, 659, 784, 659, 784, 1047].forEach((f, i) => tom(f, i === 5 ? .5 : .14, i * .12))
+};
+function som(k) {
+  if (FAST || !somOn) return;
+  try { ac = ac || new (window.AudioContext || window.webkitAudioContext)(); if (ac.state === 'suspended') ac.resume(); SONS[k](); } catch (e) {}
+}
+function vibra(p) { if (FAST) return; try { navigator.vibrate && navigator.vibrate(p); } catch (e) {} }
+function toast(txt) {
+  if (BOT) return;
+  let t = document.getElementById('toast');
+  if (!t) { t = document.createElement('div'); t.id = 'toast'; t.setAttribute('role', 'status'); document.body.appendChild(t); }
+  t.textContent = txt; t.classList.remove('sai');
+  clearTimeout(t._h); t._h = setTimeout(() => t.classList.add('sai'), 2600);
+}
+const foto = () => JSON.stringify({ jog: S.jog, r: S.r, hist: S.hist, np: S.np });
+function desfazer() { if (!S.desfaz) return; Object.assign(S, JSON.parse(S.desfaz)); S.desfaz = null; render(); }
+
+// ---------- modo blefe
+const quem = () => S.r.tipo === 'e' ? S.r.ordem[S.r.pos] : S.r.vot[S.r.pos];
+const textoOp = o => o.t === 'v' ? verb().d : o.t === 'j' ? S.r.defs[o.j].txt : verb().f[S.r.mi];
+function ideia() {
+  const r = S.r, v = verb();
+  const usadas = new Set([r.mi].concat(Object.values(r.defs).map(d => d.ideia).filter(x => x != null)));
+  const livres = [0, 1, 2].filter(i => !usadas.has(i) && i !== r.ideia);
+  if (!livres.length) { toast('Acabaram as ideias. Agora é com você.'); return; }
+  r.ideia = livres[rnd(livres.length)]; r.rasc = v.f[r.ideia];
+  som('toque'); render();
+}
+function pronto() {
+  const r = S.r, t = polir(r.rasc);
+  if (t.replace(/[^a-zà-ú0-9]/gi, '').length < 3) { toast('Escreva uma definição (ou peça uma ideia).'); const el = document.getElementById('def'); if (el && !BOT) el.focus(); return false; }
+  S.desfaz = foto();
+  const j = quem(), v = verb();
+  const igual = norm(t) === norm(v.d);
+  r.defs[j] = { txt: t, ideia: r.ideia != null && r.rasc === v.f[r.ideia] ? r.ideia : null, sabe: r.sabe ? 'pend' : igual ? 'sim' : null };
+  r.rasc = ''; r.ideia = null;
+  som('pronto'); vibra(20);
+  if (r.sabe) { r.fase = 'confere'; r.sabe = false; render(); return true; }
+  r.sabe = false;
+  proxEscritor(); return true;
+}
+function confere(bateu) {
+  const r = S.r, j = quem();
+  if (r.fase !== 'confere' || !r.defs[j]) return;
+  r.defs[j].sabe = bateu ? 'sim' : 'nao';
+  if (bateu) { som('verdade'); vibra([30, 40, 80]); }
+  proxEscritor();
+}
+function proxEscritor() {
+  const r = S.r;
+  r.pos++;
+  if (r.pos < r.ordem.length) { r.fase = 'passe'; r.tipo = 'e'; render(); return; }
+  // todo mundo escreveu: monta a lista embaralhada
+  const ops = [{ t: 'v' }];
+  r.ordem.forEach(j => { if (r.defs[j] && r.defs[j].sabe !== 'sim') ops.push({ t: 'j', j }); });
+  if (r.mi >= 0) ops.push({ t: 'm' });
+  r.ops = emb(ops);
+  r.vot = r.ordem.filter(j => r.defs[j] && r.defs[j].sabe == null);
+  r.pos = 0; r.fase = 'ler'; render();
+}
+function comecarVotacao() {
+  const r = S.r;
+  if (r.fase !== 'ler') return;
+  if (!r.vot.length) return revelar();
+  r.pos = 0; r.tipo = 'v'; r.fase = 'passe'; r.sel = null; som('passa'); render();
+}
+function podeVotar(j, i) { const o = S.r.ops[i]; return !!o && !(o.t === 'j' && o.j === j); }
+function votar() {
+  const r = S.r, j = quem();
+  if (r.fase !== 'votar' || r.sel == null || !podeVotar(j, r.sel)) return false;
+  S.desfaz = foto();
+  r.votos[j] = r.sel; r.sel = null; r.pos++;
+  som('pronto'); vibra(20);
+  if (r.pos < r.vot.length) { r.fase = 'passe'; render(); } else revelar();
+  return true;
+}
+function calcular(r) {
+  const pts = {}, ac = {}, eng = {}, caiu = {}, add = (o, j, n) => { o[j] = (o[j] || 0) + n; };
+  S.jog.forEach((_, j) => { pts[j] = 0; ac[j] = 0; eng[j] = 0; caiu[j] = 0; });
+  const verd = i => r.ops[i].t === 'v' || (r.ops[i].t === 'j' && r.corr.includes(r.ops[i].j));
+  let mord = 0, acertaram = [];
+  Object.entries(r.votos).forEach(([v, i]) => {
+    if (verd(i)) { add(pts, v, 2); add(ac, v, 1); acertaram.push(+v); }
+    else if (r.ops[i].t === 'j') { add(pts, r.ops[i].j, 1); add(eng, r.ops[i].j, 1); add(caiu, v, 1); }
+    else { mord++; add(caiu, v, 1); }
+  });
+  const sabia = Object.keys(r.defs).filter(j => r.defs[j].sabe === 'sim').map(Number);
+  sabia.concat(r.corr).forEach(j => { add(pts, j, 3); add(ac, j, 1); });
+  return { pts, ac, eng, caiu, mord, acertaram, sabia, ninguem: !acertaram.length && !sabia.length && !r.corr.length };
+}
+function aplicar(res, sg) {
+  S.jog.forEach((j, i) => { j.pts += sg * res.pts[i]; j.ac += sg * res.ac[i]; j.eng += sg * res.eng[i]; j.caiu += sg * res.caiu[i]; });
+}
+function zoaBlefe(r, res) {
+  const pick = l => l[rnd(l.length)];
+  const de = () => { const o = S.jog[rnd(S.jog.length)]; return { k: o.k, de: o.nome }; };
+  if (res.ninguem) return { k: 'mordomo', de: 'A Academia', txt: pick(ZOA.nada), academia: true };
+  const topEng = Math.max(...S.jog.map((_, j) => res.eng[j]));
+  if (topEng >= 2) { const j = S.jog.findIndex((_, i) => res.eng[i] === topEng); return Object.assign(de(), { txt: pick(ZOA.enganou).replace(/\{n\}/g, S.jog[j].nome).replace(/\{k\}/g, topEng) }); }
+  if (res.mord >= 2) return { k: 'mordomo', de: 'O Mordomo', txt: pick(ZOA.mordomo).replace(/\{k\}/g, res.mord) };
+  if (res.sabia.length) return Object.assign(de(), { txt: pick(ZOA.sabia).replace(/\{n\}/g, S.jog[res.sabia[0]].nome) });
+  if (r.vot.length > 1 && res.acertaram.length === r.vot.length) return Object.assign(de(), { txt: pick(ZOA.todos) });
+  const a = res.acertaram[0];
+  return Object.assign(de(), { txt: pick(ZOA.normal).replace(/\{n\}/g, a != null ? S.jog[a].nome : 'Alguém') });
+}
+function histDe(r, res) {
+  return { m: 'blefe', w: r.w, ops: r.ops.map(o => ({ t: o.t, j: o.j })), votos: Object.assign({}, r.votos), sabe: res.sabia.slice(),
+    conf: Object.keys(r.defs).filter(j => r.defs[j].sabe != null).map(Number), corr: r.corr.slice(), pts: res.pts, ninguem: res.ninguem, mord: res.mord };
+}
+function revelar() {
+  const r = S.r;
+  if (!r.ops) return;
+  const n = i => Object.values(r.votos).filter(x => x === i).length;
+  const falsas = emb(r.ops.map((_, i) => i).filter(i => r.ops[i].t !== 'v')).sort((a, b) => n(a) - n(b));
+  r.seq = falsas.concat(r.ops.findIndex(o => o.t === 'v'));
+  r.res = calcular(r); aplicar(r.res, 1);
+  S.hist.push(histDe(r, r.res)); S.np++;
+  r.zoa = zoaBlefe(r, r.res);
+  r.rev = FAST && !Q.get('pare') ? r.seq.length : 0; r.fase = 'revela';
+  som('passa'); render();
+}
+function mostraProxima(tudo) {
+  const r = S.r;
+  if (r.fase !== 'revela' || r.rev >= r.seq.length) return;
+  r.rev = tudo ? r.seq.length : r.rev + 1;
+  const fim = r.rev >= r.seq.length;
+  if (fim) { if (r.res.ninguem) { som('academia'); vibra(60); } else { som('verdade'); vibra([30, 40, 80]); } } else { som('carimbo'); vibra(25); }
+  render();
+  if (!BOT) requestAnimationFrame(() => { const el = document.querySelector(fim ? '#verbete-final' : '.def.agora'); if (el) el.scrollIntoView({ behavior: MOVE ? 'smooth' : 'auto', block: fim ? 'start' : 'center' }); });
+}
+function corrige(j) {   // "essa era praticamente a verdadeira": vale como a verdadeira (votos nela +2, autor +3)
+  const r = S.r;
+  if (r.fase !== 'revela' || r.rev < r.seq.length || !r.ops.some(o => o.t === 'j' && o.j === j)) return;
+  aplicar(r.res, -1);
+  const k = r.corr.indexOf(j); if (k >= 0) r.corr.splice(k, 1); else r.corr.push(j);
+  r.res = calcular(r); aplicar(r.res, 1);
+  S.hist[S.hist.length - 1] = histDe(r, r.res);
+  r.zoa = zoaBlefe(r, r.res);
+  som(k >= 0 ? 'toque' : 'verdade'); render();
+}
+
+// ---------- modo rápido
+function marcar(i) {
+  const r = S.r;
+  if (r.fase !== 'marcar' || !S.jog[i]) return;
+  const k = r.marc.indexOf(i); if (k >= 0) r.marc.splice(k, 1); else r.marc.push(i);
+  som('toque'); render();
+}
+function confirmaRapido() {
+  const r = S.r;
+  if (r.fase !== 'marcar') return;
+  S.desfaz = foto();
+  S.jog.forEach((j, i) => { if (r.marc.includes(i)) { j.pts++; j.ac++; j.seq++; j.best = Math.max(j.best, j.seq); } else { j.er++; j.seq = 0; } });
+  S.hist.push({ m: 'rapido', w: r.w, ac: r.marc.slice() }); S.np++;
+  const pick = l => l[rnd(l.length)], o = S.jog[rnd(S.jog.length)];
+  const n = r.marc.length;
+  r.zoa = !n ? { k: 'mordomo', de: 'A Academia', txt: pick(ZOA.nada), academia: true }
+    : n === S.jog.length && n > 1 ? { k: o.k, de: o.nome, txt: pick(ZOA.rTodos) }
+    : n === 1 ? { k: o.k, de: o.nome, txt: pick(ZOA.rUm).replace(/\{n\}/g, S.jog[r.marc[0]].nome) }
+    : { k: o.k, de: o.nome, txt: pick(ZOA.rAlguns).replace(/\{k\}/g, n) };
+  r.fase = 'res';
+  if (n) { som('verdade'); vibra([30, 40, 80]); } else som('academia');
+  render();
+}
+
+// ---------- fim da partida
+function emDesempate() { if (blefe() || S.cfg.fim !== 'pal') return false; return rodadaFechada() ? S.np > S.cfg.nPal : S.np >= S.cfg.nPal; }
+function rodadaFechada() { const r = S.r; return !!r && (r.m === 'blefe' ? r.fase === 'revela' : r.fase === 'res'); }
+function deveAcabar() {
+  if (S.cfg.fim === 'pts') return S.jog.some(j => j.pts >= S.cfg.meta);
+  if (S.np < S.cfg.nPal) return false;
+  if (blefe()) return true;
+  const top = Math.max(...S.jog.map(j => j.pts));
+  return S.jog.filter(j => j.pts === top).length < 2 || S.np >= S.cfg.nPal + 3;   // empate no topo: até 3 palavras de desempate
+}
+function proxima() {
+  if (!rodadaFechada()) return;
+  if (blefe() && S.r.rev < S.r.seq.length) return mostraProxima(true);
+  if (deveAcabar()) { S.tela = 'fim'; store.del(K_JOGO); som('fim'); render(); return; }
+  S.nr++; novaRodada(); som('passa'); render();
+  if (!blefe() && S.cfg.fim === 'pal' && S.np >= S.cfg.nPal) toast('Empate no topo: palavra de desempate!');
+}
+function comecar() {
+  const t = times(), min = times() ? 2 : MIN[S.cfg.modo];
+  if (S.jog.length < min) return;
+  S.jog = S.jog.map((j, i) => Object.assign(novoJog(j.k, (j.nome || '').trim() || (t ? TIMES[i] : Turma.curto(j.k))), { membros: t ? j.membros : [] }));
+  S.tela = 'jogo'; S.np = 0; S.nr = 0; S.hist = []; S.r = null; S.desfaz = null;
+  novaRodada(); render();
+}
+
+// ---------- times (modo rápido)
+const parseNomes = () => [...new Set(S.nomesTxt.split(/[\n,;]+/).map(s => s.trim().replace(/\s+/g, ' ')).filter(Boolean))].slice(0, 40);
+function ajustaTimes(n) {
+  const velhos = S.jog;
+  S.jog = Array.from({ length: n }, (_, i) => velhos[i] ? Object.assign({}, velhos[i], { membros: [] }) : umTime(i));
+  if (parseNomes().length) sortearTimes(true);
+}
+function sortearTimes(quieto) {
+  const nomes = emb(parseNomes()), n = S.jog.length, ordem = emb(S.jog.map((_, i) => i));
+  S.jog.forEach(t => { t.membros = []; });
+  nomes.forEach((nm, i) => S.jog[ordem[i % n]].membros.push(nm));
+  if (!quieto) toast(nomes.length ? 'Times sorteados.' : 'Escreva os nomes primeiro.');
+}
+
+// ---------- telas
+const ret = (k, l = 64) => `<img class="px" alt="" src="${Turma.retratoURL(k, l)}">`;
+const seg = (nome, atual, ops, rot) => `<div class="seg" role="group"${rot ? ` aria-label="${esc(rot)}"` : ''}>${ops.map(([v, t]) => `<button type="button" data-a="cfg" data-c="${nome}" data-v="${v}" aria-pressed="${String(atual) === String(v)}">${t}</button>`).join('')}</div>`;
+const pts = n => n === 1 ? '1 ponto' : n + ' pontos';
+const LIVRO = `<svg viewBox="0 0 16 16" aria-hidden="true" shape-rendering="crispEdges"><rect x="1" y="3" width="14" height="11" fill="#7a1622"/><rect x="2" y="2" width="6" height="11" fill="#f4ead3"/><rect x="8" y="2" width="6" height="11" fill="#e9dcbd"/><rect x="7" y="2" width="2" height="12" fill="#b8332b"/><rect x="3" y="4" width="4" height="1" fill="#6a5838"/><rect x="3" y="6" width="3" height="1" fill="#6a5838"/><rect x="3" y="8" width="4" height="1" fill="#6a5838"/><rect x="9" y="4" width="4" height="1" fill="#6a5838"/><rect x="9" y="6" width="4" height="1" fill="#6a5838"/><rect x="9" y="8" width="2" height="1" fill="#6a5838"/><rect x="11" y="10" width="3" height="3" fill="#ff5a6e"/><rect x="12" y="13" width="1" height="2" fill="#ff5a6e"/></svg>`;
+const titulo = () => `Verbete <span class="f">Falso</span>`;
+
+function painelJogadores() {
+  const t = times(), max = t ? 4 : 10, min = MIN[S.cfg.modo];
+  const topo = S.cfg.modo === 'rapido'
+    ? `<div class="linha">${seg('fmt', S.cfg.fmt, [['ind', 'Cada um por si'], ['times', 'Times']], 'Formato')}${t ? '' : '<button type="button" class="btn small" data-a="turma">A turma toda</button>'}</div>`
+    : '<div class="linha"><button type="button" class="btn small" data-a="turma">A turma toda</button></div>';
+  if (!t) return `<section class="painel"><h2>Jogadores</h2>${topo}
+    <div class="jogs">${S.jog.map((j, i) => `
+      <div class="jog"><button type="button" class="av" data-a="troca" data-i="${i}" aria-label="Trocar personagem de ${esc(j.nome)}">${ret(j.k, 96)}</button>
+        <input type="text" id="nome-${i}" data-i="${i}" maxlength="16" value="${esc(j.nome)}" aria-label="Nome ${i + 1}" autocomplete="off">
+        <button type="button" class="tira" data-a="tira" data-i="${i}" aria-label="Tirar ${esc(j.nome)}" ${S.jog.length <= min ? 'disabled' : ''}>×</button></div>`).join('')}</div>
+    <div class="linha"><button type="button" class="btn small" data-a="mais" ${S.jog.length >= max ? 'disabled' : ''}>Adicionar jogador</button>
+      <span class="muted" style="font-size:14px">Toque no retrato para trocar de personagem. De ${min} a ${max}.</span></div></section>`;
+  const nomes = parseNomes();
+  return `<section class="painel"><h2>Times</h2>${topo}
+    <label class="f">Quem vai jogar? <textarea id="nomes" rows="3" placeholder="Um nome por linha ou separados por vírgula" autocomplete="off">${esc(S.nomesTxt)}</textarea></label>
+    <div class="linha">${seg('nTimes', S.jog.length, [[2, '2 times'], [3, '3'], [4, '4']], 'Quantos times')}
+      <button type="button" class="btn" data-a="sortear">Sortear times</button></div>
+    <div class="times">${S.jog.map((tm, i) => `
+      <div class="time" style="--tc:${Turma.P[tm.k].cor}">
+        <div class="time-cab"><button type="button" class="av" data-a="troca" data-i="${i}" aria-label="Trocar o mascote de ${esc(tm.nome)}">${ret(tm.k, 96)}</button>
+          <input type="text" id="nome-${i}" data-i="${i}" maxlength="18" value="${esc(tm.nome)}" aria-label="Nome do time ${i + 1}" autocomplete="off"></div>
+        <div class="membros">${tm.membros.map((m, k) => `<button type="button" class="membro" data-a="muda" data-i="${i}" data-m="${k}" aria-label="Mandar ${esc(m)} para o próximo time">${esc(m)}</button>`).join('') || `<span class="vazio">${nomes.length ? 'Ninguém aqui ainda.' : 'Escreva os nomes e toque em Sortear.'}</span>`}</div>
+      </div>`).join('')}</div>
+    <small class="muted">Toque num nome para mandar para o próximo time. Cada time combina a resposta e conta como um jogador.</small></section>`;
+}
+
+function telaInicio() {
+  const c = S.cfg, b = blefe(), F = FIM[c.modo];
+  const como = b ? `<ol class="como">
+      <li>Aparece uma palavra rara (e verdadeira) do português.</li>
+      <li>O aparelho passa de mão em mão: cada um escreve, escondido, uma definição inventada com cara de dicionário.</li>
+      <li>O jogo embaralha as mentiras com a verdadeira. O aparelho passa de novo e cada um vota, escondido, na que acha certa.</li>
+      <li>Na revelação, carimbo verde na verdadeira e coral nas mentiras, com o nome de quem inventou.</li>
+    </ol>
+    <div class="valores"><div class="valor"><small>acertou a verdadeira</small><b>+2</b></div><div class="valor"><small>por pessoa enganada</small><b>+1</b></div><div class="valor"><small>escreveu a verdadeira</small><b>+3</b></div></div>`
+    : `<ol class="como">
+      <li>Aparece uma palavra rara com 4 definições: uma verdadeira e três falsas.</li>
+      <li>A mesa discute. Contem até três e cada um mostra nos dedos o número da que acha certa.</li>
+      <li>Revele, toque no retrato de quem acertou e confirme: cada acerto vale 1 ponto.</li>
+    </ol>`;
+  return `
+  <div class="luzinhas" aria-hidden="true"></div>
+  <header class="topo"><div class="logo">${LIVRO}<div><h1>${titulo()}</h1><p>Palavras raras do português e definições inventadas. Descubra a verdadeira e engane a mesa com a sua.</p></div></div></header>
+  <section class="painel"><h2>Modo</h2>
+    <div class="modos" role="group" aria-label="Modo de jogo">
+      <button type="button" class="modo" data-a="cfg" data-c="modo" data-v="blefe" aria-pressed="${b}"><i>✎</i><div><b>Blefe</b><span>Cada um inventa uma definição e tenta enganar os outros. De 3 a 10.</span></div></button>
+      <button type="button" class="modo" data-a="cfg" data-c="modo" data-v="rapido" aria-pressed="${!b}"><i>4</i><div><b>Rápido</b><span>Quatro definições, uma verdadeira. Para a TV ou para quem não quer escrever.</span></div></button>
+    </div>
+  </section>
+  <section class="painel"><h2>Como joga</h2>${como}</section>
+  ${painelJogadores()}
+  <section class="painel"><h2>Ajustes</h2>
+    <div class="ops">
+      <div class="op"><span>Fim da partida</span>${seg('fim', c.fim, [['pal', 'Por palavras'], ['pts', 'Por pontos']], 'Fim da partida')}
+        ${c.fim === 'pal' ? seg('nPal', c.nPal, F.pal.map((n, i) => [n, i ? String(n) : n + ' palavras']), 'Número de palavras') : seg('meta', c.meta, F.pts.map(n => [n, n + ' pts']), 'Meta de pontos')}
+        <small class="muted">${c.fim === 'pal' ? `Depois de ${c.nPal} palavras, ganha quem tiver mais pontos.${b ? ` Uma rodada leva uns 4 minutos.` : ' Empate no topo vai para o desempate.'}` : `Ganha quem chegar a ${c.meta} pontos primeiro.`}</small></div>
+      ${b ? `<div class="op"><span>O Mordomo também mente</span>${seg('mordomo', c.mordomo, [['auto', 'Automático'], ['1', 'Sempre'], ['0', 'Nunca']], 'Mordomo')}
+        <small class="muted">Ele põe uma definição falsa a mais na lista. ${c.mordomo === 'auto' ? `No automático, só entra com até 4 jogadores (${mordomoOn() ? 'vai entrar' : 'não vai entrar'} agora).` : c.mordomo === '1' ? 'Vai entrar em toda palavra.' : 'Fica só servindo o espumante.'}</small></div>` : ''}
+      <div class="op"><span>Som</span>${seg('som', somOn ? 1 : 0, [[1, 'Ligado'], [0, 'Mudo']], 'Som')}</div>
+    </div>
+    <div class="vistas"><span class="muted" style="font-size:14px"><b class="num" style="font-size:22px;color:var(--ink)">${novas()}</b> palavras novas de ${VB.length} no dicionário</span>
+      <button type="button" class="btn small" data-a="zerar" ${vistas.size ? '' : 'disabled'}>Zerar palavras vistas</button></div>
+  </section>
+  <div class="pe"><button type="button" class="btn primary" data-a="comecar">Começar</button>
+    ${salvo ? '<button type="button" class="btn" data-a="continuar">Continuar a partida</button>' : ''}</div>`;
+}
+
+function barra() {
+  const c = S.cfg, ds = emDesempate();
+  const n = S.np + (rodadaFechada() ? 0 : 1);
+  const prog = ds ? 'Desempate' : c.fim === 'pts' ? `Meta ${c.meta}` : `${Math.min(n, c.nPal)}/${c.nPal}`;
+  return `<div class="barra"><h1>${titulo()}</h1>
+    <span class="prog${ds ? ' dese' : ''}" title="${c.fim === 'pts' ? 'Pontos para vencer' : 'Palavra da partida'}">${prog}</span>
+    <button type="button" class="btn ico" data-a="som" aria-label="${somOn ? 'Silenciar' : 'Ligar o som'}" aria-pressed="${!somOn}">${somOn ? '🔊' : '🔇'}</button>
+    <button type="button" class="btn small" data-a="menu">Menu</button></div>`;
+}
+function etapas(at) {
+  const l = [['escrever', 'Escrever'], ['votar', 'Votar'], ['revela', 'Revelar']], i = l.findIndex(x => x[0] === at);
+  return `<div class="etapas" aria-hidden="true">${l.map(([k, t], j) => `<span class="${j === i ? 'on' : j < i ? 'ok' : ''}">${t}</span>`).join('<i>›</i>')}</div>`;
+}
+function fichaPalavra(v, o = {}) {
+  return `<div class="ficha-v${o.mini ? ' mini' : ''}"${o.id ? ` id="${o.id}"` : ''}>
+    <span class="vb-eb">${o.eb || 'Verbete nº ' + (S.np + (rodadaFechada() ? 0 : 1))}</span>
+    <div class="vb-p">${esc(v.p)}</div>
+    <div class="vb-linha">${o.sil !== false && v.s ? `<span class="vb-s">${esc(v.s)}</span>` : ''}<span class="vb-c">${esc(o.cheia ? CLASSES_VF[v.c] : v.c)}</span></div>
+    ${o.def ? `<p class="vb-d"><b>1.</b>${esc(v.d)}</p><p class="vb-e"><small>Ex.:</small>${esc(v.e)}</p>` : ''}
+  </div>`;
+}
+const ESTILO = { v: '<b>Verbo:</b> comece com um verbo, como “Fazer…”, “Andar…”, “Tornar…”.', a: '<b>Adjetivo:</b> “Que tem…”, “Diz-se de…”, ou uma lista: “Triste, sombrio”.',
+  s: '<b>Substantivo:</b> “Pequeno objeto que…”, “Pessoa que…”, “Ato de…”.' };
+const estilo = v => v.c.startsWith('v') ? ESTILO.v : v.c.startsWith('adj') ? ESTILO.a : ESTILO.s;
+
+function telaJogo() {
+  const r = S.r;
+  if (r.m === 'rapido') return telaRapido();
+  const v = verb();
+  if (r.fase === 'palavra') {
+    const prim = S.jog[r.ordem[0]];
+    return `<div class="jogo">${barra()}${etapas('escrever')}
+      ${fichaPalavra(v, { cheia: true, sil: true })}
+      <section class="painel"><h2>Hora de mentir</h2>
+        <p>Cada um vai escrever, escondido, uma definição inventada para <b>${esc(v.p)}</b>. Quanto mais cara de dicionário, mais gente cai.</p>
+        <p class="dica-est">${estilo(v)} Se você sabe o que é de verdade, escreva e marque “Acho que sei”: se bater, vale <b>+3</b>.</p>
+        ${r.mi >= 0 ? '<p class="dica-est">O Mordomo também vai colocar uma mentira na lista.</p>' : ''}
+      </section>
+      <div class="rodape"><button type="button" class="btn primary" id="principal" data-a="escrever">Passar para ${esc(prim.nome)}</button></div></div>`;
+  }
+  if (r.fase === 'passe') {
+    const j = quem(), J = S.jog[j], lista = r.tipo === 'e' ? r.ordem : r.vot, ant = r.pos > 0 ? S.jog[lista[r.pos - 1]] : null;
+    return `<div class="jogo">${barra()}${etapas(r.tipo === 'e' ? 'escrever' : 'votar')}
+      <div class="passe" aria-live="polite"><small>${r.tipo === 'e' ? 'Escrever' : 'Votar'} · ${r.pos + 1} de ${lista.length}</small>
+        ${ret(J.k, 160)}<span class="muted">Passe o aparelho para</span><h2>${esc(J.nome)}</h2>
+        <p>${r.tipo === 'e' ? 'Ninguém espia. Você vai ver só a palavra.' : 'Ninguém espia. Escolha a definição que você acha que é a verdadeira.'}</p>
+        <button type="button" class="btn primary" id="principal" data-a="souEu">Sou ${esc(J.nome)}</button>
+        <div class="fila" aria-hidden="true">${lista.map((x, i) => `<img class="px${i < r.pos ? ' ja' : i === r.pos ? ' vez' : ''}" alt="" src="${Turma.retratoURL(S.jog[x].k, 56)}">`).join('')}</div>
+        ${ant && S.desfaz ? `<button type="button" class="btn small" data-a="desfazer">↶ ${esc(ant.nome)} quer corrigir ${r.tipo === 'e' ? 'a definição' : 'o voto'}</button>` : ''}
+      </div></div>`;
+  }
+  if (r.fase === 'escrever') {
+    const J = S.jog[quem()];
+    return `<div class="jogo">
+      <div class="escreve">
+        <div class="linha" style="justify-content:space-between"><span class="ficha">${ret(J.k, 72)}${esc(J.nome)}</span><span class="muted" style="font-size:13px">escrevendo ${r.pos + 1} de ${r.ordem.length}</span></div>
+        ${fichaPalavra(v, { mini: true, sil: false, cheia: true, eb: 'Invente o significado de' })}
+        <label for="def">${r.sabe ? 'O que você acha que significa de verdade' : 'Sua definição falsa'}</label>
+        <textarea id="def" maxlength="160" rows="3" placeholder="${r.sabe ? 'Escreva o significado real…' : v.c.startsWith('v') ? 'Ex.: Andar de costas para atrair a sorte.' : v.c.startsWith('adj') ? 'Ex.: Que tem medo de fogos de artifício.' : 'Ex.: Pequeno banco de madeira usado pelos tropeiros.'}" autocomplete="off" autocapitalize="sentences" enterkeyhint="done">${esc(r.rasc)}</textarea>
+        <div class="conta" id="conta">${r.rasc.length}/160</div>
+        ${r.sabe ? '<p class="sabe">Ao terminar, o jogo mostra a verdadeira só para você. Se bater, <b>+3</b> e você não vota. Se não bater, sua frase entra como mentira e você também não vota.</p>' : `<p class="dica-est">${estilo(v)}</p>`}
+        <button type="button" class="btn primary" id="principal" data-a="pronto">Pronto, esconder</button>
+        <div class="acoes">
+          <button type="button" class="btn" data-a="ideia" ${r.sabe ? 'disabled' : ''}>Me dá uma ideia</button>
+          <button type="button" class="btn${r.sabe ? ' on' : ''}" data-a="sabe" aria-pressed="${r.sabe}">${r.sabe ? 'Sei, sim ✓' : 'Acho que sei a verdadeira'}</button>
+        </div>
+      </div></div>`;
+  }
+  if (r.fase === 'confere') {
+    const J = S.jog[quem()];
+    return `<div class="jogo">
+      <div class="linha" style="justify-content:space-between"><span class="ficha">${ret(J.k, 72)}${esc(J.nome)}</span><span class="muted" style="font-size:13px">só ${esc(J.nome)} olha</span></div>
+      <section class="painel"><h2>Você escreveu</h2><p style="font:19px/1.4 var(--serif)">${esc(r.defs[quem()].txt)}</p></section>
+      ${fichaPalavra(v, { def: true, eb: 'O dicionário diz' })}
+      <p class="info">Bateu? Vale ideia parecida, não precisa ser palavra por palavra. A mesa confia em você.</p>
+      <div class="rodape"><button type="button" class="btn primary" id="principal" data-a="bateu">Bateu! +3</button><button type="button" class="btn" data-a="naobateu">Não bateu</button></div></div>`;
+  }
+  if (r.fase === 'ler') {
+    return `<div class="jogo">${barra()}${etapas('votar')}
+      ${fichaPalavra(v, { mini: true, cheia: true })}
+      <p class="info">Leia todas em voz alta, sem rir. Uma delas é a verdadeira.</p>
+      ${listaDefs()}
+      <div class="rodape"><button type="button" class="btn primary" id="principal" data-a="votacao">${r.vot.length ? 'Começar a votação' : 'Revelar'}</button></div></div>`;
+  }
+  if (r.fase === 'votar') {
+    const j = quem(), J = S.jog[j];
+    return `<div class="jogo">
+      <div class="linha" style="justify-content:space-between"><span class="ficha">${ret(J.k, 72)}${esc(J.nome)}</span><span class="muted" style="font-size:13px">votando ${r.pos + 1} de ${r.vot.length}</span></div>
+      ${fichaPalavra(v, { mini: true, cheia: true, eb: 'Qual é a verdadeira?' })}
+      ${listaDefs({ votante: j })}
+      <div class="rodape"><button type="button" class="btn primary" id="principal" data-a="votar" ${r.sel == null ? 'disabled' : ''}>${r.sel == null ? 'Escolha uma' : `Votar na ${r.sel + 1}`}</button></div></div>`;
+  }
+  if (r.fase === 'revela') return telaRevela();
+  return '';
+}
+function listaDefs(o = {}) {
+  const r = S.r;
+  return `<ol class="defs">${r.ops.map((op, i) => {
+    const sua = o.votante != null && op.t === 'j' && op.j === o.votante, sel = o.votante != null && r.sel === i;
+    return `<li class="def${sua ? ' sua' : ''}${sel ? ' sel' : ''}">${o.votante != null
+      ? `<button type="button" class="cx" data-a="sel" data-i="${i}" ${sua ? 'disabled' : ''} aria-pressed="${sel}"><span class="n">${i + 1}</span><span>${esc(listaTxt(textoOp(op)))}</span></button>${sua ? '<span class="tag">a sua</span>' : ''}`
+      : `<div class="cx"><span class="n">${i + 1}</span><span>${esc(listaTxt(textoOp(op)))}</span></div>`}</li>`;
+  }).join('')}</ol>`;
+}
+function telaRevela() {
+  const r = S.r, v = verb(), res = r.res, completo = r.rev >= r.seq.length;
+  const reveladas = new Set(r.seq.slice(0, r.rev)), agora = r.rev ? r.seq[r.rev - 1] : -1;
+  const votosEm = i => Object.keys(r.votos).filter(j => r.votos[j] === i).map(Number);
+  const mini = j => `<img class="px" alt="${esc(S.jog[j].nome)}" title="${esc(S.jog[j].nome)}" src="${Turma.retratoURL(S.jog[j].k, 48)}">`;
+  const itens = r.ops.map((op, i) => {
+    const rev = reveladas.has(i), vs = votosEm(i), verd = op.t === 'v' || (op.t === 'j' && r.corr.includes(op.j));
+    let quemFoi = '';
+    if (rev) {
+      const caiu = vs.length ? `<span class="caiu">${verd ? 'acertaram:' : 'caíram:'} ${vs.map(mini).join('')}</span>` : `<span>${verd ? 'ninguém acertou' : 'ninguém caiu'}</span>`;
+      if (op.t === 'v') quemFoi = `<span class="autor">${LIVRO.replace('<svg', '<svg style="width:26px;height:26px"')} Dicionário</span>${caiu}${vs.length ? `<span class="mais">+${vs.length * 2}</span>` : ''}`;
+      else if (op.t === 'm') quemFoi = `<span class="autor">${mini2('mordomo')} Mordomo</span>${caiu}`;
+      else quemFoi = `<span class="autor">${mini(op.j)} ${esc(S.jog[op.j].nome)}</span>${caiu}<span class="mais${verd ? '' : ' f'}">${verd ? '+3' : vs.length ? '+' + vs.length : ''}</span>`;
+    }
+    const carimbo = rev ? `<span class="carimbo${verd ? ' v' : ''}">${verd ? 'Verdadeira' : 'Falsa'}</span>` : '';
+    return `<li class="def${rev ? ' revelada' : ' fechada'}${i === agora ? ' agora' : ''}${rev && verd ? ' certa' : ''}${completo && !verd ? ' apaga' : ''}">
+      <div class="cx"><span class="n">${i + 1}</span><span>${esc(listaTxt(textoOp(op)))}</span>${carimbo}</div><div class="quem-foi">${quemFoi}</div></li>`;
+  }).join('');
+  let fim = '';
+  if (completo) {
+    const ord = S.jog.map((j, i) => [j, i]).sort((a, b) => b[0].pts - a[0].pts);
+    const ganhos = S.jog.map((j, i) => [j, i]).filter(([, i]) => res.pts[i] > 0).sort((a, b) => res.pts[b[1]] - res.pts[a[1]]).map(([j, i]) => {
+      const det = [];
+      if (res.sabia.includes(i)) det.push('sabia a verdadeira (+3)');
+      if (r.corr.includes(i)) det.push('escreveu praticamente a verdadeira (+3)');
+      if (res.acertaram.includes(i)) det.push('acertou a verdadeira (+2)');
+      if (res.eng[i]) det.push(`enganou ${res.eng[i] === 1 ? '1 pessoa' : res.eng[i] + ' pessoas'} (+${res.eng[i]})`);
+      return `<div class="ganho">${ret(j.k, 80)}<div><b>${esc(j.nome)}</b><span>${det.join(' · ')}</span></div><span class="pts">+${res.pts[i]}</span></div>`;
+    }).join('');
+    const zap = r.zoa && !r.zoa.academia ? `<div class="zap">${ret(r.zoa.k, 72)}<div><b>${esc(r.zoa.de)}</b>${esc(r.zoa.txt)}</div></div>` : '';
+    const acad = res.ninguem ? `<div class="academia">${ret('mordomo', 112)}<div><b>A Academia venceu</b><span>${esc(r.zoa.txt)}</span></div></div>` : '';
+    const placar = `<div class="placar">${ord.map(([j, i]) => `<span class="ficha${res.pts[i] > 0 ? ' on' : ''}">${ret(j.k, 56)}${esc(j.nome)} <b>${j.pts}</b></span>`).join('')}</div>`;
+    const acabou = deveAcabar();
+    const prox = acabou ? '' : `<p class="prox">Próxima palavra: quem começa a escrever é <b>${esc(S.jog[ordemDa(S.nr + 1)[0]].nome)}</b>.</p>`;
+    const autores = r.ops.filter(o => o.t === 'j').map(o => o.j);
+    const corrige = autores.length ? `<div class="corrige"><small>Alguém escreveu praticamente a verdadeira sem marcar “Acho que sei”? Toque no nome: vale +3 para o autor e +2 para quem votou nela.</small>
+      <div class="linha">${autores.map(j => `<button type="button" class="ficha" data-a="corr" data-i="${j}" aria-pressed="${r.corr.includes(j)}">${ret(S.jog[j].k, 60)}${esc(S.jog[j].nome)}${r.corr.includes(j) ? ' ✓' : ''}</button>`).join('')}</div></div>` : '';
+    fim = `<div class="res">
+      <div class="col revela-cx">${!res.ninguem && MOVE && !FAST ? fogos() : ''}${fichaPalavra(v, { def: true, id: 'verbete-final', eb: 'A verdadeira' })}</div>
+      <div class="col">${acad}${ganhos || (res.ninguem ? '' : '<p class="info">Ninguém pontuou nesta palavra.</p>')}${zap}${placar}${prox}${corrige}</div></div>`;
+  }
+  const falta = r.seq.length - r.rev, ultima = falta === 1;
+  const botao = completo ? `<button type="button" class="btn primary" id="principal" data-a="proxima">${deveAcabar() ? 'Ver o pódio' : 'Próxima palavra'}</button>${S.desfaz ? '<button type="button" class="btn" data-a="desfazer" title="Volta para antes do último voto">Desfazer</button>' : ''}`
+    : `<button type="button" class="btn primary" id="principal" data-a="mostra">${r.rev === 0 ? 'Revelar a 1ª' : ultima ? 'Revelar a verdadeira' : 'Revelar a próxima'}</button>${r.rev < r.seq.length - 1 ? `<button type="button" class="btn" data-a="tudo">Revelar tudo (faltam ${falta})</button>` : ''}`;
+  return `<div class="jogo">${barra()}${etapas('revela')}
+    ${fichaPalavra(v, { mini: true, cheia: true, eb: completo ? 'Revelado' : 'Quem mentiu?' })}
+    <ol class="defs">${itens}</ol>
+    ${fim}
+    <div class="rodape">${botao}</div></div>`;
+}
+const mini2 = k => `<img class="px" alt="" src="${Turma.retratoURL(k, 48)}">`;
+function fogos() {
+  const cores = ['#f3c655', '#ff5a6e', '#3fd0a4', '#4ea1ff', '#f7f0e1', '#c79bff'];
+  return `<div class="fogos" aria-hidden="true">${Array.from({ length: 26 }, (_, i) => {
+    const a = (i / 26) * Math.PI * 2 + Math.random() * .3, d = 90 + Math.random() * 110;
+    return `<i style="--c:${cores[i % cores.length]};--dx:${(Math.cos(a) * d).toFixed(0)}px;--dy:${(Math.sin(a) * d * .75).toFixed(0)}px;--t:${(Math.random() * .25).toFixed(2)}s"></i>`;
+  }).join('')}</div>`;
+}
+
+function telaRapido() {
+  const r = S.r, v = verb();
+  const opsHtml = (revela) => `<ol class="defs${revela ? ' compacta' : ''}">${r.ops.map((op, i) => {
+    const verd = op.t === 'v';
+    return `<li class="def${revela ? ' revelada' + (verd ? ' certa' : ' apaga') : ''}"><div class="cx"><span class="n">${i + 1}</span><span>${esc(listaTxt(op.txt))}</span>${revela ? `<span class="carimbo${verd ? ' v' : ''}">${verd ? 'Verdadeira' : 'Falsa'}</span>` : ''}</div></li>`;
+  }).join('')}</ol>`;
+  if (r.fase === 'pergunta') {
+    return `<div class="jogo">${barra()}
+      <div class="duas"><div>${fichaPalavra(v, { cheia: true, sil: true })}</div>
+      <div style="display:grid;gap:10px">${opsHtml(false)}<p class="info">Discutam. Depois contem até três e cada um mostra nos dedos <b>1, 2, 3 ou 4</b>.</p></div></div>
+      <div class="rodape"><button type="button" class="btn primary" id="principal" data-a="revelarR">Revelar</button></div></div>`;
+  }
+  if (r.fase === 'marcar') {
+    const n = r.marc.length, k = r.ops.findIndex(o => o.t === 'v') + 1;
+    const tiles = S.jog.map((j, i) => `<button type="button" class="tj" data-a="marca" data-i="${i}" aria-pressed="${r.marc.includes(i)}" aria-label="${esc(j.nome)} acertou">${ret(j.k, 92)}<span class="nm">${esc(j.nome)}</span>${times() && j.membros.length ? `<span class="mb">${esc(j.membros.join(', '))}</span>` : ''}<b class="pt">${j.pts}</b></button>`).join('');
+    return `<div class="jogo">${barra()}
+      <div class="duas"><div style="display:grid;gap:10px">${opsHtml(true)}</div>
+      <div style="display:grid;gap:12px;align-content:start">
+        <div class="quem-tit"><h3>Quem acertou?</h3><small>A verdadeira era a <b>${k}</b>. Toque em quem mostrou ${k}.</small></div>
+        <div class="quem">${tiles}</div></div></div>
+      <div class="rodape"><button type="button" class="btn ${n ? 'primary' : 'perigo'}" id="principal" data-a="confirmaR" style="${n ? '' : 'font-family:var(--display);font-size:28px;font-weight:400;line-height:1;flex:3 1 220px;min-height:60px'}">${n ? `Confirmar · ${n === 1 ? '1 acerto' : n + ' acertos'}` : 'Ninguém acertou'}</button></div></div>`;
+  }
+  // resultado
+  const ord = S.jog.map((j, i) => [j, i]).sort((a, b) => b[0].pts - a[0].pts), acabou = deveAcabar();
+  const ganhos = r.marc.map(i => `<div class="ganho">${ret(S.jog[i].k, 80)}<div><b>${esc(S.jog[i].nome)}</b><span>${S.jog[i].seq >= 3 ? S.jog[i].seq + ' acertos seguidos' : 'acertou'}</span></div><span class="pts">+1</span></div>`).join('');
+  const zap = r.zoa && !r.zoa.academia ? `<div class="zap">${ret(r.zoa.k, 72)}<div><b>${esc(r.zoa.de)}</b>${esc(r.zoa.txt)}</div></div>` : '';
+  const acad = r.zoa && r.zoa.academia ? `<div class="academia">${ret('mordomo', 112)}<div><b>A Academia venceu</b><span>${esc(r.zoa.txt)}</span></div></div>` : '';
+  const placar = `<div class="placar">${ord.map(([j, i]) => `<span class="ficha${r.marc.includes(i) ? ' on' : ''}">${ret(j.k, 56)}${esc(j.nome)} <b>${j.pts}</b></span>`).join('')}</div>`;
+  const ds = !acabou && S.cfg.fim === 'pal' && S.np >= S.cfg.nPal ? '<p class="prox"><b>Empate no topo.</b> Vem palavra de desempate.</p>' : '';
+  return `<div class="jogo">${barra()}
+    <div class="res"><div class="col revela-cx">${r.marc.length && MOVE && !FAST ? fogos() : ''}${fichaPalavra(v, { def: true, eb: 'A verdadeira' })}</div>
+    <div class="col">${acad}${ganhos}${zap}${placar}${ds}</div></div>
+    <div class="rodape"><button type="button" class="btn primary" id="principal" data-a="proxima">${acabou ? 'Ver o pódio' : 'Próxima palavra'}</button>
+      ${S.desfaz ? '<button type="button" class="btn" data-a="desfazer">Desfazer</button>' : ''}</div></div>`;
+}
+
+function telaFim() {
+  const b = blefe();
+  const ord = S.jog.map((j, i) => ({ j, i })).sort((a, b) => b.j.pts - a.j.pts);
+  const pos = x => 1 + S.jog.filter(o => o.pts > x.j.pts).length;
+  const empate = ord.length > 1 && ord[0].j.pts === ord[1].j.pts;
+  const lideres = ord.filter(x => x.j.pts === ord[0].j.pts);
+  const titulo = empate ? 'Empate no topo!' : esc(ord[0].j.nome) + ' venceu!';
+  const degrau = (x, p) => x ? `<div class="degrau p${p}">${ret(x.j.k, 128)}<span class="nm">${esc(x.j.nome)}</span><div class="bloco h${Math.min(3, pos(x))}">${pos(x)}<small>${x.j.pts} pts</small></div></div>` : `<div class="degrau vazio p${p}"><div class="bloco h3"></div></div>`;
+  const podio3 = `<div class="podio3">${degrau(ord[1], 2)}${degrau(ord[0], 1)}${degrau(ord[2], 3)}</div>`;
+  const det = j => b ? `acertos: ${j.ac} · enganou: ${j.eng} · caiu: ${j.caiu}` : `acertos: ${j.ac} · erros: ${j.er} · melhor sequência: ${j.best}`;
+  const lista = `<ol class="podio">${ord.map(x => `<li class="${pos(x) === 1 ? 'p1' : ''}"><span class="pos">${pos(x)}<small class="ord">º</small></span>${ret(x.j.k, 80)}<span>${esc(x.j.nome)}<span class="det">${det(x.j)}</span></span><span class="pt">${x.j.pts}</span></li>`).join('')}</ol>`;
+  const premio = (campo, tit, txtSim, txtNao, ouro) => {
+    const m = Math.max(...S.jog.map(j => j[campo])), quem = S.jog.filter(j => j[campo] === m && m > 0);
+    return `<div class="premio${ouro ? ' ouro' : ''}"><h3>${tit}</h3>${quem.length ? `<div class="quem3">${quem.map(j => `<span class="ficha">${ret(j.k, 60)}${esc(j.nome)}</span>`).join('')}</div><p>${txtSim(m)}</p>` : `<p>${txtNao}</p>`}</div>`;
+  };
+  const nada = S.hist.filter(h => h.m === 'blefe' ? h.ninguem : !h.ac.length).map(h => h.w);
+  const acad = `<div class="premio"><h3>A Academia</h3><p>${nada.length ? `Venceu ${nada.length === 1 ? '1 palavra' : nada.length + ' palavras'}, que ninguém acertou: ${nada.slice(0, 8).map(esc).join(', ')}${nada.length > 8 ? '…' : ''}.` : 'Não venceu nenhuma. Mesa de dicionário ambulante.'}</p></div>`;
+  const premios = b ? `
+      ${premio('ac', 'Dicionário ambulante', m => `${m === 1 ? '1 acerto' : m + ' acertos'} da verdadeira.`, 'Ninguém acertou nenhuma. A Academia agradece.', true)}
+      ${premio('eng', 'Mentiroso profissional', m => `Enganou ${m === 1 ? '1 pessoa' : m + ' pessoas'} com definições inventadas.`, 'Ninguém enganou ninguém. Turma honesta demais.')}
+      ${premio('caiu', 'Caiu em tudo', m => `Acreditou em ${m === 1 ? '1 mentira' : m + ' mentiras'}. Coração puro.`, 'Ninguém caiu em mentira nenhuma.')}
+      ${acad}`
+    : `
+      ${premio('ac', 'Dicionário ambulante', m => `${m === 1 ? '1 acerto' : m + ' acertos'} em ${S.np} ${PALAVRAS_TXT(S.np)}.`, 'Ninguém acertou nenhuma. A Academia agradece.', true)}
+      ${premio('best', 'Embalado', m => `${m} ${m === 1 ? 'acerto' : 'acertos seguidos'} sem errar.`, 'Ninguém emendou acertos.')}
+      ${premio('er', 'Caiu em tudo', m => `Errou ${m === 1 ? '1 palavra' : m + ' palavras'}. Coração puro.`, 'Ninguém errou nada.')}
+      ${acad}`;
+  return `<section class="painel fim">
+    <div class="luzinhas" style="width:100%" aria-hidden="true"></div>
+    <span class="eb">Fim de jogo · ${b ? 'Blefe' : 'Rápido'} · ${S.np} ${PALAVRAS_TXT(S.np)}</span>
+    <h1>${titulo}</h1>
+    ${empate ? `<p>${lideres.map(x => esc(x.j.nome)).join(' e ')} dividem o topo com ${ord[0].j.pts} pontos.</p>` : `<p>${ord[0].j.pts} pontos${ord[1] ? `, ${ord[0].j.pts - ord[1].j.pts} à frente de ${esc(ord[1].j.nome)}` : ''}.</p>`}
+    ${podio3}
+    <div class="premios">${premios}</div>
+    ${lista}
+    <div class="linha"><button type="button" class="btn primary" data-a="denovo">Jogar de novo</button><button type="button" class="btn" data-a="trocarjog">Trocar jogadores</button></div>
+  </section>`;
+}
+
+let BOT_PAUSA = false, botT = null, ultimaTela = '';
+function render() {
+  if (BOT_PAUSA) return;
+  const foco = document.activeElement && document.activeElement.id;
+  app.className = 'wrap' + (S.tela === 'jogo' ? ' em-jogo' : '');
+  app.innerHTML = S.tela === 'jogo' ? telaJogo() : S.tela === 'fim' ? telaFim() : telaInicio();
+  const chave = S.tela + (S.r ? S.r.fase + S.r.pos + S.np : '');
+  if (chave !== ultimaTela) { window.scrollTo(0, 0); ultimaTela = chave; }
+  if (S.tela === 'jogo') { if (!BOT) store.set(K_JOGO, S); }
+  else if (S.tela === 'inicio' && !BOT) salvaPrep();
+  if (foco && foco !== 'principal') { const el = document.getElementById(foco); if (el && el.focus) el.focus({ preventScroll: true }); }
+  bot();
+}
+function salvaPrep() { store.set(K_PREP, { cfg: S.cfg, jog: S.jog.map(j => ({ k: j.k, nome: j.nome, membros: j.membros })), nomesTxt: S.nomesTxt }); }
+
+// ---------- ações
+function proxLivre(de) {
+  const usados = new Set(S.jog.map(j => j.k)), l = Turma.todos.filter(k => k !== 'mordomo').concat('mordomo'), i0 = l.indexOf(de);
+  for (let d = 1; d <= l.length; d++) { const k = l[(i0 + d) % l.length]; if (!usados.has(k)) return k; }
+  return l[(i0 + 1) % l.length];
+}
+function focaTexto() {
+  const el = document.getElementById('def'); if (!el || BOT) return;
+  el.focus({ preventScroll: true });
+  const n = el.value.length; try { el.setSelectionRange(n, n); } catch (e) {}
+  setTimeout(() => el.scrollIntoView({ block: 'center', behavior: 'auto' }), 300);
+}
+function acao(a, d) {
+  const i = +d.i;
+  switch (a) {
+    case 'cfg': {
+      const c = d.c, v = d.v;
+      if (c === 'modo') {
+        if (v !== S.cfg.modo) {
+          S.cfg.modo = v; const F = FIM[v];
+          S.cfg.nPal = F.pal[1]; S.cfg.meta = F.pts[1];
+          if (v === 'blefe' && S.cfg.fmt === 'times') { S.cfg.fmt = 'ind'; S.jog = turmaToda(); }
+          while (S.jog.length < MIN[v]) { const k = proxLivre(S.jog[S.jog.length - 1].k); S.jog.push(novoJog(k, Turma.curto(k))); }
+        }
+      } else if (c === 'fmt') { if (v !== S.cfg.fmt) { S.cfg.fmt = v; S.jog = v === 'times' ? [0, 1].map(umTime) : turmaToda(); if (v === 'times' && parseNomes().length) sortearTimes(true); } }
+      else if (c === 'nTimes') ajustaTimes(+v);
+      else if (c === 'fim' || c === 'mordomo') S.cfg[c] = v;
+      else if (c === 'som') { somOn = v === '1'; store.set(K_SOM, somOn); if (somOn) som('toque'); }
+      else S.cfg[c] = +v;
+      render(); break;
+    }
+    case 'zerar': vistas = new Set(); store.del(K_VISTAS); toast('Pronto: todas as palavras voltaram ao dicionário.'); render(); break;
+    case 'turma': S.jog = turmaToda(); render(); break;
+    case 'troca': {
+      const j = S.jog[i], k = proxLivre(j.k);
+      if (!times() && (!j.nome.trim() || j.nome === Turma.curto(j.k))) j.nome = Turma.curto(k);
+      j.k = k; render(); break;
+    }
+    case 'tira': if (S.jog.length > (times() ? 2 : MIN[S.cfg.modo])) { S.jog.splice(i, 1); render(); } break;
+    case 'mais': {
+      if (times() || S.jog.length >= 10) break;
+      const k = proxLivre(S.jog[S.jog.length - 1].k);
+      S.jog.push(novoJog(k, Turma.curto(k)));
+      render();
+      const el = document.getElementById('nome-' + (S.jog.length - 1)); if (el && !BOT) el.select();
+      break;
+    }
+    case 'sortear': sortearTimes(); render(); break;
+    case 'muda': {
+      const t = S.jog[i], m = t.membros.splice(+d.m, 1)[0];
+      if (m != null) S.jog[(i + 1) % S.jog.length].membros.push(m);
+      render(); break;
+    }
+    case 'comecar': comecar(); break;
+    case 'continuar': if (salvo) { S = ajusta(salvo); salvo = null; render(); } break;
+    // blefe
+    case 'escrever': if (S.r.fase === 'palavra') { S.r.fase = 'passe'; S.r.tipo = 'e'; S.r.pos = 0; som('passa'); render(); } break;
+    case 'souEu': if (S.r.fase === 'passe') { S.r.fase = S.r.tipo === 'e' ? 'escrever' : 'votar'; S.r.sel = null; som('toque'); render(); if (S.r.fase === 'escrever') focaTexto(); } break;
+    case 'ideia': if (S.r.fase === 'escrever') { ideia(); focaTexto(); } break;
+    case 'sabe': if (S.r.fase === 'escrever') { S.r.sabe = !S.r.sabe; if (S.r.sabe && S.r.ideia != null) { S.r.rasc = ''; S.r.ideia = null; } render(); focaTexto(); } break;
+    case 'pronto': if (S.r.fase === 'escrever') pronto(); break;
+    case 'bateu': confere(true); break;
+    case 'naobateu': confere(false); break;
+    case 'votacao': comecarVotacao(); break;
+    case 'sel': if (S.r.fase === 'votar' && podeVotar(quem(), i)) { S.r.sel = i; som('toque'); vibra(10); render(); } break;
+    case 'votar': votar(); break;
+    case 'mostra': mostraProxima(false); break;
+    case 'tudo': mostraProxima(true); break;
+    case 'corr': corrige(i); break;
+    // rápido
+    case 'revelarR': if (S.r.fase === 'pergunta') { S.r.fase = 'marcar'; som('carimbo'); render(); } break;
+    case 'marca': marcar(i); break;
+    case 'confirmaR': confirmaRapido(); break;
+    // comuns
+    case 'desfazer': desfazer(); break;
+    case 'proxima': proxima(); break;
+    case 'som': somOn = !somOn; store.set(K_SOM, somOn); if (somOn) som('toque'); render(); break;
+    case 'menu': {
+      salvo = JSON.parse(JSON.stringify(S));
+      if (salvo.r && salvo.r.m === 'blefe' && ['escrever', 'votar', 'confere'].includes(salvo.r.fase)) { salvo.r.fase = 'passe'; salvo.r.sel = null; if (salvo.r.tipo === 'e') { salvo.r.rasc = ''; salvo.r.sabe = false; salvo.r.ideia = null; } }
+      S = Object.assign(novoEstado(), { cfg: { ...S.cfg }, jog: S.jog.map(j => Object.assign(novoJog(j.k, j.nome), { membros: [...j.membros] })), nomesTxt: S.nomesTxt });
+      render(); break;
+    }
+    case 'denovo': comecar(); break;
+    case 'trocarjog': S.tela = 'inicio'; S.jog = S.jog.map(j => Object.assign(novoJog(j.k, j.nome), { membros: j.membros })); render(); break;
+  }
+}
+app.addEventListener('click', e => { const el = e.target.closest('[data-a]'); if (el && !el.disabled) acao(el.dataset.a, el.dataset); });
+app.addEventListener('input', e => {
+  const el = e.target;
+  if (el.id && el.id.startsWith('nome-') && S.jog[+el.dataset.i]) { S.jog[+el.dataset.i].nome = el.value; if (!BOT) salvaPrep(); }
+  if (el.id === 'nomes') { S.nomesTxt = el.value; if (!BOT) salvaPrep(); }
+  if (el.id === 'def' && S.r) { S.r.rasc = el.value; const c = document.getElementById('conta'); if (c) c.textContent = el.value.length + '/160'; if (!BOT) store.set(K_JOGO, S); }
+});
+app.addEventListener('keydown', e => {   // Enter no campo da definição = Pronto (Shift+Enter quebra linha)
+  if (e.target.id === 'def' && e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); pronto(); }
+});
+app.addEventListener('focusin', e => { if (e.target.id === 'def' && !BOT) setTimeout(() => e.target.scrollIntoView({ block: 'center', behavior: 'auto' }), 350); });
+// atalhos na TV/computador: espaço = botão principal; no Rápido, 1 a 9 e 0 marcam quem acertou
+document.addEventListener('keydown', e => {
+  if (S.tela !== 'jogo' || e.repeat || e.metaKey || e.ctrlKey || e.altKey) return;
+  if (e.target.closest && e.target.closest('input,textarea,button')) return;
+  if (e.key === ' ' || e.key === 'Enter') { const b = document.getElementById('principal'); if (b && !b.disabled) { e.preventDefault(); b.click(); } return; }
+  if (/^[0-9]$/.test(e.key) && S.r && S.r.m === 'rapido' && S.r.fase === 'marcar') marcar(e.key === '0' ? 9 : +e.key - 1);
+});
+
+// ---------- robô de teste: ?bot=1&fast=1 (&modo=blefe|rapido&n=5&times=1&fim=pal|pts&npal=5&meta=15&mordomo=auto|1|0&pare=fase)
+const stats = { passos: 0, palavras: 0, ideias: 0, sabe: 0, sabeOk: 0, votos: 0, votoProprioBloqueado: 0, corr: 0, desfeitos: 0, voltas: 0, ninguem: 0, mordomo: 0, igualVerdade: 0, marcados: 0 };
+const desfeitos = new Set(); let voltou = new Set(), parado = false;
+function falha(msg) { console.error('ERRO ' + msg); BOT_PAUSA = true; }
+function confere_() {   // recalcula o placar do zero a partir do histórico, com regras escritas de novo aqui
+  const tot = S.jog.map(() => 0), eng = S.jog.map(() => 0), caiu = S.jog.map(() => 0);
+  for (const h of S.hist) {
+    if (h.m === 'rapido') { h.ac.forEach(j => tot[j]++); continue; }
+    const verdadeira = i => h.ops[i].t === 'v' || (h.ops[i].t === 'j' && h.corr.includes(h.ops[i].j));
+    for (const [v, i] of Object.entries(h.votos)) {
+      if (h.ops[i].t === 'j' && h.ops[i].j === +v) return falha(`${S.jog[v].nome} votou na própria definição`);
+      if (h.conf.includes(+v)) return falha(`${S.jog[v].nome} conferiu a verdadeira e mesmo assim votou`);
+      if (verdadeira(i)) tot[v] += 2; else if (h.ops[i].t === 'j') { tot[h.ops[i].j] += 1; eng[h.ops[i].j]++; caiu[v]++; } else caiu[v]++;
+    }
+    h.sabe.forEach(j => { tot[j] += 3; if (h.ops.some(o => o.t === 'j' && o.j === j)) falha('definição de quem sabia ficou na lista'); });
+    h.corr.forEach(j => { tot[j] += 3; });
+    const somaH = Object.values(h.pts).reduce((a, b) => a + b, 0);
+    let esp = 0; for (const [v, i] of Object.entries(h.votos)) esp += verdadeira(i) ? 2 : h.ops[i].t === 'j' ? 1 : 0; esp += 3 * (h.sabe.length + h.corr.length);
+    if (somaH !== esp) return falha(`pontos da palavra ${h.w}: ${somaH} != ${esp}`);
+  }
+  for (let j = 0; j < S.jog.length; j++) {
+    if (tot[j] !== S.jog[j].pts) return falha(`placar de ${S.jog[j].nome}: ${S.jog[j].pts} != ${tot[j]} pelas regras`);
+    if (blefe() && (eng[j] !== S.jog[j].eng || caiu[j] !== S.jog[j].caiu)) return falha(`contadores de ${S.jog[j].nome}`);
+    if (!blefe() && S.jog[j].ac + S.jog[j].er !== S.hist.length) return falha(`acertos+erros de ${S.jog[j].nome}`);
+  }
+  const ws = S.hist.map(h => h.w);
+  if (new Set(ws).size !== ws.length) return falha('palavra repetida na partida');
+  if (S.np !== S.hist.length) return falha('contagem de palavras');
+  return true;
+}
+function chaveFase() {
+  if (S.tela !== 'jogo') return S.tela;
+  const r = S.r;
+  if (r.m === 'blefe' && r.fase === 'revela') return r.rev >= r.seq.length ? 'revelado' : r.rev >= 2 ? 'revela' : 'revela0';
+  return r.fase;
+}
+function bot() {
+  if (!BOT || parado) return;
+  clearTimeout(botT);
+  botT = setTimeout(() => {
+    if (++stats.passos > 80000) { console.log('BOT_TRAVOU'); return; }
+    const pare = Q.get('pare');
+    if (pare && chaveFase() === pare && S.np >= (+Q.get('pareNp') || 0)) {
+      if (pare === 'escrever') { S.r.rasc = 'Pequeno banco de madeira onde o tropeiro descansa as botas depois da lida'; render(); }
+      if (pare === 'votar') { const ok = S.r.ops.map((_, i) => i).filter(i => podeVotar(quem(), i)); S.r.sel = ok[0]; render(); }
+      parado = true; console.log('BOT_PAROU ' + pare); return;
+    }
+    if (S.tela === 'inicio') {
+      BOT_PAUSA = true;
+      vistas = new Set();
+      const modo = Q.get('modo') === 'rapido' ? 'rapido' : 'blefe';
+      BOT_PAUSA = false; acao('cfg', { c: 'modo', v: modo }); BOT_PAUSA = true;
+      if (modo === 'rapido' && Q.get('times') === '1') {
+        BOT_PAUSA = false; acao('cfg', { c: 'fmt', v: 'times' }); BOT_PAUSA = true;
+        S.nomesTxt = 'Ana, Beto, Caio, Duda, Edu\nFê; Gabi, Hugo, Iara';
+        BOT_PAUSA = false; acao('cfg', { c: 'nTimes', v: String(Math.min(4, Math.max(2, +Q.get('n') || 3))) }); BOT_PAUSA = true;
+        sortearTimes(true);
+      } else {
+        const n = Math.min(10, Math.max(MIN[modo], +Q.get('n') || 5));
+        BOT_PAUSA = false; while (S.jog.length < n) acao('mais', {}); BOT_PAUSA = true;
+        while (S.jog.length > n) S.jog.pop();
+      }
+      if (Q.get('fim') === 'pts') S.cfg.fim = 'pts';
+      if (Q.get('meta')) S.cfg.meta = +Q.get('meta');
+      if (Q.get('npal')) S.cfg.nPal = +Q.get('npal');
+      if (Q.get('mordomo')) S.cfg.mordomo = Q.get('mordomo');
+      BOT_PAUSA = false; return comecar();
+    }
+    if (S.tela === 'fim') {
+      if (confere_() !== true) return;
+      console.log('BOT_FIM ' + JSON.stringify({ modo: S.cfg.modo, fmt: S.cfg.fmt, fim: S.cfg.fim, alvo: S.cfg.fim === 'pts' ? S.cfg.meta : S.cfg.nPal, mordomo: S.cfg.mordomo,
+        placar: S.jog.map(j => [j.nome, j.pts, S.cfg.modo === 'blefe' ? `ac${j.ac}/eng${j.eng}/caiu${j.caiu}` : `ac${j.ac}/er${j.er}/seq${j.best}`]), palavras: S.np, stats }));
+      return;
+    }
+    if (confere_() !== true) return;
+    const r = S.r;
+    if (r.m === 'rapido') {
+      if (r.fase === 'pergunta') return acao('revelarR', {});
+      if (r.fase === 'marcar') {
+        if (!r.marc.length && !r._b) { r._b = 1; S.jog.forEach((_, i) => { if (Math.random() < .45) { stats.marcados++; BOT_PAUSA = true; marcar(i); BOT_PAUSA = false; } }); if (Math.random() < .3 && r.marc.length) { BOT_PAUSA = true; marcar(r.marc[0]); BOT_PAUSA = false; } return render(); }
+        return acao('confirmaR', {});
+      }
+      if (r.fase === 'res') {
+        if (S.desfaz && !desfeitos.has(S.np) && Math.random() < .08) { desfeitos.add(S.np); stats.desfeitos++; return acao('desfazer', {}); }
+        stats.palavras++; if (!r.marc.length) stats.ninguem++;
+        return acao('proxima', {});
+      }
+      return falha('fase desconhecida ' + r.fase);
+    }
+    switch (r.fase) {
+      case 'palavra': return acao('escrever', {});
+      case 'passe': {
+        const chave = S.np + r.tipo + r.pos;
+        if (r.pos > 0 && S.desfaz && !voltou.has(chave) && Math.random() < .06) { voltou.add(chave); stats.voltas++; return acao('desfazer', {}); }
+        return acao('souEu', {});
+      }
+      case 'escrever': {
+        const J = S.jog[quem()], v = verb(), x = Math.random();
+        if (x < .12) { stats.ideias++; BOT_PAUSA = true; ideia(); BOT_PAUSA = false; }
+        else if (x < .2) { stats.sabe++; r.sabe = true; r.rasc = Math.random() < .5 ? v.d.toLowerCase().replace(/\.$/, '') : 'acho que é um tipo de peixe de rio'; }
+        else if (x < .23) { stats.igualVerdade++; r.rasc = v.d; }
+        else r.rasc = `definição inventada por ${J.nome} para ${v.p}, versão ${rnd(1000)}`;
+        if (!r.rasc) r.rasc = 'definição de reserva ' + rnd(99);
+        return acao('pronto', {});
+      }
+      case 'confere': {
+        const d = r.defs[quem()], ok = norm(d.txt) === norm(verb().d);
+        if (ok) stats.sabeOk++;
+        return acao(ok ? 'bateu' : 'naobateu', {});
+      }
+      case 'ler': return acao('votacao', {});
+      case 'votar': {
+        const j = quem(), propria = r.ops.findIndex(o => o.t === 'j' && o.j === j);
+        if (propria >= 0 && Math.random() < .15) { BOT_PAUSA = true; acao('sel', { i: propria }); BOT_PAUSA = false; if (r.sel === propria) return falha('conseguiu selecionar a própria'); stats.votoProprioBloqueado++; }
+        const ok = r.ops.map((_, i) => i).filter(i => podeVotar(j, i));
+        BOT_PAUSA = true; acao('sel', { i: ok[rnd(ok.length)] }); BOT_PAUSA = false;
+        stats.votos++; return acao('votar', {});
+      }
+      case 'revela': {
+        if (r.rev < r.seq.length) return acao(Math.random() < .2 ? 'tudo' : 'mostra', {});
+        const jogs = r.ops.filter(o => o.t === 'j');
+        if (jogs.length && Math.random() < .07) { stats.corr++; return acao('corr', { i: jogs[rnd(jogs.length)].j }); }
+        if (S.desfaz && !desfeitos.has(S.np) && Math.random() < .06) { desfeitos.add(S.np); stats.desfeitos++; return acao('desfazer', {}); }
+        stats.palavras++; if (r.res.ninguem) stats.ninguem++; stats.mordomo += r.res.mord;
+        return acao('proxima', {});
+      }
+    }
+    return falha('fase desconhecida ' + r.fase);
+  }, FAST ? 0 : 380);
+}
+
+// ---------- início
+window.VF = { VB, estado: () => S };
+function start(d) {
+  const ok = x => x && x.jog && x.cfg && (x.tela !== 'jogo' || (x.r && porP[x.r.w] != null));
+  const sv = store.get(K_JOGO, null);
+  if (ok(d) && d.tela) S = ajusta(d);
+  else {
+    S = novoEstado();
+    const prep = !BOT && store.get(K_PREP, null);
+    if (prep && prep.cfg && prep.jog) { S = ajusta(Object.assign(S, { cfg: prep.cfg, jog: prep.jog, nomesTxt: prep.nomesTxt || '' })); S.tela = 'inicio'; }
+    if (ok(sv) && sv.tela === 'jogo' && !BOT) {
+      salvo = sv;
+      if (salvo.r.m === 'blefe' && ['escrever', 'votar', 'confere'].includes(salvo.r.fase)) { salvo.r.fase = 'passe'; salvo.r.sel = null; if (salvo.r.tipo === 'e') { salvo.r.rasc = ''; salvo.r.sabe = false; salvo.r.ideia = null; } }
+    }
+  }
+  render();
+}
+window.claude?.hot?.snapshot?.(() => S);
+window.claude?.hot?.ready ? window.claude.hot.ready(start) : start(window.claude?.hot?.data ?? {});
+}
+</script>
+</body></html>
